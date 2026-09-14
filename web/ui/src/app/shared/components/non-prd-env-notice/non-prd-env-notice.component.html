@@ -1,0 +1,5 @@
+<output *ngIf="showNotice" class="env-notice" aria-live="polite">
+  <span class="label">{{ 'envNotice.currentEnv' | translate: { env: envLabel } }}</span>
+  <span class="message">{{ 'envNotice.gotoPrdPrefix' | translate }}</span>
+  <a class="link" [href]="prdUrl" target="_blank" rel="noopener noreferrer">{{ 'envNotice.prdLink' | translate }}</a>
+</output>

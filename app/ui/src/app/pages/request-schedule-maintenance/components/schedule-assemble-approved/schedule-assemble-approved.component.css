@@ -1,0 +1,200 @@
+.full-width {
+  width: 100%;
+  height: 100vh;
+  font-size: 16px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-style: normal;
+  font-weight: 400
+}
+
+.selectBox {
+  background-color: #ffffff !important;
+}
+
+.detailBox {
+  background-color: #f9f9f9 !important;
+}
+
+.tag-header {
+  height: 24px;
+  line-height: 24px;
+  color: #3D91B2;
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.form-title {
+  line-height: 34px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-weight: 700;
+  color: rgba(0, 0, 0, 0.88);
+  border-bottom: 1px solid #00000026;
+}
+
+.form-body {
+  padding: 0.2rem 0px;
+}
+
+.form-body p {
+  height: 42px;
+  line-height: 42px;
+}
+
+.form-body p span:first-child,
+.list-item-title {
+  color: rgba(0, 0, 0, 0.88);
+}
+
+.form-body p span:last-child {
+  margin-left: 8px;
+  color: rgba(0, 0, 0, 0.88);
+
+}
+
+.list-item-content {
+  color: rgba(0, 0, 0, 0.88);
+}
+
+.body-cont-tag {
+  display: inline-block;
+  min-width: 58px;
+  line-height: 26px;
+  margin-right: 10px;
+  text-align: center;
+  padding: 0px 5px;
+  border-radius: 5px;
+
+}
+
+/* 標籤顏色 */
+.draft {
+  color: #3D91B2;
+  border: 1px solid #B6D6E2;
+  background-color: #E7F1F5;
+}
+
+.applying {
+  color: #FA8C16;
+  border: 1px solid #FFD591;
+  background-color: #FFF7E6;
+}
+
+.approved {
+  padding: 0px 5px;
+  color: #1677FF;
+  border: 1px solid #91CAFF;
+  background-color: #E6F4FF;
+}
+
+.paid {
+  color: #52C41A;
+  border: 1px solid #B7EB8F;
+  background-color: #F6FFED;
+}
+
+.reject {
+  color: #EB2F96;
+  border: 1px solid #FFADD2;
+  background-color: #FFF0F6;
+}
+
+.cancel {
+  color: #000000E0;
+  border: 1px solid #00000026;
+  background-color: #00000005;
+}
+
+:host ::ng-deep .am-list-item:not(:last-child) .am-list-line {
+  border-bottom: none;
+}
+
+:host ::ng-deep .am-list .am-list-body::before,
+:host ::ng-deep .am-list-body::after,
+:host ::ng-deep .am-list-item:not(:last-child) .am-list-line::after {
+  height: 0px !important;
+  background-color: transparent !important;
+}
+
+:host ::ng-deep .am-list-item,
+:host ::ng-deep .am-list-body {
+  background-color: transparent;
+}
+
+/* 折叠面板 */
+:host ::ng-deep .am-accordion::before,
+:host ::ng-deep .am-accordion .am-accordion-item .am-accordion-content .am-accordion-content-box::after {
+  background-color: transparent !important;
+}
+
+:host ::ng-deep .am-accordion .am-accordion-item .am-accordion-header {
+  text-align: center;
+  border-radius: 5px;
+  background-color: #FAFAFA;
+}
+
+:host ::ng-deep .am-accordion .am-accordion-item .am-accordion-content {
+  border-radius: 0px 0px 5px 5px;
+  background-color: #FAFAFA !important;
+}
+
+.list-item-container {
+  display: flex;
+  align-items: center;
+  /* 垂直居中对齐 */
+}
+
+.list-item-title {
+  margin-right: 10px;
+  /* 可根据需要调整间距 */
+}
+
+.inline-link {
+  margin-right: 10px;
+  /* 可根据需要调整间距 */
+}
+
+.btns {
+  display: flex;
+  justify-content: space-between;
+  align-content: center;
+}
+
+.btn-item {
+  flex: 1;
+  margin: 8px;
+  text-align: center;
+}
+
+.savebtn {
+  color: #3D91B2;
+  border: 1px solid #3D91B2 !important;
+}
+
+.sendbtn {
+  color: #FFFFFF;
+  background-color: #3D91B2;
+}
+
+.lookbtn {
+  flex: 1;
+  margin: 8px;
+  text-align: center;
+  justify-content: center;
+  align-content: center;
+  color: #3D91B2;
+  border: 1px solid #3D91B2 !important;
+  padding: 6px 20px;
+  font-size: 14px;
+  height: auto;
+  border-radius: 6px;
+  background-color: white;
+  cursor: pointer;
+}
+
+.lookbtn:hover {
+  background-color: #f0f8ff;
+}

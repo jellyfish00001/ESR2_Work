@@ -1,0 +1,28 @@
+.editable-cell {
+  position: relative;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+
+.editable-row:hover .editable-cell {
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  padding: 4px 11px;
+}
+
+::ng-deep .formItem .ant-form-item-label>label,
+.ant-radio-wrapper{
+  width: auto !important;
+}
+::ng-deep .ant-table.ant-table-small .ant-table-thead > tr > th {
+  width: auto !important;
+}
+
+/* 在你的 CSS 中 */
+.table-column {
+  min-width: 50px; /* 最小寬度 */
+  max-width: 200px; /* 最大寬度 */
+  white-space: nowrap; /* 防止文字換行 */
+  overflow: hidden;
+  text-overflow: ellipsis; /* 超長文字顯示... */
+}

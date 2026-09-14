@@ -1,0 +1,93 @@
+﻿{
+    "threshold":  1500,
+    "files":  [
+                  {
+                      "path":  "api/src/ERS.Domain/DomainServices/ApprovalFlowDomainService.cs",
+                      "lines":  7305
+                  },
+                  {
+                      "path":  "ui/src/app/ERS-Pages/rq101/rq101.component.ts",
+                      "lines":  5269
+                  },
+                  {
+                      "path":  "ui/src/app/ERS-Pages/rq501/rq501.component.ts",
+                      "lines":  3717
+                  },
+                  {
+                      "path":  "ui/src/app/ERS-Pages/rq201a/rq201a-form/rq201a-form.component.ts",
+                      "lines":  3637
+                  },
+                  {
+                      "path":  "api/src/ERS.Domain/DomainServices/CashCarryHeadDetailDomainService.cs",
+                      "lines":  3350
+                  },
+                  {
+                      "path":  "ui/src/app/ERS-Pages/rq201/rq201.component.ts",
+                      "lines":  3301
+                  },
+                  {
+                      "path":  "api/src/ERS.Domain/DomainServices/InvoiceDomainService.cs",
+                      "lines":  3153
+                  },
+                  {
+                      "path":  "api/src/ERS.Domain/DomainServices/AccountDomainService.cs",
+                      "lines":  3011
+                  },
+                  {
+                      "path":  "ui/src/app/ERS-Pages/rq701/rq701.component.ts",
+                      "lines":  2632
+                  },
+                  {
+                      "path":  "api/src/ERS.Domain/DomainServices/PaymentDomainService.cs",
+                      "lines":  2581
+                  },
+                  {
+                      "path":  "api/src/ERS.Domain/DomainServices/PrintDomainService.cs",
+                      "lines":  2469
+                  },
+                  {
+                      "path":  "api/src/ERS.Domain/DomainServices/MobileSignSyncDomainService.cs",
+                      "lines":  2415
+                  },
+                  {
+                      "path":  "api/src/ERS.Domain/DomainServices/MailDomainService.cs",
+                      "lines":  2297
+                  },
+                  {
+                      "path":  "api/src/ERS.Domain/DomainServices/ReportDomainService.cs",
+                      "lines":  2275
+                  },
+                  {
+                      "path":  "ui/src/app/shared/components/common/CashCarrytable/CashCarrytable.component.ts",
+                      "lines":  1989
+                  },
+                  {
+                      "path":  "api/src/ERS.Domain/DomainServices/CashCarryDetailDomainService.cs",
+                      "lines":  1973
+                  },
+                  {
+                      "path":  "api/src/ERS.Application/Services/MobileSign/MobileSignService.cs",
+                      "lines":  1910
+                  },
+                  {
+                      "path":  "ui/src/app/ERS-Pages/rq601/rq601.component.ts",
+                      "lines":  1746
+                  },
+                  {
+                      "path":  "ui/src/app/ERS-Pages/rq401/rq401.component.ts",
+                      "lines":  1698
+                  },
+                  {
+                      "path":  "api/src/ERS.Domain/DomainServices/UberDomainService.cs",
+                      "lines":  1661
+                  },
+                  {
+                      "path":  "ui/src/app/ERS-Pages/rq104/rq104.component.ts",
+                      "lines":  1510
+                  }
+              ],
+    "meta":  {
+                 "webRoot":  "web",
+                 "generatedAt":  "2026-08-12T14:38:24"
+             }
+}

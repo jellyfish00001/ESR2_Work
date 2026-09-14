@@ -1,0 +1,18 @@
+.link-button {
+  cursor: pointer;
+  color: #1890ff; /* 藍色像超連結 */
+  text-decoration: underline;
+  margin-right: 8px;
+}
+
+.delete-link {
+  color: red; /* 紅色文字 */
+  margin-bottom: 8px; /* 添加下方间距 */
+}
+
+.text-red {
+  color: red; /* 紅色 */
+}
+.text-default {
+  color: inherit; /* 使用預設顏色 */
+}

@@ -1,0 +1,129 @@
+<nz-spin nzTip="Loading..." [nzSpinning]="isSpinning" [nzDelay]="500">
+  <form nz-form [formGroup]="queryForm" [nzAutoTips]="autoTips">
+    <!-- 查询栏位 -->
+    <div class="formInline">
+      <nz-form-item class="formItem">
+        <nz-form-label>{{'advance-fund-no'|translate}}</nz-form-label>
+        <nz-form-control>
+          <input formControlName="rno" nz-input />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item class="formItem" style="margin-right: 20px;">
+        <nz-form-label>{{'company-code'|translate}}</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="companyCode" nzAllowClear>
+            <nz-option *ngFor="let item of queryCompanyList" [nzValue]="item" [nzLabel]="item">
+            </nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item class="formItem">
+        <nz-form-label>{{'applicant'|translate}}</nz-form-label>
+        <nz-form-control>
+          <input formControlName="applicantEmplid" nz-input />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item class="formItem">
+        <nz-form-label>{{'start-date'|translate}}</nz-form-label>
+        <nz-form-control>
+          <nz-date-picker style="width: 100%;" nzMode="date" formControlName="startDate">
+          </nz-date-picker>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item class="formItem">
+        <nz-form-label>{{'end-date'|translate}}</nz-form-label>
+        <nz-form-control>
+          <nz-date-picker style="width: 100%;" nzMode="date" formControlName="endDate">
+          </nz-date-picker>
+        </nz-form-control>
+      </nz-form-item>
+      <button nz-button class="default-button" (click)="queryResultWithParam(true)" nzType="primary"
+        [nzLoading]="this.isQueryLoading"><i nz-icon nzType="search"></i>{{'query'|translate}}</button>
+    </div>
+
+    <!-- BD明细表格 -->
+    <div *ngIf="this.showTable" style="padding: 0% 0% 1% 0%">
+      <div class="operation-button">
+        <button nz-button nzType="primary"  class="default-button"
+          (click)="download()">{{'download'|translate}}</button>
+      </div>
+      <nz-table #listTable style="padding-bottom: 1%;" nzBordered [nzData]="listTableData" nzSize="small"
+        [nzNoResult]="null" [nzScroll]="{ x: '1000px', y: '80vh' }" [nzFrontPagination]="false"
+        [nzShowTotal]="totalTemplate" [nzTotal]="this.total" [nzShowSizeChanger]="true"
+        (nzPageIndexChange)="pageIndexChange($event)" (nzPageSizeChange)="pageSizeChange($event)"
+        [nzPageIndex]="this.pageIndex" [nzPageSize]="this.pageSize">
+        <thead>
+          <tr>
+            <th nzleft nzAlign="center" nzWidth="85px">{{'action'|translate}}</th>
+            <th scope="col" *ngFor="let column of listTableColumn" [nzWidth]="column.columnWidth" nzAlign="center"
+              [nzSortFn]="column.sortFn">{{ column.title | translate }}</th>
+            <!-- <th [nzRight]="!this.userInfo?.isMobile" nzAlign="center" nzWidth="90px">{{'action'|translate}}</th> -->
+          </tr>
+        </thead>
+        <tbody>
+          <ng-container *ngFor="let data of listTable.data; let i = index">
+            <tr>
+            <td nzAlign="center">
+              <a style="margin-bottom: 10px; display: block;" (click)="toggleCollapse(i)">
+                {{ 'writeOffDetails' | translate }}
+              </a>
+            </td>
+            <td *ngFor="let column of listTableColumn" [nzAlign]="column.align">
+              <span *ngIf="column.columnKey !== 'reversalType' && column.columnKey !== 'rno'">
+                {{ data[column.columnKey] }}
+              </span>
+              <a *ngIf="column.columnKey === 'rno'" (click)="checkForm(data)" >{{ data['rno'] }}</a>
+              <span *ngIf="column.columnKey === 'reversalType'">
+                <span *ngIf="data['reversalType'].indexOf(',') !== -1">
+                  {{'reversalType-Entry'| translate}} , {{'reversalType-Manual'|translate}}
+                </span>
+                <span *ngIf="data['reversalType']==='reversalType-Entry'">
+                  {{'reversalType-Entry'| translate}}
+                </span>
+                <span *ngIf="data['reversalType']==='reversalType-Manual'">
+                  {{'reversalType-Manual'| translate}}
+                </span>
+              </span>
+            </td>
+            </tr>
+            <tr *ngIf="collapsedRows[i]" [nzExpand]="true">
+              <td [attr.colspan]="listTableColumn.length + 2">
+                <!-- colspan 改為 +2，因為多了一個勾選框欄位 -->
+                <div style="max-width: 1550px; margin: auto;">
+                  <nz-table #listTable2 nzBordered [nzData]="data.usedAdvanceDetails" nzSize="small" [nzNoResult]="null"
+                    [nzScroll]="{ x: '1100px', y: '80vh'}" [nzFrontPagination]="false">
+                    <thead>
+                      <tr>
+                        <th *ngFor="let subColumn of detailListTableColumn" [nzWidth]="subColumn.columnWidth">
+                          {{ subColumn.title | translate}}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let detail of listTable2.data">
+                        <td *ngFor="let subColumn of detailListTableColumn">
+                          <!-- <ng-container
+                            *ngIf="subColumn.columnKey === 'docdate' || subColumn.columnKey === 'baslindate' || subColumn.columnKey === 'postdate'">
+                            {{ detail[subColumn.columnKey] | date:'yyyy/MM/dd' }}
+                          </ng-container>
+                          <ng-container
+                            *ngIf="subColumn.columnKey !== 'docdate' && subColumn.columnKey !== 'baslindate' && subColumn.columnKey !== 'postdate'">
+                            {{ detail[subColumn.columnKey] }}
+                          </ng-container> -->
+                          {{ detail[subColumn.columnKey] }}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </nz-table>
+                </div>
+                </td>
+                </tr>
+          </ng-container>
+        </tbody>
+      </nz-table>
+      <ng-template #totalTemplate><span style="color: #555757;">{{'total'|translate}} {{ this.total
+          }} {{'itemData'|translate}}</span></ng-template>
+    </div>
+  </form>
+
+</nz-spin>

@@ -1,0 +1,11 @@
+:host ::ng-deep .upload-action-wrapper {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+:host ::ng-deep .upload-action-btn.ant-btn {
+	height: 32px;
+	line-height: 30px;
+	padding: 0 16px;
+}

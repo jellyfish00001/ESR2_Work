@@ -1,0 +1,18 @@
+<!-- <Navbar [icon]="iconTemplate || defaultIconTemplate" [mode]="'dark'" (onLeftClick)="onLeftClick()">
+  {{title}}
+</Navbar> -->
+
+
+
+<div class="header-cont">
+  <div class="header-icon" (click)="onLeftClick()">
+    <Icon [src]="'assets/icons/' + iconName + '.png'"></Icon>
+    <!-- <img [src]="'assets/icons/' + iconName + '.png'" alt=''> -->
+  </div>
+  <div class="header-title">{{title | translate}}</div>
+</div>
+
+
+<ng-template #left>
+  <Icon [type]="'left'"></Icon>
+</ng-template>

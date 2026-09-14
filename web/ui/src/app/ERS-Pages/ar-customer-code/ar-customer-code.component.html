@@ -1,0 +1,68 @@
+<nz-spin nzTip="Loading..." [nzSpinning]="isSpinning" [nzDelay]="500">
+
+  <!-- 查詢表單：客戶代碼／名稱＋查詢 -->
+  <form nz-form [formGroup]="infoForm">
+    <div class="formInline">
+      <!-- 客戶代碼（模糊） -->
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'ar-customer-code.customer-code' | translate }}</nz-form-label>
+        <nz-form-control>
+          <input nz-input formControlName="customer_code"
+            [placeholder]="'ar-customer-code.customer-code-placeholder' | translate" />
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 客戶名稱（模糊） -->
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'ar-customer-code.customer-name' | translate }}</nz-form-label>
+        <nz-form-control>
+          <input nz-input formControlName="customer_name"
+            [placeholder]="'ar-customer-code.customer-name-placeholder' | translate" />
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 查詢 -->
+      <div class="operation-button">
+        <button type="button" [nzLoading]="isQueryLoading" nz-button nzType="primary" class="default-button"
+          (click)="queryResultWithParam(true)">{{ 'query' | translate }}
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <!-- 結果：下載＋後端分頁表格（僅代碼／名稱） -->
+  <div *ngIf="showTable" style="padding: 0% 0% 1% 0%">
+    <div class="operation-button">
+      <button type="button" nz-button nzType="primary" class="default-button" (click)="DownloadFile()">
+        {{ 'download' | translate }}
+      </button>
+    </div>
+    <nz-table nzBordered nzShowSizeChanger [nzData]="listTableData" nzSize="small"
+      [nzPageIndex]="pageIndex" [nzPageSize]="pageSize"
+      [nzShowTotal]="totalTemplate" (nzPageIndexChange)="pageIndexChange($event)"
+      (nzPageSizeChange)="pageSizeChange($event)" [nzFrontPagination]="false" [nzTotal]="total"
+      [nzShowSizeChanger]="true" [nzLoading]="isQueryLoading">
+      <thead>
+        <tr>
+          <th scope="col" *ngFor="let column of listTableColumn" [nzWidth]="column.columnWidth" nzAlign="center">
+            {{ column.title | translate }}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of listTableData">
+          <td *ngFor="let column of listTableColumn" [nzAlign]="column.align">
+            {{ item[column.columnKey] }}
+          </td>
+        </tr>
+      </tbody>
+    </nz-table>
+
+    <ng-template #totalTemplate>
+      <span style="color: #555757;">
+        {{ 'total' | translate }} {{ total }} {{ 'itemData' | translate }}
+      </span>
+    </ng-template>
+  </div>
+
+</nz-spin>

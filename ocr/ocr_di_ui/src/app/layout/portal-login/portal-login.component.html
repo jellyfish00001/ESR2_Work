@@ -1,0 +1,33 @@
+<div class="Container" *ngIf="isVisible">
+    <div class="Login"  *ngIf="!isLoading">
+      <div class="EsgLogoContainer">
+        <img class="EsgLogo" src="../../../assets/images/LoginPicture.png" alt="logo" />
+        <div class="LogoText">Canteen Management System</div>
+      </div>
+      <div class="ButtonContainer">
+        <label
+          nz-radio-button
+          class="LoginButton"
+          type="submit"
+          (click)="login($event)"
+          style="background: #ffffff 0% 0% no-repeat padding-box">
+          <img class="AzureIcon" src="../../../assets/images/azure.png" alt="azure-icon" />
+          <div class="Typography">Login</div>
+          <div class="AzureIcon"></div>
+        </label>
+      </div>
+      <div class="LogoContainer">
+        <img class="Logo" src="../../../assets/images/logo-wistron.png" alt="logo" />
+      </div>
+    </div>
+   
+    <div *ngIf="isLoading">
+        <nz-spin nzTip="Loading...">
+          <nz-alert
+            nzType="info"
+            nzMessage="Loading..."
+            nzDescription="Please wait for a moment."
+          ></nz-alert>
+        </nz-spin>
+    </div>
+  </div>

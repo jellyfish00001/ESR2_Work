@@ -1,0 +1,40 @@
+.custom-textarea {
+  resize: both; /* 允許水平和垂直拉伸 */
+  width: 100%; /* 寬度設置為父容器大小 */
+  max-width: none; /* 取消最大寬度限制 */
+  min-width: 200px; /* 設置一個最小寬度，以避免太小 */
+  border: 1px solid #d9d9d9; /* 調整邊框樣式（可選） */
+  padding: 8px; /* 調整內邊距 */
+  box-sizing: border-box; /* 確保寬度包含邊框和內邊距 */
+}
+
+/* Keep dynamic translated labels readable and prevent overlap with controls. */
+:host ::ng-deep .dynamic-form-item .ant-form-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+:host ::ng-deep .dynamic-form-item .ant-form-item-label {
+  padding: 0 0 4px;
+  line-height: 1.4;
+  white-space: normal;
+}
+
+:host ::ng-deep .dynamic-form-item .ant-form-item-label > label {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 4px;
+  height: auto;
+  line-height: 1.4;
+  white-space: normal;
+  overflow: visible;
+}
+
+:host ::ng-deep .dynamic-form-item .ant-form-item-control {
+  width: 100%;
+}
+
+.remark-help-icon {
+  margin-top: 3px;
+}

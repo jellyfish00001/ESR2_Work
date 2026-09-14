@@ -1,0 +1,18 @@
+::ng-deep .formItem .ant-form-item-label > label,
+.ant-radio-wrapper {
+  width: auto !important;
+}
+
+::ng-deep .formItem .ant-form-item-label > label {
+  display: inline-flex;
+  align-items: center;
+}
+
+.barcode-help-icon {
+  margin-left: 4px;
+  line-height: 1;
+}
+
+::ng-deep .formItem .ant-form-item-control-input {
+  width: auto !important;
+}

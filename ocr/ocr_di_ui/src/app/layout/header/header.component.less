@@ -1,0 +1,188 @@
+@import "../../../css/color.less";
+nz-header {
+  height: 64px;
+  width: 100%;
+  padding: 0;
+  background: @primary-color;
+  color: @public-color1;
+  border-bottom: 4px solid;
+  border-image-source: linear-gradient(270deg, #45a2cd 0%, #9ac258 100%);
+  border-image-slice: 1;
+
+  .app-header {
+    display: flex;
+
+    .header-left {
+      position: relative;
+      display: flex;
+      height: 64px;
+      width: 208px;
+      align-items: center;
+      justify-content: center;
+
+      img {
+        width: 126px;
+      }
+
+      .left-divider {
+        position: absolute;
+        width: 1px;
+        height: 24px;
+        // top: 0;
+        right: 0;
+        background-color: #ffffff80;
+      }
+    }
+
+    .header-right {
+      flex: 1;
+      display: flex;
+      color: @color-main-gray-lightest;
+      justify-content: space-between;
+
+      .bread-local {
+        display: flex;
+        justify-content: center;
+        .breadcrumb {
+          margin-top: 18px;
+          margin-left: 24px;
+          height: 27px;
+
+          .user-select {
+            color: #fff;
+            font-family: Helvetica, Arial, Verdana, Tahoma, sans-serif;
+            font-style: normal;
+            font-weight: 400;
+            font-size: 20px;
+            line-height: 27px;
+
+            .selected {
+              color: #ffffff50;
+            }
+          }
+
+          ::ng-deep .ant-breadcrumb-separator {
+            margin: 0;
+            color: #ffffff80;
+          }
+        }
+
+        .position-info {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          margin-left: 24px;
+          .localtext{
+            font-size: 16px;
+            color: #ffffff;
+            font-family: Helvetica, Arial, Verdana, Tahoma, sans-serif;
+            font-style: normal;
+            font-weight: 400;
+          }
+
+        }
+      }
+
+      .user-info {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        .user-avatar {
+          margin-left: 0px;
+          margin-right: 16px;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+
+          .logout {
+            font-size: 16px;
+            cursor: pointer;
+          }
+        }
+
+        .user-bell {
+          color: @public-color1;
+        }
+
+        .right-divider {
+          width: 1px;
+          height: 24px;
+          background-color: #ffffff80;
+          left: 208px;
+          margin: 0 16px;
+        }
+
+        .user-name {
+          margin: 0 24px 0 14px;
+        }
+      }
+
+      .left-divider {
+        width: 1px;
+        height: 24px;
+        position: absolute;
+        background-color: #ffffff80;
+        left: 208px;
+        margin-right: 10px;
+      }
+    }
+  }
+
+  [nz-icon] {
+    // margin-right: 6px;
+    font-size: 22px;
+  }
+}
+.mobile-header {
+  display: flex;
+  height: 100%;
+  width: 100%;
+  position: relative;
+  .left {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+
+    .breadcrumb {
+      color: #fff;
+      font-family: Helvetica, Arial, Verdana, Tahoma, sans-serif;
+      font-style: normal;
+      font-weight: 400;
+      font-size: 20px;
+      line-height: 27px;
+    }
+  }
+
+  .right {
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 100%;
+    // background-color: red;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}
+
+nz-select {
+  margin: 0;
+  width: 120px;
+  background-color: transparent !important;
+  font-size: 16px;
+  color: #ffffff;
+  font-weight: 900;
+}
+
+
+.selectLanguage {
+  ::ng-deep .ant-select-selector {
+    background-color: transparent !important;
+  }
+}
+
+::ng-deep .selectLanguage .ant-select-arrow {
+  font-size: 16px !important;
+  color: #ffffff;
+}

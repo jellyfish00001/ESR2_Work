@@ -1,0 +1,8 @@
+﻿ui/dist/
+ui/node_modules/
+api/**/bin/
+api/**/obj/
+api/**/Migrations/
+**/*.min.js
+ui/src/**/*.spec.ts
+.copilot/

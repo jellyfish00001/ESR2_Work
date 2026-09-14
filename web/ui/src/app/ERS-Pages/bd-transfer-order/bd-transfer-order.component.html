@@ -1,0 +1,113 @@
+<nz-spin nzTip="Loading..." [nzSpinning]="isSpinning" [nzDelay]="500">
+  <!-- 动态显示标题 -->
+  <form nz-form [formGroup]="form" [nzAutoTips]="autoTips">
+    <div class="formInline" style="margin-left: 50px;">
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'signform.signUser' | translate }}</nz-form-label>
+        <nz-form-control>
+          <app-fuzzy-searc-name
+            [selectedUser]="form.controls['emplid'].value"
+            (selectedUserChange)="onSelectedUserChange($event)">
+          </app-fuzzy-searc-name>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <div class="formInline">
+      <nz-form-item class="formItem">
+        <nz-form-label style="width: 110px;">{{ 'company-code' | translate }}</nz-form-label>
+        <nz-form-control class="checkboxGroup">
+          <nz-checkbox-group
+            [nzOptions]="companyList"
+            formControlName="companyCode">
+          </nz-checkbox-group>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+
+    <div class="operation-button" style="text-align: left; margin-bottom: 10px">
+      <button nz-button style="margin-right: 15px;" class="default-button" nzType="primary"
+        (click)="queryResultWithParam()"
+        [nzLoading]="isQueryLoading">
+        <i nz-icon nzType="search"></i>{{'query'|translate}}
+      </button>
+      <button [disabled]="setOfCheckedRno.size === 0"
+        nz-button class="default-button" nzType="primary" (click)="openTransferOrderModal()"
+        [nzLoading]="this.isQueryLoading"><i nz-icon></i>{{'audit.transform' |translate}}
+      </button>
+    </div>
+
+    <!-- 查询结果表格 -->
+    <nz-table #listTable style="padding-bottom: 1%;" nzBordered [nzData]="DetailData" nzSize="small"
+      [nzNoResult]="null" [nzScroll]="{ x: '1050px', y: '80vh' }" [nzFrontPagination]="false"
+      [nzShowTotal]="totalTemplate" [nzTotal]="this.total" [nzShowSizeChanger]="true"
+      (nzPageIndexChange)="pageIndexChange($event)" (nzPageSizeChange)="pageSizeChange($event)"
+      [nzPageIndex]="this.pageIndex" [nzPageSize]="this.pageSize">
+      <thead>
+        <tr>
+          <th nzLeft nzWidth="40px"
+              [nzChecked]="checked"
+              [nzIndeterminate]="indeterminate"
+              nzAlign="center"
+              (nzCheckedChange)="onAllChecked($event)">
+          </th>
+          <th scope="col" *ngFor="let column of TableColumn" [nzWidth]="column.columnWidth" nzAlign="center"
+            [nzSortFn]="column.sortFn">{{ column.title|translate }}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let data of listTable.data">
+          <td nzLeft
+              [nzChecked]="isChecked(data)"
+              [nzDisabled]="data.disabled"
+              (nzCheckedChange)="onItemChecked(data, $event)">
+          </td>
+          <td *ngFor="let column of TableColumn" [nzAlign]="column.align">
+            <ng-container [ngSwitch]="column.columnKey">
+              <!-- TODO : 單據連結需再透過後端傳遞  apid -->
+              <!-- <ng-container *ngSwitchCase="'rno'">
+                <a (click)="checkForm(data)" style="cursor: pointer;">
+                  {{ data[column.columnKey] }}
+                </a>
+              </ng-container> -->
+
+              <!-- signStatus -->
+              <nz-tag *ngSwitchCase="'signStatus'"
+                      [nzColor]="tagColors[data.status]"
+                      [style.max-width]="column.columnWidth"
+                      style="white-space: normal; word-wrap: break-word;">
+                      {{ data.signStatus }}
+              </nz-tag>
+              <!-- default -->
+              <span *ngSwitchDefault>
+                {{ column.formatter ? column.formatter(data[column.columnKey]) : data[column.columnKey] }}
+              </span>
+            </ng-container>
+          </td>
+        </tr>
+      </tbody>
+    </nz-table>
+    <ng-template #totalTemplate>
+      <span style="color: #555757;"> {{'total'|translate}} {{ this.total}} {{'itemData'|translate}}</span>
+    </ng-template>
+  </form>
+
+  <!-- Modal 視窗 -->
+  <nz-modal
+    [(nzVisible)]="transferOrderModal"
+    [nzBodyStyle]="{maxHeight: '60vh', overflowY: 'auto', width:this.screenWidth, backgroundColor:'#f5f6f9'}"
+    nzTitle="{{ 'signform.signUser' | translate }}"
+    nzMaskClosable="false"
+    (nzOnCancel)="handleCancel()"
+    (nzOnOk)="handleOk()">
+
+    <form #uploadForm="ngForm" autocomplete="off">
+      <div *nzModalContent style="margin-bottom: 15px;">
+          <app-fuzzy-searc-name
+            [selectedUser]="selectedUberId"
+            (selectedUserChange)="onSelectedUserChange_sec($event)">
+          </app-fuzzy-searc-name>
+      </div>
+    </form>
+  </nz-modal>
+</nz-spin>

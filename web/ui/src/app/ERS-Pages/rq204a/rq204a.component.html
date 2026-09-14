@@ -1,0 +1,84 @@
+<nz-spin nzTip="Loading..." [nzSpinning]="isSpinning" [nzDelay]="500">
+  <div class="header" style="display: flex;align-items: center;justify-content: space-between;">
+    <div class="title">{{ 'title.rq204a-sign' | translate }}</div>
+    <button nz-button class="default-button" nzType="primary" (click)="print()">
+      {{ 'button.print' | translate }}
+    </button>
+  </div>
+  <app-rq201a-form *ngIf="checkAccountFinished" [auditMode]="true" (getExTotalTips)="getTotalExTips($event)" [showUploadButton]="false"
+    [showPicList]="this.showInvoiceList" (getData)="getExSummaryData($event)" (getFileData)="getFileData($event)"
+    (company)="getCompany($event)" (amountData)="handleAmountDataChange($event)" (cashFile)="handleCashFile($event)" [isSignMember]="isSignMember" [triggerReload]="shouldReload"
+    [isFinance1Pending]="isFinance1Pending" [canEditAmountArea]="canEditAmountArea" (area)="getArea($event)" (formDataChange)="onFormDataReceived($event)">
+  </app-rq201a-form>
+ <!-- 回转补资料上传附件区域，仅在允许上传时显示*ngIf="canUploadAttachment" -->
+  <div *ngIf="canUploadAttachment" style="margin-top: 8px; max-width: 400px; width: 100%;">
+    <!-- 使用 app-upload 統一處理邏輯 -->
+    <app-upload
+      [rno]="rno"
+      [fileList]="supplementAttachmentList"
+      [allowMultiple]="true"
+      [action]="false"
+      [showRemove]="canUploadAttachment"
+      [showButton]="canUploadAttachment&&isSignMember"
+      [buttonLabel]="canUploadAttachment ? ('supplement-attachment' | translate) : ''"
+      [beforeUpload]="beforeUploadHandler('supplementAttachmentList')"
+      (fileListChange)="onFileListChange($event, 'supplementAttachmentList')"
+      (fileRemove)="onFileRemove($event, 'supplementAttachmentList')">
+    </app-upload>
+  </div>
+  <!-- 操作按鈕：保存實際金額靠左 -->
+  <div style="padding:0% 3%; text-align:left;">
+    <button *ngIf="isSignMember && isFinance1Pending && canEditAmountArea" nz-button nzType="primary"
+      class="default-button" (click)="saveCashAmount()">
+      {{'button.save'|translate}}
+    </button>
+  </div>
+  <!-- 入賬明細列表 -->
+  <app-cash-carry-detail-table *ngIf="showCarryDetail && hasFinance1NotFutureApproval()" [rno]="rno" [company]="company"
+    [area]="area" [userInfo]="userInfo"
+    [actamt]="formAmountData.actualExpenseAmt"
+    [baseCurrency]="headForm?.controls?.basecurr?.value"
+    (validationResult)="handleCashCarryValidation($event)" (carryDetailData)="handleCashCarryDataChange($event)"
+    [signList]="signList">
+  </app-cash-carry-detail-table>
+  <br>
+  <!-- 异常报销Summary表格 -->
+  <!-- <nz-table #exSummaryTable nzBordered *ngIf="exSummaryData.length>0" [nzData]="exSummaryData" nzSize="small"
+    nzShowPagination="false" style="padding:0% 3% 1% 3%">
+    <thead>
+      <tr>
+        <th>{{'col.invoice-list'|translate}}</th>
+        <th *ngIf="selfLossAmount > 0">{{'abnormal-loss-amount-slef'|translate}}</th>
+        <th *ngIf="companyLossAmount > 0">{{'abnormal-loss-amount-company'|translate}}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let data of exSummaryTable.data" class="editable-row">
+        <td>
+          <file-list-modal [fileList]="fileList" [fileCategory]="'invoice'"
+            [linkName]="'invoice-detail'|translate"></file-list-modal>
+          <br>
+          <a *ngIf="isSignMember && isFinance1Pending && isFinUser && canEditAmountArea && hasInvoiceNo() && canEditInvoiceByCarryStatusForList()"
+            (click)="editInvoice()">{{'edit-invoice-info'|translate}}</a>
+        </td>
+        <td *ngIf="selfLossAmount > 0">{{ data.selfAffordAmt | number:'1.0-2' }}</td>
+        <td *ngIf="companyLossAmount > 0">{{ data.companyAffordAmt | number:'1.0-2' }}</td>
+      </tr>
+    </tbody>
+  </nz-table> -->
+  <!-- 簽核 -->
+  <sign-off [exTotalWarning]="exTotalWarning" [rno]='rno' [showTransformButton]="showTransformButton" [isSignLoading]="isSpinning"
+    [showOverspendingWarning]="showOverspendingWarning" [overspendingMessage]="overspendingMessage"
+    (approve)="approve($event)" (reject)="reject($event)" (transform)="transform($event)" (return)="return($event)" (review)="review($event)"
+    (isSignMemberChange)="handleIsSignMemberChange($event)"
+    (showResendButtonChange)="handleShowResendButtonChange($event)"
+    (signStepsChange)="handleSignStepsChange($event)"
+    (operableType)="handleOperableTypeChange($event)"
+    [isFinUser]="isFinUser" [needPaper]="needPaper">
+  </sign-off>
+</nz-spin>
+<!-- 發票編輯彈窗 -->
+<app-invoice-edit [visible]="showInvoiceEditModal" [invoiceList]="currentInvoiceList" [modalWidth]="1000"
+  [readOnly]="false" (visibleChange)="handleInvoiceEditVisibleChange($event)" (onSaved)="handleInvoiceEditSaved($event)"
+  (onCancel)="handleInvoiceEditCancel()">
+</app-invoice-edit>

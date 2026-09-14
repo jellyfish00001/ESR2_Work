@@ -1,0 +1,94 @@
+@import "../../../../../css/color.less";
+
+.item-information {
+  padding: 16px;
+  margin-bottom: 16px;
+  border-radius: 8px;
+  box-shadow: 0 0 10px @border-division-line-color;
+  background-color: @public-color1;
+
+  .item-content {
+    margin-top: 16px;
+    display: flex;
+
+    .subitem-content {
+      text-align: left;
+
+      .subitem-content-title {
+        .required-icon {
+          color: @Caution-color;
+        }
+      }
+
+      .subitem-content-body {
+        display: flex;
+        flex-direction: row;
+        
+      }
+        
+    }
+  }
+
+  .item-content-btn {
+
+    margin-top: 16px;
+    padding: 10px 0px;
+
+    .button-agent {
+      background-color: @public-color1;
+      border-color: @primary-color;
+      color: @primary-color;
+      border-radius: 6px;
+      // margin-left: 32px;
+    }
+  }
+
+  .btns {
+    .button-confirm {
+      margin-right: 32px;
+      // margin-left: 32px;
+    }
+
+    .button-batchremove {
+      margin-right: 32px;
+      background-color: red;
+      border-color: red;
+      // margin-left: 32px;
+    }
+  }
+
+}
+
+
+nz-select {
+  width: 100%;
+}
+
+nz-date-picker {
+  width: 100% !important;
+}
+
+nz-time-picker {
+  width: 100%;
+}
+
+nz-input {
+  width: 70% !important;
+}
+
+nz-range-picker {
+  margin: 0 8px 12px 0;
+}
+
+.border {
+  border: 1px solid @primary-color;
+  border-radius: 50%;
+}
+
+// <!-- <div *ngFor="let item of subData let key=index" nz-col nzXs="24" nzSm="12" nzLg="6" [ngSwitch]="item.tag">
+// <div *ngSwitchCase="'input'">
+//   <h4 class="subitem-content-title">{{item.title}}</h4>
+//   <input nz-input placeholder="{{item.placeholder}}" [maxlength]="item?.maxChars ? item.maxChars:100"
+//     [(ngModel)]="item.value" (keyup.enter)="onEnterSearch($event)" />
+// </div>
+// </div> -->

@@ -1,0 +1,43 @@
+<section class="menu-wrapper">
+    <nz-layout class="menu-layout">
+        <nz-sider class="menu-sider" [nzCollapsedWidth]="collapsedWidth" [nzTrigger]="null"
+            [(nzCollapsed)]="isCollapsed" [nzWidth]="siderWidth">
+            <div class="systemname">
+                {{"menu.SN" | translate}}
+            </div>
+            <ul nz-menu nzMode="inline" class="menu-item">
+                <ng-container *ngFor="let item of menuList; let key=index">
+                    <!-- 检查是否有子项 -->
+                    <ng-container *ngIf="!item.hasOwnProperty('li')">
+                        <li class="menu-divider" nz-menu-item [routerLink]="item.routePath"
+                            [ngClass]="{'selectedmenu': (update === item.class)}"
+                            [ngStyle]="{'color':(update && key === ulSelect) ? '#9ac258' : ''}">
+                            <span nz-icon [nzType]="item.icon"></span>
+                            <span>{{ item.moduleTitle | translate}}</span>
+                        </li>
+                    </ng-container>
+                    <!-- 处理有子项的菜单项  -->
+                    <ng-container *ngIf="item.hasOwnProperty('li')">
+                        <li nz-submenu [nzOpen]="item.selected" [nzTitle]="item.moduleTitle | translate"
+                            [nzIcon]="item.icon" class="menu-divider"
+                            [ngStyle]="{'color': (update && key === ulSelect) ? '#9ac258' : ''}">
+                            <ul>
+                                <li *ngFor="let li of item.li" nz-menu-item
+                                    [ngClass]="{'selectedmenu': (update === li.class)}" [routerLink]="[li.routePath]"
+                                    [state]="{ info: li.permission }" (click)="changeToHeader(li.class)">
+                                    <p>{{ li.title | translate }}</p>
+                                </li>
+                            </ul>
+                        </li>
+                    </ng-container>
+                </ng-container>
+            </ul>
+
+            <div class="menu-footer">
+                <span class="menu-trigger" nz-icon [nzType]="isCollapsed ? 'menu-unfold' : 'menu-fold'"
+                  (click)="isCollapsed = !isCollapsed"></span>
+                  
+            </div>
+        </nz-sider>
+    </nz-layout>
+</section>

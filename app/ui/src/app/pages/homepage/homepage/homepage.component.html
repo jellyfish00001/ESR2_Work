@@ -1,0 +1,61 @@
+<Flex [direction]="'column'" [wrap]="'nowrap'" [justify]="'center'" [align]="'start'" [alignContent]="'center'">
+  <FlexItem class="full-width">
+    <Navbar class="home-header" [icon]="icon" [rightContent]="Popover" [mode]="'dark'" (onLeftClick)="onLeftClick()">
+    </Navbar>
+  </FlexItem>
+  <FlexItem class="full-width full-padding">
+    <WhiteSpace [size]="'lg'"></WhiteSpace>
+    <List [className]="'my-list'">
+      <ListItem class="panel-item-list" [routerLink]="['/general-expense']">
+        <WingBlank>
+          <div class="btn-item" Button [icon]="generals">{{ 'menu.general-expense-application' | translate }}</div>
+        </WingBlank>
+      </ListItem>
+      <ListItem class="panel-item-list" [routerLink]="['/request-schedule-maintenance']">
+        <WingBlank>
+          <div class="btn-item" Button [icon]="shedule">{{ 'menu.progress-tracking' | translate }}</div>
+        </WingBlank>
+      </ListItem>
+      <ListItem class="panel-item-list" [routerLink]="['/historical-data-query']">
+        <WingBlank>
+          <div class="btn-item" Button [icon]="history">{{ 'menu.application-history' | translate }}</div>
+        </WingBlank>
+      </ListItem>
+      <!-- <ListItem class="panel-item-list">
+        <WhiteSpace></WhiteSpace>
+        <WingBlank>
+          <div class="btn-item" Button [type]="'primary'">個人票夾</div>
+        </WingBlank>
+        <WhiteSpace></WhiteSpace>
+      </ListItem> -->
+    </List>
+  </FlexItem>
+</Flex>
+
+<ng-template #icon>
+  <img src="assets/icons/wistron.png" alt="" />
+</ng-template>
+<!-- [autoClose]="false"  (onSelect)="onSelect($event)" -->
+<ng-template #Popover>
+  <Icon Popover [src]="'assets/icons/langular.png'"
+    [ngStyle]="{ height: '100%', display: 'flex', 'align-items': 'center' }" [mask]="true" [showArrow]="true"
+    [overlay]="overlay" [placement]="'bottomRight'" (onVisibleChange)="onVisibleChange($event)"></Icon>
+</ng-template>
+<ng-template #overlay>
+  <PopoverItem [className]="'am-popover-lang'" [ngStyle]="{ whiteSpace: 'nowrap' }" (click)="onChangeLang('zh_TW')">繁體中文</PopoverItem>
+  <PopoverItem [ngStyle]="{ whiteSpace: 'nowrap' }" (click)="onChangeLang('zh_CN')">簡體中文</PopoverItem>
+  <PopoverItem [ngStyle]="{ whiteSpace: 'nowrap' }" (click)="onChangeLang('en')">English</PopoverItem>
+  <PopoverItem [ngStyle]="{ whiteSpace: 'nowrap' }" (click)="onChangeLang('vn')">Tiếng việt</PopoverItem>
+  <PopoverItem [ngStyle]="{ whiteSpace: 'nowrap' }" (click)="onChangeLang('es')">Español</PopoverItem>
+</ng-template>
+
+<!-- <img src="assets/icons/langular.png" alt="" (click)="changLang()"/> -->
+<ng-template #generals>
+  <img src="assets/icons/general.png" alt="" style="width: 40px; height: 30px;" />
+</ng-template>
+<ng-template #shedule>
+  <img src="assets/icons/acute.png" alt="" style="width: 40px; height: 40px;" />
+</ng-template>
+<ng-template #history>
+  <img src="assets/icons/historysearch.png" alt="" style="width: 40px; height: 40px;" />
+</ng-template>

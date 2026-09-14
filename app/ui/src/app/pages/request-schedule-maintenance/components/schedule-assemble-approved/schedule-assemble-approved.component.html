@@ -1,0 +1,171 @@
+<Flex [direction]="'column'" [wrap]="'nowrap'" [justify]="'center'" [align]="'start'" [alignContent]="'center'">
+  <FlexItem class="full-width detailBox">
+    <WingBlank [size]="'lg'">
+      <WingBlank>
+        <WhiteSpace></WhiteSpace>
+        <div class="tag-header">
+          <div class="tag-title">{{ head?.status }}</div>
+          <div class="tag-id">{{ head?.rno }}</div>
+        </div>
+      </WingBlank>
+    </WingBlank>
+    <WhiteSpace></WhiteSpace>
+  </FlexItem>
+  <FlexItem class="full-width selectBox">
+    <WhiteSpace></WhiteSpace>
+    <WingBlank [size]="'lg'">
+      <WingBlank>
+        <div class="form-title">{{'application-information' | translate}}</div>
+        <div class="form-body">
+          <p>
+            <span>{{'application-status' | translate}}:</span>
+            <span [ngClass]="{
+              'draft': head?.statu === 'T',
+              'applying': head?.statu === 'P',
+              'approved': head?.statu === 'A',
+              'close': head?.statu === 'AL',
+              'reject': head?.statu === 'R',
+              'cancel': head?.statu === 'C'
+            }" class="body-cont-tag">{{ head?.status }}</span>
+          </p>
+          <p><span>{{'application-date' | translate}}:</span><span>{{ head?.applicantDate }}</span></p>
+          <p *ngIf="head?.signeddate"><span>{{'date-of-passage' | translate}}:</span><span>{{ head?.signeddate }}</span>
+          </p>
+          <p *ngIf="head?.paymentdate"><span>{{'payment-date' | translate}}:</span><span>{{ head?.paymentdate }}</span>
+          </p>
+          <p *ngIf="head?.rejectdate"><span>{{'reject-date' | translate}}:</span><span>{{ head?.rejectdate }}</span></p>
+          <p *ngIf="head?.updateDate"><span>{{'cancellation-date' | translate}}:</span><span>{{ head?.updateDate
+              }}</span></p>
+          <p *ngIf="head?.rejectuser"><span>{{'rejector' | translate}}:</span><span>{{ head?.rejectuser }}</span></p>
+          <p *ngIf="head?.rejectremark"><span>{{'reject-reason' | translate}}:</span><span>{{ head?.rejectremark
+              }}</span></p>
+          <p *ngIf="signatureData.length > 0">
+            <span>{{'signing-history' | translate}}:</span>
+            <button class="lookbtn" (click)="showSign()" [type]="'ghost'">
+              {{'view' | translate}}
+            </button>
+          </p>
+        </div>
+        <div class="form-title" style="margin-top: 5px;">{{'payee-information' | translate}}</div>
+        <WhiteSpace></WhiteSpace>
+        <div class="form-body">
+          <p><span>{{'employee-id' | translate}}:</span><span>{{ head?.payeeId }}</span></p>
+          <p><span>{{'name' | translate}}:</span><span>{{ head?.payeeName }}</span></p>
+          <p><span>{{'companys' | translate}}:</span><span>{{ head?.companyCode }}</span></p>
+          <p><span>{{'department' | translate}}:</span><span>{{ head?.deptid }}</span></p>
+          <p><span>Project Code:</span><span>{{ head?.projectCode }}</span></p>
+        </div>
+        <div class="form-title" style="margin-top: 5px;">{{'expense-information' | translate}}</div>
+        <Accordion [defaultActiveKey]="'0'" [activeKey]="activeKey" (onChange)="onChange($event)">
+          <AccordionPanel class="panel-item" *ngFor="let item of detailTableData; let i = index" [key]="i.toString()"
+            [header]="item.title" [disabled]=false>
+            <List>
+              <ListItem>
+                  <div class="list-item-title">
+                  <span>{{'invoice-attachments' | translate}}:</span>
+                    <span *ngFor="let file of item.invoiceUrls">
+                      <a [href]="file.url" target="_blank">{{file.filename}}</a>
+                    </span>
+                  </div>
+              </ListItem>
+              <ListItem>
+                <div class="list-item-title">
+                  <span>{{'other-attatchment' | translate}}:</span>
+                  <span *ngFor="let file of item.attachmentUrls">
+                    <a [href]="file.url" target="_blank">{{file.filename}}</a>
+                  </span>
+                </div>
+              </ListItem>
+              <ListItem>
+                <div class="list-item-title">
+                  <span>{{'expense-type' | translate}}:</span>
+                  <span>{{item.sceneName}}</span>
+                </div>
+              </ListItem>
+              <ListItem>
+                <div class="list-item-title">
+                  <span>{{'expense-department' | translate}}:</span>
+                  <span>{{item.attribDeptList[0].deptId}}</span>
+                </div>
+              </ListItem>
+              <ListItem>
+                <div class="list-item-title">
+                  <span>{{'invoice-type' | translate}}:</span>
+                  <span>{{item.invoiceDetailList[0].invtype}}</span>
+                </div>
+              </ListItem>
+              <ListItem>
+                <div class="list-item-title">
+                  <span>{{'invoice-no' | translate}}:</span>
+                  <span>{{item.invoiceDetailList[0].invno}}</span>
+                </div>
+              </ListItem>
+              <ListItem>
+                <div class="list-item-title">
+                  <span>{{'invoice-code' | translate}}:</span>
+                  <span>{{item.invoiceDetailList[0].invcode}}</span>
+                </div>
+              </ListItem>
+              <ListItem>
+                <div class="list-item-title">
+                  <span>{{'invoice-date' | translate}}:</span>
+                  <span>{{item.feeDate}}</span>
+                </div>
+              </ListItem>
+              <ListItem>
+                <div class="list-item-title">
+                  <span>{{'requested-amount' | translate}}:</span>
+                  <span>{{item.curr}}:{{item.actualAmt}}</span>
+                </div>
+              </ListItem>
+              <ListItem>
+                <div class="list-item-title">
+                  <span>{{'amount-before-tax' | translate}}:</span>
+                  <span>{{item.invoiceDetailList[0].oamount}}</span>
+                </div>
+              </ListItem>
+              <ListItem>
+                <div class="list-item-title">
+                  <span>{{'invoice-tax' | translate}}:</span>
+                  <span>{{item.invoiceDetailList[0].taxamount}}</span>
+                </div>
+              </ListItem>
+              <ListItem>
+                <div class="list-item-title">
+                  <span>{{'subsidy-amount' | translate}}:</span>
+                  <span></span>
+                </div>
+              </ListItem>
+              <ListItem>
+                <span>{{'vendor-tax-id' | translate}}:</span>
+                <span></span>
+              </ListItem>
+              <ListItem>
+                <span>{{'description' | translate}}:</span>
+                <span>{{item.summary}}</span>
+              </ListItem>
+            </List>
+          </AccordionPanel>
+        </Accordion>
+        <WhiteSpace [size]="'lg'"></WhiteSpace>
+        <WhiteSpace [size]="'xl'"></WhiteSpace>
+      </WingBlank>
+    </WingBlank>
+  </FlexItem>
+  <FlexItem class="full-width">
+    <WhiteSpace></WhiteSpace>
+    <WingBlank>
+      <div class="btns">
+        <div class="btn-item savebtn" Button [type]="'ghost'" [inline]="true" (onClick)="back()">{{'back' | translate}}
+        </div>
+        <div *ngIf="head?.statu == 'P'" class="btn-item sendbtn" (onClick)="cancel(head?.rno)" Button [inline]="true">
+          {{'cancel-applicaiton' | translate}}</div>
+        <div *ngIf="head?.statu == 'R'" (onClick)="reapply(head?.rno)" class="btn-item sendbtn" Button [inline]="true">
+          {{'reapply' | translate}}</div>
+      </div>
+    </WingBlank>
+    <WhiteSpace size='lg'></WhiteSpace>
+  </FlexItem>
+</Flex>
+<app-data-status-msg></app-data-status-msg>
+<app-signature [isModal]="isModalSignature" [stepsData]="signatureData" (cancel)="onClose()"></app-signature>

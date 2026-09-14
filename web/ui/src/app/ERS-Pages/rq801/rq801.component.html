@@ -1,0 +1,318 @@
+<nz-spin nzTip="Loading..." [nzSpinning]="isSpinning" [nzDelay]="500">
+  <form nz-form [formGroup]="headForm" [nzAutoTips]="autoTips">
+    <!-- Header -->
+    <div class="formInline">
+      <!--申請人工號-->
+      <nz-form-item class="formItem">
+        <nz-form-label>{{'applicant-emplid'|translate}}</nz-form-label>
+        <nz-form-control>
+          <input formControlName="applicantEmplid" nz-input />
+        </nz-form-control>
+      </nz-form-item>
+
+      <!--申請人姓名-->
+      <nz-form-item class="formItem">
+        <nz-form-label>{{'applicant-name'|translate}}</nz-form-label>
+        <nz-form-control>
+          <input formControlName="applicantName" nz-input />
+        </nz-form-control>
+      </nz-form-item>
+
+      <!--申請人部門-->
+      <nz-form-item class="formItem">
+        <nz-form-label>{{'applicant-dept'|translate}}</nz-form-label>
+        <nz-form-control>
+          <input formControlName="applicantDept" nz-input />
+        </nz-form-control>
+      </nz-form-item>
+
+      <!--申請人分機-->
+      <nz-form-item class="formItem">
+        <nz-form-label>{{'applicant-ext'|translate}}</nz-form-label>
+        <nz-form-control>
+          <input formControlName="applicantExt" nz-input />
+        </nz-form-control>
+      </nz-form-item>
+
+      <!--申請單號-->
+      <nz-form-item class="formItem">
+        <nz-form-label>{{'expense-account-no'|translate}}</nz-form-label>
+        <nz-form-control>
+          <input formControlName="rno" nz-input />
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 費用簽核項目 -->
+      <nz-form-item *ngIf="isAuditMode" class="formItem">
+        <nz-form-label>{{'expense-project'|translate}}</nz-form-label>
+        <nz-form-control>
+          <input formControlName="expenseProject" nz-input />
+        </nz-form-control>
+      </nz-form-item>
+
+      <!--公司別-->
+      <nz-form-item class="formItem">
+        <nz-form-label nzRequired>{{'company-code'|translate}}</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="companyCode" [nzDisabled]="this.excelData.length !== 0"
+            (ngModelChange)="updateSelectedArea()" class="dynamic-width-select">
+            <nz-option *ngFor="let item of companyList" [nzValue]="item.company" [nzLabel]="item.company">
+            </nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 報銷類型 -->
+      <nz-form-item class="formItem">
+        <nz-form-label nzRequired>{{'reimbursemen-type'|translate}}</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="expensetype" [nzDisabled]="rnoStatus||isAuditMode">
+            <nz-option *ngFor="let item of reimbursementList" [nzValue]="item.value"
+              [nzLabel]="this.commonSrv.getLocalizedName(item.name,item.nameZhcn,item.nameZhtw,item.nameEs,item.nameVn,item.nameCz)">
+            </nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 付款方式：必填、預設匯款；現金角色可編輯 -->
+      <nz-form-item class="formItem">
+        <nz-form-label nzRequired>{{'payment-way'|translate}}</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="paymentWay" [nzDisabled]="!isPaymentWayEditable||isAuditMode">
+            <nz-option *ngFor="let item of paymentList" [nzValue]="item.value"
+              [nzLabel]="this.commonSrv.getLocalizedName(item.name,item.nameZhcn,item.nameZhtw,item.nameEs,item.nameVn,item.nameCz)">
+            </nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!--請款金額（外幣時允許小數、不四捨五入為整數）-->
+      <nz-form-item class="formItem">
+        <nz-form-label nzRequired>{{'requestAmount'|translate}}</nz-form-label>
+        <nz-form-control *ngIf="selectedArea">
+          <app-number-input formControlName="requestAmount" [area]="selectedArea"
+            [forceFractionDigits]="currencySelection === false ? 2 : null" [disabled]="isReturned || isAuditMode">
+          </app-number-input>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!--廠商-->
+      <nz-form-item class="formItem" *ngIf="headForm.get('expensetype').value === 'vendor'"
+        style="min-width: 30%; width: auto;">
+        <nz-form-label nzRequired>{{'vendor'|translate}}</nz-form-label>
+        <nz-form-control>
+          <nz-select [nzShowSearch]="true" style="min-width: 100%;" formControlName="vendor" [nzDisabled]="rnoStatus||isAuditMode"
+            (ngModelChange)="updateSelectedVendor()">
+            <nz-option *ngFor="let item of vendorList" [nzValue]="item.vendorCode"
+              [nzLabel]="item.unifyCode + ' - ' + item.vendorName + '-' + item.vendorCode">
+            </nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!--預計付款日-->
+      <nz-form-item class="formItem" *ngIf="headForm.get('expensetype').value === 'vendor'"
+        style="flex: 0 0 23%; min-width: 200px;">
+        <nz-form-label nzRequired>{{'payment'|translate}}</nz-form-label>
+        <nz-form-control>
+          <nz-date-picker nzMode="date" formControlName="paymentdate" [nzDisabled]="rnoStatus||isAuditMode"></nz-date-picker>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!--大量上傳按鈕-->
+      <div *ngIf="!isAuditMode && !isReturned" class="operation-button" style="flex: 1 1 100%;">
+        <button type="button" nz-button nzType="primary" [nzLoading]="addloading" class="default-button"
+          style="margin-right: 12px;" (click)="uploadFile()">{{'batch-upload'|translate}}</button>
+      </div>
+    </div>
+
+    <!-- Excel明細 -->
+    <div style="padding: 1% 0%;">
+      <nz-form-label>{{'reimbursement-description'|translate}}</nz-form-label>
+      <nz-table #listTable nzShowPagination nzBordered nzShowSizeChanger [nzData]="excelData" nzSize="small"
+        [nzScroll]="{ x: '1700px', y: '400px' }" [nzNoResult]="null" [nzFrontPagination]="true"
+        [nzPageIndex]="excelTablePageIndex" [nzPageSize]="excelTablePageSize"
+        (nzPageIndexChange)="onExcelTablePageIndexChange($event)" (nzPageSizeChange)="onExcelTablePageSizeChange($event)"
+        [nzShowTotal]="excelDetailTotalTpl" style="margin-top: 2%;">
+        <thead>
+          <tr>
+            <th scope="col" *ngFor="let column of excelColumn" [nzWidth]="column.columnWidth" nzAlign="center">
+              <ng-container *ngIf="column.title !== 'taxInvoiceOrVoucherNumber'; else taxInvoiceOrVoucherNumberHeader">
+                {{ column.title|translate }}
+              </ng-container>
+              <ng-template #taxInvoiceOrVoucherNumberHeader>
+                <i
+                  nz-icon
+                  nzType="question-circle"
+                  nzTheme="twotone"
+                  nz-tooltip
+                  [nzTooltipTitle]="'tips.taxInvoiceOrVoucherNumber' | translate"
+                  [nzTooltipPlacement]="'rightTop'"
+                  style="margin-right: 4px;"
+                ></i>
+                <span>{{ column.title|translate }}</span>
+              </ng-template>
+            </th>
+            <!-- 用於 rqg804 會計簽核 -->
+            <ng-container *ngIf="isFinUser">
+              <th [nzRight]="!this.userInfo?.isMobile" *ngIf="isFinUser" nzAlign="center" nzWidth="50px">
+                {{'action'|translate}}</th>
+            </ng-container>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let data of listTable.data">
+            <td *ngFor="let column of excelColumn" [nzAlign]="column.align">
+              <ng-container [ngSwitch]="column.columnKey">
+                <ng-container *ngSwitchCase="'projectcode'">
+                  <input nz-input [nzAutocomplete]="auto" [value]="data.projectcodeDisplay || data.projectcode"
+                    [disabled]="rnoStatus" (input)="getProjectCode($event.target.value)"
+                    placeholder="{{ 'tips.input-project-code-search' | translate }}" />
+                  <nz-autocomplete #auto (selectionChange)="updateProjectCode(data, $event)">
+                    <nz-auto-option *ngFor="let item of projectCodeList" [nzValue]="item">
+                      {{ item }}
+                    </nz-auto-option>
+                  </nz-autocomplete>
+                </ng-container>
+
+                <!-- 預設顯示其他欄位 -->
+                <ng-container *ngSwitchDefault>
+                  {{ column.formatter ? column.formatter(data[column.columnKey]) : data[column.columnKey] }}
+                </ng-container>
+              </ng-container>
+            </td>
+
+            <!-- 用於 rqg804 會計簽核 -->
+            <ng-container *ngIf="isFinUser">
+              <td *ngIf="isFinUser" [nzRight]="!this.userInfo?.isMobile" nzAlign="center">
+                <a style="margin-right: 10px;" (click)="triggerEditRow(data.id)">{{'col.remark'|translate}}</a>
+              </td>
+            </ng-container>
+          </tr>
+        </tbody>
+      </nz-table>
+      <ng-template #excelDetailTotalTpl>
+        <span style="color: #555757;">{{'total'|translate}} {{ excelData.length }} {{'itemData'|translate}}</span>&nbsp;&nbsp;
+        <a (click)="toggleExcelTablePagination()">{{ isExcelPaginationEnabled ? ('Turnoffpagination'|translate) :
+          ('Enablepagination'|translate) }}</a>
+      </ng-template>
+    </div>
+
+    <!-- 申請實際金額／費用總計（外幣時顯示小數、不四捨五入為整數）-->
+    <div *ngIf="!isAuditMode" style="padding: 1% 0%;">
+      <nz-form-item style="margin-right: 30px;">
+        <nz-form-label>{{'total-amount'|translate}}</nz-form-label>
+        <nz-form-control *ngIf="this.currency" style="width: 200px; max-width: 200px; min-width: 200px;">
+          <app-number-input formControlName="baseamt" [area]="selectedArea" [curr]="currency"
+            [forceFractionDigits]="currencySelection === false ? 2 : null" [disabled]="true">
+          </app-number-input>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item style="margin-right: 30px; ">
+        <nz-form-label>{{'creatReason'|translate}}</nz-form-label>
+        <nz-form-control style="width: 320px; max-width: 320px; min-width: 320px;">
+          <textarea nz-input formControlName="applicationReason" rows="2"
+            placeholder="{{'creatReason-placeholder'|translate}}"></textarea>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+
+    <!-- 報銷廠景 提示文字-->
+    <div *ngIf="!isAuditMode" style="padding: 1% 0%;" style="color: #1890ff;">
+      <!-- <div *ngIf="requirespaperattachment">{{'require-paper-attachment' | translate}}</div> -->
+      <div *ngIf="requiresattachment">{{'require-attachment' | translate}}</div>
+    </div>
+    <!-- <button *ngIf="this.headForm.controls.rno.value" nz-button class="default-button" nzType="primary" (click)="print()"><i nz-icon></i>{{'button.print' |
+    translate}}</button> -->
+    <!-- 上傳附件和存檔送出按鈕 -->
+    <div *ngIf="!isAuditMode" class="formInline" style="padding: 3% 0%">
+      <nz-form-item class="" style="margin-right: 30px;">
+        <nz-form-label [nzRequired]="this.requiresattachment || this.requiresinvoice">{{'upload-attachment'|translate}}
+        </nz-form-label>
+        <nz-form-control style="margin-bottom: 5px;">
+          <nz-upload [nzAction]="false" [nzFileList]="attachmentList" nzMultiple="true" [nzBeforeUpload]="beforeUpload"
+            (nzChange)="handleChange($event)" [nzPreview]="handlePreview" [nzShowUploadList]="uploadIcons">
+            <button type="button" nz-button><i nz-icon nzType="upload"></i>{{ selectedArea=='TW' && fileCategory ?
+              fileCategory : 'Upload' }}</button>
+          </nz-upload>
+          <nz-form-control *ngIf="fileRequstTips?.length > 0">
+            <ng-container *ngFor="let tip of fileRequstTips">
+              <div style="color: #1890ff;">{{ tip }}</div>
+            </ng-container>
+          </nz-form-control>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-space>
+        <button type="button" nz-button nzType="primary" [nzLoading]="isSaveLoading" (click)="save()"
+          *ngIf="(this.headForm.controls.rno.value == null || this.userInfo?.emplid === this.cuser)&&this.canSave"
+          style="margin-right: 12px;" class="default-button">{{'save'|translate}}</button>
+        <button type="button" nz-button nzType="primary" [nzLoading]="isSaveLoading" (click)="submit()"
+          *ngIf="(this.headForm.controls.rno.value == null || this.userInfo?.emplid === this.cuser) && (this.canSave || isReturned)"
+          class="default-button">{{'submit'|translate}}</button>
+      </nz-space>
+    </div>
+  </form>
+
+  <!--預覽簽核流程-->
+  <nz-modal [(nzVisible)]="signPreviewModal" nzTitle="{{'ApprovalProcessPreview'|translate}}" nzMaskClosable="false"
+    [nzOkText]="'submit' | translate" (nzOnCancel)="closeSignPreviewModal()" (nzOnOk)="submitSign()"
+    [nzOkLoading]="isSaveLoading" [nzBodyStyle]="{ backgroundColor: '#f5f6f9' }">
+    <ng-container *nzModalContent>
+      <sign-preview #signPreviewComp [(signPreviewList)]="signPreviewList"></sign-preview>
+    </ng-container>
+  </nz-modal>
+
+  <!-- 大量上傳彈窗 -->
+  <nz-modal [(nzVisible)]="batchUploadModal" nzTitle="{{'batch-upload'|translate}}" nzMaskClosable="false"
+    nzWrapClassName="app-draggable-modal"
+    nzOkText="Upload" (nzOnCancel)="this.batchUploadModal = false" (nzOnOk)="handleBatchUpload()"
+    [nzOkLoading]="isSaveLoading">
+    <nz-space *nzModalContent style="margin-bottom: 30px;">
+      <label nzRequired style="padding-top: 5px;">{{'upload-file'|translate}} : </label>
+      <nz-upload [nzFileList]="batchUploadList" [nzBeforeUpload]="beforeUpload" nzMultiple="false"
+        (nzChange)="handleFileChange($event)" [nzShowUploadList]="uploadIcons" [nzFilter]="filters"
+        [nzPreview]="handlePreview">
+        <button nz-button><i nz-icon nzType="upload"></i>Select</button>
+      </nz-upload>
+      <a href="../../../assets/file/{{ currencySelection ? 'Batch-Reimbursement-sample-TW.xlsx' : 'Batch-Reimbursement-sample.xlsx' }}"
+        download style="margin-left:5px; padding-top: 5px;">
+        {{ 'batch-reimbursement-upload-sample' | translate }}
+      </a>
+    </nz-space>
+  </nz-modal>
+
+  <!-- pdf文件预览抽屉 -->
+  <nz-drawer [nzClosable]="false" [nzVisible]="drawerVisible" nzPlacement="right" nzTitle="Preview"
+    (nzOnClose)="drawerVisible = false" nzWidth="50%" nzZIndex="1050">
+    <ng-container *nzDrawerContent>
+      <iframe *ngIf="!!frameSrc" [src]="frameSrc" width="100%" height="100%" frameborder="0"></iframe>
+    </ng-container>
+  </nz-drawer>
+
+  <!-- 图片文件预览弹窗 -->
+  <nz-modal [nzVisible]="previewVisible" [nzContent]="modalContent" [nzFooter]="null"
+    nzWrapClassName="app-draggable-modal"
+    (nzOnCancel)="previewVisible = false">
+    <ng-template #modalContent>
+      <img [src]="previewImage" [ngStyle]="{ width: '100%' }" />
+    </ng-template>
+  </nz-modal>
+
+  <!-- 選擇 台幣&外幣 視窗 -->
+  <nz-modal [nzVisible]="currencySelectionModel" nzMaskClosable="false" nzTitle="{{'vendorReimbursement' | translate}}"
+    nzWrapClassName="app-draggable-modal"
+    [nzBodyStyle]="{ maxHeight: '60vh', overflowY: 'auto', width: this.screenWidth, backgroundColor: '#f5f6f9' }"
+    (nzOnOk)="handleOk()" (nzOnCancel)="handleCancel()">
+    <div *nzModalContent
+      style="display: flex; align-items: center; justify-content: space-around; padding: 5% 10%; font-size: 18px;">
+      <label style="margin-right: 20px;">
+        <input type="radio" name="currency" [(ngModel)]="currencySelection" [value]="true"> {{'currency-Selection-TW' |
+        translate}}
+      </label>
+      <label>
+        <input type="radio" name="currency" [(ngModel)]="currencySelection" [value]="false">
+        {{'currency-Selection-Other' | translate}}
+      </label>
+    </div>
+  </nz-modal>
+</nz-spin>

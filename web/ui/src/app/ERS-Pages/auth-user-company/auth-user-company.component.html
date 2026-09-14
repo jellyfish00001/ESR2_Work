@@ -1,0 +1,131 @@
+<nz-spin nzTip="Loading..." [nzSpinning]="isSpinning" [nzDelay]="500">
+  <form nz-form [formGroup]="infoForm">
+    <!-- 查询栏位 -->
+    <div class="formInline">
+      <!-- 公司別 -->
+      <nz-form-item class="formItem">
+        <nz-form-label style="width: auto;">{{'companyCategory'|translate}}</nz-form-label>
+        <nz-form-control>
+          <nz-select nzAllowClear formControlName="company">
+            <nz-option *ngFor="let item of companyList" [nzValue]="item" [nzLabel]="item">
+            </nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item class="formItem">
+        <nz-form-label>{{'module'|translate}}</nz-form-label>
+        <nz-form-control>
+          <!-- nzDropdownMatchSelectWidth=false：下拉層寬度跟內容，不跟輸入框同寬 -->
+          <nz-select nzAllowClear formControlName="module" [nzDropdownMatchSelectWidth]="false">
+            <nz-option *ngFor="let item of filteredInfoModuleList" [nzValue]="item" [nzLabel]="item">
+            </nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 工號查詢 -->
+      <nz-form-item class="formItem">
+        <nz-form-label>{{'employee-id'|translate}}</nz-form-label>
+        <nz-form-control>
+          <input nz-input style="min-width: 200px;" formControlName="userkey" [nzAutocomplete]="auto" placeholder="{{ 'search-people' | translate }}" />
+          <nz-autocomplete #auto [nzWidth]="'auto'" (selectionChange)="onPayeeChange($event)">
+            <nz-auto-option *ngFor="let payee of payeeList" [nzValue]="payee.payeeid" title="{{payee.payeename_EN}}">
+              {{ payee.payeeid }} / {{ payee.payeename_EN }}
+            </nz-auto-option>
+          </nz-autocomplete>
+        </nz-form-control>
+      </nz-form-item>
+
+      <div class="operation-button">
+        <button type="button" [nzLoading]="isQueryLoading" nz-button nzType="primary" class="default-button"
+          (click)="Query()">{{'query'|translate}}
+        </button>
+        <button type="button" nz-button nzType="primary" class="default-button" (click)="openModal('add')">
+          {{ 'button.add' | translate }}
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <nz-table #signTable style="padding-bottom: 0%;" nzBordered nzShowSizeChanger [nzData]="userCompanyTableData" nzSize="small"
+  [nzScroll]="{ x: '1400px' }"
+  [nzNoResult]="noCompanyData" [nzPageIndex]="this.pageIndex" [nzPageSize]="this.pageSize"
+  [nzShowTotal]="totalTemplate" (nzPageIndexChange)="pageIndexChange($event)"
+  (nzPageSizeChange)="pageSizeChange($event)" [nzFrontPagination]="false" [nzTotal]="this.total"
+  [nzShowSizeChanger]="true">
+    <thead>
+      <tr>
+        <th scope="col" *ngFor="let column of userCompanyTableColumn" [nzWidth]="column.columnWidth" nzAlign="center"
+          [nzFilters]="column.nzFilters" [nzFilterMultiple]="column.filterMultiple">
+          {{ column.title | translate }}
+        </th>
+        <th [nzRight]="!this.userInfo?.isMobile" nzAlign="center" nzWidth="150px">{{'action'|translate}}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let data of userCompanyTableData">
+        <td *ngFor="let column of userCompanyTableColumn" [nzAlign]="column.align">
+          {{ data[column.columnKey] }}
+        </td>
+        <td [nzRight]="!this.userInfo?.isMobile" nzAlign="center">
+          <a style="margin-right: 10px;" (click)="openModal('edit',data)">{{'button.edit'|translate}}</a>
+          <a nz-popconfirm nzPopconfirmTitle="Sure to delete?"
+            (nzOnConfirm)="delete(data)">{{'button.delete'|translate}}</a>
+        </td>
+      </tr>
+    </tbody>
+  </nz-table>
+  <!-- 分頁 -->
+  <ng-template #totalTemplate>
+    <span style="color: #555757;">
+      {{'total'|translate}} {{ this.total}} {{'itemData'|translate}}
+    </span>
+  </ng-template>
+
+  <!-- 無料数据显示 -->
+  <ng-template #noCompanyData>
+    <span style="color: #888;">{{'nodata'|translate}}</span>
+  </ng-template>
+
+  <!-- 彈跳視窗 -->
+  <nz-modal [(nzVisible)]="isModalVisible" nzTitle="{{ 'auth-user-company-title' | translate }}"
+    (nzOnCancel)="handleCancel()" (nzOnOk)="handleOk()" [nzBodyStyle]="{maxHeight: '60vh', overflowY: 'auto', width:'30vw', backgroundColor:'#f5f6f9'}">
+  <form *nzModalContent nz-form [formGroup]="editForm" nzLayout="vertical"
+      style="padding: 0% 1%;">
+      <div>
+        <nz-form-item>
+          <nz-form-label nzRequired>{{'company'|translate}}</nz-form-label>
+          <nz-form-control>
+            <nz-select formControlName="company">
+              <nz-option *ngFor="let item of companyList" [nzValue]="item" [nzLabel]="item">
+              </nz-option>
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+          <nz-form-label nzRequired>{{'module'|translate}}</nz-form-label>
+          <nz-form-control>
+            <nz-select formControlName="module">
+              <nz-option *ngFor="let item of filteredEditModuleList" [nzValue]="item" [nzLabel]="item">
+              </nz-option>
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+          <nz-form-label nzRequired>{{'employee-id'|translate}}</nz-form-label>
+          <nz-form-control>
+            <input nz-input formControlName="userkey" [nzAutocomplete]="auto"
+              placeholder="{{ 'search-people' | translate }}" />
+            <nz-autocomplete #auto (selectionChange)="onPayeeChange($event)">
+              <nz-auto-option *ngFor="let payee of payeeList" [nzValue]="payee.payeeid">
+                {{ payee.payeeid }} / {{ payee.payeename_EN }}
+              </nz-auto-option>
+            </nz-autocomplete>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+    </form>
+  </nz-modal>
+
+</nz-spin>

@@ -1,0 +1,8 @@
+<Flex [direction]="'column'" [wrap]="'nowrap'" [justify]="'center'" [align]="'start'" [alignContent]="'center'">
+  <FlexItem class="full-width border6">
+    <app-header-navbar [iconName]="currentIconName" [title]="currentTitle"></app-header-navbar>
+  </FlexItem>
+  <FlexItem class="full-width">
+    <router-outlet></router-outlet>
+  </FlexItem>
+</Flex>

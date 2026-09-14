@@ -1,0 +1,14 @@
+---
+description: 新功能／新頁／新 API 開發週期習慣（偏新專案建檔）
+alwaysApply: true
+---
+
+# 開發週期習慣（短）
+
+1. 新頁或新 API：先讀 `guides/scaffold-new-feature.md`，**選定 reference** 再動手。
+2. 探索用 grep／局部 read／git log；god-file 禁止全文讀取（見 `manifests/god-files.json`）。
+3. 改完相關檔用 linter；需要時看 `git diff`。
+4. **commit／push 僅在使用者明確要求時**。
+5. 領域短文（glossary／flow）只在本次需求碰到時微調，與功能同 PR。
+6. **進度只記於 Cursor Plan 檔**；禁建立／維護外部 `tasks.md` 或類似進度清單檔（見 `USER.md`）。
+7. **Plan 完工或動到 `api/**` 後重啟本機後端**：Plan 標記完成、或本次變更含後端可執行程式時，若本機 API 應在跑（常見 `http://localhost:5000`），**主動重啟**用 `.cursor/scripts/local-dev/start-api.ps1`（兩邊一起則 `start-all.ps1`；腳本預設會停再起）。純 `ui/**` 且未動 API 可不重啟後端。重啟失敗則如實回報，勿假裝服務已更新。啟動腳本只放 `.cursor/scripts/local-dev/`，勿放 `web/scripts/`。

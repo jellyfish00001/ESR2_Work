@@ -1,0 +1,17 @@
+<div class="inner-contents">
+    <app-query-formatting [modelFields]="modelFields"
+    (sendSelectData)="filterSearch($event)" (showModalIsVisible)="openShowModal()">
+    </app-query-formatting>
+    <div class="item-information">
+        <app-view [isLoading]="isVenLoading" [listOfData]="tabListDatas" [headerArray]="titleHeader"
+            [nzWidthConfig]="headerWidth" [isCheckFlag]="false" [isOperationFlag]="true"
+            [operationalArray]="ControlsArray" (optionalTagData)="optionalToDatas($event)"></app-view>
+    </div>
+</div>
+
+<app-add-formatting  [isVisibleModal]="isVisibleNew" [modalTitle]='newModalTitle' [isVisibleOperateButton]='true'
+(sendModalIsVisible)="newModalValue($event)" (addData)="saveNewData($event)"
+[modelFields]="modelFields"></app-add-formatting>
+<app-edit-formatting [isVisibleModal]="isVisibleEdit" [modalTitle]='editModalTitle' [isVisibleOperateButton]='true'
+[subDataArray]="selectedData"
+(sendModalIsVisible)="editModalValue($event)" (addData)="saveEditData($event)"></app-edit-formatting>

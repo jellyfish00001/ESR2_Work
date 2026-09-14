@@ -1,0 +1,56 @@
+.status-msg {
+  display: flex;
+  align-items: center;
+  /* width: 80%; */
+  padding: 10px;
+  border-radius: 4px;
+  margin: 10px 0;
+  position: fixed;
+  top: 20px; /* 与屏幕顶部的间距 */
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000; /* 确保提示消息在最上层 */
+}
+.message{
+  margin-left: 10px;
+}
+
+.status-msg.success {
+  background-color: #dff0d8;
+  color: #3c763d;
+}
+
+.status-msg.error {
+  background-color: #f2dede;
+  color: #a94442;
+}
+
+.status-msg.info {
+  background-color: #d9edf7;
+  color: #31708f;
+}
+
+.status-msg.warning {
+  background-color: #fcf8e3;
+  color: #8a6d3b;
+}
+
+.icon {
+  margin-right: 10px;
+}
+
+.icon-success::before {
+  content: '✔️';
+}
+
+.icon-error::before {
+  content: '❌';
+}
+
+.icon-info::before {
+  content: 'ℹ️';
+}
+
+.icon-warning::before {
+  content: '⚠️';
+}

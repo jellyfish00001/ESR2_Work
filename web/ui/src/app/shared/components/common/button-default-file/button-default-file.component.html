@@ -1,0 +1,46 @@
+<!-- 模態窗按鈕 -->
+<button type="button" nz-button nzType="primary" class="default-button"
+        (click)="onButtonClick()">{{ 'attachment' | translate }}</button>
+
+<!-- 動態模態窗 -->
+ <nz-modal [(nzVisible)]="showModal" nzMaskClosable="false" [nzFooter]="modalFooterRD"
+  nzTitle="{{ 'attachment' | translate }}"
+  [nzBodyStyle]="{maxHeight: '60%', overflowY: 'auto', width:'100%', backgroundColor:'#f5f6f9'}"
+  (nzOnCancel)="handleCancel()" nzClosable="true">
+
+  <!-- 模態窗內的表格 -->
+  <ng-container *nzModalContent>
+    <nz-table style="padding-bottom: 0%;" nzShowPagination nzShowSizeChanger nzBordered
+      [nzData]="filteredTableData" nzSize="small" [nzShowPagination]="true">
+      <thead>
+        <tr>
+          <th scope="col" *ngFor="let column of filteredTableColumns" [nzWidth]="column.columnWidth" nzAlign="center"
+              [nzSortFn]="column.sortFn">{{ column.title | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let data of filteredTableData" class="editable-row">
+          <td *ngFor="let column of filteredTableColumns" [nzAlign]="column.align">
+            <ng-container [ngSwitch]="column.columnKey">
+              <ng-container *ngSwitchCase="'filename'">
+                <a *ngIf="data['url']" [href]="generateDownloadUrl(data.url)"
+                  [download]="data[column.columnKey]"
+                  style="text-decoration: underline; color: blue; cursor: pointer;">
+                  {{ data[column.columnKey] }}
+                </a>
+              </ng-container>
+              <ng-container *ngSwitchDefault>
+                {{ data[column.columnKey] }}
+              </ng-container>
+            </ng-container>
+          </td>
+        </tr>
+      </tbody>
+    </nz-table>
+  </ng-container>
+
+  <ng-template #modalFooterRD>
+    <button type="button" nz-button nzType="default" class="default-button" (click)="handleCancel()">{{ 'cancel' | translate }}</button>
+  </ng-template>
+
+</nz-modal>

@@ -1,0 +1,143 @@
+<nz-spin nzTip="Loading..." [nzSpinning]="isSpinning" [nzDelay]="500">
+  <form nz-form [formGroup]="queryForm" [nzAutoTips]="autoTips">
+    <div class="formInline">
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'col-category' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="category" nzAllowClear [nzDropdownStyle]="{ width: '200px' }">
+            <nz-option *ngFor="let item of categoryList" [nzValue]="item.value"
+              [nzLabel]="this.commonSrv.getLocalizedName(item.name, item.nameZhcn, item.nameZhtw, item.nameEs, item.nameVn, item.nameCz)">
+            </nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'stepname' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="step_name" nzAllowClear [nzDropdownStyle]="{ width: '150px' }" style="width: 150px">
+            <nz-option *ngFor="let item of filteredStepnameList" [nzValue]="item.value" [nzLabel]="item.name"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'company-code' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="company" nzAllowClear style="width: 150px">
+            <nz-option *ngFor="let item of queryCompanyList" [nzValue]="item" [nzLabel]="item"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <button nz-button class="default-button" style="margin-left: 20px; margin-right: 20px; " (click)="queryResultWithParam(true)" nzType="primary" [nzLoading]="this.isQueryLoading">
+        <i nz-icon nzType="search"></i>{{ 'query' | translate }}
+      </button>
+      <button nz-button class="default-button" (click)="ResetQueryParams()" nzType="primary" [nzLoading]="this.isQueryLoading">
+        <i nz-icon nzType="undo"></i>{{ 'reset-query-params' | translate }}
+      </button>
+    </div>
+  </form>
+
+  <div *ngIf="showTable" style="padding: 0 0 1% 0;">
+    <div class="operation-button">
+      <button nz-button nzType="primary" [nzLoading]="addloading" class="default-button" (click)="addRow()">{{ 'button.add' | translate }}</button>
+      <button nz-button nzType="primary" [disabled]="setOfCheckedId.size === 0" class="default-button" (click)="deleteSelectedRows()">{{ 'button.delete' | translate }}</button>
+    </div>
+
+    <nz-table nzBordered nzSize="small" [nzData]="listTableData" [nzPageIndex]="pageIndex" [nzPageSize]="pageSize"
+      [nzTotal]="total" [nzFrontPagination]="false" [nzLoading]="isQueryLoading" [nzShowSizeChanger]="true"
+      (nzPageIndexChange)="pageIndexChange($event)" (nzPageSizeChange)="pageSizeChange($event)" [nzScroll]="{ x: '1200px' }"
+      [nzShowTotal]="totalTemplate" (nzCurrentPageDataChange)="onCurrentPageDataChange($event)">
+      <thead>
+        <tr>
+          <th nzLeft nzWidth="30px" [nzChecked]="checked" [nzIndeterminate]="indeterminate" nzAlign="center" (nzCheckedChange)="onAllChecked($event)"></th>
+          <th *ngFor="let column of listTableColumn" [nzWidth]="column.columnWidth" nzAlign="center">{{ column.title | translate }}</th>
+          <th nzWidth="150px" nzAlign="center">{{ 'action' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of listTableData">
+          <td nzLeft [nzChecked]="setOfCheckedId.has(item.id || '')" (nzCheckedChange)="onItemChecked(item.id || '', $event)"></td>
+          <td *ngFor="let column of listTableColumn" [nzAlign]="column.align">
+            <ng-container [ngSwitch]="column.columnKey">
+              <ng-container *ngSwitchCase="'category'">
+                {{ getCategoryLocalizedName(item[column.columnKey]) }}
+              </ng-container>
+              <ng-container *ngSwitchCase="'step_name'">
+                {{ stepNameDic[item[column.columnKey]] || item[column.columnKey] }}
+              </ng-container>
+              <ng-container *ngSwitchDefault>
+                {{ column.formatter ? column.formatter(item[column.columnKey], item) : item[column.columnKey] }}
+              </ng-container>
+            </ng-container>
+          </td>
+          <td nzAlign="center">
+            <a style="margin-right: 10px;" (click)="editRow(item)">{{ 'button.edit' | translate }}</a>
+            <a nz-popconfirm nzPopconfirmTitle="{{ 'delete-confirm' | translate }}" (nzOnConfirm)="deleteRow(item)">{{ 'button.delete' | translate }}</a>
+          </td>
+        </tr>
+      </tbody>
+    </nz-table>
+
+    <ng-template #totalTemplate>
+      <span>{{ 'total' | translate }} {{ total }} {{ 'itemData' | translate }}</span>
+    </ng-template>
+  </div>
+
+  <nz-modal [(nzVisible)]="showModal" [nzTitle]="'menu.ar-approver' | translate" (nzOnCancel)="handleCancel()" [nzOkLoading]="addloading" (nzOnOk)="handleOk()">
+    <form *nzModalContent nz-form [formGroup]="editForm" nzLayout="vertical">
+      <nz-form-item>
+        <nz-form-label nzRequired>{{ 'company-code' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="company">
+            <nz-option *ngFor="let item of companyList" [nzValue]="item" [nzLabel]="item"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item>
+        <nz-form-label>{{ 'plant' | translate }}</nz-form-label>
+        <nz-form-control>
+          <input nz-input formControlName="plant" />
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item>
+        <nz-form-label nzRequired>{{ 'approver' | translate }}</nz-form-label>
+        <nz-form-control [nzErrorTip]="autoTips.default">
+          <app-fuzzy-searc-name
+            [selectedUser]="selectedApprover"
+            (selectedUserChange)="onSelectedUserChange($event)">
+          </app-fuzzy-searc-name>
+          <input type="hidden" formControlName="approver_emplid" />
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item>
+        <nz-form-label nzRequired>{{ 'col-category' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="category">
+            <nz-option *ngFor="let item of categoryList" [nzValue]="item.value" [nzLabel]="this.commonSrv.getLocalizedName(item.name, item.nameZhcn, item.nameZhtw, item.nameEs, item.nameVn, item.nameCz)"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item>
+        <nz-form-label nzRequired>{{ 'stepname' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="step_name">
+            <nz-option *ngFor="let item of filteredStepnameList" [nzValue]="item.value" [nzLabel]="item.name"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item>
+        <nz-form-label nzRequired>{{ 'approval-level' | translate }}</nz-form-label>
+        <nz-form-control>
+          <input nz-input formControlName="signlevel" />
+        </nz-form-control>
+      </nz-form-item>
+    </form>
+  </nz-modal>
+</nz-spin>

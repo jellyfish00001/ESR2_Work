@@ -1,0 +1,63 @@
+﻿using Microsoft.EntityFrameworkCore.Migrations;
+
+#nullable disable
+
+namespace ERS.Migrations
+{
+    public partial class updateInvoiceTable0528_1 : Migration
+    {
+        protected override void Up(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.DropColumn(
+                name: "business_tax",
+                table: "ocr_results");
+
+            migrationBuilder.DropColumn(
+                name: "business_tax_base",
+                table: "ocr_results");
+
+            migrationBuilder.DropColumn(
+                name: "businesstax",
+                table: "bd_invoice_folder");
+
+            migrationBuilder.DropColumn(
+                name: "businesstaxbase",
+                table: "bd_invoice_folder");
+        }
+
+        protected override void Down(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.AddColumn<decimal>(
+                name: "business_tax",
+                table: "ocr_results",
+                type: "numeric(18,2)",
+                nullable: false,
+                defaultValue: 0m,
+                comment: "營業稅");
+
+            migrationBuilder.AddColumn<decimal>(
+                name: "business_tax_base",
+                table: "ocr_results",
+                type: "numeric(18,2)",
+                nullable: false,
+                defaultValue: 0m,
+                comment: "營業稅稅基");
+
+            migrationBuilder.AddColumn<decimal>(
+                name: "businesstax",
+                table: "bd_invoice_folder",
+                type: "numeric(18,2)",
+                nullable: false,
+                defaultValue: 0m,
+                comment: "營業稅​");
+
+            migrationBuilder.AddColumn<decimal>(
+                name: "businesstaxbase",
+                table: "bd_invoice_folder",
+                type: "numeric(18,2)",
+                nullable: false,
+                defaultValue: 0m,
+                comment: "營業稅稅基​");
+        }
+    }
+}

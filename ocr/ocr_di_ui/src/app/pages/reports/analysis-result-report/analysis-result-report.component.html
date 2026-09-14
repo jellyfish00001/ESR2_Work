@@ -1,0 +1,19 @@
+<div class="inner-contents">
+    <app-analysis-result-query (sendSelectData)="filterSearch($event)"></app-analysis-result-query>
+    <div class="item-information">
+        <app-view [isLoading]="isVenLoading" [listOfData]="fieldListDatas" [headerArray]="fieldTitleHeader"
+            [nzWidthConfig]="headerWidth" [viewTitle]="viewFieldTitle" [isCheckFlag]="false" [isOperationFlag]="true"
+            [operationalArray]="ControlsArray" (optionalTagData)="optionalFieldToDatas($event)" (sendFilePath)="getFile($event)"
+            ></app-view>
+    </div>
+
+    <ng-container *ngFor="let item of viewsShow let key=index">
+        <div class="item-information">
+            <app-view [isLoading]="isVenLoading" [listOfData]="item[0].viewFieldItemDatas"
+                [headerArray]="item[0].viewFieldItemTitleHeader" [nzWidthConfig]="headerWidth"
+                [viewTitle]="item[0].viewFiedldItemTieles" [isCheckFlag]="false" [isOperationFlag]="true"
+                [operationalArray]="ControlsArray" (optionalTagData)="optionalModelFieldToDatas($event)"></app-view>
+        </div>
+    </ng-container>
+
+</div>

@@ -1,0 +1,58 @@
+<nz-spin nzTip="Loading..." [nzSpinning]="isSpinning" [nzDelay]="500">
+  <form nz-form [formGroup]="queryForm" [nzAutoTips]="autoTips">
+    <!-- 查询栏位 -->
+    <div class="formInline">
+      <!-- style="margin-right: 20px;" -->
+      <nz-form-item class="formItem">
+        <nz-form-label>{{'unifyCode'|translate}}</nz-form-label>
+        <nz-form-control>
+          <input formControlName="unifyNo" nz-input />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item class="formItem" style="margin-right: 20px;">
+        <nz-form-label>{{'dictionaryName'|translate}}</nz-form-label>
+        <nz-form-control>
+          <input formControlName="name" nz-input />
+        </nz-form-control>
+      </nz-form-item>
+      <div class="operation-button">
+        <button type="button" [nzLoading]="isQueryLoading" nz-button nzType="primary" class="default-button"
+          (click)="search()">{{'query'|translate}}</button>
+        <!-- <button [disabled]="setOfCheckedId.size === 0" type="button" nz-button nzType="primary" class="default-button"
+        (click)="deleteConfirm()">{{'button.delete'|translate}}</button> -->
+      </div>
+    </div>
+    <div *ngIf="this.showTable" style="padding: 0% 0% 1% 0%">
+      <nz-table #listTable style="padding-bottom: 1%;" nzBordered [nzData]="listTableData" nzSize="small"
+        [nzNoResult]="null" [nzScroll]="{ x: '1000px', y: '80vh' }" [nzFrontPagination]="false"
+        [nzShowTotal]="totalTemplate" [nzTotal]="this.total" [nzShowSizeChanger]="true"
+        (nzPageIndexChange)="pageIndexChange($event)" (nzPageSizeChange)="pageSizeChange($event)"
+        [nzPageIndex]="this.pageIndex" [nzPageSize]="this.pageSize"
+        (nzCurrentPageDataChange)="onCurrentPageDataChange($event)">
+        <thead>
+          <tr>
+            <th scope="col" *ngFor="let column of listTableColumn" [nzWidth]="column.columnWidth" nzAlign="center"
+              [nzSortFn]="column.sortFn">{{ column.title|translate }}</th>
+            <!-- <th [nzRight]="!this.userInfo?.isMobile" nzAlign="center" nzWidth="90px">{{'action'|translate}}</th> -->
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let data of listTable.data">
+            <!-- <td nzLeft [nzChecked]="setOfCheckedId.has(data.id)" [nzDisabled]="data.disabled"
+                            (nzCheckedChange)="onItemChecked(data.id, $event)"></td> -->
+            <td *ngFor="let column of listTableColumn" [nzAlign]="column.align">
+              {{ data[column.columnKey] }}</td>
+            <!-- <td [nzRight]="!this.userInfo?.isMobile" nzAlign="center">
+              <a style="margin-right: 10px;" (click)="update(data)">{{'button.edit'|translate}}</a>
+              <a nz-popconfirm nzPopconfirmTitle="Sure to delete?"
+                (nzOnConfirm)="delete(data.Id)">{{'button.delete'|translate}}</a>
+            </td> -->
+          </tr>
+        </tbody>
+      </nz-table>
+      <ng-template #totalTemplate><span style="color: #555757;">{{'total'|translate}} {{ this.total
+          }} {{'itemData'|translate}}</span></ng-template>
+    </div>
+  </form>
+
+</nz-spin>

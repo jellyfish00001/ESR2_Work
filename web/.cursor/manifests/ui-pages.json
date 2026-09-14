@@ -1,0 +1,728 @@
+﻿{
+    "meta":  {
+                 "webRoot":  "web",
+                 "generatedAt":  "2026-09-14T11:40:16"
+             },
+    "pages":  [
+                  {
+                      "pageId":  "py001",
+                      "route":  "py001",
+                      "component":  "py001.component",
+                      "path":  "ui/src/app/ERS-Pages/py001/py001.component.ts",
+                      "lines":  439,
+                      "category":  "other",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "report-applied-form-query",
+                      "route":  "report-applied-form-query",
+                      "component":  "report-applied-form-query.component",
+                      "path":  "ui/src/app/ERS-Pages/report-applied-form-query/report-applied-form-query.component.ts",
+                      "lines":  709,
+                      "category":  "report",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "proxy",
+                      "route":  "proxy",
+                      "component":  "proxy.component",
+                      "path":  "ui/src/app/ERS-Pages/proxy/proxy.component.ts",
+                      "lines":  359,
+                      "category":  "other",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "permission",
+                      "route":  "permission",
+                      "component":  "permission.component",
+                      "path":  "ui/src/app/ERS-Pages/permission/permission.component.ts",
+                      "lines":  195,
+                      "category":  "other",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "print",
+                      "route":  "print",
+                      "component":  "print.component",
+                      "path":  "ui/src/app/ERS-Pages/print/print.component.ts",
+                      "lines":  612,
+                      "category":  "other",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "report-uber-month-query",
+                      "route":  "report-uber-month-query",
+                      "component":  "report-uber-month-query.component",
+                      "path":  "ui/src/app/ERS-Pages/report-uber-month-query/report-uber-month-query.component.ts",
+                      "lines":  304,
+                      "category":  "report",
+                      "baseComponent":  true
+                  },
+                  {
+                      "pageId":  "report-uber-transactional-query",
+                      "route":  "report-uber-transactional-query",
+                      "component":  "report-uber-transactional-query.component",
+                      "path":  "ui/src/app/ERS-Pages/report-uber-transactional-query/report-uber-transactional-query.component.ts",
+                      "lines":  348,
+                      "category":  "report",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "report-signed-form-query-detail",
+                      "route":  "report-signed-form-query-detail",
+                      "component":  "report-signed-form-query-detail.component",
+                      "path":  "ui/src/app/ERS-Pages/report-signed-form-query-detail/report-signed-form-query-detail.component.ts",
+                      "lines":  415,
+                      "category":  "report",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "report-applied-form-query-detail",
+                      "route":  "report-applied-form-query-detail",
+                      "component":  "report-applied-form-query-detail.component",
+                      "path":  "ui/src/app/ERS-Pages/report-applied-form-query-detail/report-applied-form-query-detail.component.ts",
+                      "lines":  378,
+                      "category":  "report",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "report-signed-form-query",
+                      "route":  "report-signed-form-query",
+                      "component":  "report-signed-form-query.component",
+                      "path":  "ui/src/app/ERS-Pages/report-signed-form-query/report-signed-form-query.component.ts",
+                      "lines":  437,
+                      "category":  "report",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "form106",
+                      "route":  "form106",
+                      "component":  "form106.component",
+                      "path":  "ui/src/app/ERS-Pages/form106/form106.component.ts",
+                      "lines":  120,
+                      "category":  "requisition",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "form201",
+                      "route":  "form201",
+                      "component":  "form201.component",
+                      "path":  "ui/src/app/ERS-Pages/form201/form201.component.ts",
+                      "lines":  219,
+                      "category":  "requisition",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "form105",
+                      "route":  "form105",
+                      "component":  "form105.component",
+                      "path":  "ui/src/app/ERS-Pages/form105/form105.component.ts",
+                      "lines":  384,
+                      "category":  "requisition",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "form101",
+                      "route":  "form101",
+                      "component":  "form101.component",
+                      "path":  "ui/src/app/ERS-Pages/form101/form101.component.ts",
+                      "lines":  516,
+                      "category":  "requisition",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "form103",
+                      "route":  "form103",
+                      "component":  "form103.component",
+                      "path":  "ui/src/app/ERS-Pages/form103/form103.component.ts",
+                      "lines":  224,
+                      "category":  "requisition",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "invoiceUpload",
+                      "route":  "invoiceUpload",
+                      "component":  "invoiceUpload.component",
+                      "path":  "ui/src/app/ERS-Pages/invoiceUpload/invoiceUpload.component.ts",
+                      "lines":  770,
+                      "category":  "other",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "my-invoices",
+                      "route":  "my-invoices",
+                      "component":  "my-invoices.component",
+                      "path":  "ui/src/app/ERS-Pages/my-invoices/my-invoices.component.ts",
+                      "lines":  1196,
+                      "category":  "other",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "invoiceQuery",
+                      "route":  "invoiceQuery",
+                      "component":  "invoiceQuery.component",
+                      "path":  "ui/src/app/ERS-Pages/invoiceQuery/invoiceQuery.component.ts",
+                      "lines":  400,
+                      "category":  "other",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "form301",
+                      "route":  "form301",
+                      "component":  "form301.component",
+                      "path":  "ui/src/app/ERS-Pages/form301/form301.component.ts",
+                      "lines":  198,
+                      "category":  "requisition",
+                      "baseComponent":  true
+                  },
+                  {
+                      "pageId":  "home",
+                      "route":  "home",
+                      "component":  "home.component",
+                      "path":  "ui/src/app/ERS-Pages/home/home.component.ts",
+                      "lines":  487,
+                      "category":  "other",
+                      "baseComponent":  true
+                  },
+                  {
+                      "pageId":  "rq604",
+                      "route":  "rq604",
+                      "component":  "rq604.component",
+                      "path":  "ui/src/app/ERS-Pages/rq604/rq604.component.ts",
+                      "lines":  693,
+                      "category":  "requisition",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "rq701",
+                      "route":  "rq701",
+                      "component":  "rq701.component",
+                      "path":  "ui/src/app/ERS-Pages/rq701/rq701.component.ts",
+                      "lines":  2630,
+                      "category":  "requisition",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "rq601",
+                      "route":  "rq601",
+                      "component":  "rq601.component",
+                      "path":  "ui/src/app/ERS-Pages/rq601/rq601.component.ts",
+                      "lines":  1740,
+                      "category":  "requisition",
+                      "baseComponent":  true
+                  },
+                  {
+                      "pageId":  "rq501",
+                      "route":  "rq501",
+                      "component":  "rq501.component",
+                      "path":  "ui/src/app/ERS-Pages/rq501/rq501.component.ts",
+                      "lines":  3628,
+                      "category":  "requisition",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "rq504",
+                      "route":  "rq504",
+                      "component":  "rq504.component",
+                      "path":  "ui/src/app/ERS-Pages/rq504/rq504.component.ts",
+                      "lines":  963,
+                      "category":  "requisition",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "sign-uber-fare",
+                      "route":  "sign-uber-fare",
+                      "component":  "sign-uber-fare.component",
+                      "path":  "ui/src/app/ERS-Pages/sign-uber-fare/sign-uber-fare.component.ts",
+                      "lines":  765,
+                      "category":  "other",
+                      "baseComponent":  true
+                  },
+                  {
+                      "pageId":  "supplier-info",
+                      "route":  null,
+                      "component":  "supplier-info.component",
+                      "path":  "ui/src/app/ERS-Pages/supplier-info/supplier-info.component.ts",
+                      "lines":  372,
+                      "category":  "other",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "rq804",
+                      "route":  "rq804",
+                      "component":  "rq804.component",
+                      "path":  "ui/src/app/ERS-Pages/rq804/rq804.component.ts",
+                      "lines":  884,
+                      "category":  "requisition",
+                      "baseComponent":  true
+                  },
+                  {
+                      "pageId":  "rq704",
+                      "route":  "rq704",
+                      "component":  "rq704.component",
+                      "path":  "ui/src/app/ERS-Pages/rq704/rq704.component.ts",
+                      "lines":  1148,
+                      "category":  "requisition",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "rq801",
+                      "route":  "rq801",
+                      "component":  "rq801.component",
+                      "path":  "ui/src/app/ERS-Pages/rq801/rq801.component.ts",
+                      "lines":  1198,
+                      "category":  "requisition",
+                      "baseComponent":  true
+                  },
+                  {
+                      "pageId":  "rq201a",
+                      "route":  "rq201a",
+                      "component":  "rq201a.component",
+                      "path":  "ui/src/app/ERS-Pages/rq201a/rq201a.component.ts",
+                      "lines":  39,
+                      "category":  "requisition",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "rq204",
+                      "route":  "rq204",
+                      "component":  "rq204.component",
+                      "path":  "ui/src/app/ERS-Pages/rq204/rq204.component.ts",
+                      "lines":  962,
+                      "category":  "requisition",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "rq201",
+                      "route":  "rq201",
+                      "component":  "rq201.component",
+                      "path":  "ui/src/app/ERS-Pages/rq201/rq201.component.ts",
+                      "lines":  3157,
+                      "category":  "requisition",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "rq101",
+                      "route":  "rq101",
+                      "component":  "rq101.component",
+                      "path":  "ui/src/app/ERS-Pages/rq101/rq101.component.ts",
+                      "lines":  5185,
+                      "category":  "requisition",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "rq104",
+                      "route":  "rq104",
+                      "component":  "rq104.component",
+                      "path":  "ui/src/app/ERS-Pages/rq104/rq104.component.ts",
+                      "lines":  1511,
+                      "category":  "requisition",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "rq404",
+                      "route":  "rq404",
+                      "component":  "rq404.component",
+                      "path":  "ui/src/app/ERS-Pages/rq404/rq404.component.ts",
+                      "lines":  503,
+                      "category":  "requisition",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "rq404a",
+                      "route":  "rq404a",
+                      "component":  "rq404a.component",
+                      "path":  "ui/src/app/ERS-Pages/rq404a/rq404a.component.ts",
+                      "lines":  177,
+                      "category":  "requisition",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "rq401a",
+                      "route":  "rq401a",
+                      "component":  "rq401a.component",
+                      "path":  "ui/src/app/ERS-Pages/rq401a/rq401a.component.ts",
+                      "lines":  606,
+                      "category":  "requisition",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "rq204a",
+                      "route":  "rq204a",
+                      "component":  "rq204a.component",
+                      "path":  "ui/src/app/ERS-Pages/rq204a/rq204a.component.ts",
+                      "lines":  713,
+                      "category":  "requisition",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "rq401",
+                      "route":  "rq401",
+                      "component":  "rq401.component",
+                      "path":  "ui/src/app/ERS-Pages/rq401/rq401.component.ts",
+                      "lines":  1663,
+                      "category":  "requisition",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "auth-user-company",
+                      "route":  "auth-user-company",
+                      "component":  "auth-user-company.component",
+                      "path":  "ui/src/app/ERS-Pages/auth-user-company/auth-user-company.component.ts",
+                      "lines":  260,
+                      "category":  "other",
+                      "baseComponent":  true
+                  },
+                  {
+                      "pageId":  "auth-user-role",
+                      "route":  "auth-user-role",
+                      "component":  "auth-user-role.component",
+                      "path":  "ui/src/app/ERS-Pages/auth-user-role/auth-user-role.component.ts",
+                      "lines":  449,
+                      "category":  "other",
+                      "baseComponent":  true
+                  },
+                  {
+                      "pageId":  "ar-sys-account",
+                      "route":  "ar-sys-account",
+                      "component":  "ar-sys-account.component",
+                      "path":  "ui/src/app/ERS-Pages/ar-sys-account/ar-sys-account.component.ts",
+                      "lines":  208,
+                      "category":  "finance",
+                      "baseComponent":  true
+                  },
+                  {
+                      "pageId":  "ar-payment-report-pending-approval",
+                      "route":  "ar-payment-report-pending-approval",
+                      "component":  "ar-payment-report-pending-approval.component",
+                      "path":  "ui/src/app/ERS-Pages/ar-payment-report-pending-approval/ar-payment-report-pending-approval.component.ts",
+                      "lines":  298,
+                      "category":  "finance",
+                      "baseComponent":  true
+                  },
+                  {
+                      "pageId":  "ar-payment-report-submitted",
+                      "route":  "ar-payment-report-submitted",
+                      "component":  "ar-payment-report-submitted.component",
+                      "path":  "ui/src/app/ERS-Pages/ar-payment-report-submitted/ar-payment-report-submitted.component.ts",
+                      "lines":  401,
+                      "category":  "finance",
+                      "baseComponent":  true
+                  },
+                  {
+                      "pageId":  "bd-expense-senario",
+                      "route":  "bd-expense-senario",
+                      "component":  "bd-expense-senario.component",
+                      "path":  "ui/src/app/ERS-Pages/bd-expense-senario/bd-expense-senario.component.ts",
+                      "lines":  947,
+                      "category":  "base-data",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "bd-invoice-rail",
+                      "route":  "bd-invoice-rail",
+                      "component":  "bd-invoice-rail.component",
+                      "path":  "ui/src/app/ERS-Pages/bd-invoice-rail/bd-invoice-rail.component.ts",
+                      "lines":  458,
+                      "category":  "base-data",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "bd-customer-nickname",
+                      "route":  "bd-customer-nickname",
+                      "component":  "bd-customer-nickname.component",
+                      "path":  "ui/src/app/ERS-Pages/bd-customer-nickname/bd-customer-nickname.component.ts",
+                      "lines":  274,
+                      "category":  "base-data",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "bd-account",
+                      "route":  "bd-account",
+                      "component":  "bd-account.component",
+                      "path":  "ui/src/app/ERS-Pages/bd-account/bd-account.component.ts",
+                      "lines":  292,
+                      "category":  "base-data",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "bd-contact-window",
+                      "route":  "bd-contact-window",
+                      "component":  "bd-contact-window.component",
+                      "path":  "ui/src/app/ERS-Pages/bd-contact-window/bd-contact-window.component.ts",
+                      "lines":  98,
+                      "category":  "base-data",
+                      "baseComponent":  true
+                  },
+                  {
+                      "pageId":  "ar-approver",
+                      "route":  "ar-approver",
+                      "component":  "ar-approver.component",
+                      "path":  "ui/src/app/ERS-Pages/ar-approver/ar-approver.component.ts",
+                      "lines":  374,
+                      "category":  "other",
+                      "baseComponent":  true
+                  },
+                  {
+                      "pageId":  "ar-bank-stmt",
+                      "route":  "ar-bank-stmt",
+                      "component":  "ar-bank-stmt.component",
+                      "path":  "ui/src/app/ERS-Pages/ar-bank-stmt/ar-bank-stmt.component.ts",
+                      "lines":  413,
+                      "category":  "other",
+                      "baseComponent":  true
+                  },
+                  {
+                      "pageId":  "advance-payment-detail",
+                      "route":  "advance-payment-detail",
+                      "component":  "advance-payment-detail.component",
+                      "path":  "ui/src/app/ERS-Pages/advance-payment-detail/advance-payment-detail.component.ts",
+                      "lines":  316,
+                      "category":  "finance",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "account-report",
+                      "route":  "account-report",
+                      "component":  "account-report.component",
+                      "path":  "ui/src/app/ERS-Pages/account-report/account-report.component.ts",
+                      "lines":  836,
+                      "category":  "finance",
+                      "baseComponent":  true
+                  },
+                  {
+                      "pageId":  "add-invoices",
+                      "route":  "add-invoices",
+                      "component":  "add-invoices.component",
+                      "path":  "ui/src/app/ERS-Pages/add-invoices/add-invoices.component.ts",
+                      "lines":  1078,
+                      "category":  "other",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "ar-payment-item",
+                      "route":  null,
+                      "component":  "ar-payment-item.component",
+                      "path":  "ui/src/app/ERS-Pages/ar-payment-item/ar-payment-item.component.ts",
+                      "lines":  1250,
+                      "category":  "finance",
+                      "baseComponent":  true
+                  },
+                  {
+                      "pageId":  "ar-payment-report-approved",
+                      "route":  "ar-payment-report-approved",
+                      "component":  "ar-payment-report-approved.component",
+                      "path":  "ui/src/app/ERS-Pages/ar-payment-report-approved/ar-payment-report-approved.component.ts",
+                      "lines":  365,
+                      "category":  "finance",
+                      "baseComponent":  true
+                  },
+                  {
+                      "pageId":  "ar-mobile-barcode-master",
+                      "route":  "ar-mobile-barcode-master",
+                      "component":  "ar-mobile-barcode-master.component",
+                      "path":  "ui/src/app/ERS-Pages/ar-mobile-barcode-master/ar-mobile-barcode-master.component.ts",
+                      "lines":  361,
+                      "category":  "other",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "ar-customer-code",
+                      "route":  "ar-customer-code",
+                      "component":  "ar-customer-code.component",
+                      "path":  "ui/src/app/ERS-Pages/ar-customer-code/ar-customer-code.component.ts",
+                      "lines":  121,
+                      "category":  "other",
+                      "baseComponent":  true
+                  },
+                  {
+                      "pageId":  "ar-finance-pending-account-list",
+                      "route":  "ar-finance-pending-account-list",
+                      "component":  "ar-finance-pending-account-list.component",
+                      "path":  "ui/src/app/ERS-Pages/ar-finance-pending-account-list/ar-finance-pending-account-list.component.ts",
+                      "lines":  432,
+                      "category":  "finance",
+                      "baseComponent":  true
+                  },
+                  {
+                      "pageId":  "finance-advance-payment-clearance",
+                      "route":  "finance-advance-payment-clearance",
+                      "component":  "finance-advance-payment-clearance.component",
+                      "path":  "ui/src/app/ERS-Pages/finance-advance-payment-clearance/finance-advance-payment-clearance.component.ts",
+                      "lines":  424,
+                      "category":  "finance",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "finance-payment-list-maintenance",
+                      "route":  "finance-payment-list-maintenance",
+                      "component":  "finance-payment-list-maintenance.component",
+                      "path":  "ui/src/app/ERS-Pages/finance-payment-list-maintenance/finance-payment-list-maintenance.component.ts",
+                      "lines":  527,
+                      "category":  "finance",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "corporate-registration-info",
+                      "route":  null,
+                      "component":  "corporate-registration-info.component",
+                      "path":  "ui/src/app/ERS-Pages/corporate-registration-info/corporate-registration-info.component.ts",
+                      "lines":  131,
+                      "category":  "other",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "bdsignlevel",
+                      "route":  null,
+                      "component":  "bdsignlevel.component",
+                      "path":  "ui/src/app/ERS-Pages/bdsignlevel/bdsignlevel.component.ts",
+                      "lines":  507,
+                      "category":  "base-data",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "bdvirtualdepartment",
+                      "route":  null,
+                      "component":  "bdvirtualdepartment.component",
+                      "path":  "ui/src/app/ERS-Pages/bdvirtualdepartment/bdvirtualdepartment.component.ts",
+                      "lines":  362,
+                      "category":  "base-data",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "finance-pending-payment-list",
+                      "route":  "finance-pending-payment-list",
+                      "component":  "finance-pending-payment-list.component",
+                      "path":  "ui/src/app/ERS-Pages/finance-pending-payment-list/finance-pending-payment-list.component.ts",
+                      "lines":  322,
+                      "category":  "finance",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "finance-pending-reverse-list",
+                      "route":  "finance-pending-reverse-list",
+                      "component":  "finance-pending-reverse-list.component",
+                      "path":  "ui/src/app/ERS-Pages/finance-pending-reverse-list/finance-pending-reverse-list.component.ts",
+                      "lines":  636,
+                      "category":  "finance",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "finance-pending-account-report",
+                      "route":  "finance-pending-account-report",
+                      "component":  "finance-pending-account-report.component",
+                      "path":  "ui/src/app/ERS-Pages/finance-pending-account-report/finance-pending-account-report.component.ts",
+                      "lines":  505,
+                      "category":  "finance",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "finance-payment-list-report",
+                      "route":  "finance-payment-list-report",
+                      "component":  "finance-payment-list-report.component",
+                      "path":  "ui/src/app/ERS-Pages/finance-payment-list-report/finance-payment-list-report.component.ts",
+                      "lines":  477,
+                      "category":  "finance",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "finance-pending-account-list",
+                      "route":  "finance-pending-account-list",
+                      "component":  "finance-pending-account-list.component",
+                      "path":  "ui/src/app/ERS-Pages/finance-pending-account-list/finance-pending-account-list.component.ts",
+                      "lines":  733,
+                      "category":  "finance",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "bd002",
+                      "route":  "bd002",
+                      "component":  "bd002.component",
+                      "path":  "ui/src/app/ERS-Pages/bd002/bd002.component.ts",
+                      "lines":  492,
+                      "category":  "base-data",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "bd003",
+                      "route":  "bd003",
+                      "component":  "bd003.component",
+                      "path":  "ui/src/app/ERS-Pages/bd003/bd003.component.ts",
+                      "lines":  322,
+                      "category":  "base-data",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "bd-transfer-order",
+                      "route":  "bd-transfer-order",
+                      "component":  "bd-transfer-order.component",
+                      "path":  "ui/src/app/ERS-Pages/bd-transfer-order/bd-transfer-order.component.ts",
+                      "lines":  237,
+                      "category":  "base-data",
+                      "baseComponent":  true
+                  },
+                  {
+                      "pageId":  "bd-invoice-type",
+                      "route":  "bd-invoice-type",
+                      "component":  "bd-invoice-type.component",
+                      "path":  "ui/src/app/ERS-Pages/bd-invoice-type/bd-invoice-type.component.ts",
+                      "lines":  385,
+                      "category":  "base-data",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "bd-ticket-rail",
+                      "route":  "bd-ticket-rail",
+                      "component":  "bd-ticket-rail.component",
+                      "path":  "ui/src/app/ERS-Pages/bd-ticket-rail/bd-ticket-rail.component.ts",
+                      "lines":  356,
+                      "category":  "base-data",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "bdCompanyCategory",
+                      "route":  null,
+                      "component":  "bdCompanyCategory.component",
+                      "path":  "ui/src/app/ERS-Pages/bdCompanyCategory/bdCompanyCategory.component.ts",
+                      "lines":  447,
+                      "category":  "base-data",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "bdexpensedept",
+                      "route":  null,
+                      "component":  "bdexpensedept.component",
+                      "path":  "ui/src/app/ERS-Pages/bdexpensedept/bdexpensedept.component.ts",
+                      "lines":  367,
+                      "category":  "base-data",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "bdalloweddepartment",
+                      "route":  null,
+                      "component":  "bdalloweddepartment.component",
+                      "path":  "ui/src/app/ERS-Pages/bdalloweddepartment/bdalloweddepartment.component.ts",
+                      "lines":  326,
+                      "category":  "base-data",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "bd004",
+                      "route":  "bd004",
+                      "component":  "bd004.component",
+                      "path":  "ui/src/app/ERS-Pages/bd004/bd004.component.ts",
+                      "lines":  387,
+                      "category":  "base-data",
+                      "baseComponent":  false
+                  },
+                  {
+                      "pageId":  "bd009",
+                      "route":  "bd009",
+                      "component":  "bd009.component",
+                      "path":  "ui/src/app/ERS-Pages/bd009/bd009.component.ts",
+                      "lines":  211,
+                      "category":  "base-data",
+                      "baseComponent":  false
+                  }
+              ]
+}

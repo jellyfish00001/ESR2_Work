@@ -1,0 +1,45 @@
+<div class="item-information">
+    <section nz-row [nzGutter]="[16,16]" class="item-content">
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="6" >
+            <h4 class="subitem-content-title">
+                Compose Model ID:
+            </h4>
+            <div class="subitem-content-body">
+              <nz-select nzAllowClear nzPlaceHolder="please select compose model id" [(ngModel)]="composeSelectedValue"
+              (ngModelChange)="onEnterComposeSearch($event)">">
+                <nz-option *ngFor="let select of composeModelList" [nzValue]="select" [nzLabel]="select"></nz-option>
+              </nz-select>
+            </div>
+          </div>
+          <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="6">
+            <h4 class="subitem-content-title">
+                Model ID:
+            </h4>
+            <div class="subitem-content-body">
+              <nz-select nzAllowClear nzPlaceHolder="please select model id"
+              [(ngModel)]="modelSelectedValue" 
+               (keyup.enter)="onEnterSearch($event)">
+                <nz-option *ngFor="let select of modelList" [nzValue]="select" [nzLabel]="select"></nz-option>
+              </nz-select>
+            </div>
+          </div>
+          <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="6">
+            <h4 class="subitem-content-title">
+              Time Range:
+            </h4>
+            <div class="subitem-content-body">
+              <nz-range-picker nzShowTime
+              nzFormat="yyyy/MM/dd HH:mm:ss" [nzDateRender]="tplRender" [nzDisabled]="timeDisabled" 
+              [(ngModel)]="timeValue"
+                (ngModelChange)="rangeOnChange($event)"></nz-range-picker>
+              <ng-template #tplRender let-current>
+                <div class="ant-picker-cell-inner" [class.border]="current.getDate() === 1"> {{ current.getDate() }} </div>
+              </ng-template>
+            </div>
+          </div>
+        <br>
+    </section>
+    <section nz-row nzAlign="middle" class="item-content-btn btns">
+        <button nz-button class="button-agent button-confirm" (click)="queryData()">Query</button>
+    </section>
+</div>

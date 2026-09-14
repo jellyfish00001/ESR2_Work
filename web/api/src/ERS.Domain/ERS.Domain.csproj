@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\..\common.props" />
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <RootNamespace>ERS</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Entities\Proxy\**" />
+    <EmbeddedResource Remove="Entities\Proxy\**" />
+    <None Remove="Entities\Proxy\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="CsvHelper" Version="33.0.1" />
+    <PackageReference Include="FreeSpire.PDF" Version="10.2.0" />
+    <PackageReference Include="IdentityServer4.AccessTokenValidation" Version="3.0.1" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Abstractions" Version="6.0.6" />
+    <PackageReference Include="PdfSharpCore" Version="1.3.67" />
+    <PackageReference Include="SharpCifs.Std" Version="0.2.13" />
+    <PackageReference Include="System.Buffers" Version="4.6.1" />
+    <PackageReference Include="System.Memory" Version="4.6.3" />
+    <PackageReference Include="System.Runtime.CompilerServices.Unsafe" Version="6.1.2" />
+    <PackageReference Include="System.Text.Encoding.CodePages" Version="9.0.10" />
+    <PackageReference Include="Volo.Abp.Ddd.Domain" Version="6.0.3" />
+    <PackageReference Include="HtmlAgilityPack" Version="1.11.46" />
+    <PackageReference Include="PuppeteerSharp" Version="8.0.0" />
+    <PackageReference Include="DinkToPdf" Version="1.0.8" />
+	<PackageReference Include="Volo.Abp.EntityFrameworkCore.PostgreSql" Version="6.0.3" />
+	<PackageReference Include="ZXing.Net" Version="0.16.11" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ERS.Application.Contracts\ERS.Application.Contracts.csproj" />
+    <ProjectReference Include="..\ERS.Domain.Shared\ERS.Domain.Shared.csproj" />
+  </ItemGroup>
+  <!-- <ItemGroup>
+    <None Update="Files\Print\PrintTemplates\*.html">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup> -->
+
+
+</Project>

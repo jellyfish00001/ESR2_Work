@@ -1,0 +1,682 @@
+﻿using ERS.DTO;
+using ERS.DTO.ArBankStmt;
+using ERS.DTO.ArSysAccount;
+using ERS.Entities;
+using ERS.Entities.Bank;
+using ERS.IDomainServices;
+using ERS.IRepositories;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
+using NPOI.SS.UserModel;
+using NPOI.XSSF.UserModel;
+using PdfSharpCore;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+using Volo.Abp.Domain.Services;
+using Volo.Abp.ObjectMapping;
+
+namespace ERS.DomainServices
+{
+    /// <summary>
+    /// ArBankStmt DomainService - 銀行對賬單業務邏輯實現
+    /// 用戶需要在這裡實現具體的業務邏輯
+    /// </summary>
+    public class ArBankStmtDomainService : CommonDomainService, IArBankStmtDomainService
+    {
+        private ILogger<ArBankStmtDomainService> _logger;
+        private readonly IArBankStmtQrRepository _qrRepository;
+        private readonly IArBankStmtIcbcRepository _icbcRepository;
+        private readonly IArBankStmtCcbRepository _ccbRepository;
+        private readonly IArBankStmtUnifiedRepository _unifiedRepository;
+        private readonly IObjectMapper _objectMapper;
+
+        public ArBankStmtDomainService(
+            ILogger<ArBankStmtDomainService> logger,
+            IArBankStmtQrRepository qrRepository,
+            IArBankStmtIcbcRepository icbcRepository,
+            IArBankStmtCcbRepository ccbRepository,
+            IArBankStmtUnifiedRepository unifiedRepository,
+            IObjectMapper objectMapper)
+        {
+            _logger = logger;
+            _qrRepository = qrRepository;
+            _icbcRepository = icbcRepository;
+            _ccbRepository = ccbRepository;
+            _unifiedRepository = unifiedRepository;
+            _objectMapper = objectMapper;
+        }
+
+        /// <summary>
+        /// 查詢對賬單分頁數據
+        /// 用戶需要根據 stmtType 調用對應的 Repository
+        /// </summary>
+        public async Task<Result<ArBankStmtDto>> QueryPageArBankStmt(Request<ArBankStmtQueryParamDto> request, bool isExcel = false)
+        {
+            Result<ArBankStmtDto> result = new()
+            {
+                data = new ArBankStmtDto()
+            };
+
+            try
+            {
+                if (string.IsNullOrWhiteSpace(request.data.stmtType))
+                {
+                    return ResultHelper.Error(result, L["NoData"]);
+                }
+
+                var pageIndex = request.pageIndex > 0 ? request.pageIndex : 1;
+                var pageSize = request.pageSize > 0 ? request.pageSize : 10;
+
+                switch (request.data.stmtType)
+                {
+                    case nameof(ERSConsts.ArBankStmtTypeList.qr):
+
+                        return await HandleQuery<ArBankStmtQr,ArBankStmtQrQueryDto>(
+                            result,
+                            await _qrRepository.GetByStatusAsync(request.data.status,request.data.companyList,request.data.rno),
+                            pageIndex,
+                            pageSize,
+                            isExcel,
+                            (dto, list) => dto.ArBankStmtQr = list);
+
+                    case nameof(ERSConsts.ArBankStmtTypeList.icbc):
+
+                        return await HandleQuery<ArBankStmtIcbc,ArBankStmtIcbcQueryDto>(
+                            result,
+                            await _icbcRepository.GetByStatusAsync(request.data.status,request.data.companyList, request.data.rno),
+                            pageIndex,
+                            pageSize,
+                            isExcel,
+                            (dto, list) => dto.ArBankStmtIcbe = list);
+
+                    case nameof(ERSConsts.ArBankStmtTypeList.ccb):
+
+                        return await HandleQuery<ArBankStmtCcb,ArBankStmtCcbQueryDto>(
+                            result,
+                            await _ccbRepository.GetByStatusAsync(request.data.status,request.data.companyList, request.data.rno),
+                            pageIndex,
+                            pageSize,
+                            isExcel,
+                            (dto, list) => dto.ArBankStmtCc = list);
+
+                    case nameof(ERSConsts.ArBankStmtTypeList.unified):
+
+                        return await HandleQuery<ArBankStmtUnified,ArBankStmtUnifiedQueryDto>(
+                            result,
+                            await _unifiedRepository.GetByStatusAsync(request.data.status,request.data.companyList, request.data.rno),
+                            pageIndex,
+                            pageSize,
+                            isExcel,
+                            (dto, list) => dto.ArBankStmtUnified = list);
+
+                    default:
+                        return ResultHelper.Error(result, "Invalid stmtType");
+                }
+            }
+            catch (Exception ex)
+            {
+                return ResultHelper.SystemError(result, ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// 更新狀態（無須開單）
+        /// 用戶需要在這裡實現狀態更新邏輯
+        /// </summary>
+        public async Task<Result<string>> UpdateStatusAsync(ArBankStmtUpdateStatusParamDto input, string userid)
+        {
+            Result<string> result = new Result<string>();
+
+            try
+            {
+                if (string.IsNullOrWhiteSpace(input.stmtType))
+                {
+                    return ResultHelper.Error(result, L["NoData"]);
+                }
+
+                switch (input.stmtType)
+                {
+                    case nameof(ERSConsts.ArBankStmtTypeList.qr):
+
+                        await _qrRepository.UpdateStatusAsync(input.ids, input.newStatus, userid);
+                        return ResultHelper.Success(result.data);
+
+                    case nameof(ERSConsts.ArBankStmtTypeList.icbc):
+
+                        await _icbcRepository.UpdateStatusAsync(input.ids, input.newStatus, userid);
+                        return ResultHelper.Success(result.data);
+
+                    case nameof(ERSConsts.ArBankStmtTypeList.ccb):
+
+                        await _ccbRepository.UpdateStatusAsync(input.ids, input.newStatus, userid);
+                        return ResultHelper.Success(result.data);
+
+                    case nameof(ERSConsts.ArBankStmtTypeList.unified):
+
+                        await _unifiedRepository.UpdateStatusAsync(input.ids, input.newStatus, userid);
+                        return ResultHelper.Success(result.data);
+
+                    default:
+                        return ResultHelper.Error(result, "Invalid stmtType");
+                }
+            }
+            catch (Exception ex)
+            {
+                return ResultHelper.SystemError(result, ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// 上傳對賬單
+        /// 根據 stmtType 讀取 Excel 並轉換到對應的 DTO，通過 ObjectMapper 轉換為 Entity
+        /// </summary>
+        public async Task<Result<string>> UploadAsync(ArBankStmtUploadParamDto input, string userId)
+        {
+            var result = new Result<string>();
+
+            try
+            {
+                // 驗證參數
+                if (input?.file == null)
+                    return ResultHelper.Error(result, "File not provided");
+
+                if (string.IsNullOrWhiteSpace(input.stmtType))
+                    return ResultHelper.Error(result, "stmtType is required");
+
+                if (string.IsNullOrWhiteSpace(input.company))
+                    return ResultHelper.Error(result, "company is required");
+
+                // 讀取 Excel 並導入
+                using (var stream = input.file.OpenReadStream())
+                {
+                    var uploadRows = ReadExcelData(stream);
+                    if (!uploadRows.Any())
+                        return ResultHelper.Error(result, "No data found in Excel");
+
+                    int insertedCount = await ImportDataByType(input.stmtType, uploadRows, input.company, input.currency,userId);
+                    return ResultHelper.Success(result.data, $"Successfully imported {insertedCount} records");
+                }
+            }
+            catch (Exception ex)
+            {
+                return ResultHelper.SystemError(result, ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// 下載對賬單 Excel
+        /// </summary>
+        public async Task<byte[]> GetArBankStmtExcel(Request<ArBankStmtQueryParamDto> request)
+        {
+            try
+            {
+                // 查詢數據
+                var result = await QueryPageArBankStmt(request, true);
+
+                if (result?.data == null)
+                    return Array.Empty<byte>();
+
+                var headers = GetExcelHeaders(request.data.stmtType).ToList();
+                var dataRows = ExtractDataRows(result.data, request.data.stmtType);
+                return NPOIHelper.CreateExcelBytes(headers, dataRows, "ArBankStmt");
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError($"Error generating Excel: {ex.Message}");
+                return Array.Empty<byte>();
+            }
+        }
+
+        #region Private Helper Methods
+
+        /// <summary>
+        /// 讀取 Excel 數據 - 返回行數據列表
+        /// </summary>
+        private List<ArBankStmtUploadRow> ReadExcelData(Stream stream)
+        {
+            var rows = new List<ArBankStmtUploadRow>();
+
+            var workbook = new XSSFWorkbook(stream);
+            var sheet = workbook.GetSheetAt(0);
+
+            // 從第二行開始讀取（第一行是 header）
+            for (int i = 1; i <= sheet.LastRowNum; i++)
+            {
+                var row = sheet.GetRow(i);
+                if (row == null) continue;
+
+                var rowData = new List<string>();
+
+                for (int j = 0; j < row.LastCellNum; j++)
+                {
+                    var cell = row.GetCell(j);
+                    string cellValue = "";
+                    
+                    if (cell != null)
+                    {
+                        // 檢查是否是日期時間單元格（通過 CellType 和 DateFormat）
+                        if (cell.CellType == CellType.Numeric)
+                        {
+                            try
+                            {
+                                // 使用 DateCellValue 直接獲取底層的日期時間值
+                                // 這能繞過 Excel 的格式設置，取得完整的日期時間
+                                if (DateUtil.IsCellDateFormatted(cell))
+                                {
+                                    var dateValue = cell.DateCellValue;
+                                    if (dateValue.HasValue)
+                                    {
+                                        var dt = dateValue.Value;
+                                        // 如果時間部分非零，則包含時間
+                                        if (dt.Hour != 0 || dt.Minute != 0 || dt.Second != 0)
+                                            cellValue = dt.ToString("yyyy/M/d hh:mm:ss tt");
+                                        else
+                                            cellValue = dt.ToString("yyyy/M/d");
+                                    }
+                                    else
+                                    {
+                                        cellValue = cell.ToString();
+                                    }
+                                }
+                                else
+                                {
+                                    // 純數字，直接轉換
+                                    cellValue = cell.ToString();
+                                }
+                            }
+                            catch
+                            {
+                                // 如果日期轉換失敗，就用原始字符串表示
+                                cellValue = cell.ToString();
+                            }
+                        }
+                        else
+                        {
+                            // 其他類型（文本、公式等）直接轉換
+                            cellValue = cell.ToString();
+                        }
+                    }
+                    
+                    rowData.Add(cellValue ?? "");
+                }
+
+                rows.Add(new ArBankStmtUploadRow { RowData = rowData });
+            }
+
+            return rows;
+        }
+
+        /// <summary>
+        /// 根據帳單類型導入數據
+        /// 基於 DTO 屬性順序進行反射映射
+        /// </summary>
+        private async Task<int> ImportDataByType(string stmtType, List<ArBankStmtUploadRow> uploadRows, string company, string currency, string userId)
+        {
+            return stmtType switch
+            {
+                nameof(ERSConsts.ArBankStmtTypeList.qr) => 
+                    await ImportGenericData<ArBankStmtQrQueryDto, ArBankStmtQr>(uploadRows, company, currency, userId, _qrRepository),
+                
+                nameof(ERSConsts.ArBankStmtTypeList.icbc) => 
+                    await ImportGenericData<ArBankStmtIcbcQueryDto, ArBankStmtIcbc>(uploadRows, company, currency, userId, _icbcRepository),
+                
+                nameof(ERSConsts.ArBankStmtTypeList.ccb) => 
+                    await ImportGenericData<ArBankStmtCcbQueryDto, ArBankStmtCcb>(uploadRows, company, currency, userId, _ccbRepository),
+                
+                nameof(ERSConsts.ArBankStmtTypeList.unified) => 
+                    await ImportGenericData<ArBankStmtUnifiedQueryDto, ArBankStmtUnified>(uploadRows, company, currency, userId, _unifiedRepository),
+                
+                _ => throw new InvalidOperationException($"Invalid stmtType: {stmtType}")
+            };
+        }
+
+        /// <summary>
+        /// 泛型導入方法 - 根據 DTO 屬性順序映射 Excel 數據
+        /// Excel 列順序應完全對應 DTO 屬性（id 和 isdeleted 除外）
+        /// </summary>
+        private async Task<int> ImportGenericData<TDto, TEntity>(
+            List<ArBankStmtUploadRow> uploadRows, 
+            string company, 
+            string currency,
+            string userId,
+            dynamic repository)
+            where TDto : class, new()
+            where TEntity : class, new()
+        {
+            if (!uploadRows.Any())
+                return 0;
+
+            var dtoList = new List<TDto>();
+
+            // 獲取 DTO 的所有屬性（過濾掉 id 和 isdeleted）
+            var properties = typeof(TDto).GetProperties()
+                .Where(p => 
+                    p.Name != "id" && 
+                    p.Name != "isdeleted" &&
+                    p.Name != "currency" &&
+                    p.Name != "rno" &&
+                    p.Name != "status" &&
+                    p.Name != "company" &&
+                    p.CanWrite)
+                .ToList();
+
+            foreach (var row in uploadRows)
+            {
+                // 欄位是否都空值
+                if (row.RowData.All(string.IsNullOrWhiteSpace))
+                {
+                    continue;
+                }
+
+                // 驗證字段數
+                if (row.RowData.Count < properties.Count)
+                {
+                    Logger.LogWarning($"Row has {row.RowData.Count} fields, but {typeof(TDto).Name} requires {properties.Count + 1} fields");
+                    continue;
+                }
+
+                try
+                {
+                    var dto = new TDto();
+                    bool hasData = false;
+
+                    // 索引 0 是序號列 (#)，跳過
+                    for (int i = 0; i < properties.Count; i++)
+                    {
+                        var prop = properties[i];
+                        var cellValue = row.RowData[i];
+                        
+                        if (string.IsNullOrWhiteSpace(cellValue))
+                            continue;
+
+                        try
+                        {
+                            hasData = true;
+                            var convertedValue = ConvertValue(cellValue, prop.PropertyType);
+                            prop.SetValue(dto, convertedValue);
+                        }
+                        catch (Exception ex)
+                        {
+                            Logger.LogWarning($"Error converting {prop.Name}: {ex.Message}");
+                        }
+                    }
+
+                    if (!hasData)
+                    {
+                        continue;
+                    }
+
+                    dtoList.Add(dto);
+                }
+                catch (Exception ex)
+                {
+                    Logger.LogWarning($"Error parsing row: {ex.Message}");
+                    continue;
+                }
+            }
+
+            if (!dtoList.Any())
+                return 0;
+
+            // 轉換 DTO 到 Entity
+            var entityList = _objectMapper.Map<List<TDto>, List<TEntity>>(dtoList);
+
+            // 批量插入
+            if (entityList.Any())
+            {
+                var now = DateTime.UtcNow;
+
+                entityList.ForEach(entity =>
+                {
+                    typeof(TEntity).GetProperty("cdate")?.SetValue(entity, now);
+                    typeof(TEntity).GetProperty("cuser")?.SetValue(entity, userId);
+                    typeof(TEntity).GetProperty("company")?.SetValue(entity, company);
+                    typeof(TEntity).GetProperty("currency")?.SetValue(entity, currency);
+                    typeof(TEntity).GetProperty("status")?.SetValue(entity, "unposted");
+                });
+
+                await repository.InsertManyAsync(entityList);
+            }
+
+            return entityList.Count;
+        }
+
+        /// <summary>
+        /// 獲取 Excel Headers - 根據類型返回不同的欄位
+        /// </summary>
+        private string[] GetExcelHeaders(string stmtType)
+        {
+            return stmtType switch
+            {
+                nameof(ERSConsts.ArBankStmtTypeList.qr) => new[]
+                {
+                    "#", "Statement Date", "TXN Time", "Terminal ID", "ICBC Order No",
+                    "3rd Party Order No", "Merchant Order No", "TXN Type", "Pay Type",
+                    "Pay Method", "Merchant Extra", "Payer Bank", "DC Flag", "Card No",
+                    "Merchant Custom Data", "Total Amount", "Paid Amount", "Fee Amount",
+                    "Installment Fee", "Credit Amount", "Bonus Income", "Bonus Expense",
+                    "Coupon Amount","Currency","RNO", "Status", "Company"
+                },
+                nameof(ERSConsts.ArBankStmtTypeList.icbc) => new[]
+                {
+                    "#", "Voucher No", "Our Account", "Counter Account", "TXN Time",
+                    "DC Flag", "Debit Amount", "Credit Amount", "Counter Bank No",
+                    "Summary", "Purpose", "Counter Name", "Balance", "Extra Info","Currency",
+                    "RNO", "Status", "Company"
+                },
+                nameof(ERSConsts.ArBankStmtTypeList.ccb) => new[]
+                {
+                    "#", "TXN Time", "Debit Amount", "Credit Amount", "Balance",
+                    "Currency", "Counter Name", "Counter Account", "Counter Bank",
+                    "Post Date", "Summary", "Remark", "Detail No", "Corp Seq No",
+                    "Voucher Type", "Voucher No", "Medium No", "RNO", "Status", "Company"
+                },
+                nameof(ERSConsts.ArBankStmtTypeList.unified) => new[]
+                {
+                    "#", "TXN Time", "Our Account", "Counter Account", "Payer Name",
+                    "Pay Type", "Payer Bank", "DC Flag", "Currency", "Amount",
+                    "Summary", "Remark", "RNO", "Status", "Company"
+                },
+                _ => new[] { "#" }
+            };
+        }
+
+        /// <summary>
+        /// 提取數據行 - 根據類型轉換到對應的 QueryDto 屬性
+        /// </summary>
+        private List<object[]> ExtractDataRows(ArBankStmtDto data, string stmtType)
+        {
+            var rows = new List<object[]>();
+            int index = 0;
+
+            switch (stmtType)
+            {
+                case nameof(ERSConsts.ArBankStmtTypeList.qr):
+                    if (data.ArBankStmtQr != null)
+                    {
+                        foreach (var item in data.ArBankStmtQr)
+                        {
+                            rows.Add(new object[]
+                            {
+                                ++index, item.stmtDate, item.txnTime, item.terminalId,
+                                item.icbcOrderNo, item.thirdPartyOrderNo, item.merchantOrderNo,
+                                item.txnType, item.payType, item.payMethod, item.merchantExtra,
+                                item.payerBank, item.dcFlag, item.cardNo, item.merchantCustomData,
+                                item.totalAmount, item.paidAmount, item.feeAmount,
+                                item.installmentFee, item.creditAmount, item.bonusIncome,
+                                item.bonusExpense, item.couponAmount, item.currency, item.rno, item.status, item.company
+                            });
+                        }
+                    }
+                    break;
+
+                case nameof(ERSConsts.ArBankStmtTypeList.icbc):
+                    if (data.ArBankStmtIcbe != null)
+                    {
+                        foreach (var item in data.ArBankStmtIcbe)
+                        {
+                            rows.Add(new object[]
+                            {
+                                ++index, item.voucherNo, item.ourAccount, item.counterAccount,
+                                item.txnTime, item.dcFlag, item.debitAmount, item.creditAmount,
+                                item.counterBankNo, item.summary, item.purpose, item.counterName,
+                                item.balance, item.extraInfo,item.currency,item.rno, item.status, item.company
+                            });
+                        }
+                    }
+                    break;
+
+                case nameof(ERSConsts.ArBankStmtTypeList.ccb):
+                    if (data.ArBankStmtCc != null)
+                    {
+                        foreach (var item in data.ArBankStmtCc)
+                        {
+                            rows.Add(new object[]
+                            {
+                                ++index, item.txnTime, item.debitAmount, item.creditAmount,
+                                item.balance, item.currency, item.counterName, item.counterAccount,
+                                item.counterBank, item.postDate, item.summary, item.remark,
+                                item.detailNo, item.corpSeqNo, item.voucherType, item.voucherNo,
+                                item.mediumNo, item.rno, item.status, item.company
+                            });
+                        }
+                    }
+                    break;
+
+                case nameof(ERSConsts.ArBankStmtTypeList.unified):
+                    if (data.ArBankStmtUnified != null)
+                    {
+                        foreach (var item in data.ArBankStmtUnified)
+                        {
+                            rows.Add(new object[]
+                            {
+                                ++index, item.txnTime, item.ourAccount, item.counterAccount,
+                                item.payerName, item.payType, item.payerBank, item.dcFlag,
+                                item.currency, item.amount, item.summary, item.remark,
+                                item.rno, item.status, item.company
+                            });
+                        }
+                    }
+                    break;
+            }
+
+            return rows;
+        }
+
+        /// <summary>
+        /// 將字符串值轉換到目標類型
+        /// </summary>
+        private object ConvertValue(string value, Type targetType)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return targetType.IsValueType && Nullable.GetUnderlyingType(targetType) == null 
+                    ? Activator.CreateInstance(targetType) 
+                    : null;
+
+            var underlyingType = Nullable.GetUnderlyingType(targetType) ?? targetType;
+
+            try
+            {
+                if (underlyingType == typeof(string))
+                    return value;
+
+                if (underlyingType == typeof(int))
+                    return int.Parse(value);
+
+                if (underlyingType == typeof(long))
+                    return long.Parse(value);
+
+                if (underlyingType == typeof(decimal))
+                    return decimal.Parse(value);
+
+                if (underlyingType == typeof(bool))
+                    return bool.Parse(value);
+
+                if (underlyingType == typeof(DateTime))
+                    return ERS.Domain.Shared.Common.DateParseHelper.TryParseDateTime(value);
+
+                if (underlyingType == typeof(Guid))
+                    return Guid.Parse(value);
+
+                return value;
+            }
+            catch (Exception ex)
+            {
+                Logger.LogWarning($"Failed to convert '{value}' to {targetType.Name}: {ex.Message}");
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Excel 上傳行數據結構
+        /// </summary>
+        private class ArBankStmtUploadRow
+        {
+            public List<string> RowData { get; set; }
+        }
+
+        #endregion
+
+        /// <summary>
+        /// 取得 Excel 匯入數據
+        /// </summary>
+        public async Task<Result<ExcelDto<dynamic>>> GetArBankStmtExcelData(Request<ArBankStmtQueryParamDto> request)
+        {
+            var result = new Result<ExcelDto<dynamic>>();
+
+            try
+            {
+                var queryResult = await QueryPageArBankStmt(request, true);
+                
+                if (queryResult?.data == null)
+                    return ResultHelper.Error(result, "No data found");
+
+                var excelDto = new ExcelDto<dynamic>
+                {
+                    header = GetExcelHeaders(request.data.stmtType),
+                    body = ExtractDataRows(queryResult.data, request.data.stmtType)
+                        .Select(row => (dynamic)row)
+                        .ToList()
+                };
+
+                return ResultHelper.Success(result.data);
+            }
+            catch (Exception ex)
+            {
+                return ResultHelper.SystemError(result, ex.Message);
+            }
+        }
+
+        private async Task<Result<ArBankStmtDto>> HandleQuery<TEntity, TDto>(
+            Result<ArBankStmtDto> result,
+            List<TEntity> data,
+            int pageIndex,
+            int pageSize,
+            bool isExcel,
+            Action<ArBankStmtDto, List<TDto>> setter)
+        {
+            if (isExcel)
+            {
+                data = data
+                    .Skip((pageIndex - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+            }
+
+            if (!data.Any())
+            {
+                return ResultHelper.Success(result.data);
+            }
+
+            var dtoList = _objectMapper.Map<List<TEntity>, List<TDto>>(data);
+
+            setter(result.data, dtoList);
+
+            return ResultHelper.Success(result.data,"Success", data.Count);
+        }
+    }
+}

@@ -1,0 +1,282 @@
+@import "../../../../../css/color.less";
+
+td {
+  white-space: pre-line;
+}
+
+.remit {
+  color: #5e5e5e;
+  font-size: 16px;
+}
+
+.articleBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 6px;
+  border: 1px solid #9ed5ff;
+  height: 48px;
+  width: 100%;
+  background-color: #e6f7ff;
+  margin-bottom: 16px;
+
+  .left {
+    span {
+      margin: 0 10px;
+    }
+
+    .button {
+      display: inline-block;
+      margin: 0 10px;
+      color: #1890ff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  }
+
+  .right {
+    display: inline-block;
+    margin: 0 10px;
+    color: #1890ff;
+    font-size: 16px;
+    cursor: pointer;
+  }
+}
+
+
+.orange {
+  color: #c88a10;
+  background-color: #ffeecd;
+  border: solid 1px #faad14;
+  padding: 1px 8px;
+  border-radius: 5px;
+  font-size: 12px;
+}
+
+nz-input-number {
+  width: 40%;
+}
+
+// 手機端適配
+.card-content {
+  width: 100%;
+  padding: 0px;
+  margin: 0px !important;
+
+  .card {
+    width: 100%;
+    border-radius: 8px;
+    background-color: #ffffff;
+    margin-bottom: 14px;
+    position: relative;
+    border: .5px solid #64646457;
+    display: flex;
+      align-items: center;
+    // margin-bottom: 16px;
+    .card-action {
+      position: absolute;
+      right: 0;
+      top: 0;
+      z-index: 99;
+
+      .remit {
+        color: #5e5e5e;
+        font-size: 16px;
+        width: 24px;
+      }
+
+      .operationalBehavior {
+        a {
+          display: flex;
+          flex-direction: row;
+          justify-content: center;
+          align-items: center;
+          padding: 4px 10px;
+          gap: 10px;
+          line-height: 27px;
+          height: 27px;
+          color: #5e5e5e;
+        }
+
+        .delete {
+          color: #ff4339 !important;
+        }
+      }
+    }
+  }
+
+  .card:nth-child(even) {
+    background-color: #f0f0f0;
+    /* 偶数列背景色 */
+  }
+
+  .card:nth-child(odd) {
+    background-color: #ffffff;
+    /* 奇数列背景色 */
+  }
+}
+
+.subitem-content {
+  padding: 16px;
+  // padding-bottom: 0;
+  text-align: left;
+  // 强制中英文換行
+  word-wrap: break-word;
+  word-break: normal;
+
+  .subitem-content-title {
+    display: inline-block;
+    color: #00000080;
+    font-size: 16px;
+    font-weight: 400;
+    height: 16px;
+    padding: 0;
+    margin: 0;
+  }
+
+  .subitem-content-body {
+    margin-top: 8px;
+    font-size: 18px;
+    font-weight: 400;
+    color: #000000e5;
+    // margin-bottom: 16px;
+    nz-time-picker {
+      width: 100%;
+      height: 40px;
+      line-height: 40px;
+    }
+
+    nz-input-number {
+      width: 100%;
+      height: 40px;
+      line-height: 40px;
+    }
+
+    .changeColors {
+      font-size: 18px;
+    }
+  }
+}
+
+.cardBtn {
+  width: 100%;
+  padding: 0 16px;
+  height: 40px;
+  margin-bottom: 16px;
+
+  [nz-button] {
+    height: 100%;
+    background-color: #ffffff;
+    color: #3d91b2;
+  }
+}
+
+.delete {
+  color: #ff4339 !important;
+}
+
+::ng-deep nz-modal-container .ant-modal-content .ant-modal-body {
+  padding: 8px !important;
+}
+
+.max-lines {
+  // display: -webkit-box; //控制盒子元素的显示方式和排列方式
+  // -webkit-line-clamp: 4; //控制元素内文本的显示行数
+  // -webkit-box-orient: vertical; //排列方式为垂直排列
+  // overflow: hidden; //隐藏溢出部分，不显示超出容器范围的内容
+
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-wrap: break-word;
+  word-break: break-all;
+  white-space: normal;
+  // margin: 0;
+  // padding: 0;
+  // font-size: 16px;
+  // color: #000000e5;
+  // font-weight: 400;
+  // line-height: 24px;
+  // height: 48px;
+
+}
+
+// -- delivery的tag顏色顯示--
+.TS {
+  color: #eb2f96;
+  background-color: #fff0f6;
+  border: solid 1px #ffadd2;
+}
+
+.CS {
+  color: #13c2c2;
+  background-color: #e6fffb;
+  border: solid 1px #87e8de;
+}
+
+.WD {
+  color: #1677ff;
+  background-color: #e6f4ff;
+  border: solid 1px #91caff;
+}
+
+.PD {
+  color: #fa541c;
+  background-color: #fff2e8;
+  border: solid 1px #ffbb96;
+}
+
+.PT {
+  color: #fa8c16;
+  background-color: #e6f4ff;
+  border: solid 1px #ffd591;
+}
+
+.WT {
+  color: #722ed1;
+  background-color: #f9f0ff;
+  border: solid 1px #d3adf7;
+}
+
+.F {
+  color: #64a91a;
+  background-color: #e9ffd2;
+  border: solid 1px #7dd321;
+}
+
+//-- end --
+
+
+// nz-checkbox-wrapper {
+
+//   // padding-right: 1px;
+//   // padding-left: 1px;
+//   .ants-col-4 {
+//     display: block;
+//     // flex: 0 0 1;
+//     // max-width: 20%;
+//   }
+
+// }
+
+
+::ng-deep .ant-checkbox-disabled+span {
+  color: @public-color3  !important;
+  //  color: rgba(0, 0, 0, 0.25);
+  cursor: not-allowed;
+}
+
+::ng-deep .ant-checkbox-disabled.ant-checkbox-checked .ant-checkbox-inner::after {
+  border-color: @primary-color;
+}
+
+// ::ng-deep .ant-checkbox-disabled .ant-checkbox-inner {
+// background-color: #0864ec;
+// border-color: #d9d9d9 !important;
+// }
+// ::ng-deep .ant-checkbox+span {
+//   padding-right: 3px !important;
+//   padding-left: 3px !important;
+// }

@@ -1,0 +1,81 @@
+<Flex class="container" [direction]="'column'" [wrap]="'nowrap'" [justify]="'center'" [align]="'start'" [alignContent]="'center'">
+  <FlexItem class="full-width selectBox">
+    <WingBlank [size]="'lg'">
+      <WhiteSpace></WhiteSpace>
+      <WingBlank>
+        <List>
+          <ListItem style="border: none;">
+            <div class="form-title">{{'date' | translate}}</div>
+            <WhiteSpace [size]="'sm'"></WhiteSpace>
+            <ListItem DatePicker [extra]="_date" [mode]="'date'" [(ngModel)]="datevalue" (onOk)="onOk($event)">
+              <Brief [ngClass]="datevalue ? 'brief-some-class' : ''">{{ datename | translate }}</Brief>
+            </ListItem>
+          </ListItem>
+          <ListItem style="border: none;">
+            <div class="form-title">{{'payee-labor-number' | translate}}</div>
+            <WhiteSpace [size]="'sm'"></WhiteSpace>
+            <!-- 費用類型 -->
+            <ListItem Picker [arrow]="'down'" [data]="payeeList" [(ngModel)]="payeeId"
+              (ngModelChange)="payeeIdChange($event)">
+              <Brief [ngClass]="payeeId.length ? 'brief-some-class' : ''">{{ payeeName }}</Brief>
+            </ListItem>
+          </ListItem>
+        </List>
+      </WingBlank>
+    </WingBlank>
+    <WhiteSpace></WhiteSpace>
+  </FlexItem>
+
+  <FlexItem class="full-width detailBox">
+    <WhiteSpace></WhiteSpace>
+    <WingBlank [size]="'lg'">
+      <WingBlank>
+        <ng-container *ngFor="let item of detailTableData">
+          <Card (click)="navigateToDetail(item.rno)">
+            <CardHeader class="caogaoBox" [title]="item.appliedDate" [extra]="extra">
+              <ng-template #extra>
+                <img id="car-icon-img2" src="assets/icons/frame_wallet.png" alt="" />
+                <span style="margin-left: 5px; color: #3D91B2;">{{item.invoiceNum}}</span>
+              </ng-template>
+            </CardHeader>
+            <CardBody>
+              <div class="card-body-cont">
+                <span class="body-cont-tag" [ngClass]="{
+                      'draft': item?.statu === 'T',
+                      'applying': item?.statu === 'P',
+                      'approved': item?.statu === 'A',
+                      'close': item?.statu === 'AL',
+                      'reject': item?.statu === 'R',
+                      'cancel': item?.statu === 'C'
+                    }">{{item.status}}</span>
+                <span class="body-cont-odd">{{item.rno}}</span>
+              </div>
+              <div class="card-body-cont2">
+                <span>
+                  <img src="assets/icons/person_edit.png" alt="" />
+                  {{'applicant' | translate}}:{{item.applicant}}
+                </span>
+                <span>
+                  <img id="card-icon-img" src="assets/icons/money_bag.png" alt="" />
+                  {{'payee' | translate}}:{{item.payeeId}}
+                </span>
+              </div>
+            </CardBody>
+            <CardFooter [extra]="footerExtra">
+              <ng-template #footerExtra>
+                <Flex [direction]="'row'" [justify]="'between'" style="width: 100%;">
+                  <div *ngIf="item.paymentDate" style="flex: 1; text-align: left;">{{'appropriation-day' | translate}}:{{item.paymentDate}}</div>
+                  <div style="flex: 1; text-align: right;">{{'application-amount' | translate}}{{item.curr}}:{{item.actualAmount}}</div>
+                </Flex>
+              </ng-template>
+            </CardFooter>
+          </Card>
+          <WhiteSpace></WhiteSpace>
+        </ng-container>
+      </WingBlank>
+    </WingBlank>
+  </FlexItem>
+</Flex>
+<ng-template #_date>
+  <img src="assets/icons/date.png" alt="Date Icon" style="width: 24px; height: 24px;">
+</ng-template>

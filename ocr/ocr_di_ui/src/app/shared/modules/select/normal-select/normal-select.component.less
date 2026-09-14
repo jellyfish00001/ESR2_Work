@@ -1,0 +1,46 @@
+@import "../../../../../css/color.less";
+
+.item-information {
+  padding: 16px;
+  margin-bottom: 16px;
+  // display: flex;
+  // flex-direction: column;
+  background-color: @public-color1;
+  border-radius: 6px;
+  .item-content{
+    .subitem-content {
+      width: 100%;
+      // margin-right: 16px;
+      // margin-bottom: 24px;
+      text-align: left;
+      .subitem-content-title {
+        .required-icon {
+          color: @Caution-color;
+        }
+      }
+      .subitem-content-body{
+        .required {
+          color: @color-main-alert;
+          margin-top: 4px;
+          margin-bottom: 16px;
+          font-size: 14px;
+        }
+      }
+    }
+
+  }
+}
+
+nz-select {
+  width: 100%;
+}
+nz-date-picker {
+  width: 100% !important;
+}
+
+nz-time-picker {
+  width: 100%;
+}
+nz-input {
+  width: 70% !important;
+}

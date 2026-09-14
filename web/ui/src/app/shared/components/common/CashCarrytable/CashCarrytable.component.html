@@ -1,0 +1,317 @@
+<!-- 入賬明細列表 -->
+<div style="margin-top: 2%;">
+  <div class="operation-button">
+    <nz-form-label>{{ 'accountingDetails' | translate }}</nz-form-label>
+    <span style="float: right; margin-bottom: 1%; margin-right: 1%;">
+      <button *ngIf="tableData?.length > 0 && !isAllPosted && isCurrentStepFinance && hasFinanceRole " type="button"
+        nz-button nzType="primary" class="default-button"
+        (click)="editAccountingDetails()">{{'button.edit'|translate}}</button>
+      &nbsp;
+      <button *ngIf="canRePost" type="button" nz-button nzType="primary" nz-popconfirm
+        [nzPopconfirmTitle]="'confirm-repost-to-sap' | translate" (nzOnConfirm)="rePostToSAP()"
+        [nzLoading]="isRePostLoading" class="default-button">{{'button.repost-to-sap'|translate}}</button>
+      &nbsp;
+      <button *ngIf="showRepostButton" type="button" nz-button nzType="primary" nz-popconfirm
+        [nzPopconfirmTitle]="'button.regeneratedCarryDetail' | translate" (nzOnConfirm)="RegeneratedCarryDetail()"
+        [nzLoading]="isRepostLoading" class="default-button">{{'button.regeneratedCarryDetail'|translate}}</button>
+      &nbsp;
+      <!-- <button *ngIf="canReject" type="button" nz-button nzType="primary" [nzLoading]="this.isQueryLoading" -->
+      <button *ngIf="showRejectButton" type="button" nz-button nzType="primary" [nzLoading]="this.isQueryLoading"
+        class="default-button" (click)="openRejectModal()">{{'signform.status.reject'|translate}}</button>
+      <button *ngIf="showReturnButton" type="button" nz-button nzType="primary" [nzLoading]="this.isQueryLoading"
+        class="default-button" (click)="openReturnModal()">{{'return'|translate}}</button>
+      &nbsp;
+      <button type="button" nz-button nzType="primary" class="default-button"
+        (click)="DownloadFlow(tableData)">{{'button.download'|translate}}</button>
+    </span>
+  </div>
+  <nz-table #listTable style="padding-bottom: 0%;" nzShowPagination nzShowSizeChanger nzBordered [nzData]="tableData"
+    nzSize="small" [nzScroll]="{ x: '1750px', y: '400px' }" [nzShowPagination]="true" [nzPageSize]="50"
+    [nzNoResult]="'No Data Available'" [nzLoading]="isLoading">
+    <thead>
+      <tr>
+        <th scope="col" *ngFor="let column of tableColumns" [nzWidth]="column.columnWidth" nzAlign="center"
+          [nzSortFn]="column.sortFn">
+          {{ column.title | translate }}
+          <ng-container *ngIf="column.columnKey === 'costcenter'">
+            <i nz-icon nzType="question-circle" nzTheme="twotone" nz-tooltip
+              nzTooltipTitle="{{'costCenterExplanation'|translate}}"></i>
+          </ng-container>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let data of listTable.data" class="editable-row">
+        <td *ngFor="let column of tableColumns" [nzAlign]="column.align"
+          [ngClass]="{'highlight-cell': shouldHighlightCell(data, column.columnKey)}">
+          <ng-container [ngSwitch]="column.columnKey">
+            <ng-container *ngSwitchCase="'costcenter'">
+              <div>{{ getDisplayValue(data, column.columnKey) }}</div>
+              <div *ngIf="shouldShowCostCenterError(data)" class="error-message">
+                {{ 'invalid' | translate }}
+              </div>
+            </ng-container>
+            <ng-container *ngSwitchCase="'post_status'">
+              <nz-tag [nzColor]="tagColors[data['post_status']]">
+                {{ data[column.columnKey] }}
+              </nz-tag>
+            </ng-container>
+            <ng-container *ngSwitchCase="'linetext'">
+              <div class="linetext-cell"
+                [ngClass]="{'linetext-cell--error': isLineTextExceedsMaxLength(data.linetext)}">
+                {{ getDisplayValue(data, column.columnKey) }}
+              </div>
+            </ng-container>
+            <ng-container *ngSwitchDefault>
+              {{ getDisplayValue(data, column.columnKey) }}
+            </ng-container>
+          </ng-container>
+        </td>
+      </tr>
+    </tbody>
+  </nz-table>
+</div>
+<!--入账明细编辑弹窗-->
+<nz-modal [(nzVisible)]="showEditAccountingDetails" nzMaskClosable="false" [nzFooter]="modalFooterAD"
+  nzWrapClassName="app-draggable-modal app-resizable-modal app-modal-size-lg app-modal-height-md"
+  [nzWidth]="'90vw'"
+  [nzTitle]="this.translate.instant('editReimbursementDetails')"
+  [nzBodyStyle]="{height: '100%', maxHeight: 'none', overflow: 'hidden', width:'90vw', backgroundColor:'#f5f6f9', display: 'flex', flexDirection: 'column'}"
+  [nzStyle]="{top: '20px'}" (nzOnCancel)="handleADCancel()" [nzOkLoading]="isSaveLoading">
+  <ng-container *nzModalContent>
+    <div class="formInline" style="flex-shrink: 0; margin-bottom: 16px;">
+      <nz-row [nzGutter]="21">
+        <nz-col [nzSpan]="3">
+          <nz-form-item>
+            <nz-form-label>{{'Account Number'|translate}}</nz-form-label>
+            <nz-form-control>
+              <input [(ngModel)]="ADAccountNumber" nz-input />
+            </nz-form-control>
+          </nz-form-item>
+        </nz-col>
+        <nz-col [nzSpan]="3">
+          <nz-form-item>
+            <nz-form-label>{{'Tax Code'|translate}}</nz-form-label>
+            <nz-form-control>
+              <input [(ngModel)]="ADTaxCode" nz-input />
+            </nz-form-control>
+          </nz-form-item>
+        </nz-col>
+        <nz-col [nzSpan]="3">
+          <nz-form-item>
+            <nz-form-label>{{'Line Text'|translate}}</nz-form-label>
+            <nz-form-control>
+              <input [(ngModel)]="ADLineText" nz-input
+                [ngClass]="{'linetext-input--error': isLineTextExceedsMaxLength(ADLineText)}" />
+            </nz-form-control>
+          </nz-form-item>
+        </nz-col>
+        <nz-col [nzSpan]="3">
+          <nz-form-item>
+            <nz-form-label>{{'Posting Date'|translate}}</nz-form-label>
+            <nz-form-control>
+              <nz-date-picker [(ngModel)]="ADPostDate" [nzShowTime]="false" [nzFormat]="'yyyy/MM/dd'"></nz-date-picker>
+            </nz-form-control>
+          </nz-form-item>
+        </nz-col>
+        <nz-col [nzSpan]="3">
+          <nz-form-item>
+            <nz-form-control>
+              <button type="button" nz-button nzType="primary" class="default-button"
+                style="width: 100%; margin-top: 20px;" (click)="batchUpdate()">
+                {{'Batch Update'|translate}}</button>
+            </nz-form-control>
+          </nz-form-item>
+        </nz-col>
+        <nz-col [nzSpan]="3">
+          <nz-form-item>
+            <nz-form-control>
+              <button type="button" nz-button nzType="danger" class="default-button"
+                style="width: 100%; margin-top: 20px;" (click)="batchDelete()">
+                {{'BatchDelete'|translate}}</button>
+            </nz-form-control>
+          </nz-form-item>
+        </nz-col>
+        <nz-col [nzSpan]="3">
+          <nz-form-item>
+            <nz-form-control>
+              <button *ngIf="canNewOrEdit" type="button" nz-button nzType="primary" class="default-button"
+                style="width: 100%; margin-top: 20px;" (click)="onAddNewRowClick()">{{'AddNewCashCarryDetail'|translate
+                }}</button>
+            </nz-form-control>
+          </nz-form-item>
+        </nz-col>
+      </nz-row>
+    </div>
+    <div #editModalTableContainer style="flex: 1; overflow: hidden; display: flex; flex-direction: column; min-height: 0;">
+      <nz-table #listTable2 style="padding-bottom: 0%; flex: 1; display: flex; flex-direction: column;" nzShowPagination
+        nzShowSizeChanger nzBordered [nzData]="editModalTableData" nzSize="small" [nzScroll]="getTableScrollConfig()"
+        [nzShowTotal]="totalTemplate" [nzNoResult]="null" [nzShowPagination]="true" [nzPageSize]="50">
+        <thead>
+          <tr>
+            <th nzWidth="50px" nzAlign="center" [nzLeft]="!this.userInfo?.isMobile">
+              <label nz-checkbox [(ngModel)]="isAllChecked" [nzIndeterminate]="isIndeterminate"
+                (ngModelChange)="onAllChecked($event)"></label>
+            </th>
+            <th scope="col" *ngFor="let column of editModalColumnsForTable" [nzWidth]="column.columnWidth" nzAlign="center"
+              [nzSortFn]="column.sortFn">
+              {{ column.title|translate }}
+              <ng-container *ngIf="column.columnKey === 'costcenter'">
+                <i nz-icon nzType="question-circle" nzTheme="twotone" nz-tooltip
+                  nzTooltipTitle="{{'costCenterExplanation'|translate}}"></i>
+              </ng-container>
+            </th>
+            <th [nzRight]="!this.userInfo?.isMobile" nzAlign="center" nzWidth="85px">{{'action'|translate}}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let data of listTable2.data" class="editable-row">
+            <td nzAlign="center" [nzLeft]="!this.userInfo?.isMobile">
+              <label nz-checkbox [ngModel]="setOfCheckedId.has(data.id)"
+                (ngModelChange)="onItemChecked(data.id, $event)" [nzDisabled]="!isItemCheckable(data)"></label>
+            </td>
+            <td *ngFor="let column of editModalColumnsForTable" [nzAlign]="column.align"
+              [ngClass]="{'highlight-cell': shouldHighlightCell(data, column.columnKey)}">
+              <ng-container *ngIf="shouldRenderSelect(column.columnKey, data); else noSelectEditor">
+                <nz-select [(ngModel)]="data[column.columnKey]" nzAllowClear [nzDropdownMatchSelectWidth]="false"
+                  style="width: 100%;" nzShowSearch [nzServerSearch]="column.columnKey === 'order'"
+                  (nzOnSearch)="handleSelectSearch(column.columnKey, $event)"
+                  [nzPlaceHolder]="getSelectPlaceholder(column.columnKey)"
+                  (ngModelChange)="onSelectChange(data, column.columnKey, $event)">
+                  <nz-option *ngFor="let option of getSelectOptions(column.columnKey)"
+                    [nzValue]="getSelectValue(column.columnKey, option)"
+                    [nzLabel]="getSelectLabel(column.columnKey, option)">
+                  </nz-option>
+                </nz-select>
+              </ng-container>
+              <ng-template #noSelectEditor>
+                <ng-container *ngIf="shouldRenderDatePicker(column.columnKey, data); else noDateEditor">
+                  <nz-date-picker *ngIf="column.columnKey === 'docdate'; else normalDatePicker"
+                    [(ngModel)]="data['docdateForEdit']" [nzShowTime]="false" [nzFormat]="'yyyy/MM/dd'"
+                    (ngModelChange)="onDateChange(data, column.columnKey, $event)">
+                  </nz-date-picker>
+                  <ng-template #normalDatePicker>
+                    <nz-date-picker [(ngModel)]="data[column.columnKey]" [nzShowTime]="false" [nzFormat]="'yyyy/MM/dd'"
+                      (ngModelChange)="onDateChange(data, column.columnKey, $event)">
+                    </nz-date-picker>
+                  </ng-template>
+                </ng-container>
+                <ng-template #noDateEditor>
+                  <ng-container *ngIf="shouldRenderTextInput(column.columnKey, data); else readOnlyCell">
+                    <ng-container *ngIf="column.columnKey === 'linetext'; else normalInput">
+                      <textarea nz-input [(ngModel)]="data[column.columnKey]"
+                        [ngClass]="{'linetext-input--error': isLineTextExceedsMaxLength(data[column.columnKey])}"
+                        (ngModelChange)="onCellValueChange(data, column.columnKey, $event)"
+                        [nzAutosize]="{ minRows: 2, maxRows: 2 }"></textarea>
+                    </ng-container>
+                    <ng-template #normalInput>
+                      <input [type]="column.columnKey === 'CarryItem' ? 'number' : 'text'" nz-input
+                        [(ngModel)]="data[column.columnKey]" [attr.maxlength]="getInputMaxLength(column.columnKey)"
+                        (ngModelChange)="onCellValueChange(data, column.columnKey, $event)" />
+                    </ng-template>
+                  </ng-container>
+                  <ng-template #readOnlyCell>
+                    <ng-container *ngIf="column.columnKey === 'linetext'; else normalReadOnly">
+                      <div class="linetext-cell"
+                        [ngClass]="{'linetext-cell--error': isLineTextExceedsMaxLength(data.linetext)}">
+                        {{ getDisplayValue(data, column.columnKey) }}
+                      </div>
+                    </ng-container>
+                    <ng-template #normalReadOnly>
+                      <span class="non-editable-cell">{{ getDisplayValue(data, column.columnKey) }}</span>
+                    </ng-template>
+                  </ng-template>
+                </ng-template>
+              </ng-template>
+              <div *ngIf="column.columnKey === 'costcenter' && shouldShowCostCenterError(data)" class="error-message">
+                {{ 'invalid' | translate }}
+              </div>
+            </td>
+            <td [nzRight]="!this.userInfo?.isMobile" nzAlign="center">
+              <ng-container [ngSwitch]="data.post_status">
+                <div *ngSwitchCase="'Reversed'" style="display: flex; flex-direction: column; align-items: center;">
+                  <a nz-popconfirm
+                    nzPopconfirmTitle="Confirm that you want to switch the status from Reversed to Credited ? "
+                    (nzOnConfirm)="toggleStatus(data.id, 'Posted')" style="display: block;">
+                    {{ 'button.Credited' | translate }}
+                  </a>
+                  <a *ngIf="canNewOrEdit" style="margin-top: 10px; display: block;" (click)="copyRow(data.id,'Update')">
+                    {{ 'button.copy' | translate }}
+                  </a>
+                </div>
+                <div *ngSwitchDefault style="display: flex; flex-direction: column; align-items: center;">
+                  <a *ngIf="canNewOrEdit" style="display: block;" (click)="copyRow(data.id,'Update')">
+                    {{ 'button.copy' | translate }}
+                  </a>
+                </div>
+              </ng-container>
+            </td>
+          </tr>
+        </tbody>
+      </nz-table>
+    </div>
+
+    <ng-template #totalTemplate let-total>
+      <span style="color: #555757;">{{'total'|translate}} {{ total }} {{'itemData'|translate}}</span>
+    </ng-template>
+  </ng-container>
+  <ng-template #modalFooterAD>
+    <button type="button" nz-button nzType="default" class="default-button"
+      (click)="handleADCancel()" [disabled]="isSaveLoading">{{'cancel'|translate}}</button>
+    <button type="button" nz-button nzType="primary" class="default-button"
+      (click)="handleADOk()" [nzLoading]="isSaveLoading" [disabled]="isSaveLoading">{{'button.ok'|translate}}</button>
+  </ng-template>
+</nz-modal>
+
+<!-- 新增明細確認對話框 -->
+<nz-modal [(nzVisible)]="showAddNewRowConfirm" [nzTitle]="'confirm-add-new-cash-carry-detail-title' | translate"
+  nzWrapClassName="app-draggable-modal"
+  (nzOnCancel)="cancelAddNewRow()" (nzOnOk)="confirmAddNewRow()" [nzOkText]="'button.confirm'|translate"
+  [nzCancelText]="'cancel'|translate">
+  <ng-container *nzModalContent>
+    <p style="white-space: pre-line;">{{ 'confirm-add-new-cash-carry-detail-message' | translate }}</p>
+  </ng-container>
+</nz-modal>
+
+<!-- 批量刪除確認對話框 -->
+<nz-modal [(nzVisible)]="showBatchDeleteConfirm" [nzTitle]="'confirm-delete-title' | translate"
+  nzWrapClassName="app-draggable-modal"
+  (nzOnCancel)="cancelBatchDelete()" (nzOnOk)="confirmBatchDelete()" [nzOkText]="'button.confirm'|translate"
+  [nzCancelText]="'cancel'|translate" nzOkDanger>
+  <ng-container *nzModalContent>
+    <p>{{ 'confirm-batch-delete-message' | translate }} {{ setOfCheckedId.size }} {{ 'items' | translate }}?</p>
+  </ng-container>
+</nz-modal>
+
+<!-- 回转駁回彈出視窗 -->
+<nz-modal [(nzVisible)]="showRejectModal" [nzTitle]="'ReverseRejectReason' | translate"
+  nzWrapClassName="app-draggable-modal"
+  (nzOnCancel)="handleRejectCancel()" (nzOnOk)="handleRejectOk()" [nzOkText]="'button.ok'|translate"
+  [nzCancelText]="'cancel'|translate" nzOkDanger
+  [nzBodyStyle]="{height: '20vh', overflowY: 'auto', width:'30vw', backgroundColor:'#f5f6f9'}">
+  <ng-container *nzModalContent>
+    <nz-form-item>
+      <nz-form-label nzRequired>{{'ReverseRejectReason'|translate}}</nz-form-label>
+      <nz-form-control>
+        <textarea nz-input [(ngModel)]="rejectComment" [placeholder]="'inputReverseRejectReason'|translate" rows="3"
+          style="width: 100%;"></textarea>
+      </nz-form-control>
+    </nz-form-item>
+  </ng-container>
+</nz-modal>
+<!-- 回转返回finance1彈出視窗 -->
+<nz-modal [(nzVisible)]="showReturnModal" [nzTitle]="'ReverseReturnReason' | translate"
+  nzWrapClassName="app-draggable-modal"
+  (nzOnCancel)="handleReturnCancel()" (nzOnOk)="handleReturnOk()" [nzOkText]="'button.ok'|translate"
+  [nzCancelText]="'return'|translate" nzOkDanger
+  [nzBodyStyle]="{height: '20vh', overflowY: 'auto', width:'30vw', backgroundColor:'#f5f6f9'}">
+  <ng-container *nzModalContent>
+    <nz-form-item>
+      <nz-form-label nzRequired>{{'ReverseReturnReason'|translate}}</nz-form-label>
+      <nz-form-control>
+        <textarea nz-input [(ngModel)]="returnComment" [placeholder]="'inputReverseReturnReason'|translate" rows="3"
+          style="width: 100%;"></textarea>
+      </nz-form-control>
+    </nz-form-item>
+  </ng-container>
+</nz-modal>

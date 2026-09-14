@@ -1,0 +1,13 @@
+<nz-layout class="app-layout">
+    <div class="header">
+        <app-header></app-header>
+    </div>
+    <div class="content">
+        <div class="menu">
+            <app-menu [isCollapsed]="isCollapsed" [siderWidth]="siderWidth" (sendMenuCloseStatus)="sendMenuCloseStatus($event)"></app-menu>
+        </div>
+        <div class="inner-content">
+            <router-outlet></router-outlet>
+        </div>
+    </div>
+</nz-layout>

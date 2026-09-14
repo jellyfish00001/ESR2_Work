@@ -1,0 +1,93 @@
+<form nz-form [formGroup]="infoForm" [nzAutoTips]="autoTips" style="padding: 2% 0%">
+  <div class="formInline">
+
+    <!-- 申請人工號 -->
+    <nz-form-item class="formItem">
+      <nz-form-label>{{'applicant-emplid'|translate}}</nz-form-label>
+      <nz-form-control>
+        <input formControlName="applicantEmplid" nz-input />
+      </nz-form-control>
+    </nz-form-item>
+
+    <!-- 申請人姓名 -->
+    <nz-form-item class="formItem">
+      <nz-form-label>{{'applicant-name'|translate}}</nz-form-label>
+      <nz-form-control>
+        <input formControlName="cname" nz-input />
+      </nz-form-control>
+    </nz-form-item>
+
+    <!-- 申請人部門 -->
+    <nz-form-item class="formItem">
+      <nz-form-label>{{'applicant-dept'|translate}}</nz-form-label>
+      <nz-form-control>
+        <input formControlName="dept" nz-input />
+      </nz-form-control>
+    </nz-form-item>
+
+    <!-- 申請人公司別 -->
+    <nz-form-item class="formItem">
+      <nz-form-label>{{'company-code'|translate}}</nz-form-label>
+      <nz-form-control>
+        <input formControlName="companyCode" nz-input />
+      </nz-form-control>
+    </nz-form-item>
+
+    <!-- 申請人分機 -->
+    <nz-form-item class="formItem">
+      <nz-form-label>{{'applicant-ext'|translate}}</nz-form-label>
+      <nz-form-control>
+        <input formControlName="ext" nz-input />
+      </nz-form-control>
+    </nz-form-item>
+
+    <!-- 收款人工號 -->
+    <nz-form-item class="formItem">
+      <nz-form-label>{{'payee-emplid'|translate}}</nz-form-label>
+      <nz-form-control>
+        <input formControlName="payeeId" nz-input />
+      </nz-form-control>
+    </nz-form-item>
+
+    <!-- 收款人姓名 -->
+    <nz-form-item class="formItem">
+      <nz-form-label>{{'payee-name'|translate}}</nz-form-label>
+      <nz-form-control>
+        <input formControlName="applicantName" nz-input />
+      </nz-form-control>
+    </nz-form-item>
+
+    <!-- 報銷單號 -->
+    <nz-form-item class="formItem">
+      <nz-form-label>{{'expense-account-no'|translate}}</nz-form-label>
+      <nz-form-control>
+        <input formControlName="rno" nz-input />
+      </nz-form-control>
+    </nz-form-item>
+
+    <!-- 付款類別 -->
+    <nz-form-item class="formItem" *ngIf="showExtraField">
+      <nz-form-label>{{'payment-way'|translate}}</nz-form-label>
+      <nz-form-control>
+        <input formControlName="paymentway" nz-input />
+      </nz-form-control>
+    </nz-form-item>
+
+    <!-- 費用簽核項目 -->
+    <nz-form-item class="formItem">
+      <nz-form-label>{{'expense-project'|translate}}</nz-form-label>
+      <nz-form-control>
+        <input formControlName="expenseProject" nz-input />
+      </nz-form-control>
+    </nz-form-item>
+
+    <!-- Project Code -->
+    <nz-form-item class="formItem">
+      <nz-form-label>{{'project-code'|translate}}</nz-form-label>
+      <nz-form-control>
+        <input formControlName="projectCode" nz-input />
+      </nz-form-control>
+    </nz-form-item>
+
+  </div>
+</form>

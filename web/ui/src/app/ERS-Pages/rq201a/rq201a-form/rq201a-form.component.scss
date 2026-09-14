@@ -1,0 +1,59 @@
+// ::ng-deep .ant-input-status-error {
+//   border-color: #f5222d !important
+// }
+// input.ng-invalid.ng-touched {
+//   border-color: red;
+// }
+
+// .formInline {
+//   display: flex;
+//   flex-wrap: wrap; /* 允許換行，當空間不足時移到下一行 */
+//   //gap: 16px; /* 欄位間距 */
+//   width: 100%; /* 確保佔滿容器寬度 */
+// }
+
+// .formItem {
+//   display: flex;
+//   flex-direction: row; /* 明確設置為水平排列 */
+//   align-items: center; /* 垂直對齊 label 和 control */
+//   min-width: 3000px; /* 最小寬度，確保內容有足夠空間 */
+//   flex: 0 0 auto; /* 根據內容自動調整寬度 */
+// }
+
+// /* 設置 label */
+// .formItem nz-form-label {
+//   //min-width: 150px; /* 確保 label 有足夠寬度 */
+//   //max-width: 250px; /* 限制 label 過寬 */
+//   text-align: right; /* 右對齊 */
+//   padding-right: 20px; /* label 和 control 間距 */
+//   white-space: nowrap; /* 防止 label 文字換行 */
+//   overflow: hidden; /* 處理過長文字 */
+//   text-overflow: ellipsis; /* 過長文字顯示省略號 */
+// }
+
+// /* 設置 control */
+// .formItem nz-form-control {
+//   flex: 1; /* 佔據剩餘空間 */
+//   min-width: 150px; /* 確保 control 有最小寬度 */
+//   max-width: 200px; /* 限制 control 過寬 */
+// }
+
+// /* 處理 payment-way 的 tooltip icon */
+// .formItem nz-form-label i[nz-icon] {
+//   margin-left: 4px; /* icon 和文字間距 */
+//   vertical-align: middle; /* 確保 icon 與文字對齊 */
+// }
+
+// /* 響應式處理 */
+// @media screen and (max-width: 768px) {
+//   .formItem {
+//     min-width: 100%; /* 小螢幕下佔滿一行 */
+//     flex: 1 1 100%;
+//   }
+// }
+.diff-warning {
+      color:rgb(255, 0, 0, 1);
+      margin-left: 4px;
+      font-size: 14px;
+      vertical-align: middle;
+}

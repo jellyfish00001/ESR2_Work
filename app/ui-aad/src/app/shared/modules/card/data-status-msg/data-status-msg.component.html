@@ -1,0 +1,4 @@
+<div class="status-msg" *ngIf="visible" [ngClass]="type">
+  <span class="icon" [ngClass]="getIconClass()"></span>
+  <span class="message">{{ message }}</span>
+</div>

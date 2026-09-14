@@ -1,0 +1,357 @@
+import { Component } from '@angular/core';
+import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { TranslateService } from '@ngx-translate/core';
+import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzShowUploadList, NzUploadChangeParam, NzUploadFile, UploadFilter } from 'ng-zorro-antd/upload';
+import { AuthService } from 'src/app/shared/service/auth.service';
+import { CommonService } from 'src/app/shared/service/common.service';
+import { WebApiService } from 'src/app/shared/service/webapi.service';
+import { EnvironmentconfigService } from '../../shared/service/environmentconfig.service';
+import { URLConst } from 'src/app/shared/const/url.const';
+import { Observable, Observer } from 'rxjs';
+import { AllowedDepartmentInfo } from './classes/data-item';
+import { BdAllowedDepartmentTableColumn } from './classes/table-column';
+
+
+@Component({
+  standalone: false,
+  selector: 'app-bdalloweddepartment',
+  templateUrl: './bdalloweddepartment.component.html',
+  styleUrls: ['./bdalloweddepartment.component.scss']
+})
+export class BdalloweddepartmentComponent {
+  //頁面狀態
+  isSpinning = false;
+  showModal: boolean = false;
+  isQueryLoading = false;
+  isSaveLoading: boolean = false;
+  addloading = false;
+  deleteloading = false;
+  listOfCurrentPageData: any[] = [];
+  setOfCheckedId = new Set<string>();
+  showTable = false;
+  total: any;
+  pageIndex: number = 1;
+  pageSize: number = 10;
+  checked = false;
+  indeterminate = false;
+  screenWidth: any;
+  selectedCompany: string = '';
+
+  //資料和form相關
+  userInfo: any;
+  queryParam: any;
+  queryForm: UntypedFormGroup;
+  listForm: UntypedFormGroup;
+  listTableData: AllowedDepartmentInfo[] = [];
+  batchUploadList: NzUploadFile[] = [];
+  batchUploadModal: boolean = false;
+  companyList: any[] = [];
+
+  /** 表格欄位定義（由 table-column 匯入） */
+  listTableColumn = BdAllowedDepartmentTableColumn;
+
+  constructor(
+    private fb: UntypedFormBuilder,
+    private Service: WebApiService,
+    private EnvironmentconfigService: EnvironmentconfigService,
+    public translate: TranslateService,
+    private message: NzMessageService,
+    private authService: AuthService,
+    private commonSrv: CommonService,
+  ) { }
+
+  ngOnInit(): void {
+    this.authService.CheckPermissionByRoleAndRedirect(['Admin', 'FinanceAdmin']);
+    this.isSpinning = true;
+    this.userInfo = this.commonSrv.getUserInfo;
+    this.screenWidth = window.innerWidth < 580 ? window.innerWidth * 0.9 + 'px' : '580px';
+    this.init();
+    this.getCompanyData();
+    this.isSpinning = false;
+  }
+
+  init() {
+    this.queryForm = this.fb.group({
+      companycode: [''],
+      deptid: null,
+      deptname: null
+    });
+
+    this.listForm = this.fb.group({
+      companycode: [null, [Validators.required]],
+      deptid: [null, [Validators.required]],
+      deptname: [null, [Validators.required]]
+    })
+  }
+
+  queryResultWithParam(initial: boolean = false) {
+    this.isQueryLoading = true;
+    let paramValue = this.queryForm.getRawValue();
+    if (initial) {
+      this.pageIndex = 1;
+      this.pageSize = 10;
+      this.setOfCheckedId.clear();
+    }
+
+    this.queryParam = {
+      pageIndex: this.pageIndex,
+      pageSize: this.pageSize,
+      data: {
+        companycode: !this.queryForm.get('companycode').value ? this.companyList.filter(o => o != '') : [this.queryForm.get('companycode').value],
+        deptid: paramValue.deptid,
+      }
+    }
+
+    this.Service.Post(this.EnvironmentconfigService.authConfig.ersUrl + URLConst.QueryBDAllowedDepartmenttList, this.queryParam).subscribe((res) => {
+      if (res && res.status === 200 && res.body != null) {
+        this.total = res.body.total;
+        let result: AllowedDepartmentInfo[] = [];
+        res.body.data?.map(o => {
+          result.push({
+            id: o.id,
+            company: o.company,
+            deptid: o.deptid,
+            deptname: o.deptname,
+            disabled: false,
+          })
+        });
+        this.listTableData = result;
+        this.showTable = true;
+        this.isQueryLoading = false;
+      }
+    });
+  }
+
+  addRow(): void {
+    this.addloading = true;
+    this.listForm.reset();
+    this.showModal = true;
+  }
+
+  handleOk(): void {
+    this.isSpinning = true;
+    this.isSaveLoading = true;
+    if (!this.listForm.valid) {
+      Object.values(this.listForm.controls).forEach(control => {
+        if (control.invalid) {
+          control.markAsDirty();
+          control.updateValueAndValidity({ onlySelf: true });
+        }
+      });
+      this.message.error(this.translate.instant('fill-in-form'));
+      this.isSpinning = false;
+      this.isSaveLoading = false;
+      return;
+    }
+    let listFormData = this.listForm.getRawValue();
+
+    let params = {
+      company: listFormData.companycode,
+      deptid: listFormData.deptid,
+      deptname: listFormData.deptname,
+    };
+
+    this.addItem(params);
+  }
+
+  addItem(params: any) {
+    params.Id = null;
+    this.Service.Post(this.EnvironmentconfigService.authConfig.ersUrl + URLConst.AddEditDeleteQueryBDAllowedDepartmenttList, params).subscribe((res) => {
+      if (res && res.status === 200 && res.body != null) {
+        if (res.body.status == 1) {
+          this.message.success(this.translate.instant('save-successfully'));
+          this.queryResultWithParam(true);
+          this.showModal = false;
+        }
+        else this.message.error(this.translate.instant('save-failed') + (res.body.message == null ? '' : res.body.message));
+      }
+      else this.message.error(this.translate.instant('operate-failed') + this.translate.instant('server-error'));
+      this.addloading = false;
+      this.isSaveLoading = false;
+      this.isSpinning = false;
+    });
+  }
+
+  handleCancel(): void {
+    this.showModal = false;
+    this.addloading = false;
+  }
+
+  deleteRow(id: string = null): void {
+    this.isQueryLoading = true;
+
+    let params: any = [];
+    if (id == null) {   //多选操作
+      params = Array.from(this.setOfCheckedId);
+      this.setOfCheckedId.clear();
+    }
+    else {
+      params.push(id);
+      this.setOfCheckedId.delete(id);
+    }
+    this.Service.Delete(URLConst.AddEditDeleteQueryBDAllowedDepartmenttList, params).subscribe((res) => {
+      if (res && res.status === 200 && res.body != null) {
+        if (res.body.status == 1) {
+          this.message.success(this.translate.instant('operate-successfully'));
+          this.queryResultWithParam();
+        }
+        else this.message.error(this.translate.instant('operate-failed') + (res.body.message == null ? '' : res.body.message));
+      }
+      else this.message.error(this.translate.instant('operate-failed') + this.translate.instant('server-error'));
+      this.isQueryLoading = false;
+    });
+  }
+
+  pageIndexChange(value) {
+    this.pageIndex = value;
+    this.queryResultWithParam();
+  }
+
+  pageSizeChange(value) {
+    this.pageSize = value;
+    this.queryResultWithParam();
+  }
+
+  onCurrentPageDataChange(listOfCurrentPageData: AllowedDepartmentInfo[]): void {
+    this.listOfCurrentPageData = listOfCurrentPageData;
+    this.refreshCheckedStatus();
+  }
+
+  refreshCheckedStatus(): void {
+    const listOfEnabledData = this.listOfCurrentPageData.filter(({ disabled }) => !disabled);
+    this.checked = listOfEnabledData.every(({ id }) => this.setOfCheckedId.has(id));
+    this.indeterminate = listOfEnabledData.some(({ id }) => this.setOfCheckedId.has(id)) && !this.checked;
+  }
+
+  updateCheckedSet(id: string, checked: boolean): void {
+    if (checked) {
+      this.setOfCheckedId.add(id);
+    } else {
+      this.setOfCheckedId.delete(id);
+    }
+  }
+
+  onItemChecked(id: string, checked: boolean): void {
+    this.updateCheckedSet(id, checked);
+    this.refreshCheckedStatus();
+  }
+
+  onAllChecked(checked: boolean): void {
+    this.listOfCurrentPageData.filter(({ disabled }) => !disabled).forEach(({ id }) => this.updateCheckedSet(id, checked));
+    this.refreshCheckedStatus();
+  }
+
+  DownloadFile() {
+    let paramValue = this.queryForm.getRawValue();
+    this.Service.doPost(URLConst.DownloadBDAllowedDepartment, this.queryParam, true).subscribe((res) => {
+      this.commonSrv.downloadFlow(res, `ExpenseDept.xlsx`);
+    });
+  }
+
+  DownloadTemplate() {
+    this.Service.doPost(URLConst.DownloadBDAllowedDepartmentTemp, null, true).subscribe((res) => {
+      if (res.size > 0) {
+        const blob = new Blob([res], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const objectUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        document.body.appendChild(a);
+        a.setAttribute('style', 'display:none');
+        a.setAttribute('href', objectUrl);
+        a.setAttribute('download', "upload-expensedept-sample.xlsx");
+        a.click();
+        URL.revokeObjectURL(objectUrl);
+      }
+    });
+  }
+  UploadFile() {
+    this.batchUploadList = [];
+    this.batchUploadModal = true;
+  }
+  filters: UploadFilter[] = [
+    {
+      name: 'type',
+      fn: (fileList: NzUploadFile[]) => {
+        const filterFiles = fileList.filter(w =>
+          ~['application/vnd.ms-excel'].indexOf(w.type) ||
+          ~['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'].indexOf(w.type));
+        if (filterFiles.length !== fileList.length) {
+          this.message.error(this.translate.instant('file-format-erro-excel'));
+          return filterFiles;
+        }
+        return fileList;
+      }
+    }
+  ];
+  handlePreview = async (file: NzUploadFile): Promise<void> => {
+    const objectUrl = URL.createObjectURL(file.originFileObj);
+    const a = document.createElement('a');
+    document.body.appendChild(a);
+    a.setAttribute('style', 'display:none');
+    a.setAttribute('href', objectUrl);
+    a.setAttribute('download', file.name);
+    a.click();
+    URL.revokeObjectURL(objectUrl);
+  };
+  clickBatchUpload(): void {
+    this.batchUploadList = [];
+    this.batchUploadModal = true;
+  }
+  beforeUpload = (file: NzUploadFile, _fileList: NzUploadFile[]) => {   // 上传批量文件
+    return new Observable((observer: Observer<boolean>) => {
+      let upload = !(this.batchUploadList.length > 0);
+      if (!upload) this.message.error(this.translate.instant('can-upload-only-one-item'));
+      observer.next(upload);
+      observer.complete();
+    });
+  };
+  uploadIcons: NzShowUploadList = {
+    showPreviewIcon: true,
+    showRemoveIcon: true,
+    showDownloadIcon: false,
+  };
+  handleFileChange(info: NzUploadChangeParam): void {   // 批量上传
+    let fileList = [...info.fileList];
+    fileList = fileList.map(file => {
+      file.status = "done";
+      file.url = !file.url ? '...' : file.url;
+      return file;
+    });
+    this.batchUploadList = fileList;
+  }
+  handleBatchUpload() {
+    this.addloading = true;
+    const formData = new FormData();
+    this.batchUploadList.forEach((file: any) => { formData.append('excelFile', file.originFileObj); });
+    this.Service.Post(URLConst.BatchUploadBDAllowedDepartment, formData).subscribe((res) => {
+      if (res && res.status === 200 && res.body != null) {
+        if (res.body.status == 1) {
+          this.message.success(this.translate.instant('operate-successfully'));
+          this.queryResultWithParam();
+          this.batchUploadModal = false;
+        }
+        else this.message.error(this.translate.instant('operate-failed') + (res.body.message == null ? '' : res.body.message));
+      }
+      else this.message.error(this.translate.instant('operate-failed') + this.translate.instant('server-error'));
+      this.addloading = false;
+      this.isQueryLoading = false;
+      this.isSpinning = false;
+    });
+  }
+
+  getCompanyData() {
+    this.commonSrv.getAuthCompanys().subscribe(res => {
+      this.companyList = res;
+      this.isSpinning = false;
+    });
+  }
+
+  resetQueryForm(): void {
+    this.queryForm.reset({
+      companycode: [''],
+      deptid: null
+    });
+    this.showTable = false;
+  }
+}
+

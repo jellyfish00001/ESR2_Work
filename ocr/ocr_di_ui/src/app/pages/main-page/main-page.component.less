@@ -1,0 +1,54 @@
+@import "../../../css/index.less";
+@import "../../../css/color.less";
+
+// Header 高度
+@header-height: 64px;
+@menuWidth: 208px;
+@padding24: 24px;
+
+.app-layout {
+  height: 100%;
+  width: 100vw;
+  // background-color: blue;
+  display: flex;
+
+  .header {
+    width: 100%;
+    height: @header-height;
+    // background-color: red;
+  }
+
+  .content {
+    flex: 1;
+    display: flex;
+    position: relative;
+    height: 0;
+
+    // overflow-y: auto;
+    // overflow-x: hidden;
+    .menu {
+      // width: @menuWidth;
+      z-index: 99;
+      height: 100%;
+    }
+
+    // 儅變爲手機屏幕時
+    .mobile {
+      position: absolute;
+      top: 0;
+      left: 0;
+      // width: 100%;
+      // background-color: rebeccapurple;
+    }
+
+    .inner-content {
+      flex: 1;
+      width: 0;
+      // display: flex;
+      // flex-grow: 1;
+      overflow-y: auto;
+      padding: @padding24;
+    }
+  }
+}
+

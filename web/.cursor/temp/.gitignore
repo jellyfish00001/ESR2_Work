@@ -1,0 +1,11 @@
+# Ignore screenshot binaries; keep folder via .gitkeep and keep verify-log.md
+screenshots/*
+!screenshots/.gitkeep
+
+# Persistent Playwright profile (cookies / SSO session) - never commit
+pw-profile/
+
+# Office working copies (keep README only)
+office-work/*
+!office-work/README.md
+

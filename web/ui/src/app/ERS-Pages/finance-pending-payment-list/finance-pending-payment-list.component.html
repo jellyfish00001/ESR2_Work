@@ -1,0 +1,102 @@
+<nz-spin nzTip="Loading..." [nzSpinning]="isSpinning" [nzDelay]="500">
+  <div>
+    <div class="operation-button" style="margin-top: 30px;">
+      <button nz-button nzType="primary" class="default-button" [nzLoading]="isQueryLoading" (click)="ApproveSelect()"
+        [disabled]="selectSaveConfirmRno.size === 0">{{'approve'|translate}}</button>
+      <button nz-button nz-popconfirm nzType="primary" class="default-button" [nzLoading]="isQueryLoading"
+        (click)="RejectSelect()" [disabled]="selectSaveConfirmRno.size === 0">{{'audit.reject'|translate}}</button>
+      <label style="margin-right: 10px;">{{'sign-off-comment'|translate}}</label>
+      <input nz-input style="width: 300px; margin-right: 10px;" [(ngModel)]="approveRemark" />
+    </div>
+    <nz-table #HeadListDataTable style="padding-bottom: 1%;" nzBordered [nzData]="CashPaymentHeadListData"
+      nzSize="small" [nzNoResult]="null" [nzFrontPagination]="false" [nzTotal]="this.HeadListDataTotal"
+      [nzScroll]="{ x: '1400px' }"
+      [nzShowSizeChanger]="true" (nzPageIndexChange)="pageIndexChange($event)"
+      (nzPageSizeChange)="pageSizeChange($event)" [nzPageIndex]="this.pageIndex" [nzPageSize]="this.pageSize"
+      (nzCurrentPageDataChange)="onCurrentPageDataChange($event)">
+      <thead>
+        <tr>
+          <th nzLeft nzWidth="40px" [nzChecked]="ConfirmChecked" [nzIndeterminate]="indeterminate" nzAlign="center"
+            (nzCheckedChange)="onAllChecked($event)"></th>
+          <th scope="col" *ngFor="let column of CashPaymentHeadListColumn" [nzWidth]="column.columnWidth"
+            nzAlign="center" [nzSortFn]="column.sortFn">{{ column.title|translate }}</th>
+          <th nzRight nzAlign="center" nzWidth="90px">{{'action'|translate}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let data of HeadListDataTable.data">
+          <td nzLeft [nzChecked]="selectSaveConfirmRno.has(data.sysNo)"
+            (nzCheckedChange)="onItemChecked(data.sysNo, $event)"></td>
+          <td *ngFor="let column of CashPaymentHeadListColumn" [nzAlign]="column.align">
+            <ng-container *ngIf="column.columnKey !== 'rno'; else rnoTemplate">
+              <!-- 處理 "step" 特定欄位 -->
+              <ng-container *ngIf="column.columnKey === 'statusLabel'; else defaultTemplate">
+                <nz-tag [nzColor]="tagColors[data['status']]">
+                  {{ data[column.columnKey] }}
+                </nz-tag>
+              </ng-container>
+
+              <!-- 預設模板 -->
+              <ng-template #defaultTemplate>
+                <ng-container *ngIf="column.columnKey === 'amt'; else defaultTemplateData">
+                  {{ data[column.columnKey] | number:'1.0-2'}}
+                </ng-container>
+
+                <ng-template #defaultTemplateData>
+                  {{ data[column.columnKey] }}
+                </ng-template>
+
+              </ng-template>
+            </ng-container>
+
+            <!-- rno 模板 -->
+            <ng-template #rnoTemplate>
+              <a (click)="checkForm(data)" style="cursor: pointer;">
+                {{ data[column.columnKey] }}
+              </a>
+            </ng-template>
+          </td>
+          <td nzRight nzAlign="center">
+            <a style="cursor:pointer;" (click)="onViewDetail(data)">{{'button.view'|translate}}</a>
+          </td>
+        </tr>
+      </tbody>
+    </nz-table>
+  </div>
+  <nz-table *ngIf="showDetailTable" [nzData]="detailTableData" style="padding-bottom: 1%;" nzBordered nzSize="small"
+    [nzNoResult]="null" [nzScroll]="{ x: '1600px', y: '80vh' }" [nzFrontPagination]="false">
+    <thead>
+      <tr>
+        <th scope="col" *ngFor="let column of DetailListTableColumn" [nzWidth]="column.columnWidth" nzAlign="center"
+          [nzSortFn]="column.sortFn">{{ column.title|translate }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let detail of detailTableData">
+        <td *ngFor="let column of DetailListTableColumn" [nzAlign]="column.align">
+
+          <ng-container *ngIf="column.columnKey !== 'rno'; else rnoTemplate">
+            <!-- 處理 "step" 特定欄位 -->
+            <ng-container *ngIf="column.columnKey === 'statusLabel'; else defaultTemplate">
+              <nz-tag [nzColor]="tagColors[detail['status']]">
+                {{ detail[column.columnKey] }}
+              </nz-tag>
+            </ng-container>
+
+            <!-- 預設模板 -->
+            <ng-template #defaultTemplate>
+              <span>{{ detail[column.columnKey] }}</span>
+            </ng-template>
+          </ng-container>
+
+          <!-- rno 模板 -->
+          <ng-template #rnoTemplate>
+            <a (click)="checkForm(detail)" style="cursor: pointer;">
+              {{ detail[column.columnKey] }}
+            </a>
+          </ng-template>
+        </td>
+      </tr>
+    </tbody>
+  </nz-table>
+</nz-spin>

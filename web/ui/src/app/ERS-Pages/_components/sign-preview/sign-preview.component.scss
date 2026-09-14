@@ -1,0 +1,162 @@
+::ng-deep .ant-modal-body {
+    background: #fafafa;
+}
+
+.sign-preview-table-wrapper {
+    max-height: 500px;
+    overflow-y: auto;
+    overflow-x: auto;
+}
+
+.formItem {
+    padding: 0px 10px 0px 0px;
+    width: 300px;
+}
+
+.formInline {
+    display: flex !important;
+    flex-wrap: wrap !important;
+}
+
+::ng-deep .ant-form-vertical .ant-form-item-label>label {
+    color: rgba(0, 0, 0, 0.65);
+    font-size: 14px;
+}
+
+::ng-deep .formItem .ant-form-item-label>label,
+.ant-radio-wrapper {
+    width: 110px;
+    display: inline-block;
+    padding-top: 5px;
+}
+
+::ng-deep .ant-form-item-label>label,
+.ant-radio-wrapper {
+    font-family: "MicrosoftJhengHeiBold", sans-serif;
+    color: rgba(0, 0, 0, 0.65);
+}
+
+.formRow {
+    flex-direction: unset;
+}
+
+.editable-cell {
+    position: relative;
+    padding: 5px 12px;
+    cursor: pointer;
+  }
+
+  .editable-row:hover .editable-cell {
+    border: 1px solid #d9d9d9;
+    border-radius: 4px;
+    padding: 4px 11px;
+  }
+
+  .ant-table-small .ant-table-tbody > tr > td, .ant-table-tbody > tr > td {
+    font-size: 15px;
+    white-space: pre-line;
+}
+
+/* 高亮显示必填意见输入框 */
+.highlight-input {
+    border-color: #ff4d4f !important;
+    box-shadow: 0 0 0 2px rgba(255, 77, 79, 0.2) !important;
+    background-color: rgba(255, 77, 79, 0.05) !important;
+}
+
+.move-btn {
+    padding: 0 4px;
+}
+
+.action-btn-group {
+    display: inline-flex;
+    gap: 6px;
+}
+
+.action-cell {
+    white-space: nowrap;
+}
+
+.action-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.icon-action-btn {
+    min-width: 28px;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.text-action-btn {
+    height: 28px;
+    padding: 0 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.action-text {
+    line-height: 1;
+}
+
+.before-action-btn {
+    color: #0958d9;
+    border-color: #91caff;
+    background-color: #e6f4ff;
+}
+
+.before-action-btn:hover,
+.before-action-btn:focus {
+    color: #003eb3;
+    border-color: #69b1ff;
+    background-color: #d6eaff;
+}
+
+.after-action-btn {
+    color: #ad4e00;
+    border-color: #ffd591;
+    background-color: #fff7e6;
+}
+
+.after-action-btn:hover,
+.after-action-btn:focus {
+    color: #873800;
+    border-color: #ffc069;
+    background-color: #ffefcf;
+}
+
+.add-signer-form-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.add-signer-label {
+    width: 60px;
+    color: rgba(0, 0, 0, 0.65);
+}
+
+.add-signer-tip {
+    color: #8c8c8c;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.inline-tip {
+    margin-top: 4px;
+    color: #595959;
+    font-size: 12px;
+}
+
+.inline-editor {
+    display: block;
+    width: 100%;
+    min-width: 100%;
+}

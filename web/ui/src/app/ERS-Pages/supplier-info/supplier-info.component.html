@@ -1,0 +1,153 @@
+<nz-spin nzTip="Loading..." [nzSpinning]="isSpinning" [nzDelay]="500">
+  <form nz-form [formGroup]="queryForm" [nzAutoTips]="autoTips">
+    <!-- 查询栏位 -->
+    <div class="formInline">
+      <!-- style="margin-right: 20px;" -->
+      <nz-form-item class="formItem">
+        <nz-form-label>{{'unifyCode'|translate}}</nz-form-label>
+        <nz-form-control>
+          <input formControlName="unifyCode" nz-input />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item class="formItem" style="margin-right: 20px;">
+        <nz-form-label>{{'venderCode'|translate}}</nz-form-label>
+        <nz-form-control>
+          <input formControlName="venderCode" nz-input />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item class="formItem" style="margin-right: 20px;">
+        <nz-form-label>{{'venderName'|translate}}</nz-form-label>
+        <nz-form-control>
+          <input formControlName="venderName" nz-input />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item class="formItem" style="margin-right: 20px;">
+        <nz-form-label>{{ 'whether-invalid' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="invalidStatus" nzAllowClear style="width: 160px;">
+            <nz-option *ngFor="let item of invalidStatusOptions" [nzValue]="item.value"
+              [nzLabel]="item.label | translate">
+            </nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+      <div class="operation-button">
+        <button type="button" [nzLoading]="isQueryLoading" nz-button nzType="primary" class="default-button"
+          (click)="search(true)">{{'query'|translate}}</button>
+        <button type="button" nz-button nzType="primary" class="default-button"
+          (click)="create()">{{'button.add'|translate}}</button>
+        <button type="button" nz-button nzType="primary" class="default-button"
+          (click)="DownloadFile()">{{'button.download'|translate}}</button>
+        <button [disabled]="setOfCheckedId.size === 0" [nzLoading]="deleteloading" type="button" nz-button
+          nzType="primary" class="default-button" (click)="batchDeleteConfirm()">{{'BatchDelete'|translate}}</button>
+        <button [disabled]="setOfCheckedId.size === 0" [nzLoading]="adjustStatusLoading" type="button" nz-button
+          nzType="primary" class="default-button" (click)="batchAdjustStatusConfirm()">{{'adjust-status'|translate}}</button>
+      </div>
+    </div>
+    <div *ngIf="this.showTable" style="padding: 0% 0% 1% 0%">
+      <div class="operation-button" *ngIf="setOfCheckedId.size > 0">
+        <span>{{'selected'|translate}} {{ setOfCheckedId.size }} {{'items'|translate}}</span>
+      </div>
+      <nz-table #listTable style="padding-bottom: 1%;" nzBordered [nzData]="listTableData" nzSize="small"
+        [nzNoResult]="null" [nzScroll]="{ x: '1100px', y: '80vh' }" [nzFrontPagination]="false"
+        [nzShowTotal]="totalTemplate" [nzTotal]="this.total" [nzShowSizeChanger]="true"
+        (nzPageIndexChange)="pageIndexChange($event)" (nzPageSizeChange)="pageSizeChange($event)"
+        [nzPageIndex]="this.pageIndex" [nzPageSize]="this.pageSize"
+        (nzCurrentPageDataChange)="onCurrentPageDataChange($event)">
+        <thead>
+          <tr>
+            <th nzLeft nzWidth="30px" [nzChecked]="checked" [nzIndeterminate]="indeterminate"
+              nzAlign="center" (nzCheckedChange)="onAllChecked($event)"></th>
+            <th scope="col" *ngFor="let column of listTableColumn" [nzWidth]="column.columnWidth" nzAlign="center"
+              [nzSortFn]="column.sortFn">{{ column.title | translate }}</th>
+            <th [nzRight]="!this.userInfo?.isMobile" nzAlign="center" nzWidth="90px">{{'action'|translate}}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let data of listTable.data">
+            <td nzLeft [nzChecked]="setOfCheckedId.has(data.Id)" [nzDisabled]="data.disabled"
+              (nzCheckedChange)="onItemChecked(data.Id, $event)"></td>
+            <td *ngFor="let column of listTableColumn" [nzAlign]="column.align">
+              <ng-container [ngSwitch]="column.columnKey">
+                <ng-container *ngSwitchCase="'InvalidStatus'">
+                  <span *ngIf="data.IsInvalid && data.PassInvalid" class="supplier-invalid-skip">
+                    {{ 'skip-invalid-label' | translate }}
+                  </span>
+                  <span *ngIf="data.IsInvalid && !data.PassInvalid" class="supplier-invalid">
+                    {{ 'invalid-label' | translate }}
+                  </span>
+                </ng-container>
+                <ng-container *ngSwitchDefault>{{ data[column.columnKey] }}</ng-container>
+              </ng-container>
+            </td>
+            <td [nzRight]="!this.userInfo?.isMobile" nzAlign="center">
+              <a style="margin-right: 10px;" (click)="update(data)">{{'button.edit'|translate}}</a>
+              <a nz-popconfirm nzPopconfirmTitle="Sure to delete?"
+                (nzOnConfirm)="delete(data.Id)">{{'button.delete'|translate}}</a>
+            </td>
+          </tr>
+        </tbody>
+      </nz-table>
+      <ng-template #totalTemplate><span style="color: #555757;">{{'total'|translate}} {{ this.total
+          }} {{'itemData'|translate}}</span></ng-template>
+    </div>
+  </form>
+
+  <!-- 新增编辑表格弹窗 -->
+  <nz-modal [(nzVisible)]="showModal" nzMaskClosable="false"
+    [nzTitle]="this.translate.instant(this.addloading?'modal.add':'modal.edit')"
+    [nzBodyStyle]="{maxHeight: '60vh', overflowY: 'auto', width:'30vw', backgroundColor:'#f5f6f9'}"
+    (nzOnCancel)="handleCancel()" (nzOnOk)="handleOk()" [nzOkLoading]="isSaveLoading">
+    <form *nzModalContent nz-form [formGroup]="listForm" [nzAutoTips]="autoTips" nzLayout="vertical"
+      style="padding: 0% 1%;">
+      <div style="padding: 0% 10%;">
+        <!-- <nz-form-item>
+              <nz-form-label nzRequired>{{'company-code'|translate}}</nz-form-label>
+              <nz-form-control>
+                  <nz-select formControlName="company">
+                      <nz-option *ngFor="let item of companyList" [nzValue]="item" [nzLabel]="item">
+                      </nz-option>
+                  </nz-select>
+              </nz-form-control>
+          </nz-form-item> -->
+        <nz-form-item>
+          <nz-form-label nzRequired>{{'unifyCode'|translate}}</nz-form-label>
+          <nz-form-control>
+            <input formControlName="UnifyCode" nz-input />
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+          <nz-form-label nzRequired>{{'venderCode'|translate}}</nz-form-label>
+          <nz-form-control>
+            <input formControlName="VenderCode" nz-input />
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+          <nz-form-label nzRequired>{{'venderName'|translate}}</nz-form-label>
+          <nz-form-control>
+            <input formControlName="VenderName" nz-input />
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+          <nz-form-label>{{'vendorTax'|translate}}</nz-form-label>
+          <nz-form-control>
+            <input formControlName="VendorTax" nz-input />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+    </form>
+  </nz-modal>
+
+  <nz-modal [(nzVisible)]="showAdjustStatusModal" nzMaskClosable="false"
+    [nzTitle]="'adjust-status' | translate" [nzFooter]="adjustStatusFooter" (nzOnCancel)="showAdjustStatusModal = false">
+    <ng-container *nzModalContent>
+      <p>{{ 'adjust-status-remind-invalid-prompt' | translate }}</p>
+    </ng-container>
+  </nz-modal>
+  <ng-template #adjustStatusFooter>
+    <button type="button" nz-button nzType="primary" [nzLoading]="adjustStatusLoading"
+      (click)="updatePassInvalidStatus(false)">{{ 'remind-invalid' | translate }}</button>
+    <button type="button" nz-button nzType="primary" [nzLoading]="adjustStatusLoading"
+      (click)="updatePassInvalidStatus(true)">{{ 'no-remind-invalid' | translate }}</button>
+  </ng-template>
+</nz-spin>

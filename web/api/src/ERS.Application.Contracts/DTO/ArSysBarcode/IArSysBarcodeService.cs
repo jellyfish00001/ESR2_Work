@@ -1,0 +1,33 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using ERS.DTO;
+using Microsoft.AspNetCore.Http;
+
+namespace ERS.DTO.ArSysBarcode
+{
+    /// <summary>
+    /// 手機條碼主檔應用服務
+    /// </summary>
+    public interface IArSysBarcodeService
+    {
+        /// <summary>
+        /// 查詢登入者手機條碼
+        /// </summary>
+        Task<Result<ArSysBarcodeDto>> GetMine(string emplid);
+
+        /// <summary>
+        /// 愛心碼下拉
+        /// </summary>
+        Task<Result<List<ArSysCharityOptionDto>>> GetCharities();
+
+        /// <summary>
+        /// 儲存登入者手機條碼
+        /// </summary>
+        Task<Result<string>> Save(ArSysBarcodeSaveDto request, string userId);
+
+        /// <summary>
+        /// 大量上傳
+        /// </summary>
+        Task<Result<string>> BatchUpload(IFormFile excelFile, string userId);
+    }
+}

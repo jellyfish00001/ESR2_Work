@@ -1,0 +1,19 @@
+.ExpDesc {
+    word-break: break-all;
+    color: #0f9919;
+}
+
+// nz-form-item 本身是 flex row，需撐滿寬度才不會把加簽欄位擠成一小塊
+.assign-step-block {
+    width: 100%;
+}
+
+.assign-step-header {
+    height: 25px;
+
+    [nz-col] {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}

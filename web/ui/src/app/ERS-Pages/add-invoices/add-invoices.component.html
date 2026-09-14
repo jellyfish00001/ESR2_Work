@@ -1,0 +1,74 @@
+<nz-spin nzTip="this.spinningText" [nzSpinning]="isSpinning" [nzDelay]="500">
+
+  <button *ngIf="isShowButton" nz-button nzType="primary" [nzLoading]="false" class="default-button"
+    (click)="showAddInvoiceModal()">{{'btn.add-invoice'|translate}}</button>
+
+  <!-- 图片文件预览弹窗 --><!-- [nzZIndex]="9999"，處理有些人預覽圖繪在底層的問題，需再觀察看看 -->
+  <nz-modal [nzVisible]="previewVisible" [nzContent]="modalContent" [nzFooter]="null" [nzZIndex]="9999"
+    (nzOnCancel)="previewVisible = false">
+    <ng-template #modalContent>
+      <img [src]="previewImage" [ngStyle]="{ width: '100%' }" />
+    </ng-template>
+  </nz-modal>
+
+  <!-- 发票上传弹窗 -->
+  <nz-modal [(nzVisible)]="uploadModal" nzTitle="{{'invoice-info'|translate}}" [nzClosable]="false" nzMaskClosable="false"
+    (nzOnCancel)="handleCancel()" (nzOnOk)="addInvoice()" [nzOkLoading]="isSaveLoading" [nzCancelText]="'cancel' | translate"
+    [nzOkText]="this.translate.instant('btn.add-invoice')"
+    [nzBodyStyle]="{maxHeight: '80vh', overflowY: 'auto', maxWidth:'90vw', minWidth:this.minWidth, backgroundColor:'#f5f6f9'}">
+    <ng-container *nzModalContent>
+      <nz-spin [nzTip]="this.spinningText" [nzSpinning]="isModalSpinning" [nzDelay]="0">
+        <ng-container [ngSwitch]="this.uploadMode">
+          <ng-container *ngSwitchCase="''">
+            <div>
+              <!--OCR識別發票注意事項提醒-->
+              <div style="display: flex; align-items: flex-start;">
+               <span [innerHTML]="'ocr-statment' | translate"></span>
+              </div>
+              <!--上傳發票 / 號碼查詢-->
+              <nz-radio-group [(ngModel)]="addMethod" (ngModelChange)="onRadioBtnChange($event)" *ngIf="invoiceArea === 'CN' && isAllowedCompany()"> ">
+                <label nz-radio [nzValue]="invoiceValidationService.AddMethod_ByUpload">{{'upload-file-recognition'|translate}}</label>
+                <label nz-radio [nzValue]="invoiceValidationService.AddMethod_ByQuery">{{'query-by-invoice-number'|translate}}</label>
+              </nz-radio-group>
+              <br>
+              <nz-form-label>{{'invoice-area'|translate}}</nz-form-label><!--開票地-->
+              <nz-select [(ngModel)]="invoiceArea" (ngModelChange)="onInvoiceAreaChange($event)" style="width: 50%;" [disabled]="isInvoiceAreaDisabled">
+                <nz-option *ngFor="let item of invoiceAreaList" [nzValue]="item" [nzLabel]="item">
+                </nz-option>
+              </nz-select>
+            </div>
+            <br>
+            <div *ngIf="addMethod === invoiceValidationService.AddMethod_ByUpload && isShowUploadBtn">
+              <nz-form-label [nzRequired]="isInvFileRequired">{{'upload-electronic-invoice-file'|translate}}
+                <i nz-icon nzType="info-circle" nzTheme="twotone" nz-tooltip [nzTooltipTitle]="noteTemplate"></i>
+                <ng-template #noteTemplate>
+                  <p>{{'upload-single-remind'|translate}}；{{'no-protected-file'|translate}}</p>
+                </ng-template>
+              </nz-form-label>
+
+              <nz-upload [nzAction]="false" [nzFileList]="invoiceFile" nzMultiple="false"
+                [nzBeforeUpload]="beforeUpload" (nzChange)="handleFileChange($event)" [nzPreview]="handlePreview"
+                [nzShowUploadList]="uploadIcons" [nzFilter]="filters">
+                <button nz-button><i nz-icon nzType="upload"></i>{{'please-choice-upload-file'|translate}}</button>
+              </nz-upload>
+              <br>
+            </div>
+            <div *ngIf="addMethod === invoiceValidationService.AddMethod_ByQuery">
+              <nz-form-label nzRequired>{{'invoice-no'|translate}}</nz-form-label>
+              <input nz-input [(ngModel)]="invoiceNo" />
+              <nz-form-label>{{'invoice-code'|translate}}</nz-form-label>
+              <input nz-input [(ngModel)]="invoiceCode" />
+              <br>
+              <br>
+              <button nz-button nzType="primary" (click)="queryInvoiceInfo()">{{'query'|translate}}</button>
+            </div>
+            <div>
+              <invoice-form-field #addFormFields [invoiceArea]="invoiceArea" [company]="companyCode" [senario]="senario" [descriptionNotice]="descriptionNotice" [editModel]="'add'" [invoiceFile]="invoiceFile" [isInvFileRequired]="isInvFileRequired" (isInvFileRequiredChange)="isInvFileRequired = $event"></invoice-form-field>
+            </div>
+          </ng-container>
+        </ng-container>
+      </nz-spin>
+    </ng-container>
+  </nz-modal>
+
+</nz-spin>

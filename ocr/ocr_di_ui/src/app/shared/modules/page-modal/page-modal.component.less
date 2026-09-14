@@ -1,0 +1,90 @@
+@import "../../../../css/color.less";
+
+nz-select {
+  width: 100%;
+}
+
+nz-input {
+  width: 70% !important;
+}
+
+
+// .ant-modal-content{
+
+// }
+
+
+
+.item-information {
+  padding: 16px;
+  margin-bottom: 16px;
+  background-color: @public-color1;
+
+  .item-content {
+    .subitem-content {
+      width: 100%;
+      // margin-right: 16px;
+      // margin-bottom: 24px;
+      text-align: left;
+
+      .subitem-content-title {
+        .required-icon {
+          color: @Caution-color;
+        }
+
+        .regTitle {
+          color: @Caution-color;
+          font-size: 12px;
+        }
+
+        display: flex;
+        align-items: center;
+
+        .inputImage {
+          margin-left: 4px;
+        }
+      }
+
+      .required {
+        color: @color-main-alert;
+        margin-top: 4px;
+        margin-bottom: 16px;
+        font-size: 14px;
+      }
+
+      .regError {
+        color: @Caution-color;
+        font-size: 12px;
+      }
+
+      .subitem-content-body {
+        .ant-col-5 {
+          display: block;
+          flex: 0 0 1;
+          max-width: 20%;
+        }
+
+
+      }
+    }
+
+  }
+}
+
+nz-select {
+  width: 100%;
+}
+nz-checkbox-wrapper {
+  padding-right: 1px;
+  padding-left: 1px;
+
+  // .ant-checkbox+span {
+  //   padding-right: 1px !important;
+  //   padding-left: 1px !important;
+
+  // }
+}
+// ::ng-deep .ant-checkbox+span {
+//   padding-right: 3px !important;
+//   padding-left: 3px !important;
+// }

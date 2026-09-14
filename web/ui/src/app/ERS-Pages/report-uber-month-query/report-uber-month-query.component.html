@@ -1,0 +1,197 @@
+<nz-spin nzTip="Loading..." [nzSpinning]="isSpinning" [nzDelay]="500">
+  <form [formGroup]="infoForm">
+
+    <!-- 月份 -->
+    <div class="formInline">
+      <nz-form-item>
+        <nz-form-label style="width: 110px;">{{ 'uberMonthFTP' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-date-picker
+            formControlName="selectedMonth"
+            [nzFormat]="'yyyy-MM'"
+            [nzMode]="'month'"
+            [nzPlaceHolder]="'Select a month'">
+          </nz-date-picker>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+
+    <div class="formInline">
+      <nz-form-item>
+        <nz-form-label style="width: 110px;">{{'company-code'|translate}}</nz-form-label>
+        <nz-form-control class="checkboxGroup">
+          <nz-checkbox-group [nzOptions]="companyList" formControlName="companyCode">
+          </nz-checkbox-group>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+
+    <div class="operation-button" style="text-align: right; margin-bottom: 10px">
+      <button nz-button style="width: 145px; margin-right: 15px;" class="default-button" nzType="primary" (click)="queryResultWithParam()">
+        <i nz-icon nzType="search"></i>{{'query'|translate}}
+      </button>
+      <button nz-button style="margin-bottom: 10px;width: 145px; margin-right: 15px;" class="default-button"
+        (click)="uploadFileModel()" nzType="primary" [nzLoading]="isQueryLoading">
+        {{'btn.uber-upload'|translate}}
+      </button>
+    </div>
+
+    <nz-table #listTable style="padding-bottom: 1%;" nzBordered [nzData]="uberMonthTableData" nzSize="small"
+      [nzNoResult]="null" [nzScroll]="{ x: '1400px', y: '80vh' }" [nzFrontPagination]="false"
+      [nzShowTotal]="totalTemplate" [nzTotal]="this.total" [nzShowSizeChanger]="true"
+      (nzPageIndexChange)="pageIndexChange($event)" (nzPageSizeChange)="pageSizeChange($event)"
+      [nzPageIndex]="this.pageIndex" [nzPageSize]="this.pageSize">
+      <thead>
+        <tr>
+          <th scope="col" *ngFor="let column of uberMonthTableColumn" [nzWidth]="column.columnWidth" nzAlign="center"
+            [nzSortFn]="column.sortFn">{{ column.title | translate }}
+          </th>
+          <th [nzRight]="!this.userInfo?.isMobile" nzAlign="center" nzWidth="120px">
+            {{'action'|translate}}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let data of listTable.data">
+          <td *ngFor="let column of uberMonthTableColumn" [nzAlign]="column.align">
+            <ng-container *ngIf="column.columnKey === 'status'; else normalTemplate">
+            <span [ngClass]="{'text-red': data[column.columnKey] === 'DataMismatch'}">
+              {{ data[column.columnKey] | translate }}
+            </span>
+            </ng-container>
+            <ng-template #normalTemplate>
+              <ng-container *ngIf="column.columnKey === 'fileName' && data.url; else normalFileTemplate">
+                <a [href]="data.url" download>
+                  {{ column.formatter ? column.formatter(data[column.columnKey]) : data[column.columnKey] }}
+                </a>
+              </ng-container>
+              <ng-template #normalFileTemplate>
+                <ng-container *ngIf="column.formatter; else defaultTemplate">
+                  <span>{{ column.formatter(data[column.columnKey]) }}</span>
+                </ng-container>
+                <ng-template #defaultTemplate>
+                  <span>{{ data[column.columnKey] }}</span>
+                </ng-template>
+              </ng-template>
+            </ng-template>
+          </td>
+          <td nzRight nzAlign="center">
+            <!-- 比對結果 -->
+            <button nz-button nzType="primary" class="icon-button" nz-tooltip nzTooltipTitle="{{ 'comparison.results' | translate }}" style="margin-right: 3px;"
+              (click)="checkDetail(data.fileRno, data.monthly, data.company)">
+              <i nz-icon nzType="search"></i>
+            </button>
+
+            <!-- 狀態更改以確認 -->
+            <button nz-button nzType="dashed" class="icon-button" nz-tooltip nzTooltipTitle="{{ 'Confirmed' | translate }} " style="margin-right: 3px;"
+              nz-popconfirm nzPopconfirmTitle="{{ 'Confirmed-confirm' | translate }}"
+              (nzOnConfirm)="updataStatus(data.fileRno)"
+              [disabled]="canShow(data.monthly, data.company, data.cuser) || data.status !== 'Pending'">
+              <i nz-icon nzType="check-circle"></i>
+            </button>
+
+            <!-- 轉換為報銷格式 -->
+            <button nz-button nzType="default" class="icon-button" nz-tooltip nzTooltipTitle="{{ 'convert.file' | translate }}" style="margin-right: 3px;"
+              (click)="openModal(data.fileRno)"
+              [disabled]="data.status !== 'Confirmed'">
+              <i nz-icon nzType="file-sync"></i>
+            </button>
+
+            <!-- 刪除：紅色文字 -->
+            <button nz-button nzType="primary" class="icon-button" nzDanger nz-tooltip nzTooltipTitle="{{ 'button.delete' | translate }}" style="margin-right: 3px;"
+              nz-popconfirm nzPopconfirmTitle="{{ 'delete-confirm' | translate }}"
+              (nzOnConfirm)="deleteRecord(data.fileRno)"
+              [disabled]="data.status === 'Confirmed' || data.cuser === 'MonthyJob'">
+              <i nz-icon nzType="delete"></i>
+            </button>
+
+            <!-- 資料重整 -->
+            <button nz-button nzType="default" class="icon-button" nz-tooltip nzTooltipTitle="{{ 'reload' | translate }}" style="margin-right: 3px;"
+              (click)="reload(data.fileRno)" [disabled]="data.cuser !== 'MonthyJob'">
+              <i nz-icon nzType="reload"></i>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </nz-table>
+    <ng-template #totalTemplate><span style="color: #555757;">{{'total'|translate}} {{ this.total
+        }} {{'itemData'|translate}}</span></ng-template>
+  </form>
+
+  <nz-modal
+    [nzVisible]="batchUploadModal"
+    nzTitle="{{ 'btn.uber-upload' | translate }}"
+    nzMaskClosable="false"
+    nzOkText="{{ 'Upload' | translate }}"
+    (nzOnCancel)="closeBatchUploadModal()"
+    (nzOnOk)="handleBatchUpload()"
+    [nzOkLoading]="isSaveLoading">
+
+    <form #uploadForm="ngForm" autocomplete="off">
+      <div *nzModalContent style="margin-bottom: 30px;">
+        <!-- 公司選項 -->
+        <div style="margin-bottom: 15px;">
+          <label required>{{ 'company-code' | translate }} : </label>
+          <nz-select
+            [(ngModel)]="selectedCompany"
+            name="selectedCompany"
+            style="width: 180px;"
+            required>
+            <nz-option
+              *ngFor="let company of companyList"
+              [nzValue]="company"
+              [nzLabel]="company">
+            </nz-option>
+          </nz-select>
+        </div>
+
+        <!-- 月份選擇 -->
+        <div style="margin-bottom: 15px;">
+          <label required>{{ 'uberMonthFTP' | translate }} : </label>
+          <nz-date-picker
+            [(ngModel)]="selectedMonth"
+            name="selectedMonth"
+            [nzFormat]="'yyyy-MM'"
+            [nzMode]="'month'"
+            [nzDisabledDate]="disableNonPreviousTwoMonths"
+            [nzPlaceHolder]="'Select a month'"
+            required>
+          </nz-date-picker>
+        </div>
+
+        <!-- 文件上傳 -->
+        <div style="margin-bottom: 15px;">
+          <label required>{{ 'upload-file' | translate }} : </label>
+          <app-upload
+            [fileList]="batchUploadList"
+            [allowMultiple]="false"
+            [action]="false"
+            [showRemove]="true"
+            [showButton]="true"
+            [showUploadButton]="false"
+            [buttonLabel]="'btn.uber-upload' | translate "
+            [beforeUpload]="beforeUploadHandler('batchUploadList')"
+            (fileListChange)="onFileListChange($event, 'batchUploadList')"
+            (fileRemove)="onFileRemove($event, 'batchUploadList')">
+          </app-upload>
+        </div>
+      </div>
+    </form>
+  </nz-modal>
+
+  <!-- Modal 視窗 -->
+  <nz-modal
+    [(nzVisible)]="TransformationUberMonthModal"
+    nzTitle="{{ 'convert.file' | translate }}"
+    nzMaskClosable="false"
+    (nzOnCancel)="handleCancel()"
+    (nzOnOk)="handleOk()">
+
+    <form #uploadForm="ngForm" autocomplete="off">
+      <div *nzModalContent style="margin-bottom: 15px;">
+        <input name="selectedUberId" [(ngModel)]="selectedUberId" placeholder="請輸入Uber收據號碼" nz-input />
+      </div>
+    </form>
+  </nz-modal>
+
+</nz-spin>

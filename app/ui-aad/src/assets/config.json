@@ -1,0 +1,15 @@
+{
+
+  "aad": {
+    "clientId": "a6d30ded-313b-417a-802a-ccae376a9164",
+    "authority": "https://login.microsoftonline.com/de0795e0-d7c0-4eeb-b9bb-bc94d8980d3b",
+    "redirectUri": "/login"
+  },
+  "RelativePath": "/ers",
+  "debug": true,
+  "api3": "https://ers-ww-api.k8s-dev.k8s.wistron.com",
+  "api": "https://ers-app-api-qas.wistron.com",
+  "aapiaad": "http://localhost:7138",
+  "apiLocal": "http://localhost:5000",
+  "environment": "qas"
+}

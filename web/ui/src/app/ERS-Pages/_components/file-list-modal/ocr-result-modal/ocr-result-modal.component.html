@@ -1,0 +1,10 @@
+<div class="ocr-result-container">
+  <nz-descriptions nzTitle="{{data.invtypename}}" nzBordered nzSize="small" [nzColumn]="1" nzLayout="vertical" nzSize="middle" nzColon="false" class="ant-descriptions-full">
+    <nz-descriptions-item nzTitle="{{'invoice-date'|translate}}">{{ data.invdate | date:'yyyy-MM-dd' }}</nz-descriptions-item>
+    <nz-descriptions-item nzTitle="{{'invoice-no'|translate}}">{{ data.invno || '-' }}</nz-descriptions-item>
+    <nz-descriptions-item nzTitle="{{'price-excluding-tax'|translate}}">{{ data.amount || '-' }}</nz-descriptions-item>
+    <nz-descriptions-item nzTitle="{{'tax-amount'|translate}}">{{ data.taxamount || '-' }}</nz-descriptions-item>
+    <nz-descriptions-item nzTitle="{{'total-amount-including-tax'|translate}}">{{ data.oamount || '-' }}</nz-descriptions-item>
+    <nz-descriptions-item nzTitle="{{'seller-tax-number'|translate}}">{{ data.salestaxno || '-' }}</nz-descriptions-item>
+  </nz-descriptions>
+</div>
