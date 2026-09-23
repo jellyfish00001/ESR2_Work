@@ -1,0 +1,158 @@
+<nz-spin nzTip="Loading..." [nzSpinning]="isSpinning" [nzDelay]="500">
+  <form nz-form [formGroup]="queryForm">
+    <div class="formInline">
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'ar-payment-submitted.start-date' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-date-picker formControlName="startDate" style="width: 140px;"></nz-date-picker>
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'ar-payment-submitted.end-date' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-date-picker formControlName="endDate" style="width: 140px;"></nz-date-picker>
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'ar-payment-submitted.rno' | translate }}</nz-form-label>
+        <nz-form-control>
+          <input nz-input formControlName="rno"
+            [placeholder]="'ar-payment-submitted.rno-placeholder' | translate" />
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'ar-payment-submitted.payment-type' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="paymentType" nzAllowClear nzShowSearch style="min-width: 160px;"
+            [nzPlaceHolder]="'ar-payment-submitted.select-placeholder' | translate">
+            <nz-option *ngFor="let item of paymentTypeList" [nzValue]="item.code"
+              [nzLabel]="item.name || item.code"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'ar-payment-submitted.payment-subject' | translate }}</nz-form-label>
+        <nz-form-control>
+          <input nz-input formControlName="paymentSubject"
+            [placeholder]="'ar-payment-submitted.payment-subject-placeholder' | translate" />
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'ar-payment-submitted.applicant' | translate }}</nz-form-label>
+        <nz-form-control>
+          <input nz-input formControlName="applicantEmplid"
+            [placeholder]="'ar-payment-submitted.applicant-placeholder' | translate" />
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'ar-payment-submitted.check-status' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="checkStatus" nzAllowClear style="min-width: 140px;"
+            [nzPlaceHolder]="'ar-payment-submitted.select-placeholder' | translate">
+            <nz-option *ngFor="let item of checkStatusList" [nzValue]="item.value"
+              [nzLabel]="item.label"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+
+    <div class="formInline">
+      <nz-form-item>
+        <nz-form-label style="width: 110px;">{{ 'ar-payment-submitted.status' | translate }}</nz-form-label>
+        <nz-form-control class="checkboxGroup">
+          <nz-checkbox-group [nzOptions]="stateList" formControlName="state"></nz-checkbox-group>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+
+    <div nz-row [nzGutter]="24">
+      <div nz-col nzMd="18" nzSm="24" class="formInline" style="padding-left: unset !important;">
+        <nz-form-item>
+          <nz-form-label style="width: 110px;">{{ 'ar-payment-submitted.company' | translate }}</nz-form-label>
+          <nz-form-control class="checkboxGroup">
+            <nz-checkbox-group [nzOptions]="companyList" formControlName="company"></nz-checkbox-group>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col nzMd="6" nzSm="24">
+        <button nz-button style="margin-right: 12px;" class="default-button" (click)="search()"
+          nzType="primary" [nzLoading]="isQueryLoading">
+          <i nz-icon nzType="search"></i>{{ 'query' | translate }}
+        </button>
+        <button nz-button class="default-button" (click)="reset()" nzType="primary"
+          [nzLoading]="isQueryLoading">
+          <i nz-icon nzType="undo"></i>{{ 'reset-query-params' | translate }}
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <div *ngIf="showTable" style="padding: 0% 0% 1% 0%">
+    <div class="operation-button">
+      <button nz-button class="default-button" nzType="primary" (click)="download()"
+        [nzLoading]="isDownloading">
+        <i nz-icon nzType="download"></i>{{ 'download' | translate }}
+      </button>
+    </div>
+
+    <nz-table #listTable style="padding-bottom: 1%;" nzBordered [nzData]="listTableData" nzSize="small"
+      [nzNoResult]="emptyTpl" [nzScroll]="{ x: '1920px', y: '70vh' }" [nzFrontPagination]="false"
+      [nzShowTotal]="totalTemplate" [nzTotal]="total" [nzShowSizeChanger]="true"
+      (nzPageIndexChange)="pageIndexChange($event)" (nzPageSizeChange)="pageSizeChange($event)"
+      [nzPageIndex]="pageIndex" [nzPageSize]="pageSize">
+      <thead>
+        <tr>
+          <th scope="col" *ngFor="let column of listTableColumn" [nzWidth]="column.columnWidth"
+            nzAlign="center"
+            [nzShowSort]="!!column.sortFn"
+            [nzSortFn]="true"
+            [nzSortPriority]="false"
+            (nzSortOrderChange)="onSort(column.columnKey, $event)">
+            {{ column.title | translate }}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let data of listTable.data">
+          <td *ngFor="let column of listTableColumn" [nzAlign]="column.align">
+            <ng-container [ngSwitch]="column.columnKey">
+              <ng-container *ngSwitchCase="'statusDisplay'">
+                  <nz-tag [nzColor]="tagColors[data.status] || 'default'">
+                    {{ getStatusDisplay(data) }}
+                  </nz-tag>
+              </ng-container>
+              <ng-container *ngSwitchCase="'checkStatus'">
+                  <nz-tag [nzColor]="checkStatusTagColors[data.checkStatus] || 'default'">
+                    {{ getCheckStatusLabel(data) }}
+                  </nz-tag>
+              </ng-container>
+              <ng-container *ngSwitchCase="'rno'">
+                     <a (click)="openDetailPlaceholder(data.rno)">{{ data.rno }}</a>
+              </ng-container>
+              <ng-container *ngSwitchCase="'actions'">
+                     <a *ngIf="canEdit(data.status)" class="action-link"
+                        (click)="openDetailPlaceholder(data.rno)">{{ 'ar-payment-submitted.edit' | translate }}</a>
+                     <a *ngIf="canCancel(data.status)" class="action-link"
+                        (click)="onCancel(data)">{{ 'ar-payment-submitted.cancel-action' | translate }}</a>
+              </ng-container>
+              <ng-container *ngSwitchDefault>
+                  {{ column.formatter ? column.formatter(data[column.columnKey], data) : data[column.columnKey] }}
+              </ng-container>
+            </ng-container>
+          </td>
+        </tr>
+      </tbody>
+    </nz-table>
+
+    <ng-template #totalTemplate>
+      <span style="color: #555757;">{{ 'total' | translate }} {{ total }}</span>
+    </ng-template>
+    <ng-template #emptyTpl></ng-template>
+  </div>
+</nz-spin>

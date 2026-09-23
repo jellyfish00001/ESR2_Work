@@ -1,0 +1,8 @@
+<div *ngIf="showMsg" class="overlay">
+  <div class="message-container">
+    <!-- <div class="message-content"> -->
+      <Icon [src]="'assets/icons/wrapper.png'" [ngStyle]="{'marginRight':'5px'}"></Icon>
+      <span class="message-text">{{message | translate}}</span>
+    <!-- </div> -->
+  </div>
+</div>

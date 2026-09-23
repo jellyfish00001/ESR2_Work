@@ -1,0 +1,2281 @@
+﻿{
+    "meta":  {
+                 "webRoot":  "web",
+                 "generatedAt":  "2026-09-17T11:58:13"
+             },
+    "controllers":  [
+                        {
+                            "controller":  "CashXController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/CashXController.cs",
+                            "routeBase":  "/api/CashX",
+                            "domain":  "CashXDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/CashX/Banks"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/CashX/BanksWithCode"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/CashX/Summary"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/CashX/IsApplicant"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/CashX/ApplyInfo"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/CashX/Submit"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/CashX/Keep"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/CashX/Approval"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/CashX/CashApplyCopy"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/CashX/UpdateDetailAmounts"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/CashX/UpdateHeadFile"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/CashX/CashXTemplateList"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "CompanyController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/CompanyController.cs",
+                            "routeBase":  null,
+                            "domain":  "CompanyDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "area/companys"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "companys"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "permission/companys"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "companyinfo"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "companyinfo/add"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "companyinfo/edit"
+                                              },
+                                              {
+                                                  "method":  "DELETE",
+                                                  "path":  "companyinfo"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "companycodes"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "CashFileController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/CashFileController.cs",
+                            "routeBase":  "/api/CashFile",
+                            "domain":  "CashFileDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/CashFile/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/CashFile/FileUpdate"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/CashFile/SupplementFile"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/CashFile/UploadCashFile"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/CashFile/isDeanWay"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "CashReturnController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/CashReturnController.cs",
+                            "routeBase":  "/api/CashReturn",
+                            "domain":  null,
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/CashReturn/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/CashReturn/add"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/CashReturn/edit"
+                                              },
+                                              {
+                                                  "method":  "DELETE",
+                                                  "path":  "/api/CashReturn/delete"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "CorporateRegistrationController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/CorporateRegistrationController.cs",
+                            "routeBase":  "/api/CorporateRegistration",
+                            "domain":  "CorporateRegistrationDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/CorporateRegistration/view"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/CorporateRegistration/check"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "DemoController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/DemoController.cs",
+                            "routeBase":  null,
+                            "domain":  "DemoDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "test2"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "testSendPaymentEmail"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "EmployeeController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/EmployeeController.cs",
+                            "routeBase":  null,
+                            "domain":  "EmployeeDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "Employee"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "Employee/{user}"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "Employee/manager/Category"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "Employee/manager"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "Employee/budget"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "Employee/plantList"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "Employee/resignation"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "CurrencyController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/CurrencyController.cs",
+                            "routeBase":  null,
+                            "domain":  "CurrencyDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "currencys"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "currency/rate"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "DataDictionaryController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/DataDictionaryController.cs",
+                            "routeBase":  "/api/DataDictionary",
+                            "domain":  "DataDictionaryDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/DataDictionary/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/DataDictionary/queryAppconfig"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/DataDictionary/by-category-criteria"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/DataDictionary/queryDetail"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "Cash3AController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/Cash3AController.cs",
+                            "routeBase":  "/api/Cash3A",
+                            "domain":  "Cash3ADomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash3A/keep"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash3A/submit"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash3A/DeferredQuery"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash3A/DeferredQuery/{user}/{company}/{category?}"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash3A/AdvancePaymentList"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/Cash3A/GetAdvanceRemindCompanyInfo"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash3A/DownloadAdvanceRemindCompanyInfo"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "Cash3Controller",
+                            "file":  "api/src/ERS.HttpApi/Controllers/Cash3Controller.cs",
+                            "routeBase":  "/api/Cash3",
+                            "domain":  "Cash3DomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash3/keep"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash3/submit"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash3/OverdueUser"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash3/OverdueUser/{user}"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/Cash3/scene/query"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/Cash3/scenes"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/Cash3/scene/filecategory"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/Cash3/payment/type"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/Cash3/advrno/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash3/ischangeapplicant"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash3/changePayeeTips"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "Cash2AController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/Cash2AController.cs",
+                            "routeBase":  "/api/Cash2A",
+                            "domain":  "Cash2ADomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash2A/keep"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash2A/submit"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/Cash2A/mealcost"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/Cash2A/isWeekday"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "Cash2Controller",
+                            "file":  "api/src/ERS.HttpApi/Controllers/Cash2Controller.cs",
+                            "routeBase":  "/api/Cash2",
+                            "domain":  "Cash2DomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash2/keep"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash2/submit"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "Cash4Controller",
+                            "file":  "api/src/ERS.HttpApi/Controllers/Cash4Controller.cs",
+                            "routeBase":  "/api/Cash4",
+                            "domain":  "Cash4DomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash4/cost/reimblist"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash4/cost/overtimemeal"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash4/cost/selfdrive"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash4/keep"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash4/submit"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash4/payeeinfo"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "CashCarrydetailController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/CashCarrydetailController.cs",
+                            "routeBase":  "/api/CashCarrydetail",
+                            "domain":  "CashCarrydetailDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/CashCarrydetail/UpdateCashCarrydetailData"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/CashCarrydetail/GetCashCarryDetailData"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/CashCarrydetail/SaveCashCarryHeadAndDetail"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/CashCarrydetail/CheckIsPostFailandFinance2"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/CashCarrydetail/CheckIsFinance1or2"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/CashCarrydetail/CheckAllReversedStatus"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/CashCarrydetail/CheckStatusCanReject"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/CashCarrydetail/RePostToSAP"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/CashCarrydetail/ProcessSingleRnoAsync"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/CashCarrydetail/HandleSapData"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/CashCarrydetail/SendToSap"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/CashCarrydetail/UpdateReverseDocno"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "CashController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/CashController.cs",
+                            "routeBase":  "/api/Cash",
+                            "domain":  null,
+                            "endpoints":  [
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/Cash/intranet"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash/approval"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash/reject"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash/sign/logs"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash/sign/records"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash/sign/process"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash/self/signs"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash/sign/cancel"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash/sign/transform"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash/sign/isaccountant1"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash/SendMail"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "Cash5Controller",
+                            "file":  "api/src/ERS.HttpApi/Controllers/Cash5Controller.cs",
+                            "routeBase":  "/api/Cash5",
+                            "domain":  "Cash5DomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash5/submit"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash5/keep"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash5/uploadExcel"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "Cash6Controller",
+                            "file":  "api/src/ERS.HttpApi/Controllers/Cash6Controller.cs",
+                            "routeBase":  "/api/Cash6",
+                            "domain":  "Cash6DomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash6/keep"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash6/submit"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash6/expscene"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "EmployeeInfoController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/EmployeeInfoController.cs",
+                            "routeBase":  "/api/EmployeeInfo",
+                            "domain":  null,
+                            "endpoints":  [
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/EmployeeInfo"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/EmployeeInfo/{user}"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/EmployeeInfo/queryEmployeeInfosByKeyword"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/EmployeeInfo/getTaxData"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "ProxyCashController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/ProxyCashController.cs",
+                            "routeBase":  "/api/ProxyCash",
+                            "domain":  "ProxyCashDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ProxyCash/add"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ProxyCash/query"
+                                              },
+                                              {
+                                                  "method":  "DELETE",
+                                                  "path":  "/api/ProxyCash"
+                                              },
+                                              {
+                                                  "method":  "PUT",
+                                                  "path":  "/api/ProxyCash"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "ProxyController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/ProxyController.cs",
+                            "routeBase":  "/api/Proxy",
+                            "domain":  "ProxyDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/Proxy/list"
+                                              },
+                                              {
+                                                  "method":  "DELETE",
+                                                  "path":  "/api/Proxy/delete"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Proxy/add"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/Proxy/peoplelist"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Proxy/proxystatus"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "PmcsPjCodeController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/PmcsPjCodeController.cs",
+                            "routeBase":  null,
+                            "domain":  null,
+                            "endpoints":  [
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "Pjcodes"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "pjcodes/check"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "PrintController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/PrintController.cs",
+                            "routeBase":  "/api/Print",
+                            "domain":  "PrintDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Print/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Print/getprinthtml"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Print/storeFormDetails"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "ReportController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/ReportController.cs",
+                            "routeBase":  "/api/Report",
+                            "domain":  "ReportDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Report/request"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Report/request4HomePage"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Report/request/detail"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Report/paper/request"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Report/request/download"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Report/request/detail/download"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Report/request/signed/download"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Report/request/signeddetail/download"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Report/paper/request/download"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Report/advoffsetreport/request"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Report/overspend"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Report/signed/query"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "UberController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/UberController.cs",
+                            "routeBase":  "/api/Uber",
+                            "domain":  "UberDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Uber/submit"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Uber/GetUberTransactional"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Uber/uberTransactional/download"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Uber/request"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Uber/queryMonthAgo"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Uber/month/uploadExcel"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/Uber/checkTravelDay"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/Uber/day/uberTransactional/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Uber/month/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Uber/month/query/detail"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Uber/month/Transformation"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Uber/month/deleteFile"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "VCFCodeController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/VCFCodeController.cs",
+                            "routeBase":  "/api/VCFCode",
+                            "domain":  null,
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/VCFCode/VcfCodeIsExit"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "StringEncryptController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/StringEncryptController.cs",
+                            "routeBase":  "/api/StringEncrypt",
+                            "domain":  null,
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/StringEncrypt/encrypt"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "TransportationCorpController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/TransportationCorpController.cs",
+                            "routeBase":  "/api/TransportationCorp",
+                            "domain":  "TransportationCorpDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/TransportationCorp/view"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/TransportationCorp/list"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "HelpManualController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/HelpManualController.cs",
+                            "routeBase":  "/api/HelpManual",
+                            "domain":  null,
+                            "endpoints":  [
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/HelpManual"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "HolidayController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/HolidayController.cs",
+                            "routeBase":  "/api/Holiday",
+                            "domain":  "HolidayDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Holiday/check"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "EmporgController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/EmporgController.cs",
+                            "routeBase":  null,
+                            "domain":  null,
+                            "endpoints":  [
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "org/query"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "org/QueryVaguesByDeptid"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "orgs"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "costDeptid"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "FinReviewController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/FinReviewController.cs",
+                            "routeBase":  "/api/FinReview",
+                            "domain":  null,
+                            "endpoints":  [
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/FinReview/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/FinReview/isaccountant"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/FinReview/finapprover/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/FinReview/finapprover"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/FinReview/finapprover/edit"
+                                              },
+                                              {
+                                                  "method":  "DELETE",
+                                                  "path":  "/api/FinReview/finapprover"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "InvoiceController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/InvoiceController.cs",
+                            "routeBase":  null,
+                            "domain":  "InvoiceDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "querPAInvoice"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "queryExpcode"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "readInvoice"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "invoice/read"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "invoice/upload"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "invoice/url/check"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "invoice/url/read"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "invoice/share"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "invoice/url/response"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "invoice/list/download"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "invoice/manual/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "invoice/recognition"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "PaymentListController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/PaymentListController.cs",
+                            "routeBase":  "/api/PaymentList",
+                            "domain":  null,
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/PaymentList/generate"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/PaymentList/temporary/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/PaymentList/submit"
+                                              },
+                                              {
+                                                  "method":  "DELETE",
+                                                  "path":  "/api/PaymentList/delete"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/PaymentList/currentApprover/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/PaymentList/paylist/paid/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/PaymentList/paylist/unpaid/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/PaymentList/head/query"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/PaymentList/detail/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/PaymentList/paylist/details/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/PaymentList/remittance/download"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/PaymentList/pettylist/download"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "PermissionController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/PermissionController.cs",
+                            "routeBase":  "/api/Permission",
+                            "domain":  null,
+                            "endpoints":  [
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/Permission/roles"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Permission"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Permission/query"
+                                              },
+                                              {
+                                                  "method":  "DELETE",
+                                                  "path":  "/api/Permission"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Permission/self"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "MobileSignController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/MobileSignController.cs",
+                            "routeBase":  "/api/MobileSign",
+                            "domain":  null,
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/MobileSign/callback"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/MobileSign/MCPTest"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/MobileSign/test"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/MobileSign/recalllForm"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/MobileSign/sendMobileSign"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/MobileSign/recalllFormAll"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/MobileSign/recalllFormAllByRnos"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/MobileSign/testMail"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/MobileSign/recalllByMessageId"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/MobileSign/minioConnectionTest"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "PaperController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/PaperController.cs",
+                            "routeBase":  "/api/Paper",
+                            "domain":  null,
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Paper/request"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Paper/sign"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "ArPaymentSubmittedController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/ArPaymentSubmittedController.cs",
+                            "routeBase":  "/api/ArPaymentSubmitted",
+                            "domain":  "ArPaymentSubmittedDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArPaymentSubmitted/query"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/ArPaymentSubmitted/companies"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/ArPaymentSubmitted/types"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArPaymentSubmitted/download"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "ArSysAccountController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/ArSysAccountController.cs",
+                            "routeBase":  "/api/ArSysAccount",
+                            "domain":  "ArSysAccountDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArSysAccount/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArSysAccount/edit"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArSysAccount/download"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArSysAccount/exportdata"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "ArPaymentApprovedController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/ArPaymentApprovedController.cs",
+                            "routeBase":  "/api/ArPaymentApproved",
+                            "domain":  "ArPaymentApprovedDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArPaymentApproved/query"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/ArPaymentApproved/companies"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/ArPaymentApproved/types"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArPaymentApproved/download"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "ArPaymentPendingController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/ArPaymentPendingController.cs",
+                            "routeBase":  "/api/ArPaymentPending",
+                            "domain":  "ArPaymentPendingDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArPaymentPending/query"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/ArPaymentPending/companies"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/ArPaymentPending/types"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArPaymentPending/allocate/download"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArPaymentPending/allocate/upload"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "ArSysBarcodeController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/ArSysBarcodeController.cs",
+                            "routeBase":  "/api/ArSysBarcode",
+                            "domain":  "ArSysBarcodeDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/ArSysBarcode/mine"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/ArSysBarcode/charities"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArSysBarcode/save"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArSysBarcode/upload"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "AuditorController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/AuditorController.cs",
+                            "routeBase":  "/api/Auditor",
+                            "domain":  "AuditorDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Auditor/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Auditor/edit"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/Auditor/formcodename"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/Auditor/Language"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/Auditor/GetFormTypeByUser"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "AuthController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/AuthController.cs",
+                            "routeBase":  "/api/Auth",
+                            "domain":  null,
+                            "endpoints":  [
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/Auth/menus"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/Auth/getIDMToken"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/Auth/company"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/Auth/companys"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/Auth/allcompanys"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Auth/isAuthRole"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Auth/appConfig"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Auth/user/company"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Auth/user/company/remove"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Auth/user/company/add"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Auth/user/company/edit"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Auth/user/role/add"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "ArSysPaymentItemController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/ArSysPaymentItemController.cs",
+                            "routeBase":  "/api/ArSysPaymentItem",
+                            "domain":  "ArSysPaymentItemDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArSysPaymentItem/query"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/ArSysPaymentItem/types"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/ArSysPaymentItem/subjects"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/ArSysPaymentItem/costcenters"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/ArSysPaymentItem/profitcenters"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/ArSysPaymentItem/accounts"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/ArSysPaymentItem/customers"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/ArSysPaymentItem/subject-modules"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArSysPaymentItem"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArSysPaymentItem/edit"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArSysPaymentItem/upload-sop"
+                                              },
+                                              {
+                                                  "method":  "DELETE",
+                                                  "path":  "/api/ArSysPaymentItem"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "ArSysVcfCustomerController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/ArSysVcfCustomerController.cs",
+                            "routeBase":  "/api/ArSysVcfCustomer",
+                            "domain":  "ArSysVcfCustomerDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArSysVcfCustomer/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArSysVcfCustomer/download"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "ApprovalFlowController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/ApprovalFlowController.cs",
+                            "routeBase":  "/api/ApprovalFlow",
+                            "domain":  "ApprovalFlowDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ApprovalFlow/apply/Preview"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ApprovalFlow/approve"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ApprovalFlow/reject"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ApprovalFlow/OperableType/reject"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ApprovalFlow/return"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ApprovalFlow/Uber/return"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ApprovalFlow/OperableType/return"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ApprovalFlow/OperableType/review"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ApprovalFlow/cancel"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/ApprovalFlow/getCurrentFlow"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/ApprovalFlow/getCurrentFlowList"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/ApprovalFlow/getHistoryFlow"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "ArAccountReportController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/ArAccountReportController.cs",
+                            "routeBase":  "/api/ArAccountReport",
+                            "domain":  "ArAccountReportDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArAccountReport/query"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/ArAccountReport/companies"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/ArAccountReport/types"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/ArAccountReport/detail"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArAccountReport/download"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArAccountReport/reverse"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArAccountReport/update-docno"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "AccountController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/AccountController.cs",
+                            "routeBase":  "/api/Account",
+                            "domain":  "AccountDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/Account/banks"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Account/accountreceipts"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Account/accountlist/generate"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Account/accountlist/update"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Account/accountlist/query"
+                                              },
+                                              {
+                                                  "method":  "DELETE",
+                                                  "path":  "/api/Account/accountlist"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Account/accountlist/download"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Account/accountlist/exportdata"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Account/SaveAccountInfo"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Account/reporthead/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Account/reportdetail/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Account/reportdetail/download"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "AppConfigController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/AppConfigController.cs",
+                            "routeBase":  "/api/AppConfig",
+                            "domain":  null,
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/AppConfig/checkcCmpanyValue"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/AppConfig/GetValueByKey"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/AppConfig/GetNoNeedCheckBankCompany"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/AppConfig/GetVCFCodeMaintainGroup"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "ArApproverController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/ArApproverController.cs",
+                            "routeBase":  "/api/ArApprover",
+                            "domain":  "ArApproverDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArApprover/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArApprover"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArApprover/edit"
+                                              },
+                                              {
+                                                  "method":  "DELETE",
+                                                  "path":  "/api/ArApprover"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "ArFinancePendingReverseController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/ArFinancePendingReverseController.cs",
+                            "routeBase":  "/api/ArFinancePendingReverse",
+                            "domain":  "ArFinancePendingReverseDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArFinancePendingReverse/query"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/ArFinancePendingReverse/companies"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/ArFinancePendingReverse/types"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/ArFinancePendingReverse/detail"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArFinancePendingReverse/approve"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArFinancePendingReverse/reject"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "ArPaymentApprovalController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/ArPaymentApprovalController.cs",
+                            "routeBase":  "/api/ArPaymentApproval",
+                            "domain":  "ArPaymentApprovalDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArPaymentApproval/stage1"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArPaymentApproval/stage2"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArPaymentApproval/approve"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArPaymentApproval/reject"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/ArPaymentApproval/flows"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArPaymentApproval/stub/seed-head"
+                                              },
+                                              {
+                                                  "method":  "PUT",
+                                                  "path":  "/api/ArPaymentApproval/stub/check-status"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "ArBankStmtController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/ArBankStmtController.cs",
+                            "routeBase":  "/api/ArBankStmt",
+                            "domain":  "ArBankStmtDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArBankStmt/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArBankStmt/update-status"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArBankStmt/upload"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArBankStmt/download"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArBankStmt/exportdata"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "ArFinancePendingAccountController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/ArFinancePendingAccountController.cs",
+                            "routeBase":  "/api/ArFinancePendingAccount",
+                            "domain":  "ArFinancePendingAccountDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArFinancePendingAccount/query"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/ArFinancePendingAccount/companies"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/ArFinancePendingAccount/types"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/ArFinancePendingAccount/detail"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArFinancePendingAccount/approve"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/ArFinancePendingAccount/reject"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "BaseController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/BaseController.cs",
+                            "routeBase":  "api",
+                            "domain":  null,
+                            "endpoints":  [
+
+                                          ]
+                        },
+                        {
+                            "controller":  "BDPaperSignController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/BDPaperSignController.cs",
+                            "routeBase":  "/api/BDPaperSign",
+                            "domain":  null,
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDPaperSign/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDPaperSign/add"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDPaperSign"
+                                              },
+                                              {
+                                                  "method":  "DELETE",
+                                                  "path":  "/api/BDPaperSign"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "BDSignlevelController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/BDSignlevelController.cs",
+                            "routeBase":  "/api/BDSignlevel",
+                            "domain":  "BDSignlevelDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDSignlevel/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDSignlevel/edit"
+                                              },
+                                              {
+                                                  "method":  "DELETE",
+                                                  "path":  "/api/BDSignlevel/deleteById"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDSignlevel/download"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDSignlevel/downloadTemp"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDSignlevel/upload"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "BDInvoiceTypeController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/BDInvoiceTypeController.cs",
+                            "routeBase":  "/api/BDInvoiceType",
+                            "domain":  "BDInvoiceTypeDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDInvoiceType/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDInvoiceType/add"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDInvoiceType"
+                                              },
+                                              {
+                                                  "method":  "DELETE",
+                                                  "path":  "/api/BDInvoiceType"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/BDInvoiceType/invtypes"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/BDInvoiceType/invtypes/list"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/BDInvoiceType/invtypes/listByCompany"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/BDInvoiceType/GetInvTypeByCode"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "BDMealAreaController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/BDMealAreaController.cs",
+                            "routeBase":  "/api/BDMealArea",
+                            "domain":  "BDMealAreaDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDMealArea/batchupload"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "BDTicketRailController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/BDTicketRailController.cs",
+                            "routeBase":  "/api/BDTicketRail",
+                            "domain":  "BDTicketRailDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDTicketRail/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDTicketRail/add"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDTicketRail/edit"
+                                              },
+                                              {
+                                                  "method":  "DELETE",
+                                                  "path":  "/api/BDTicketRail/delete"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "BDVirtualDepartmentController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/BDVirtualDepartmentController.cs",
+                            "routeBase":  "/api/BDVirtualDepartment",
+                            "domain":  "BDVirtualDepartmentDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDVirtualDepartment/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDVirtualDepartment/org/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDVirtualDepartment/download"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDVirtualDepartment/downloadTemp"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDVirtualDepartment/upload"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "Cash1Controller",
+                            "file":  "api/src/ERS.HttpApi/Controllers/Cash1Controller.cs",
+                            "routeBase":  "/api/Cash1",
+                            "domain":  "Cash1DomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash1/keep"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash1/submit"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash1/meal/expense"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/Cash1/cars"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash1/cost/selfdrive"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/Cash1/cost/overtimemeal"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/Cash1/city"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "BDTreelevelController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/BDTreelevelController.cs",
+                            "routeBase":  "/api/BDTreelevel",
+                            "domain":  "BDTreelevelDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/BDTreelevel/all"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/BDTreelevel/levelnum"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "BDVenderController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/BDVenderController.cs",
+                            "routeBase":  "/api/BDVender",
+                            "domain":  "BDVenderDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDVender/view"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDVender/edit"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDVender/add"
+                                              },
+                                              {
+                                                  "method":  "DELETE",
+                                                  "path":  "/api/BDVender/delete"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDVender/update-pass-invalid"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDVender/download"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/BDVender/list"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/BDVender/{vendorNo}"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "BDCompanyCategoryController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/BDCompanyCategoryController.cs",
+                            "routeBase":  "/api/BDCompanyCategory",
+                            "domain":  "BDCompanyCategoryDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDCompanyCategory/view"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDCompanyCategory/edit"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDCompanyCategory/add"
+                                              },
+                                              {
+                                                  "method":  "DELETE",
+                                                  "path":  "/api/BDCompanyCategory/delete"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/BDCompanyCategory/GetCategoryListByUserId"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/BDCompanyCategory/GetCategoryListAdminByUserId"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/BDCompanyCategory/list"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/BDCompanyCategory/siteList"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/BDCompanyCategory/companyName"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/BDCompanyCategory/vcfList"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/BDCompanyCategory/areas"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/BDCompanyCategory/user-area"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "BDContactWindowController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/BDContactWindowController.cs",
+                            "routeBase":  "/api/BDContactWindow",
+                            "domain":  "BDContactWindowDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDContactWindow/list"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "BDAccountController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/BDAccountController.cs",
+                            "routeBase":  "/api/BDAccount",
+                            "domain":  "BDAccountDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDAccount/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDAccount/edit"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDAccount/download"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDAccount/exportdata"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDAccount/upload"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "BDBuslineController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/BDBuslineController.cs",
+                            "routeBase":  "/api/BDBusline",
+                            "domain":  "BDBuslineDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/BDBusline/queryAll"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "BDCustomerNicknameController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/BDCustomerNicknameController.cs",
+                            "routeBase":  null,
+                            "domain":  null,
+                            "endpoints":  [
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "Nickname"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "Nicknames"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "Nickname/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "Nickname"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "Nickname/edit"
+                                              },
+                                              {
+                                                  "method":  "DELETE",
+                                                  "path":  "Nickname"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "Nickname/BatchUpload"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "BDInvoiceFolderController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/BDInvoiceFolderController.cs",
+                            "routeBase":  "/api/BDInvoiceFolder",
+                            "domain":  "BDInvoiceFolderDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDInvoiceFolder/query"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/BDInvoiceFolder/paytype"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDInvoiceFolder/delete"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDInvoiceFolder/edit"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDInvoiceFolder/update"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/BDInvoiceFolder/unpaid"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/BDInvoiceFolder/unpaid/{user}"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDInvoiceFolder/getPreviewLink/{filePath}"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDInvoiceFolder/updateAffordParty"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "BDInvoicerailController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/BDInvoicerailController.cs",
+                            "routeBase":  "/api/BDInvoicerail",
+                            "domain":  "BDInvoicerailDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDInvoicerail/query"
+                                              },
+                                              {
+                                                  "method":  "DELETE",
+                                                  "path":  "/api/BDInvoicerail/delete"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDInvoicerail/upload"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/BDInvoicerail/checkInvoiceRail"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "BDExpenseDeptController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/BDExpenseDeptController.cs",
+                            "routeBase":  "/api/BDExpenseDept",
+                            "domain":  "BDExpenseDeptDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDExpenseDept/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDExpenseDept/download"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDExpenseDept/downloadTemp"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDExpenseDept/upload"
+                                              }
+                                          ]
+                        },
+                        {
+                            "controller":  "BDExpenseSenarioController",
+                            "file":  "api/src/ERS.HttpApi/Controllers/BDExpenseSenarioController.cs",
+                            "routeBase":  "/api/BDExpenseSenario",
+                            "domain":  "BDExpenseSenarioDomainService",
+                            "endpoints":  [
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/BDExpenseSenario/acctcodes"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/BDExpenseSenario/auditlevelcode"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDExpenseSenario/query"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDExpenseSenario/senario"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDExpenseSenario/senario/edit"
+                                              },
+                                              {
+                                                  "method":  "DELETE",
+                                                  "path":  "/api/BDExpenseSenario/delete"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDExpenseSenario/download"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDExpenseSenario/upload"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/BDExpenseSenario/expcodes"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/BDExpenseSenario/{id}"
+                                              },
+                                              {
+                                                  "method":  "GET",
+                                                  "path":  "/api/BDExpenseSenario/options"
+                                              },
+                                              {
+                                                  "method":  "POST",
+                                                  "path":  "/api/BDExpenseSenario/GetSenarioByExpenseCode"
+                                              }
+                                          ]
+                        }
+                    ]
+}

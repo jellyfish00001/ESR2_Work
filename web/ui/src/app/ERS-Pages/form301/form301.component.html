@@ -1,0 +1,71 @@
+<nz-spin nzTip="Loading..." [nzSpinning]="isSpinning" [nzDelay]="500">
+
+  <!-- 查询结果表格 -->
+  <div style="padding:2% 1%">
+    <div *ngIf="!showSignBtn" class="operation-button">
+      <button nz-button nz-popconfirm nzType="primary" [disabled]="setOfCheckedId.size === 0" class="default-button"
+        [nzLoading]="approveloading" nzPopconfirmTitle="Sure to approve?"
+        (nzOnConfirm)="openModel()">{{'operation-approve'|translate}}</button>
+      <span>Selected {{ setOfCheckedId.size }} items</span>
+    </div>
+    <nz-table #listTable style="padding-bottom: 1%;" nzBordered [nzData]="detailTableData" nzSize="small"
+      [nzNoResult]="null" [nzScroll]="{ x: '1450px', y: '80vh' }" [nzFrontPagination]="false"
+      [nzShowTotal]="totalTemplate" [nzTotal]="this.total" [nzShowSizeChanger]="true"
+      (nzPageIndexChange)="pageIndexChange($event)" (nzPageSizeChange)="pageSizeChange($event)"
+      [nzPageIndex]="this.pageIndex" [nzPageSize]="this.pageSize"
+      (nzCurrentPageDataChange)="onCurrentPageDataChange($event)">
+      <thead>
+        <tr>
+          <th *ngIf="!showSignBtn" nzLeft nzWidth="30px" [nzChecked]="checked" [nzIndeterminate]="indeterminate" nzAlign="center"
+            (nzCheckedChange)="onAllChecked($event)"></th>
+          <th scope="col" *ngFor="let column of detailListTableColumn" [nzWidth]="column.columnWidth" nzAlign="center"
+            [nzSortFn]="column.sortFn">{{ column.title|translate }}</th>
+          <th *ngIf="!showSignBtn" [nzRight]="!this.userInfo?.isMobile" nzAlign="center" nzWidth="90px">{{'action'|translate}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let data of listTable.data">
+          <td *ngIf="!showSignBtn" nzLeft>
+            <label
+              nz-checkbox
+              [nzDisabled]="data.isUberApplyer"
+              [ngModel]="setOfCheckedId.has(data.rno)"
+              (ngModelChange)="onItemChecked(data.rno, $event)">
+            </label>
+          </td>
+          <td *ngFor="let column of detailListTableColumn" [nzAlign]="column.align">
+            <span *ngIf="column.columnKey!='rno'">{{ data[column.columnKey]}}</span>
+            <a *ngIf="column.columnKey=='rno'" (click)="checkForm(data)">{{ data[column.columnKey]
+              }}</a>
+          </td>
+          <td *ngIf="!showSignBtn" [nzRight]="!this.userInfo?.isMobile" nzAlign="center">
+            <a
+              *ngIf="!data.isUberApplyer"
+              nz-popconfirm
+              nzPopconfirmTitle="Sure to approve?"
+              (nzOnConfirm)="openModel(data.rno)">
+              {{ 'operation-approve' | translate }}
+            </a>
+          </td>
+        </tr>
+      </tbody>
+    </nz-table>
+    <ng-template #totalTemplate><span style="color: #555757;">{{'total'|translate}} {{ this.total
+        }} {{'itemData'|translate}}</span></ng-template>
+  </div>
+</nz-spin>
+
+<!-- Modal 視窗 -->
+<nz-modal
+  [(nzVisible)]="ApprovalFlowUberMonthModal"
+  nzTitle="{{ 'convert.file' | translate }}"
+  nzMaskClosable="false"
+  (nzOnCancel)="handleCancel()"
+  (nzOnOk)="handleOk()">
+
+  <form #uploadForm="ngForm" autocomplete="off">
+    <div *nzModalContent style="margin-bottom: 15px;">
+      <input name="comment" [(ngModel)]="comment" placeholder="{{ 'signform.remark' | translate }}" nz-input />
+    </div>
+  </form>
+</nz-modal>

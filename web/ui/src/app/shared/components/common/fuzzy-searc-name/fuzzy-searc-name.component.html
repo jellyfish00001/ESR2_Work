@@ -1,0 +1,22 @@
+<nz-form-control>
+  <nz-select
+    nzPlaceHolder="Select users"
+    nzAllowClear
+    nzShowSearch
+    nzServerSearch
+    [nzDropdownMatchSelectWidth]="false"
+    (nzOnSearch)="onSearch($event)"
+    [nzDropdownStyle]="searchChange$.getValue().length >= 2 ? { display: 'block' } : { display: 'none' }"
+    (ngModelChange)="onUserSelect($event)"
+    [ngModel]="selectedUser"
+    [compareWith]="compareFn"
+  >
+    <ng-container *ngFor="let o of employeeInfoList">
+      <nz-option *ngIf="!isLoading" [nzValue]="o" [nzLabel]="o.emplid + '\\' + o.name"></nz-option>
+    </ng-container>
+    <nz-option *ngIf="isLoading" nzDisabled nzCustomContent>
+      <span nz-icon nzType="loading" class="loading-icon"></span>
+      Loading Data...
+    </nz-option>
+  </nz-select>
+</nz-form-control>

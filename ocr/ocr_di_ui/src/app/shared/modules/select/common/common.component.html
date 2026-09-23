@@ -1,0 +1,329 @@
+<div class="item-information">
+    <section nz-row [nzGutter]="[16,16]" class="item-content">
+      <ng-container *ngFor="let item of contentSelect let key=index" [ngSwitch]="item.tag">
+        <!-- input  [disabled]="item.disabled"-->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="6" *ngSwitchCase="'input'">
+          <h4 class="subitem-content-title">
+            {{item.title}}:
+          </h4>
+          <div class="subitem-content-body">
+            <!-- [maxlength]="item?.maxChars ? item.maxChars:100"  (ngModelChange)="bindDataChange($event, item.identify, contentSelect)" -->
+            <input nz-input [(ngModel)]="item.value" type="text" placeholder="{{item.placeholder}}" />
+          </div>
+        </div>
+  
+        <!--input 卡機編號帶site  廠商 -->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="6" *ngSwitchCase="'inputCard'">
+          <h4 class="subitem-content-title">
+            {{item.title}}:
+          </h4>
+          <div class="subitem-content-body">
+            <input nz-input [(ngModel)]="item.value" type="text" placeholder="{{item.placeholder}}"
+              (blur)="searchCard()" />
+          </div>
+        </div>
+
+  
+        <!-- select -->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="6" *ngSwitchCase="'select'">
+          <h4 class="subitem-content-title">
+            {{item.title}}:
+          </h4>
+          <div class="subitem-content-body">
+            <nz-select nzShowSearch nzAllowClear [(ngModel)]="item.value" nzPlaceHolder="{{item.placeholder}}"
+              (keyup.enter)="onEnterSearch($event)">
+              <nz-option *ngFor="let select of item.data" [nzValue]="select" [nzLabel]="select"></nz-option>
+            </nz-select>
+          </div>
+        </div>
+  
+        <!-- select {lable,value} -->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="6" *ngSwitchCase="'selectObj'">
+          <h4 class="subitem-content-title">
+            {{item.title}}:
+          </h4>
+          <div class="subitem-content-body">
+            <nz-select nzAllowClear [(ngModel)]="item.value" nzPlaceHolder="{{item.placeholder}}"
+              (keyup.enter)="onEnterSearch($event)">
+              <nz-option *ngFor="let select of item.data" [nzValue]="select.value" [nzLabel]="select.label"></nz-option>
+            </nz-select>
+          </div>
+        </div>
+  
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="6" *ngSwitchCase="'selectDiner'">
+          <h4 class="subitem-content-title">
+            {{item.title}}:
+          </h4>
+          <div class="subitem-content-body">
+            <nz-select nzAllowClear [(ngModel)]="item.value" nzPlaceHolder="{{item.placeholder}}"
+              (keyup.enter)="onEnterSearch($event)" (ngModelChange)="selectNameInfo(item.value, key, item.identify, contentSelect)">
+              <nz-option *ngFor="let select of item.data" [nzValue]="select.value" [nzLabel]="select.label"></nz-option>
+            </nz-select>
+          </div>
+          &nbsp;
+            <div class="userinfo">{{item.username}}</div>
+        </div>
+  
+  
+        <!-- date -->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="6" *ngSwitchCase="'date'">
+          <h4 class="subitem-content-title">
+            {{item.title}}:
+          </h4>
+          <div class="subitem-content-body">
+            <nz-date-picker class="chooseDate" nzPlaceHolder="{{item.placeholder}}" [(ngModel)]="item.value"
+              (ngModelChange)="dateOnChange($event)" (keyup.enter)="onEnterSearch($event)"></nz-date-picker>
+          </div>
+        </div>
+  
+  
+        <!-- year -->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="6" *ngSwitchCase="'year'">
+          <h4 class="subitem-content-title">
+            {{item.title}}:
+          </h4>
+          <div class="subitem-content-body">
+            <nz-date-picker nzMode="year" nzPlaceHolder="{{item.placeholder}}" [(ngModel)]="item.value"
+              (ngModelChange)="bindDataChange($event, item.identify, contentSelect)"
+              (keyup.enter)="onEnterSearch($event)"></nz-date-picker>
+          </div>
+        </div>
+  
+        <!-- (keyup.enter)="onEnterSearch($event)" -->
+        <!-- objectSelectKey 推薦{key:'ddd', value:'222'} 這種對象的數據使用  [disabled]="item.disabled"-->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="6" *ngSwitchCase="'objectSelectKey'">
+          <h4 class="subitem-content-title">
+            {{item.title}}:
+          </h4>
+          <div class="subitem-content-body">
+            <nz-select class="filter-size-normal" nzAllowClear [(ngModel)]="item.value"
+              nzPlaceHolder="{{item.placeholder}}" (ngModelChange)="bindDataChange($event, item.identify, contentSelect)">
+              <nz-option *ngFor="let select of item.data" [nzValue]="select.key" [nzLabel]="select.label">
+              </nz-option>
+            </nz-select>
+          </div>
+        </div>
+  
+        <!-- objectSelect item.value ——> 可用於返回結果{key1:value1;key2:value2}  [disabled]="item.disabled"-->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="6" *ngSwitchCase="'objectSelect2'">
+          <h4 class="subitem-content-title">
+            {{item.title}}:
+          </h4>
+          <div class="subitem-content-body">
+            <nz-select nzAllowClear [(ngModel)]="item.value" nzPlaceHolder="{{item.placeholder}}"
+              (ngModelChange)="bindDataChange($event, item.identify, contentSelect)">
+              <nz-option *ngFor="let select of item.data" [nzValue]="select" [nzLabel]="select.label">
+              </nz-option>
+            </nz-select>
+          </div>
+        </div>
+  
+        <!-- site 多选 -->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="6" *ngSwitchCase="'objectMultipleSelect'">
+          <h4 class="subitem-content-title">
+            {{item.title}}:
+          </h4>
+          <div class="subitem-content-body">
+            <nz-select nzAllowClear nzMode="multiple" [nzShowArrow]="true" [(ngModel)]="item.value"
+              nzPlaceHolder="{{item.placeholder}}" (ngModelChange)="bindDataChange($event, item.identify, contentSelect)">
+              <nz-option *ngFor="let select of item.data" [nzValue]="select" [nzLabel]="select.label">
+              </nz-option>
+            </nz-select>
+          </div>
+        </div>
+  
+  
+        <!-- 部门多选 -->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="6" *ngSwitchCase="'selectMultiple'">
+          <h4 class="subitem-content-title">
+            {{item.title}}:
+          </h4>
+          <div class="subitem-content-body">
+            <nz-select nzAllowClear nzMode="multiple" [nzShowArrow]="true" [(ngModel)]="item.value"
+              nzPlaceHolder="{{item.placeholder}}"
+              (ngModelChange)="bindChange($event, key, item.identify, contentSelect)">
+              <nz-option *ngFor="let select of item.data" [nzValue]="select" [nzLabel]="select">
+              </nz-option>
+            </nz-select>
+          </div>
+        </div>
+  
+  
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="6" *ngSwitchCase="'objselect'">
+          <h4 class="subitem-content-title">
+            {{item.title}}:
+          </h4>
+          <div class="subitem-content-body">
+            <nz-select nzAllowClear [(ngModel)]="item.value" nzPlaceHolder="{{item.placeholder}}"
+              (ngModelChange)="bindDataChange($event, item.identify, contentSelect)">
+              <nz-option *ngFor="let select of item.data" [nzValue]="select.value" [nzLabel]="select.name | translate">
+              </nz-option>
+            </nz-select>
+          </div>
+        </div>
+  
+        <!-- select 返回[a,b,c]里選擇的元素  [disabled]="item.disabled"-->
+        <div class="subitem-content" nz-col [nzXs]="item.nzXs ? item.nzXs : '24'" nzSm="12" nzLg="6"
+          *ngSwitchCase="'select3'">
+          <h4 class="subitem-content-title">
+            {{item.title}}:
+          </h4>
+          <div class="subitem-content-body">
+            <nz-select class="filter-size-normal" nzAllowClear [(ngModel)]="item.value"
+              nzPlaceHolder="{{item.placeholder}}" (ngModelChange)="bindDataChange($event, item.identify, contentSelect)">
+              <nz-option *ngFor="let select of item.data" [nzValue]="select" [nzLabel]="select | translate"></nz-option>
+            </nz-select>
+          </div>
+        </div>
+  
+        <!-- date两个日期 -->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="6" *ngSwitchCase="'rangepicker'">
+          <h4 class="subitem-content-title">
+            {{item.title}}:
+          </h4>
+          <div class="subitem-content-body">
+            <nz-range-picker [nzDateRender]="tplRender" [nzDisabled]="item.disabled" [(ngModel)]="item.value"
+              (ngModelChange)="rangeOnChange($event, item.identify, contentSelect)"></nz-range-picker>
+            <ng-template #tplRender let-current>
+              <div class="ant-picker-cell-inner" [class.border]="current.getDate() === 1"> {{ current.getDate() }} </div>
+            </ng-template>
+          </div>
+        </div>
+  
+        <!-- 月份 -->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="6" *ngSwitchCase="'monthpicker'">
+          <h4 class="subitem-content-title">
+            {{item.title}}:
+          </h4>
+          <div class="subitem-content-body">
+            <nz-date-picker nzMode="month" [(ngModel)]="item.value" (ngModelChange)="dateOnChange($event)">
+            </nz-date-picker>
+          </div>
+        </div>
+  
+        <!-- 月內控制天數 nzPlaceHolder="Start" nzPlaceHolder="End"-->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="6" *ngSwitchCase="'monthDayStart'">
+          <h4 class="subitem-content-title">
+            {{item.title}}:
+          </h4>
+          <div class="subitem-content-body">
+            <nz-date-picker [nzDisabledDate]="disabledStartDate" [(ngModel)]="item.value"
+              nzPlaceHolder="{{item.placeholder}}" (nzOnOpenChange)="handleStartOpenChange($event)"
+              (ngModelChange)="dateOnChange($event)">
+            </nz-date-picker>
+          </div>
+        </div>
+        <!-- 結束時間 -->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="6" *ngSwitchCase="'monthDayEnd'">
+          <h4 class="subitem-content-title">
+            {{item.title}}:
+          </h4>
+          <div class="subitem-content-body">
+            <nz-date-picker #endDatePicker [nzDisabledDate]="disabledEndDate" [(ngModel)]="item.value"
+              nzPlaceHolder="{{item.placeholder}}" (nzOnOpenChange)="handleEndOpenChange($event)">
+            </nz-date-picker>
+          </div>
+        </div>
+        <!-- radio -->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="12" *ngSwitchCase="'radio'">
+          <h4 class="subitem-content-title">
+            {{item.title}}:
+          </h4>
+          <div class="subitem-content-body">
+            <nz-radio-group [(ngModel)]="item.value"
+              (ngModelChange)="bindDataChange($event, item.identify, contentSelect)">
+              <ng-container *ngFor="let radioItem of objectKey(item.radio)">
+                <label nz-radio nzValue="{{radioItem}}">{{item.radio[radioItem] | translate}}</label>
+                <!-- <label nz-radio nzValue="{{item.radio[radioItem]}}">{{item.radio[radioItem]}}</label> -->
+              </ng-container>
+            </nz-radio-group>
+          </div>
+        </div>
+  
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="6" *ngSwitchCase="'radioSwich'">
+          <h4 class="subitem-content-title">
+            {{item.title}}
+          </h4>
+          <div class="subitem-content-body">
+            <nz-radio-group [(ngModel)]="item.value"
+              (ngModelChange)="bindDataChange($event, item.identify, contentSelect)">
+              <ng-container *ngFor="let radioItem of item.data">
+                <label nz-radio nzValue="{{radioItem.value}}">{{radioItem.label}}</label>
+              </ng-container>
+            </nz-radio-group>
+          </div>
+        </div>
+  
+        <!-- checkbox -->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="12" *ngSwitchCase="'checkbox'">
+          <h4 class="subitem-content-title">
+            {{item.title}}:
+          </h4>
+          <div class="subitem-content-body">
+            <nz-checkbox-group [(ngModel)]="item.value"
+              (ngModelChange)="bindDataChange($event, item.identify, contentSelect)"></nz-checkbox-group>
+          </div>
+        </div>
+  
+        <!-- objectAutocomplete -->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="6" *ngSwitchCase="'objectAutocomplete'">
+          <h4 class="subitem-content-title">
+            {{item.title}}:
+          </h4>
+          <div class="subitem-content-body">
+            <input nz-input [(ngModel)]="item.value" type="text" placeholder="{{item.placeholder}}" required=""
+              (ngModelChange)="bindDataChange($event, item.identify, contentSelect)"
+              (input)="onInputChange(item.identify, item.value)" [nzAutocomplete]="objectAuto" />
+            <nz-autocomplete #objectAuto>
+              <nz-auto-option [nzValue]="autoItem" [nzLabel]="autoItem['label']" *ngFor="let autoItem of item.data">
+                {{autoItem.label}}
+              </nz-auto-option>
+            </nz-autocomplete>
+          </div>
+        </div>
+      </ng-container>
+      <!-- <ng-container *ngFor="let item of buttonCont">
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="6">
+          <div class="subitem-content-body">
+            <button nz-button nzType="primary" class="button-confirm" (click)="addAgent()">{{item.addAgent}}</button>
+            <button nz-button class="button-agent" (click)="queryData()">{{item.search}}</button>
+          </div>
+        </div>
+      </ng-container> -->
+    </section>
+    <section nz-row nzAlign="middle" class="item-content-btn btns" *ngIf="btnSelect?.isShow">
+      <ng-container *ngFor="let item of btnSelect.content">
+        <ng-container [ngSwitch]="item?.type">
+          <!-- <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="6"> -->
+          <button *ngSwitchCase="'add'" [disabled]="item?.disabled" nz-button nzType="primary" class="button-confirm"
+            (click)="addAgent()">{{item.title}}</button>
+  
+          <button *ngSwitchCase="'query'" [disabled]="item?.disabled" nz-button class="button-agent button-confirm"
+            (click)="queryData()">{{item.title}}</button>
+  
+          <button *ngSwitchCase="'download'" [disabled]="item?.disabled" nz-button nzType="primary" class="button-confirm"
+            [nzLoading]="exportLoading" (click)="downData()">
+            <span nz-icon nzType="download"></span>{{item.title}}
+          </button>
+  
+          <button *ngSwitchCase="'upload'" [disabled]="item?.disabled" nz-button nzType="primary" class="button-confirm"
+            (click)="uploadData()">
+            <span nz-icon nzType="upload" nzTheme="outline"></span>{{item.title}}
+          </button>
+  
+          <button *ngSwitchCase="'downloadtemplate'" [disabled]="item?.disabled" nz-button nzType="primary"
+            class="button-confirm" (click)="downTemplate()">{{item.title}}</button>
+  
+  
+          <button *ngSwitchCase="'batchremove'" [disabled]="item?.disabled" nz-button nzType="primary"
+            class="button-batchremove" (click)="batchremove()">{{item.title}}</button>
+  
+          <div style="display: inline-block;" *ngSwitchCase="'totalAmount'">
+            <nz-statistic [nzValue]="(item.value | number)!" [nzTitle]="item.title" [nzValueStyle]="{ color: '#3F8600' }">
+            </nz-statistic>
+          </div>
+          <!-- </div> -->
+        </ng-container>
+      </ng-container>
+    </section>
+  </div>

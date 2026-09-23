@@ -1,0 +1,49 @@
+<div class="inner-contents">
+  <div class="item-information">
+    <section nz-row [nzGutter]="[16,16]" class="item-content">
+      <article nz-col nzXs="24" nzSm="12" nzLg="6" class="subitem-content">
+        <h4 class="subitem-content-title"><span class="required-icon"></span>{{content.permission}}:</h4>
+        <div class="subitem-content-body">
+          <nz-select nzAllowClear [(ngModel)]="data.permission" [nzPlaceHolder]="content.pleaseEnter.permission">
+            <nz-option *ngFor="let select of permissionTypeArray" [nzValue]="select.value" [nzLabel]="select.label">
+            </nz-option>
+          </nz-select>
+        </div>
+      </article>
+      <article nz-col nzXs="24" nzSm="12" nzLg="6" class="subitem-content end">
+        <h4 class="subitem-content-title">{{content.pageid}}:</h4>
+        <div class="subitem-content-body">
+          <nz-select nzAllowClear [(ngModel)]="data.pageid" [nzPlaceHolder]="content.pleaseEnter.pageid">
+            <nz-option *ngFor="let select of pageIdArray" [nzValue]="select.value" [nzLabel]="select.label | translate">
+            </nz-option>
+          </nz-select>
+          <!-- <input [(ngModel)]="data.pageid" nz-input type="text" [placeholder]="content.pleaseEnter.pageid" /> -->
+        </div>
+      </article>
+    </section>
+    <section nz-row nzAlign="middle" class="item-content-btn  btns">
+      <button nz-button nzType="primary" class="button-confirm" (click)="addAgent()">{{content.addAgent}}</button>
+      <button nz-button class="button-agent" (click)="queryData(data)">{{content.search}}</button>
+    </section>
+  </div>
+  <div class="item-information">
+    <app-edit-table [isLoading]="isLoading" [listOfData]="listOfData" [headerArray]="headerArray" [nzWidthConfig]="headerWidth"
+      [isCheckFlag]="false" [isOperationFlag]="true" [operationalArray]="operationalArray" [checkgroupDisabled]="true"
+      (optionalTagData)="optionalTagData($event)">
+    </app-edit-table>
+  </div>
+</div>
+<!-- <div class="footer"></div> -->
+<!-- 模态框 新增-->
+<app-page-modal [isVisibleModal]="isVisiblePageModal" [modalTitle]='modalTitle' [isVisibleOperateButton]='true'
+  (sendModalIsVisible)="isVisibleModalValue($event)" [inputData]="parentData" (sendPageData)="sendPageData($event)">
+</app-page-modal>
+
+
+<!-- 模态框 编辑-->
+<app-page-modal [isVisibleModal]="editPageModal" [modalTitle]='editmodalTitle' [isVisibleOperateButton]='false'
+  (sendModalIsVisible)="editModalValue($event)" [inputData]="parentEditData" (sendPageData)="sendPageEditData($event)">
+</app-page-modal>
+
+<!-- (keyup.enter)="onEnterSearch($event)"  -->
+

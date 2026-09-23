@@ -1,0 +1,34 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<DataBase>
+  <source>
+    <HOST>10.37.37.120</HOST>
+    <PORT>1535</PORT>
+    <SERVICE_NAME>HCMPRD</SERVICE_NAME>
+    <UserId>WZSERS2022</UserId>
+    <Password>WZSERS!202201</Password>
+    <Select>
+      SELECT DEPTID, MANAGER_ID, SEQ_NO SEQ, 0 FLAG,'ALL' COMPANY,'AddCoHead2Org' MUSER,to_char(sysdate,'yyyymmdd hh24:mi:ss') MDATE FROM SYSADM.PS_Z_COH_WZSERS_VW
+    </Select>
+    <UpdateStatus>UPDATE EMP_ORG_COHEAD SET FLAG=1</UpdateStatus>
+    <Insert>
+      INSERT INTO EMP_ORG_COHEAD ("Id",DEPTID, MANAGER_ID, SEQ,FLAG,COMPANY,MUSER,MDATE,ISDELETED)
+      VALUES(:Id::UUID,:DEPTID, :MANAGER_ID, :SEQ::NUMERIC,:FLAG::NUMERIC,:COMPANY,:MUSER,to_date(:MDATE,'yyyymmdd hh24:mi:ss'),false)
+    </Insert>
+    <Update>
+      UPDATE EMP_ORG_COHEAD SET SEQ=:SEQ::NUMERIC,FLAG=:FLAG::NUMERIC,MUSER=:MUSER,MDATE=to_date(:MDATE,'yyyymmdd hh24:mi:ss') WHERE DEPTID=:DEPTID AND MANAGER_ID=:MANAGER_ID
+    </Update>
+    <Delete></Delete>
+    <Procedure>P_AddCoHead2Org</Procedure>
+    <Check>SELECT DEPTID FROM EMP_ORG_COHEAD WHERE DEPTID=:DEPTID AND MANAGER_ID=:MANAGER_ID</Check>
+    <CheckParm>DEPTID,MANAGER_ID</CheckParm>
+    <System>PS Cohead PRD</System>
+  </source>
+  <purpose_5>
+    <HOST>10.41.21.57</HOST>
+    <PORT>5448</PORT>
+    <SERVICE_NAME>ZSFIND</SERVICE_NAME>
+    <UserId>ERSDEV</UserId>
+    <Password>ERSDEV</Password>
+    <System>ERS DEV</System>
+  </purpose_5>
+</DataBase>

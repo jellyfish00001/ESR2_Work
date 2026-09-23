@@ -1,0 +1,238 @@
+
+// Custom Theming for NG-ZORRO
+// For more information: https://ng.ant.design/docs/customize-theme/en
+
+// @import "../node_modules/ng-zorro-antd/ng-zorro-antd.less";
+
+// Override less variables to here
+// View all variables: https://github.com/NG-ZORRO/ng-zorro-antd/blob/master/components/style/themes/default.less
+
+// @primary-color: #1890ff;
+/* You can add global styles to this file, and also import other style files */
+// @import "../node_modules/ng-zorro-antd/ng-zorro-antd.less";
+@import "./css/theme.less";
+@import "./css/index.less";
+
+/* Ant Design Setting */
+
+// height rules
+@height-base: 30px;
+@height-lg: 40px;
+@height-sm: 30px;
+@border-radius-base: 4px;
+
+//menu-鼠标悬浮样式
+.ant-menu-light .ant-menu-item-active,
+.ant-menu-light .ant-menu-item:hover,
+.ant-menu-light .ant-menu-submenu-active,
+.ant-menu-light .ant-menu-submenu-title:hover,
+.ant-menu-light .ant-menu:not(.ant-menu-inline) .ant-menu-submenu-open {
+  color: white;
+}
+
+//Ant Tooltip
+//--
+// [nz-tooltip]:not([nz-icon]):hover {
+//   color: #00328c;
+// }
+
+.apply-status-table-action-tooltip {
+  display: block;
+  width: 140px;
+  height: 30px;
+  position: absolute;
+}
+
+// ---
+// ---
+/* Project Custom Setting */
+// ---
+// ---
+
+// Custom styles
+// ---
+html,
+body,
+.root {
+  width: 100vw;
+  height: 100%;
+  display: block;
+  overflow-x: hidden;
+  font-size: 16px;
+  box-sizing: border-box;
+}
+
+.filter-size {
+  &-normal {
+    width: 266px;
+  }
+
+  &-fat {
+    width: 370px;
+  }
+}
+
+.roadmap-size {
+  &-normal {
+    width: 80px;
+  }
+
+  &-fat {
+    width: 245px;
+  }
+}
+
+// For Button
+article[class$="table-action"] {
+  padding: 13.5px 16px;
+  margin-bottom: 16px;
+  background: @color-table-action-blue-lightest;
+  border: 1px solid @color-table-action-blue-darker;
+
+  // For table top action btns only
+  button {
+    background: transparent;
+    color: @color-table-action-blue;
+    border: 1px solid transparent;
+
+    &:hover,
+    &:active {
+      cursor: pointer;
+      animation: 0.5 ease;
+      color: @color-table-action-blue-lighter;
+    }
+
+    &.table-action-alert {
+      color: @color-main-alert;
+
+      &:hover,
+      &:active {
+        color: @color-main-alert-lighter;
+      }
+    }
+  }
+}
+
+button {
+  border: none;
+
+  &[ant-click-animating-without-extra-node="true"]::after {
+    content: "";
+    animation: none;
+  }
+
+  &:active {
+    border: none;
+    transition: unset;
+    transform: translate(0.5px, 0.5px);
+  }
+
+  &.button-ghost {
+    #mixin-button-ghost;
+  }
+
+  &.button-primary {
+    #mixin-button-primary;
+  }
+}
+
+// a {
+//   &.action-menu {
+//     color: #bbbbbb;
+//   }
+// }
+
+nz-sider div.ant-layout-sider-children {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  -ms-overflow-style: none;  /* 隐藏 IE 和 Edge 的滚动条 */
+  scrollbar-width: none;  /* 隐藏 Firefox 的滚动条 */
+  // justify-content: space-between;
+}
+nz-sider div.ant-layout-sider-children::-webkit-scrollbar {
+  display: none;  /* 隐藏 Chrome 和 Safari 的滚动条 */
+}
+
+//nz-tree-select 鼠標懸浮展示效果為手的圖案
+.ant-select-selector.ng-tns-c350-2 {
+  cursor: pointer;
+}
+
+.ant-select-show-search.ant-select:not(.ant-select-customize-input) .ant-select-selector {
+  cursor: pointer;
+}
+
+input.ant-select-selection-search-input.ng-untouched.ng-pristine.ng-valid {
+  cursor: pointer;
+}
+
+//確認彈窗
+nz-modal-confirm-container {
+
+  // 確認的 彈窗標題&圖標icon
+  .ant-modal-content .ant-modal-confirm-body {
+
+    .anticon-question-circle,
+    .ant-modal-confirm-title {
+      color: @color-main-blue;
+      font-weight: 700;
+
+      i {
+        font-style: unset;
+      }
+    }
+  }
+
+  .ant-modal-confirm .ant-modal-body {
+    margin-top: 200px;
+  }
+}
+
+nz-modal-container {
+  .ant-modal-content {
+    // width: 300px;
+
+    .ant-modal-header {
+      height: 64px;
+      padding: 18px 178px 19px 15px;
+
+      .ant-modal-title {
+        font-weight: 700;
+        font-size: 20px;
+      }
+    }
+
+    .ant-modal-body {
+      padding: 24px 15px;
+      border-top: solid 1px rgba(0, 0, 0, 0.15);
+      border-bottom: solid 1px rgba(0, 0, 0, 0.15);
+    }
+
+    .ant-modal-footer {
+      height: 64px;
+      padding: 16px 16px;
+    }
+
+    .ant-modal-footer .ant-btn+.ant-btn:not(.ant-dropdown-trigger) {
+      margin-bottom: 0;
+      margin-left: 16px;
+    }
+  }
+}
+
+// 浮層設定(儅屏幕為手機屏再進行滾動)
+@media (max-width: 576px) {
+  .cdk-overlay-container {
+    overflow-x: scroll;
+  }
+}
+
+// ------------------------------------------//
+// Mobile styles
+// ---
+//遇到\n可以自動將內容換行
+.content-row-change{
+  white-space: pre-line;
+}
+@import "./css/rwd-mobile.less";

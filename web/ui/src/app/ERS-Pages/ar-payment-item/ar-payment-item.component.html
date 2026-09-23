@@ -1,0 +1,419 @@
+<nz-spin nzTip="Loading..." [nzSpinning]="isSpinning" [nzDelay]="500">
+
+  <!-- 查詢表單 -->
+  <form nz-form [formGroup]="queryForm">
+    <!-- 查詢欄位 -->
+    <div class="formInline">
+      <!-- 公司別 -->
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'company' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="company" nzAllowClear nzShowSearch
+            nzPlaceHolder="{{ 'ar-sys-payment-item.please-select' | translate }}" style="min-width: 120px;">
+            <nz-option *ngFor="let item of companyList" [nzValue]="item" [nzLabel]="item"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 繳款類別 -->
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'ar-sys-payment-item.payment-type' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="payment_type_code" nzAllowClear nzShowSearch nzServerSearch
+            [nzFilterOption]="skipFilterOption"
+            nzPlaceHolder="{{ 'ar-sys-payment-item.please-search' | translate }}"
+            nzNotFoundContent="{{ 'ar-sys-payment-item.please-search' | translate }}"
+            (nzOnSearch)="onQueryTypeSearch($event)" style="min-width: 200px;">
+            <nz-option *ngFor="let item of queryTypeList" [nzValue]="item.code" [nzLabel]="lookupLabel(item.code, item.name)"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 繳款事項 -->
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'ar-sys-payment-item.payment-subject' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="payment_subject" nzAllowClear nzShowSearch nzServerSearch
+            [nzFilterOption]="skipFilterOption"
+            nzPlaceHolder="{{ 'ar-sys-payment-item.please-search' | translate }}"
+            nzNotFoundContent="{{ 'ar-sys-payment-item.please-search' | translate }}"
+            (nzOnSearch)="onQuerySubjectSearch($event)" style="min-width: 240px;">
+            <nz-option *ngFor="let item of querySubjectList" [nzValue]="item" [nzLabel]="item"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 查詢按鈕 -->
+      <div class="operation-button">
+        <button type="button" nz-button nzType="primary" class="default-button" [nzLoading]="isQueryLoading"
+          (click)="search()"><i nz-icon nzType="search"></i>{{ 'query' | translate }}</button>
+      </div>
+    </div>
+  </form>
+
+  <!-- 工具列 -->
+  <div class="formInline">
+    <div class="operation-button">
+      <button type="button" nz-button nzType="primary" class="default-button"
+        (click)="create()"><i nz-icon nzType="plus"></i>{{ 'button.add' | translate }}</button>
+      <button type="button" nz-button nzType="primary" class="default-button" [nzLoading]="addloading"
+        (click)="UploadFile()"><i nz-icon nzType="upload"></i>{{ 'batch-upload' | translate }}</button>
+      <button type="button" nz-button nzType="default" class="default-button"
+        (click)="DownloadFile()"><i nz-icon nzType="download"></i>{{ 'download' | translate }}</button>
+    </div>
+  </div>
+
+  <!-- 查詢結果表格 -->
+  <div *ngIf="showTable" style="padding: 0% 0% 1% 0%">
+    <nz-table #listTable style="padding-bottom: 1%;" nzBordered [nzData]="listTableData" nzSize="small"
+      [nzNoResult]="emptyTpl" [nzScroll]="{ x: '2570px', y: '70vh' }" [nzFrontPagination]="false"
+      [nzShowTotal]="totalTemplate" [nzTotal]="total" [nzShowSizeChanger]="true"
+      (nzPageIndexChange)="pageIndexChange($event)" (nzPageSizeChange)="pageSizeChange($event)"
+      [nzPageIndex]="pageIndex" [nzPageSize]="pageSize">
+      <thead>
+        <tr>
+          <th scope="col" *ngFor="let column of paymentItemTableColumn" [nzWidth]="column.columnWidth" nzAlign="center">{{ column.title | translate }}</th>
+          <th nzRight nzWidth="120px" nzAlign="center">{{ 'action' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let data of listTable.data">
+          <td *ngFor="let column of paymentItemTableColumn" nzAlign="center">{{ data[column.columnKey] }}</td>
+          <td nzRight nzAlign="center">
+            <a style="margin-right: 10px;" (click)="edit(data)">{{ 'button.edit' | translate }}</a>
+            <a nz-popconfirm [nzPopconfirmTitle]="'ar-sys-payment-item.confirm-delete' | translate" (nzOnConfirm)="delete(data.id || data.Id)">{{ 'button.delete' | translate }}</a>
+          </td>
+        </tr>
+      </tbody>
+    </nz-table>
+
+    <!-- 分頁顯示模板 -->
+    <ng-template #totalTemplate>
+      <span style="color: #555757;">{{ 'total' | translate }} {{ total }}</span>
+    </ng-template>
+    <ng-template #emptyTpl></ng-template>
+  </div>
+
+  <!-- 新增／編輯彈窗 -->
+  <nz-modal [(nzVisible)]="showModal" nzMaskClosable="false"
+    [nzTitle]="(isEditMode ? 'ar-sys-payment-item.edit-title' : 'ar-sys-payment-item.add-title') | translate"
+    nzWrapClassName="app-draggable-modal app-ar-payment-item-modal"
+    [nzWidth]="480"
+    [nzBodyStyle]="{ maxHeight: '70vh', overflowY: 'auto', backgroundColor: '#f5f6f9' }"
+    (nzOnCancel)="handleCancel()" (nzOnOk)="handleOk()" [nzOkLoading]="isSaveLoading"
+    [nzOkText]="'confirm' | translate" [nzCancelText]="'cancel' | translate">
+    <form *nzModalContent nz-form [formGroup]="editForm" nzLayout="vertical" class="payment-item-modal-form">
+
+      <!-- 公司別 -->
+      <nz-form-item>
+        <nz-form-label nzRequired>{{ 'company' | translate }}</nz-form-label>
+        <nz-form-control [nzErrorTip]="'ar-sys-payment-item.please-select' | translate">
+          <nz-select formControlName="company" nzShowSearch nzPlaceHolder="{{ 'ar-sys-payment-item.please-select' | translate }}">
+            <nz-option *ngFor="let item of companyList" [nzValue]="item" [nzLabel]="item"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 繳款類別 -->
+      <nz-form-item>
+        <nz-form-label nzRequired>{{ 'ar-sys-payment-item.payment-type' | translate }}</nz-form-label>
+        <nz-form-control [nzErrorTip]="'ar-sys-payment-item.please-select' | translate">
+          <nz-select formControlName="payment_type_code" nzShowSearch nzAllowClear nzServerSearch
+            [nzFilterOption]="skipFilterOption"
+            nzPlaceHolder="{{ 'ar-sys-payment-item.please-search' | translate }}"
+            nzNotFoundContent="{{ 'ar-sys-payment-item.please-search' | translate }}"
+            (nzOnSearch)="onModalTypeSearch($event)">
+            <nz-option *ngFor="let item of modalTypeList" [nzValue]="item.code" [nzLabel]="lookupLabel(item.code, item.name)"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 繳款事項 -->
+      <nz-form-item>
+        <nz-form-label nzRequired>{{ 'ar-sys-payment-item.payment-subject' | translate }}</nz-form-label>
+        <nz-form-control [nzErrorTip]="'ar-sys-payment-item.please-enter' | translate">
+          <input nz-input formControlName="payment_subject" [attr.maxlength]="100" />
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 維護事項客製模組 -->
+      <nz-form-item>
+        <nz-form-label nzRequired>{{ 'ar-sys-payment-item.payment-subject-module' | translate }}</nz-form-label>
+        <nz-form-control [nzErrorTip]="'ar-sys-payment-item.please-select' | translate">
+          <nz-select formControlName="payment_subject_module" nzShowSearch
+            nzPlaceHolder="{{ 'ar-sys-payment-item.please-select' | translate }}">
+            <nz-option *ngFor="let item of paymentSubjectModuleOptions" [nzValue]="item.value"
+              [nzLabel]="item.label"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 發票品名 -->
+      <nz-form-item>
+        <nz-form-label [nzRequired]="isTwCompanyArea">{{ 'ar-sys-payment-item.invoice-name' | translate }}</nz-form-label>
+        <nz-form-control [nzErrorTip]="invoiceNameErrorTpl">
+          <input formControlName="invoice_name" nz-input [attr.maxlength]="256" />
+          <ng-template #invoiceNameErrorTpl let-control>
+            <ng-container *ngIf="control.hasError('required')">
+              {{ 'ar-sys-payment-item.please-enter' | translate }}
+            </ng-container>
+            <ng-container *ngIf="control.hasError('maxlength')">
+              {{ 'ar-sys-payment-item.invoice-name-too-long' | translate }}
+            </ng-container>
+          </ng-template>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 會計科目 -->
+      <nz-form-item>
+        <nz-form-label nzRequired>{{ 'ar-sys-payment-item.gl-account' | translate }}</nz-form-label>
+        <nz-form-control [nzErrorTip]="'ar-sys-payment-item.please-select' | translate">
+          <nz-select formControlName="gl_account" nzShowSearch nzAllowClear nzServerSearch
+            [nzFilterOption]="skipFilterOption"
+            nzPlaceHolder="{{ 'ar-sys-payment-item.please-search' | translate }}"
+            nzNotFoundContent="{{ 'ar-sys-payment-item.please-search' | translate }}"
+            (nzOnSearch)="onGlAccountSearch($event)">
+            <nz-option *ngFor="let item of accountCode50List" [nzValue]="item.acctcode"
+              [nzLabel]="lookupLabel(item.acctcode, item.acctname)"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 稅金科目 -->
+      <nz-form-item>
+        <nz-form-label>{{ 'ar-sys-payment-item.tax-gl-account' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="tax_gl_account" nzShowSearch nzAllowClear nzServerSearch
+            [nzFilterOption]="skipFilterOption"
+            nzPlaceHolder="{{ 'ar-sys-payment-item.please-search' | translate }}"
+            nzNotFoundContent="{{ 'ar-sys-payment-item.please-search' | translate }}"
+            (nzOnSearch)="onTaxAccountSearch($event)">
+            <nz-option *ngFor="let item of taxCode50List" [nzValue]="item.acctcode"
+              [nzLabel]="lookupLabel(item.acctcode, item.acctname)"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 稅碼 -->
+      <nz-form-item>
+        <nz-form-label>{{ 'ar-sys-payment-item.tax-code' | translate }}</nz-form-label>
+        <nz-form-control>
+          <input formControlName="tax_code" nz-input />
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 任務 -->
+      <nz-form-item>
+        <nz-form-label>{{ 'ar-sys-payment-item.assignment' | translate }}</nz-form-label>
+        <nz-form-control>
+          <input formControlName="assignment" nz-input maxlength="20" />
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 成本中心 -->
+      <nz-form-item>
+        <nz-form-label>{{ 'ar-sys-payment-item.cost-center' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="cost_center" nzShowSearch nzAllowClear nzServerSearch
+            [nzFilterOption]="skipFilterOption"
+            nzPlaceHolder="{{ 'ar-sys-payment-item.please-search' | translate }}"
+            nzNotFoundContent="{{ 'ar-sys-payment-item.please-search' | translate }}"
+            (nzOnSearch)="onCostCenterSearch($event)">
+            <nz-option *ngFor="let item of costCenterList" [nzValue]="item.cost_center"
+              [nzLabel]="lookupLabel(item.cost_center, item.cost_center_name)"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 利潤中心 -->
+      <nz-form-item>
+        <nz-form-label>{{ 'ar-sys-payment-item.profit-center' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="profit_center" nzShowSearch nzAllowClear nzServerSearch
+            [nzFilterOption]="skipFilterOption"
+            nzPlaceHolder="{{ 'ar-sys-payment-item.please-search' | translate }}"
+            nzNotFoundContent="{{ 'ar-sys-payment-item.please-search' | translate }}"
+            (nzOnSearch)="onProfitCenterSearch($event)">
+            <nz-option *ngFor="let item of profitCenterList" [nzValue]="item.profit_center"
+              [nzLabel]="lookupLabel(item.profit_center, item.profit_center_name)"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 客戶代碼（規格選填；有值時後端仍檢核主檔） -->
+      <nz-form-item>
+        <nz-form-label>{{ 'ar-sys-payment-item.customer-code' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="customer_code" nzShowSearch nzAllowClear nzServerSearch
+            [nzFilterOption]="skipFilterOption"
+            nzPlaceHolder="{{ 'ar-sys-payment-item.please-search' | translate }}"
+            nzNotFoundContent="{{ 'ar-sys-payment-item.please-search' | translate }}"
+            (nzOnSearch)="onCustomerSearch($event)">
+            <nz-option *ngFor="let item of customerCodeList" [nzValue]="item.customer_code"
+              [nzLabel]="lookupLabel(item.customer_code, item.customer_name)"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 財務1 -->
+      <nz-form-item>
+        <nz-form-label nzRequired>{{ 'ar-sys-payment-item.finance1' | translate }}</nz-form-label>
+        <nz-form-control [nzErrorTip]="'ar-sys-payment-item.please-select' | translate">
+          <nz-select formControlName="finance1_pic" nzMode="multiple" nzAllowClear nzShowSearch
+            nzPlaceHolder="{{ 'ar-sys-payment-item.multi-person' | translate }}" nzServerSearch
+            nzNotFoundContent="{{ 'ar-sys-payment-item.please-search-person' | translate }}"
+            (nzOnSearch)="onFinance1Search($event)">
+            <nz-option *ngFor="let p of finance1PayeeList" [nzValue]="p.payeeid"
+              [nzLabel]="formatPayeeName(p)">
+            </nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 財務2 -->
+      <nz-form-item>
+        <nz-form-label>{{ 'ar-sys-payment-item.finance2' | translate }}</nz-form-label>
+        <nz-form-control [nzErrorTip]="'ar-sys-payment-item.please-select' | translate">
+          <nz-select formControlName="finance2_pic" nzMode="multiple" nzAllowClear nzShowSearch
+            nzPlaceHolder="{{ 'ar-sys-payment-item.multi-person' | translate }}" nzServerSearch
+            nzNotFoundContent="{{ 'ar-sys-payment-item.please-search-person' | translate }}"
+            (nzOnSearch)="onFinance2Search($event)">
+            <nz-option *ngFor="let p of finance2PayeeList" [nzValue]="p.payeeid"
+              [nzLabel]="formatPayeeName(p)">
+            </nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 承辦人 -->
+      <nz-form-item>
+        <nz-form-label>{{ 'ar-sys-payment-item.person-in-charge' | translate }}</nz-form-label>
+        <nz-form-control [nzErrorTip]="'ar-sys-payment-item.please-select' | translate">
+          <nz-select formControlName="person_in_charge" nzMode="multiple" nzAllowClear nzShowSearch
+            nzPlaceHolder="{{ 'ar-sys-payment-item.multi-person' | translate }}" nzServerSearch
+            nzNotFoundContent="{{ 'ar-sys-payment-item.please-search-person' | translate }}"
+            (nzOnSearch)="onHandlerSearch($event)">
+            <nz-option *ngFor="let p of handlerPayeeList" [nzValue]="p.payeeid"
+              [nzLabel]="formatPayeeName(p)">
+            </nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- SOP 上傳（存檔後另呼叫 upload-sop API） -->
+      <nz-form-item>
+        <nz-form-label>{{ 'ar-sys-payment-item.sop' | translate }}<i nz-icon nzType="info-circle" nzTheme="twotone" nz-tooltip [nzTooltipTitle]="sopNoteTemplate"></i>
+          <ng-template #sopNoteTemplate>
+            <p>{{'upload-single-remind'|translate}}；{{'no-protected-file'|translate}}</p>
+          </ng-template>
+        </nz-form-label>
+        <nz-form-control>
+          <nz-upload [nzFileList]="sopFileList"
+            [nzBeforeUpload]="beforeSopUpload" [nzMultiple]="false"
+            nzAccept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg"
+            [nzShowUploadList]="false">
+            <button type="button" nz-button><i nz-icon nzType="upload"></i>{{ 'upload' | translate }}</button>
+          </nz-upload>
+          <div class="sop-file-name" *ngIf="sopDisplayName">
+            <span>{{ sopDisplayName }}</span>
+            <a (click)="removeSop($event)" style="margin-left: 8px;">{{ 'button.delete' | translate }}</a>
+          </div>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 備註 -->
+      <nz-form-item>
+        <nz-form-label>{{ 'ar-sys-payment-item.comments' | translate }}</nz-form-label>
+        <nz-form-control>
+          <textarea formControlName="comments" nz-input [nzAutosize]="{ minRows: 3, maxRows: 6 }"></textarea>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 加簽 -->
+      <div class="assign-step-block">
+        <div class="assign-step-grid assign-step-header">
+          <div class="col-step-name">{{ 'assgin-step-name' | translate }}</div>
+          <div class="col-approver">{{ 'ar-sys-payment-item.assign-approver' | translate }}</div>
+          <div class="col-order">{{ 'assign-order' | translate }}</div>
+          <div class="col-action">{{ 'action' | translate }}</div>
+        </div>
+        <ng-container formArrayName="assignSteps">
+          <div class="assign-step-grid assign-step-row"
+            *ngFor="let o of assignStepList.controls; let i = index" [formGroupName]="i">
+            <div class="col-step-name">
+              <input nz-input formControlName="name" />
+            </div>
+            <div class="col-approver">
+              <nz-select nzMode="multiple" nzPlaceHolder="Select users" nzAllowClear nzShowSearch nzServerSearch
+                style="width: 100%;"
+                (nzOnSearch)="onAssignStepSearch($event)" [compareWith]="compareAssignApproverFn"
+                [nzDropdownStyle]="searchChange$.getValue().length >= 3 ? { display: 'block' } : { display: 'none' }"
+                formControlName="approverList">
+                <ng-container *ngFor="let emp of employeeInfoList">
+                  <nz-option *ngIf="!assignStepEmployeeLoading" [nzValue]="emp" [nzLabel]="emp.display"></nz-option>
+                </ng-container>
+                <nz-option *ngFor="let emp of listOfSelectedValue[i]" [nzValue]="emp" [nzLabel]="emp.display"
+                  nzHide></nz-option>
+                <nz-option *ngIf="assignStepEmployeeLoading && searchChange$.getValue().length >= 3" nzDisabled nzCustomContent>
+                  <span nz-icon nzType="loading" class="loading-icon"></span>
+                  Loading Data...
+                </nz-option>
+              </nz-select>
+            </div>
+            <div class="col-order">
+              <nz-input-number style="width: 100%;" formControlName="order" [nzPrecision]="0" [nzMin]="1">
+              </nz-input-number>
+            </div>
+            <div class="col-action">
+              <button type="button" nz-button nzType="primary" nzShape="circle" nzGhost nzSize="small"
+                class="assign-step-remove-btn" nz-popconfirm nzPopconfirmTitle="Sure to delete?"
+                (nzOnConfirm)="onDeleteAssignStep(i)">
+                <i nz-icon nzType="minus"></i>
+              </button>
+            </div>
+          </div>
+        </ng-container>
+        <div class="assign-step-grid assign-step-footer">
+          <div class="col-step-name"></div>
+          <div class="col-approver"></div>
+          <div class="col-order"></div>
+          <div class="col-action">
+            <button type="button" nz-button nzType="primary" nzShape="circle" nzGhost nzSize="small"
+              (click)="onAddAssignStep()">
+              <i nz-icon nzType="plus"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 是否生效 -->
+      <nz-form-item>
+        <nz-form-label nzRequired>{{ 'ar-sys-payment-item.isenable' | translate }}</nz-form-label>
+        <nz-form-control [nzErrorTip]="'ar-sys-payment-item.please-select' | translate">
+          <nz-radio-group formControlName="isenable">
+            <label nz-radio nzValue="Y">{{ 'ar-sys-payment-item.active' | translate }}</label>
+            <label nz-radio nzValue="N">{{ 'ar-sys-payment-item.disabled' | translate }}</label>
+          </nz-radio-group>
+        </nz-form-control>
+      </nz-form-item>
+    </form>
+  </nz-modal>
+
+  <!-- 大量上傳彈窗 -->
+  <nz-modal [(nzVisible)]="batchUploadModal" [nzTitle]="'batch-upload' | translate" nzMaskClosable="false"
+    nzWrapClassName="app-draggable-modal"
+    nzOkText="Upload" (nzOnCancel)="this.batchUploadModal = false" (nzOnOk)="handleBatchUpload()"
+    [nzOkLoading]="addloading">
+    <nz-space *nzModalContent style="margin-bottom: 30px;">
+      <label nzRequired style="padding-top: 5px;">{{ 'upload-file' | translate }} : </label>
+      <nz-upload [nzFileList]="batchUploadList" [nzBeforeUpload]="beforeUpload" [nzMultiple]="false"
+        nzAccept=".xls,.xlsx"
+        (nzChange)="handleFileChange($event)" [nzShowUploadList]="uploadIcons"
+        [nzPreview]="handlePreview">
+        <button type="button" nz-button><i nz-icon nzType="upload"></i>Select</button>
+      </nz-upload>
+      <a style="margin-left:5px; padding-top: 5px; cursor: pointer;" (click)="downloadTemplate()">{{ 'ar-sys-payment-item.template' | translate }}</a>
+    </nz-space>
+  </nz-modal>
+
+</nz-spin>

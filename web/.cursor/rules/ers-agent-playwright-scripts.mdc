@@ -1,0 +1,25 @@
+---
+description: Playwright／Browser 測試腳本—細粒度中文命名、可組裝重用；畫面驗證與繳款回歸時套用
+alwaysApply: false
+---
+
+# Agent Playwright 腳本
+
+- 詳規：`.cursor/guides/playwright-scripts.md`（含 **踩坑備忘**）；工具流程仍依 `guides/ui-verify.md`
+- **時機**：畫面／流程改完且使用者同意驗證後；探索用 Browser，**可重跑的流程必須落成** `playwright/` 腳本，勿只點測不留檔
+- **粒度**：一個頁面區塊／表單區＝一個 `steps/` 片段；一個業務劇本＝`specs/` 組合多個片段。禁止把整條長流程寫成無法拆用的單一巨檔
+- **命名**：新腳本的**檔名**、`test()`、`test.step()` 標題一律**繁體中文**（例：`填寫開立表頭.spec.ts`、`選擇繳款事項`）；方便人讀與 Agent 拼湊
+- **目錄**：`playwright/steps/{領域}/` 片段、`playwright/specs/{領域}/` 可執行案例；繳款用 `繳款/開立`、`繳款/簽核` 等子目錄（見指南）
+- **執行**：開測前 health check；登入用既有 `npm run auth`（人工 MFA）；回歸用 `playwright/` 的 npm scripts，勿把帳密寫進腳本
+- **產物**：`specs/**/*.spec.ts` **必有**同名 `.md`（案例標題、步驟、斷言、執行方式）；`steps/`／`utils/` 是片段／工具**不**配 md。可用 `node playwright/scripts/refresh-spec-mds.mjs` 依腳本重寫步驟清單。驗證摘要仍寫 `.cursor/temp/verify-log.md`
+
+## 執行時必守（踩坑摘要）
+
+1. **IDE Browser ≠ Playwright auth**：已登入 IDE 仍須 `.auth/user.json`（`npm run auth` 或同步 storage）
+2. **證據位置**：`fixtures/rno-ledger.json`、`CLI-test-results/results.json`、`playwright-report/`；通過無截圖屬正常；無名為 `results/` 的目錄
+3. **中文路徑**：PowerShell 勿直接傳 `specs/繳款/...`；改 `--grep "中文標題"` 或 `npm run test:ordered`
+4. **待簽核**：讀 `ArPaymentApproval/flows` 的 **`aassignedemplid`** 再切帳；開立優先有 `person_in_charge` 的事項；下拉用**顯示名**非 type code
+5. **改 api 後**：重啟 `start-api.ps1`，等 Swagger 200 再測
+6. **Skip ≠ Fail**：`DATA_NOT_AVAILABLE` 可接受；目標 0 failed
+
+細節表見指南「踩坑備忘」一節。

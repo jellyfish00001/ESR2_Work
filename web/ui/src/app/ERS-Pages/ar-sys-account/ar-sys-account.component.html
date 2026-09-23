@@ -1,0 +1,124 @@
+<nz-spin nzTip="Loading..." [nzSpinning]="isSpinning" [nzDelay]="500">
+
+  <!-- 查詢表單 -->
+  <form nz-form [formGroup]="infoForm">
+    <!-- 查詢欄位 -->
+    <div class="formInline">
+      <!-- 公司別 -->
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'company' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-select nzAllowClear formControlName="companyCode">
+            <nz-option *ngFor="let item of companyList" [nzValue]="item" [nzLabel]="item"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 會計科目代碼 -->
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'accounting-subject-code' | translate }}</nz-form-label>
+        <nz-form-control>
+          <input nz-input formControlName="acctcode"/>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 會計科目名稱 -->
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'accounting-subject-name' | translate }}</nz-form-label>
+        <nz-form-control>
+          <input nz-input formControlName="acctname"/>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 操作按鈕 -->
+      <div class="operation-button">
+        <button type="button" [nzLoading]="isQueryLoading" nz-button nzType="primary" class="default-button"
+          (click)="queryResultWithParam(true)">{{ 'query' | translate }}
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <!-- 表格 -->
+  <div *ngIf="this.showTable" style="padding: 0% 0% 1% 0%">
+    <div class="operation-button">
+        <button type="button" nz-button nzType="primary" class="default-button" (click)="addRow()">
+          {{ 'button.add' | translate }}
+        </button>
+        <button type="button" nz-button nzType="primary" class="default-button" (click)="DownloadFile()">
+          {{ 'download' | translate }}
+        </button>
+    </div>
+    <nz-table nzBordered nzShowSizeChanger [nzData]="listTableData" nzSize="small"
+      [nzScroll]="{ x: '1400px' }"
+      [nzPageIndex]="pageIndex" [nzPageSize]="pageSize"
+      [nzShowTotal]="totalTemplate" (nzPageIndexChange)="pageIndexChange($event)"
+      (nzPageSizeChange)="pageSizeChange($event)" [nzFrontPagination]="false" [nzTotal]="total"
+      [nzShowSizeChanger]="true" [nzLoading]="isQueryLoading">
+      <thead>
+        <tr>
+          <th scope="col" *ngFor="let column of listTableColumn" [nzWidth]="column.columnWidth" nzAlign="center">
+            {{ column.title | translate }}
+          </th>
+          <th nzAlign="center" nzWidth="150px">{{ 'action' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of listTableData">
+          <td *ngFor="let column of listTableColumn" [nzAlign]="column.align">
+            {{ item[column.columnKey] }}
+          </td>
+          <td nzAlign="center">
+            <a style="margin-right: 10px;" (click)="editRow(item)">{{ 'button.edit' | translate }}</a>
+            <a nz-popconfirm nzPopconfirmTitle="Sure to delete?"
+              (nzOnConfirm)="deleteRow(item)">{{ 'button.delete' | translate }}</a>
+          </td>
+        </tr>
+      </tbody>
+    </nz-table>
+
+    <!-- 分頁顯示模板 -->
+    <ng-template #totalTemplate>
+      <span style="color: #555757;">
+        {{ 'total' | translate }} {{ total }} {{ 'itemData' | translate }}
+      </span>
+    </ng-template>
+  </div>
+
+  <!-- 新增/編輯彈跳視窗 -->
+  <nz-modal [(nzVisible)]="showModal" nzTitle="{{ 'menu.ar-sys-account' | translate }}"
+    (nzOnCancel)="handleCancel()" (nzOnOk)="handleOk()" [nzOkLoading]="addloading"
+    [nzBodyStyle]="{maxHeight: '60vh', overflowY: 'auto', width:'30vw', backgroundColor:'#f5f6f9'}">
+    <form *nzModalContent nz-form [formGroup]="editForm" nzLayout="vertical"
+      style="padding: 0% 1%;">
+      <div>
+        <!-- 公司別 -->
+        <nz-form-item>
+          <nz-form-label nzRequired>{{ 'company' | translate }}</nz-form-label>
+          <nz-form-control>
+            <nz-select formControlName="company">
+              <nz-option *ngFor="let item of companyList" [nzValue]="item" [nzLabel]="item"></nz-option>
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+
+        <!-- 會計科目代碼 -->
+        <nz-form-item>
+          <nz-form-label nzRequired>{{ 'accounting-subject-code' | translate }}</nz-form-label>
+          <nz-form-control>
+            <input nz-input formControlName="acctcode" />
+          </nz-form-control>
+        </nz-form-item>
+
+        <!-- 會計科目名稱 -->
+        <nz-form-item>
+          <nz-form-label nzRequired>{{ 'accounting-subject-name' | translate }}</nz-form-label>
+          <nz-form-control>
+            <input nz-input formControlName="acctname" />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+    </form>
+  </nz-modal>
+
+</nz-spin>

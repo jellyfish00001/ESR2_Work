@@ -1,0 +1,62 @@
+<!-- 模態窗按鈕 -->
+<button type="button" nz-button nzType="primary" class="default-button"
+        (click)="onButtonClick()">{{ 'invoice-detail' | translate }}</button>
+
+<!-- 動態模態窗 -->
+<nz-modal [(nzVisible)]="showModal" nzMaskClosable="false" [nzFooter]="modalFooterRD"
+  nzTitle="{{ 'invoice-detail' | translate }}"
+  [nzBodyStyle]="{maxHeight: '60vh', overflowY: 'auto', width:'100vw', backgroundColor:'#f5f6f9'}"
+  (nzOnCancel)="handleCancel()" nzClosable="true">
+  <!-- 模態窗內的表格 -->
+  <ng-container *nzModalContent>
+    <nz-table style="padding-bottom: 0%;" nzShowPagination nzShowSizeChanger nzBordered
+      [nzData]="detailTableData" nzSize="small" [nzScroll]="{ x: '1750px', y: '80vh' }"
+      [nzShowTotal]="totalTemplate" [nzShowPagination]="true">
+      <thead>
+        <tr>
+          <th scope="col" *ngFor="let column of detailListTableColumn" [nzWidth]="column.columnWidth" nzAlign="center"
+              [nzSortFn]="column.sortFn">{{ column.title | translate }}</th>
+          <th nzRight nzAlign="center" nzWidth="90px">{{'action'|translate}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let data of detailTableData" class="editable-row">
+          <td *ngFor="let column of detailListTableColumn" [nzAlign]="column.align">
+            <ng-container [ngSwitch]="column.columnKey">
+              <ng-container *ngSwitchCase="'invdate'">
+                {{ data[column.columnKey] | date:'yyyy/MM/dd' }}
+              </ng-container>
+              <ng-container *ngSwitchDefault>
+                {{ data[column.columnKey] }}
+              </ng-container>
+            </ng-container>
+          </td>
+
+          <td nzRight style="text-align: center;">
+            <a *ngIf="!!data.fileurl" (click)="previewImageModal(data.fileurl)" href="javascript:void(0)">
+              {{ 'invoice-pic' | translate }}
+            </a>
+          </td>
+        </tr>
+      </tbody>
+    </nz-table>
+
+    <ng-template #totalTemplate let-total>
+      <span style="color: #555757;">{{ 'total' | translate }} {{ total }} {{ 'itemData' | translate }}</span>
+    </ng-template>
+  </ng-container>
+
+  <!-- 模態窗底部按鈕 -->
+  <ng-template #modalFooterRD>
+    <button type="button" nz-button nzType="default" class="default-button" (click)="handleCancel()">{{ 'cancel' | translate }}</button>
+  </ng-template>
+</nz-modal>
+
+
+  <!-- 图片文件预览弹窗 -->
+  <nz-modal [nzVisible]="previewVisible" [nzContent]="modalContent" [nzFooter]="null" (nzOnCancel)="previewVisible = false"
+    [nzStyle]="{ width: '100vw', height: '100vh', top: '0' }">
+    <ng-template #modalContent>
+      <img [src]="previewImage" [ngStyle]="{ width: '100%', height: '100%' }" />
+    </ng-template>
+  </nz-modal>

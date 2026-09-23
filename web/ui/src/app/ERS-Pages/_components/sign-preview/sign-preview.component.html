@@ -1,0 +1,101 @@
+<div class="sign-preview-table-wrapper">
+  <nz-table #signTable nzBordered style="padding-bottom: 0%;" [nzData]="signPreviewList" nzSize="small"
+    [nzNoResult]="null" nzShowPagination="false" nzFrontPagination="false">
+    <thead>
+      <tr>
+        <th scope="col" *ngFor="let column of signPreviewTableColumn" [nzWidth]="column.columnWidth"
+          [nzAlign]="column.align">
+          {{ column.title|translate }}</th>
+        <th scope="col" nzAlign="left" nzWidth="200px">{{ 'sign-preview.invite-sign' | translate }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let data of signPreviewList; let i = index">
+        <td *ngFor="let column of signPreviewTableColumn" [nzAlign]="column.align">
+          <ng-container [ngSwitch]="column.columnKey">
+            <ng-container *ngSwitchCase="'step'">
+              {{ data[column.columnKey]-(signPreviewList.length > 0 ? signPreviewList[0].step-1 : 0) }}
+            </ng-container>
+            <ng-container *ngSwitchCase="'stepname'">
+              <ng-container *ngIf="data.isCustomAddSign; else showStepName">
+                <input class="inline-editor" nz-input [(ngModel)]="data.stepname" (focus)="onStepNameFocus(data)"
+                  (blur)="onStepNameBlur(data)" [attr.placeholder]="'sign-preview.step-placeholder' | translate" />
+              </ng-container>
+              <ng-template #showStepName>{{ data[column.columnKey] }}</ng-template>
+            </ng-container>
+            <ng-container *ngSwitchCase="'aassignedemplid'">
+              <ng-container *ngIf="data.isCustomAddSign; else showAssignedEmplids">
+                <nz-select class="inline-editor" nzShowSearch nzAllowClear nzServerSearch
+                  [ngModel]="data.aassignedemplid" (ngModelChange)="onSignerSelected(data, $event)"
+                  (nzOnSearch)="onSignerSearch(data, $event)" [nzFilterOption]="nzFilterOption"
+                  [nzPlaceHolder]="'sign-preview.signer-placeholder' | translate">
+                  <nz-option *ngFor="let item of (data.signerOptions || [])" [nzValue]="item.emplid"
+                    [nzLabel]="item.emplid + '/' + (item.nameA || item.name || item.cname || '')">
+                  </nz-option>
+                </nz-select>
+              </ng-container>
+              <ng-template #showAssignedEmplids>
+                <span *ngIf="data[column.columnKey] as assignedEmplids">
+                  <ng-container *ngFor="let eid of assignedEmplids.split(';'); let i = index">
+                    {{ eid }}<br *ngIf="i < assignedEmplids.split(';').length - 1">
+                  </ng-container>
+                </span>
+              </ng-template>
+            </ng-container>
+            <ng-container *ngSwitchCase="'assignedname'">
+              <span *ngIf="data[column.columnKey] as assignednames">
+                <ng-container *ngFor="let name of assignednames.split(';'); let i = index">
+                  {{ name }}<br *ngIf="i < assignednames.split(';').length - 1">
+                </ng-container>
+              </span>
+            </ng-container>
+            <ng-container *ngSwitchCase="'assigneddeptid'">
+              <span *ngIf="data[column.columnKey] as assigneddeptids">
+                <ng-container *ngFor="let deptid of assigneddeptids.split(';'); let i = index">
+                  {{ deptid }}<br *ngIf="i < assigneddeptids.split(';').length - 1">
+                </ng-container>
+              </span>
+            </ng-container>
+            <ng-container *ngSwitchCase="'status'">
+              <nz-tag [nzColor]="tagColors[data[column.columnKey]]">
+                {{ data[column.columnKey] }}
+              </nz-tag>
+            </ng-container>
+            <ng-container *ngSwitchDefault>
+              {{ data[column.columnKey] }}
+            </ng-container>
+          </ng-container>
+        </td>
+        <td nzAlign="left" class="action-cell">
+          <div class="action-actions">
+            <ng-container *ngIf="canInviteSign(i)">
+              <div class="action-btn-group">
+                <button class="text-action-btn before-action-btn" nz-button nzType="default" nzSize="small" nz-tooltip
+                  [nzTooltipTitle]="'sign-preview.add-before' | translate"
+                  [attr.aria-label]="'sign-preview.add-before' | translate" (click)="openAddSignerModal(i, 'before')">
+                  <span nz-icon nzType="plus"></span>
+                  <span class="action-text">{{ 'sign-preview.before' | translate }}</span>
+                </button>
+                <button class="text-action-btn after-action-btn" nz-button nzType="default" nzSize="small" nz-tooltip
+                  [nzTooltipTitle]="'sign-preview.add-after' | translate"
+                  [attr.aria-label]="'sign-preview.add-after' | translate" (click)="openAddSignerModal(i, 'after')">
+                  <span nz-icon nzType="plus"></span>
+                  <span class="action-text">{{ 'sign-preview.after' | translate }}</span>
+                </button>
+              </div>
+            </ng-container>
+            <ng-container *ngIf="data.isCustomAddSign">
+              <button class="icon-action-btn" nz-button nzType="default" nzDanger nzSize="small" nz-tooltip
+                [nzTooltipTitle]="'button.delete' | translate" nz-popconfirm
+                [nzPopconfirmTitle]="'sign-preview.confirm-delete-step' | translate" nzPopconfirmPlacement="top"
+                (nzOnConfirm)="removeCustomStep(i)" [attr.aria-label]="'button.delete' | translate"
+                (click)="$event.stopPropagation()">
+                <span nz-icon nzType="delete"></span>
+              </button>
+            </ng-container>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </nz-table>
+</div>

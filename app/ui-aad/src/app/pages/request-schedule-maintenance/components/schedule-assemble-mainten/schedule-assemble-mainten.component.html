@@ -1,0 +1,105 @@
+<Flex class="container" [direction]="'column'" [wrap]="'nowrap'" [justify]="'center'" [align]="'start'"
+  [alignContent]="'center'">
+  <FlexItem class="full-width selectBox">
+    <WingBlank [size]="'lg'">
+      <WhiteSpace></WhiteSpace>
+      <WingBlank>
+        <List>
+          <ListItem style="border: none;">
+            <div class="form-title">{{'application-status' | translate}}</div>
+            <WhiteSpace [size]="'sm'"></WhiteSpace>
+            <ListItem Picker [arrow]="'down'" [data]="stateList" [(ngModel)]="statusValue"
+              (ngModelChange)="statuChange($event)">
+              <Brief [ngClass]="statusValue.length ? 'brief-some-class' : ''">{{ statusValue[0].label }}</Brief>
+            </ListItem>
+          </ListItem>
+          <ListItem style="border: none;">
+            <div class="form-title">{{'payee-name' | translate}}</div>
+            <WhiteSpace [size]="'sm'"></WhiteSpace>
+            <ListItem Picker [arrow]="'down'" [data]="payeeList" [(ngModel)]="payeeId"
+              (ngModelChange)="payeeIdChange($event)">
+              <Brief [ngClass]="payeeId.length ? 'brief-some-class' : ''">{{ payeeId[0].name }}</Brief>
+            </ListItem>
+          </ListItem>
+        </List>
+      </WingBlank>
+    </WingBlank>
+    <WhiteSpace></WhiteSpace>
+  </FlexItem>
+  <FlexItem class="full-width detailBox">
+    <WhiteSpace></WhiteSpace>
+    <WingBlank [size]="'lg'">
+      <WingBlank>
+        <ng-container *ngFor="let item of detailTableData">
+          <ng-container *ngIf="item.statu == 'temporary'">
+            <WhiteSpace></WhiteSpace>
+            <Card class="draft-card" (click)="navigateToDetail(item.rno,item.statu)"
+              (keyup.enter)="navigateToDetail(item.rno,item.statu)" (keypress)="navigateToDetail(item.rno,item.statu)">
+              <CardBody class="draft-card-body">
+                <div class="card-body-cont3">
+                  <div>
+                    <span class="body-cont-tag temporary">{{item.status}}</span>
+                    <span class="body-cont-date">{{'storage-time' | translate}}：{{item.appliedDate}}</span>
+                  </div>
+                  <div class="icon-show">
+                    <img id="car-icon-img2" src="assets/icons/frame_wallet.png" alt="" />
+                    <span style="color: #3D91B2;">{{item.invoiceNum}}</span>
+                  </div>
+                </div>
+              </CardBody>
+            </Card>
+            <WhiteSpace></WhiteSpace>
+          </ng-container>
+          <ng-container *ngIf="item.statu != 'temporary'">
+            <Card (click)="navigateToDetail(item.rno,item.statu)" (keyup.enter)="navigateToDetail(item.rno,item.statu)"
+              (keypress)="navigateToDetail(item.rno,item.statu)">
+              <CardHeader class="caogaoBox" [title]="item.appliedDate" [extra]="extra">
+                <ng-template #extra>
+                  <img id="car-icon-img2" src="assets/icons/frame_wallet.png" alt="" />
+                  <span style="margin-left: 5px; color: #3D91B2;">{{item.invoiceNum}}</span>
+                </ng-template>
+              </CardHeader>
+              <CardBody>
+                <div class="card-body-cont">
+                  <!-- 'approved': item?.statu === 'A',
+                                          'close': item?.statu === 'AL',
+                                          'reject': item?.statu === 'R', -->
+                  <span class="body-cont-tag" [ngClass]="{
+                                          'temporary': item?.statu === 'temporary',
+                                          'pending_approval': item?.statu === 'pending_approval',
+                                          'approved': item?.statu === 'approved',
+                                          'rejected': item?.statu === 'rejected',
+                                          'canceled': item?.statu === 'canceled'
+                                        }">{{item.status | translate}}</span>
+                  <span class="body-cont-odd">{{item.rno}}</span>
+                </div>
+                <div class="card-body-cont2">
+                  <span>
+                    <img src="assets/icons/person_edit.png" alt="" />
+                    {{'applicant' | translate}}:{{item.applicantName}}
+                  </span>
+                  <span>
+                    <img id="card-icon-img" src="assets/icons/money_bag.png" alt="" />
+                    {{'payee' | translate}}:{{item.payeename}}
+                  </span>
+                </div>
+              </CardBody>
+              <CardFooter [extra]="footerExtra">
+                <ng-template #footerExtra>
+                  <Flex [direction]="'row'" [justify]="'between'" style="width: 100%;">
+                    <div *ngIf="item.paymentDate" style="flex: 1; text-align: left;">
+                      {{'appropriation-day' | translate}}：{{item.paymentDate}}</div>
+                    <div style="flex: 1; text-align: right;">
+                      {{'application-amount' | translate}}({{item.curr}}):&nbsp;{{item.actualAmount}}</div>
+                  </Flex>
+                </ng-template>
+              </CardFooter>
+            </Card>
+            <WhiteSpace></WhiteSpace>
+          </ng-container>
+        </ng-container>
+      </WingBlank>
+    </WingBlank>
+  </FlexItem>
+
+</Flex>

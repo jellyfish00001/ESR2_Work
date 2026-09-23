@@ -1,0 +1,14 @@
+.diff-warning {
+      color:rgb(255, 0, 0, 1);
+      margin-left: 4px;
+      font-size: 14px;
+      vertical-align: middle;
+}
+::ng-deep .formItem .ant-form-item-label>label,
+.ant-radio-wrapper {
+    // font-family: "MicrosoftJhengHeiBold", sans-serif;
+    // color: rgba(0, 0, 0, 0.65);
+    width: auto !important;
+    display: inline-block;
+    padding-top: 5px;
+}

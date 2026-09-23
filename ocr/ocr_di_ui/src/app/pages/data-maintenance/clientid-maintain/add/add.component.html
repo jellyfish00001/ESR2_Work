@@ -1,0 +1,46 @@
+<nz-modal [(nzVisible)]="isVisibleModal" nzMaskClosable="false" [nzWidth]="nzWidth" [nzTitle]="modalTitle" (nzOnCancel)="handleCancel()">
+    <ng-container *nzModalContent>
+    <section nz-row [nzGutter]="[16,16]" class="item-content">
+        <div class="subitem-content" nz-col [nzXs]="24" [nzSm]="12" [nzLg]="6" [nzXl]="24">
+            <h4 class="subitem-content-title">
+                EAID:
+            </h4>
+            <div class="subitem-content-body">
+                <input nz-input [(ngModel)]="eaid" type="text" placeholder="please input eaid" />
+            </div>
+        </div>
+        <div class="subitem-content" nz-col [nzXs]="24" [nzSm]="12" [nzLg]="6" [nzXl]="24">
+            <h4 class="subitem-content-title">
+                System Name:
+            </h4>
+            <div class="subitem-content-body">
+                <input nz-input [(ngModel)]="systemName" type="text" placeholder="please input system name" />
+            </div>
+        </div>
+        <div class="subitem-content" nz-col [nzXs]="24" [nzSm]="12" [nzLg]="6" [nzXl]="24">
+            <h4 class="subitem-content-title">
+                System Desc:
+            </h4>
+            <div class="subitem-content-body">
+                <input nz-input [(ngModel)]="systemDesc" type="text" placeholder="please input system description" />
+            </div>
+        </div>
+        <br>
+    </section>
+    </ng-container>
+    <ng-container *nzModalFooter>
+        <div *ngTemplateOutlet="isVisibleOperateButton ? addTemplate : editTemplate"></div>
+      </ng-container>
+</nz-modal>
+<ng-template #addTemplate>
+    <div>
+      <button nz-button nzType="default" (click)="newCancel()">{{'common.cancel' | translate}}</button>
+      <button nz-button nzType="primary" (click)="handleNewOk()">{{'common.confirm' | translate}}</button>
+    </div>
+  </ng-template>
+  <ng-template #editTemplate>
+    <div>
+      <button nz-button nzType="default" (click)="editCancel()">{{'common.cancel' | translate}}</button>
+      <button nz-button nzType="primary" (click)="handleEditOk()">{{'common.confirm' | translate}}</button>
+    </div>
+  </ng-template>

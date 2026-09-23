@@ -1,0 +1,77 @@
+:host {
+  .header {
+    margin-bottom: 16px;
+  }
+
+  .title {
+    font-size: 18px;
+    font-weight: 500;
+  }
+
+  .formInline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .operation-button {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .sop-file-name {
+    margin-top: 8px;
+    word-break: break-all;
+  }
+}
+
+// 加簽欄寬：步驟名稱 100px；加簽人 = 步驟名稱 × 1.5
+$assign-step-name-width: 100px;
+$assign-step-approver-width: 150px;
+$assign-step-order-width: 56px;
+$assign-step-action-width: 72px;
+$assign-step-gap: 8px;
+$assign-step-grid-width: $assign-step-name-width + $assign-step-approver-width + $assign-step-order-width +
+  $assign-step-action-width + $assign-step-gap * 3;
+
+.payment-item-modal-form {
+  width: $assign-step-grid-width;
+  max-width: 100%;
+}
+
+.assign-step-block {
+  margin-bottom: 16px;
+}
+
+.assign-step-grid {
+  display: grid;
+  grid-template-columns: $assign-step-name-width $assign-step-approver-width $assign-step-order-width
+    $assign-step-action-width;
+  gap: $assign-step-gap;
+  align-items: center;
+  width: $assign-step-grid-width;
+  max-width: 100%;
+}
+
+.assign-step-header > div {
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.assign-step-row {
+  padding: 4px 0;
+}
+
+.assign-step-remove-btn {
+  color: #ff4d4f;
+  border-color: #ff4d4f;
+}
+
+::ng-deep .app-ar-payment-item-modal .ant-modal {
+  max-width: calc(100vw - 32px);
+}

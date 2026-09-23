@@ -1,0 +1,34 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<DataBase>
+  <source>
+    <HOST>10.37.37.120</HOST>
+    <PORT>1535</PORT>
+    <SERVICE_NAME>HCMPRD</SERVICE_NAME>
+    <UserId>WZSERS2022</UserId>
+    <Password>WZSERS!202201</Password>
+    <Select>
+      SELECT TREE_NODE Deptid,Descr,Descr Descr_d,Manager_Id,Tree_Level_Num,Z_DEPTID_PARENT Uporg_Code_a,Company,
+      Z_PLANT_ID Plant_Id_a,Location,'' Sal_Location_a,0 Flag FROM PS_Z_OG_WZSERS_VW
+    </Select>
+    <UpdateStatus>UPDATE EMP_ORG SET FLAG=1</UpdateStatus>
+    <Insert>
+      INSERT INTO EMP_ORG("Id",DEPTID,DESCR,DESCR_d,MANAGER_ID,TREE_LEVEL_NUM,UPORG_CODE_A,COMPANY,PLANT_ID_A,LOCATION,SAL_LOCATION_A,FLAG,ISDELETED)  VALUES(:Id::UUID,:DEPTID,:DESCR,:DESCR_d,:MANAGER_ID,:TREE_LEVEL_NUM::INTEGER,:UPORG_CODE_A,:COMPANY,:PLANT_ID_A,:LOCATION,:SAL_LOCATION_A,:FLAG::INTEGER,false)
+    </Insert>
+    <Update>
+      UPDATE EMP_ORG SET DESCR=:DESCR,DESCR_d=:DESCR_d,MANAGER_ID=:MANAGER_ID,TREE_LEVEL_NUM=:TREE_LEVEL_NUM::INTEGER,UPORG_CODE_A=:UPORG_CODE_A,
+      COMPANY=:COMPANY,PLANT_ID_A=:PLANT_ID_A,LOCATION=:LOCATION,SAL_LOCATION_A=:SAL_LOCATION_A,FLAG=:FLAG::INTEGER WHERE DEPTID=:DEPTID
+    </Update>
+    <Delete></Delete>
+    <Check>SELECT DEPTID FROM EMP_ORG WHERE DEPTID=:DEPTID</Check>
+    <CheckParm>DEPTID</CheckParm>
+    <System>PS StardandOrg2 PRD</System>
+  </source>
+  <purpose_0>
+    <HOST>10.41.20.122</HOST>
+    <PORT>1521</PORT>
+    <SERVICE_NAME>WZSACCT</SERVICE_NAME>
+    <UserId>CASH</UserId>
+    <Password>cash_admin2036</Password>
+    <System>ERS PRD</System>
+  </purpose_0>
+</DataBase>

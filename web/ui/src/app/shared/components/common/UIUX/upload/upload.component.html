@@ -1,0 +1,28 @@
+<!-- Upload 共用元件  -->
+<nz-upload [nzAction]="action" [nzFileList]="fileList" [nzMultiple]="allowMultiple" [nzBeforeUpload]="beforeUpload"
+  (nzChange)="handleChange($event)" [nzPreview]="handlePreview" [nzShowUploadList]="showUploadIcons">
+  <div class="upload-action-wrapper" *ngIf="showButton">
+    <button type="button" nz-button class="upload-action-btn">
+      <i nz-icon nzType="upload"></i> {{ buttonLabel || 'Upload' }}
+    </button>
+    <button *ngIf="showUploadButton" type="button" nzType="primary" nz-button class="default-button upload-action-btn"
+      (click)="$event.preventDefault(); $event.stopPropagation(); uploadAllFiles()">
+      {{ 'confirm-upload' | translate }}
+    </button>
+  </div>
+</nz-upload>
+<!-- pdf文件预览抽屉 -->
+<nz-drawer [nzClosable]="false" [nzVisible]="drawerVisible" nzPlacement="right" nzTitle="Preview"
+  (nzOnClose)="drawerVisible = false" nzWidth="50%" nzZIndex="1050">
+  <ng-container *nzDrawerContent>
+    <iframe *ngIf="!!frameSrc" [src]="frameSrc" width="100%" height="100%" frameborder="0"></iframe>
+  </ng-container>
+</nz-drawer>
+
+<!-- 图片文件预览弹窗 -->
+<nz-modal [nzVisible]="previewVisible" [nzContent]="modalContent" [nzFooter]="null"
+  (nzOnCancel)="previewVisible = false">
+  <ng-template #modalContent>
+    <img [src]="previewImage" [ngStyle]="{ width: '100%' }" />
+  </ng-template>
+</nz-modal>

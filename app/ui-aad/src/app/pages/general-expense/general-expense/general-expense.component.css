@@ -1,0 +1,576 @@
+* {
+  margin: 0;
+  padding: 0;
+}
+
+.full-width {
+  width: 100%;
+  height: 100vh;
+}
+
+.sm-title {
+  padding-left: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  height: 34px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 24px;
+  color: rgba(0, 0, 0, 0.88);
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid #00000026;
+  z-index: 7;
+}
+.form-tick-title{
+  color: #ff4d4f;
+}
+
+.form-title {
+  display: flex; /* 使用 flexbox 布局 */
+  align-items: center; /* 垂直居中对齐 */
+  justify-content: flex-start; /* 水平对齐 */
+  font-family: Arial, Helvetica, sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 16px;
+  color: #000000;
+}
+
+
+.form-title .title-mark {
+  color: #ff4d4f;
+}
+.error{
+  color: #ff4d4f;
+}
+
+.tipTitle {
+  margin-left: 5px;
+  display: flex; /* 确保tipTitle内的内容也采用flex布局 */
+  align-items: center; /* 图片垂直居中 */
+  justify-content: center; /* 水平居中 */
+  position: relative;
+  cursor: pointer;
+}
+
+.tipTitle:hover .custom-tooltip {
+  display: block;
+}
+.custom-tooltip {
+  position: absolute;
+  background-color: #333;
+  color: white;
+  padding: 2px;
+  border-radius: 4px;
+  font-size: 10px;
+  top: 0; /* 调整为相对图标的顶部对齐 */
+  left: 100%; /* 设置在图标的右侧 */
+  z-index: 10;
+  white-space: nowrap;
+}
+
+.tips {
+  width: 310px;
+  height: 22px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 22px;
+  color: rgba(0, 0, 0, 0.45);
+  flex-grow: 1;
+}
+/* ocr-tip提示 */
+:host ::ng-deep .am-notice-bar {
+  height: 34px;
+  line-height: 34px;
+  color: #52C41A;
+  background-color: #cff5cd7a;
+}
+
+:host ::ng-deep .marquee{
+  color: #52C41A;
+}
+
+:host ::ng-deep .am-list-item {
+  border: 1px solid #d9d9d9;
+  border-radius: 8px;
+  min-height: 38px
+}
+
+:host ::ng-deep .am-list-item.am-input-item {
+  height: 38px;
+  padding-left: 10px;
+}
+
+:host ::ng-deep .am-list-item .am-input-control input {
+  font-size: 16px;
+}
+
+:host ::ng-deep .am-list-body .am-list-item:last-child {
+  border-bottom: 1px solid #d9d9d9;
+}
+
+:host ::ng-deep .am-list-item .am-input-label.am-input-label-5 {
+  width: 0px;
+}
+
+
+:host ::ng-deep .am-list-item:not(:last-child) .am-list-line {
+  border-bottom: none;
+}
+
+:host ::ng-deep .am-list .am-list-body::before,
+:host ::ng-deep .am-list-body::after,
+:host ::ng-deep .am-list-item:not(:last-child) .am-list-line::after {
+  background-color: transparent !important;
+}
+
+
+:host ::ng-deep .am-list .am-list-item .am-textarea-item {
+  border-bottom: 1px solid #d9d9d9 !important;
+}
+
+:host ::ng-deep .am-list-item .am-list-line {
+  padding-right: 0px;
+}
+
+:host ::ng-deep .am-list-item .am-list-line .am-list-content {
+  font-size: 16px;
+  padding-top: 0px;
+  padding-bottom: 0px;
+}
+
+:host ::ng-deep .am-list-item .am-list-line .am-list-arrow {
+  margin-right: 15px;
+}
+
+:host ::ng-deep .am-list-item .am-list-line .am-list-brief {
+  font-size: 16px;
+  margin-top: 0px;
+  padding-left: 15px;
+  color: #88888891;
+}
+
+:host ::ng-deep .am-list-item .am-list-line .am-list-extra {
+  padding-right: 15px;
+  padding-top: 0px;
+  padding-bottom: 0px;
+}
+
+/* 添加類後改變字體顏色 */
+:host ::ng-deep .brief-some-class .am-list-brief {
+  color: #000000 !important;
+}
+.dateList{
+  background-color: #d9d9d9;
+  color:  #88888891;
+}
+:host ::ng-deep .am-list-item .am-input-control input:disabled{
+  color:  #2e2d2da1;
+}
+:host ::ng-deep .am-accordion::before,
+:host ::ng-deep .am-accordion .am-accordion-item .am-accordion-content .am-accordion-content-box::after,
+:host ::ng-deep .am-accordion .am-accordion-item .am-accordion-header::after {
+  background-color: transparent !important;
+}
+
+:host ::ng-deep .am-accordion .am-accordion-item .am-accordion-header {
+  text-align: center;
+  font-size: 16px;
+  border-radius: 5px;
+  background-color: #f9f9f9;
+}
+
+:host ::ng-deep .am-accordion .am-accordion-item .am-accordion-content {
+  border-radius: 0px 0px 5px 5px;
+  padding: 0px 18px 10px;
+  background-color: #FAFAFA !important;
+}
+
+.panel-item {
+  border: none;
+  background-color: #FAFAFA;
+  font-family: Arial, Helvetica, sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 16px;
+  text-align: center;
+  color: rgba(0, 0, 0, 0.88);
+}
+
+.panel-item-list {
+  border: none !important;
+  border-radius: 0 !important;
+  background-color: #FAFAFA;
+}
+
+.invo-code{
+    display: none;
+}
+:host ::ng-deep .am-list-body{
+  border: none !important;
+}
+
+:host ::ng-deep .am-list-body,
+:host ::ng-deep .am-accordion .am-accordion-item .am-accordion-content {
+  background-color: transparent;
+}
+
+:host ::ng-deep .am-list-body div:not(:last-child) .am-list-line{
+  border-bottom: none;
+}
+
+.panel-item-list-box {
+  display: flex;
+}
+
+.date-list {
+  width: 60%;
+}
+
+.item-box-input {
+  flex: 2;
+}
+
+.item-box-select {
+  flex: 1;
+}
+
+.item-box-right {
+  margin-left: 5px;
+}
+
+.box-input {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.box-select {
+  border-left: none;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  background-color: transparent;
+}
+
+.btn-delect {
+  background-color: #fff;
+  color: #ff4d4f;
+  padding: 0px;
+  margin: 12px 0px;
+  border: 1px solid #ff4d4f !important;
+}
+
+:host ::ng-deep .am-button {
+  text-align: left;
+  height: 40px;
+  font-size: 16px;
+  line-height: 40px;
+  border-radius: 8px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+:host ::ng-deep .am-button::before {
+  border: none !important;
+}
+
+:host ::ng-deep .am-button-ghost::before {
+  border: none !important;
+}
+
+.btn-add {
+  color: #3D91B2;
+  margin: 12px 0px;
+  border: 1px solid #3D91B2 !important;
+}
+
+.btns {
+  display: flex;
+  justify-content: space-between;
+  align-content: center;
+}
+
+.btn-item {
+  flex: 1;
+  margin: 8px;
+  text-align: center;
+}
+
+.savebtn {
+  color: #3D91B2;
+  border: 1px solid #3D91B2 !important;
+}
+
+.sendbtn {
+  color: #FFFFFF;
+  background-color: #3D91B2;
+}
+
+:host ::ng-deep .am-search {
+  background-color: #fff;
+  border: 1px solid #d9d9d9;
+  border-radius: 8px;
+  height: 38px;
+}
+
+:host ::ng-deep .am-search-input {
+  height: 100%;
+}
+
+:host ::ng-deep .am-search-input .am-search-synthetic-ph {
+  height: 38px;
+  line-height: 38px;
+  width: 100%;
+}
+
+:host ::ng-deep .am-search-synthetic-ph-container {
+  position: relative;
+}
+
+:host ::ng-deep .am-search-input .am-search-synthetic-ph-icon {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translate(-0%, -50%);
+}
+
+
+:host ::ng-deep .am-search-synthetic-ph-container {
+  display: inline-block;
+  width: 100%;
+  height: 100%;
+  text-align: left;
+  padding-left: 8px;
+}
+
+:host ::ng-deep .am-search-input .am-search-synthetic-ph-placeholder {
+  font-size: 16px;
+}
+
+:host ::ng-deep .am-search-input input[type=search] {
+  height: 100%;
+  font-size: 16px;
+  color: #000000;
+}
+
+:host ::ng-deep .am-search.am-search-start .am-search-input input[type=search] {
+  padding: 0px 8px;
+}
+
+:host ::ng-deep .am-search.am-search-start .am-search-input .am-search-synthetic-ph {
+  padding: 0px;
+}
+
+.am-search-focused {
+  visibility: hidden;
+}
+
+.am-search-blurred {
+  visibility: visible;
+}
+
+:host ::ng-deep .am-search-cancel {
+  padding: 0px;
+}
+
+:host ::ng-deep .am-search-input .am-search-clear {
+  top: 50%;
+  transform: translateY(-50%);
+  background-size: 15px 15px;
+}
+
+.border6 {
+  position: relative;
+}
+
+.border6::after {
+  content: '';
+  position: absolute;
+  background-color: #00000026;
+  display: block;
+  z-index: 1;
+  top: auto;
+  right: auto;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2PX;
+  transform-origin: 50% 50%;
+  transform: scaleY(.5);
+}
+
+.image-upload-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 0px 16px;
+  width: 101px;
+  height: 40px;
+  background-color: #FFFFFF;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 6px;
+  cursor: pointer;
+  margin-bottom: 8px;
+  text-align: center;
+  vertical-align: top;
+}
+
+.image-upload-content-click {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  color: #000000;
+  font-size: 14px;
+  font-variant: tabular-nums;
+  line-height: 1.5715;
+  list-style: none;
+  font-feature-settings: 'tnum', 'tnum';
+  outline: 0;
+}
+
+
+.file-list {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.file-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.file-cont {
+  flex: 2;
+  display: flex;
+  align-items: center;
+}
+
+.img-delect {
+  min-width: 25px;
+  margin-right: 0px;
+  background-color: transparent;
+}
+:host ::ng-deep .am-icon-md {
+  width: 20px;
+  height: 20px;
+}
+
+.file-name {
+  display: inline-block;
+  max-width: 180px;
+  margin: 0px 10px;
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+  color: #6EACC5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.image-viewer-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.image-viewer-content {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.image-viewer-pdf {
+  width: 100%;
+  height: 100%;
+  background-color: transparent;
+  color: #fff;
+
+}
+
+.image-viewer-image {
+  max-width: 90%;
+  max-height: 90%;
+}
+
+.searchExpDep {
+  position: relative !important;
+}
+
+:host ::ng-deep .dropdown {
+  position: absolute !important;
+  /* 使 dropdown 绝对定位 */
+  top: 40 !important;
+  /* 顶部对齐 */
+  left: 0 !important;
+  /* 左侧对齐 */
+  width: 100% !important;
+  /* 宽度与父容器一致 */
+  background-color: rgb(53, 51, 51) !important;
+  /* 背景色 */
+  border: 1px solid #ccc !important;
+  /* 边框 */
+  z-index: 99999 !important;
+  /* 确保下拉框在所有其他元素上方 */
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  /* 可选阴影效果 */
+  max-height: 200px !important;
+  overflow-y: auto !important;
+  border-radius: 5px;
+  padding: 10px;
+
+}
+
+:host ::ng-deep .dropdown .options {
+  border-radius: 0;
+  border: none;
+  background-color: transparent;
+  cursor: pointer;
+}
+
+:host ::ng-deep .dropdown .no-data {
+  border: none;
+  background-color: transparent;
+}
+
+:host ::ng-deep .dropdown .am-list-item .am-list-line .am-list-content {
+  color: #fff;
+}
+
+:host ::ng-deep .dropdown .am-list-body::after {
+  display: none !important;
+}
+
+:host ::ng-deep .dropdown .am-list-body .am-list-item:last-child {
+  border-bottom: none;
+}
+.brief-date-class{
+  color: black !important;
+}

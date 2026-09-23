@@ -1,0 +1,21 @@
+<div *ngIf="showOverlay" class="overlay">
+  <div class="overlay-content">
+    <!-- <div class="overlay-header"> -->
+      <div class="header-top">
+          <ng-container>
+            <ng-container *ngTemplateOutlet="vector"></ng-container>
+          </ng-container>
+          <span>{{'confirm' | translate}}</span>
+      </div>
+      <div class="header-bottom" >{{'delete-confirm' | translate}}</div>
+    <!-- </div> -->
+     <div class="overlay-footer">
+      <div class="savebtn" Button [type]="'ghost'" [inline]="true" (click)="cancelDelete()">{{'cancel' | translate}}</div>
+      <div class="sendbtn" Button [inline]="true" (click)="confirmDelete()">{{'delete' | translate}}</div>
+     </div>
+  </div>
+</div>
+<ng-template #vector>
+  <!-- <img class="message-icon" src="assets/icons/vector.png" alt="Vector Icon" style=" margin-right: 8px;"> -->
+  <img src="assets/icons/vector.png" alt="Vector Icon" style="width: 22px; height: 22px;  margin-right: 8px;">
+</ng-template>

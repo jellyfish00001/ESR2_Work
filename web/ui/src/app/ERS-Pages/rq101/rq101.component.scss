@@ -1,0 +1,28 @@
+
+::ng-deep .formItem .ant-form-item-label>label,
+.ant-radio-wrapper{
+  width: auto !important;
+}
+::ng-deep .formItem .ant-form-item-control-input{
+  width: auto !important;
+}
+
+.custom-warning-modal .ant-modal {
+  width: 800px !important; /* 強制寬度生效 */
+  max-width: unset !important; /* 移除可能存在的默認限制 */
+}
+
+.custom-warning-modal .ant-modal-body {
+  max-height: 600px; /* 如果需要，設置高度 */
+  overflow: auto; /* 處理內容滾動 */
+}
+
+::ng-deep .custom-scroll-modal .ant-modal-close {
+  width: 24px !important;
+  height: 24px !important;
+  right: 20px !important; /* 數字越大，按鈕越往左*/
+  top: 15px; /* 上下高度 */
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}

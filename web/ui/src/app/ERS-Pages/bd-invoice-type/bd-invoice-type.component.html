@@ -1,0 +1,99 @@
+<nz-spin nzTip="Loading..." [nzSpinning]="isSpinning" [nzDelay]="500">
+    <form nz-form [formGroup]="queryForm" [nzAutoTips]="autoTips">
+        <!-- 查询栏位 -->
+        <div class="formInline">
+          <nz-form-item class="formItem">
+            <nz-form-label>{{'area'|translate}}</nz-form-label>
+            <nz-form-control>
+                <nz-select (ngModelChange)="getInvTypeList('')" nzPlaceHolder="" formControlName="area" nzAllowClear>
+                    <nz-option *ngFor="let item of areaList" [nzValue]="item.value" [nzLabel]="item.label">
+                    </nz-option>
+                </nz-select>
+            </nz-form-control>
+        </nz-form-item>
+            <nz-form-item class="formItem">
+                <nz-form-label>{{'exp-invoicecategory'|translate}}</nz-form-label>
+                <nz-form-control>
+                    <nz-select nzShowSearch nzAllowClear [nzShowArrow]="false" nzPlaceHolder=""
+                        formControlName="invtype">
+                        <nz-option *ngFor="let item of invTypeList" [nzValue]="item.invType" [nzLabel]="item.invType">
+                        </nz-option>
+                    </nz-select>
+                </nz-form-control>
+            </nz-form-item>
+
+            <button nz-button class="default-button" style="margin-left: 20px;"
+                (click)="queryResultWithParam(true)" nzType="primary" [nzLoading]="this.isQueryLoading"><i nz-icon
+                    nzType="search"></i>{{'query'|translate}}</button>
+        </div>
+
+    <!-- BD明细表格 -->
+    <div *ngIf="this.showTable" style="padding: 0% 0% 1% 0%">
+      <div class="operation-button">
+        <!-- 目前只能有IT手動新增和修改 -->
+        <!-- <button nz-button nzType="primary" [nzLoading]="addloading" class="default-button"
+          (click)="addRow()">{{'button.add'|translate}}</button> -->
+        <!-- <button nz-button nz-popconfirm nzType="primary" [disabled]="setOfCheckedId.size === 0" class="default-button"
+          [nzLoading]="deleteloading" nzPopconfirmTitle="Sure to delete?"
+          (nzOnConfirm)="deleteRow()">{{'button.delete'|translate}}</button> -->
+      </div>
+      <nz-table #listTable style="padding-bottom: 1%;" nzBordered [nzData]="listTableData" nzSize="small"
+        [nzNoResult]="null" [nzScroll]="{ x: '1000px', y: '80vh' }" [nzFrontPagination]="false"
+        [nzShowTotal]="totalTemplate" [nzTotal]="this.total" [nzShowSizeChanger]="true"
+        (nzPageIndexChange)="pageIndexChange($event)" (nzPageSizeChange)="pageSizeChange($event)"
+        [nzPageIndex]="this.pageIndex" [nzPageSize]="this.pageSize"
+        (nzCurrentPageDataChange)="onCurrentPageDataChange($event)">
+        <thead>
+          <tr>
+            <!-- <th nzLeft nzWidth="30px" [nzChecked]="checked" [nzIndeterminate]="indeterminate" nzAlign="center"
+              (nzCheckedChange)="onAllChecked($event)"></th> -->
+            <th scope="col" *ngFor="let column of listTableColumn" [nzWidth]="column.columnWidth" nzAlign="center"
+              [nzSortFn]="column.sortFn">{{ column.title|translate }}</th>
+            <!-- <th [nzRight]="!this.userInfo?.isMobile" nzAlign="center" nzWidth="90px">{{'action'|translate}}</th> -->
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let data of listTable.data">
+            <td *ngFor="let column of listTableColumn" [nzAlign]="column.align">
+              {{ data[column.columnKey] }}</td>
+          </tr>
+        </tbody>
+      </nz-table>
+      <ng-template #totalTemplate><span style="color: #555757;">{{'total'|translate}} {{ this.total
+          }} {{'itemData'|translate}}</span></ng-template>
+    </div>
+  </form>
+
+    <!-- 新增编辑表格弹窗 -->
+    <nz-modal [(nzVisible)]="showModal" nzMaskClosable="false" nzTitle="{{'fill-in-invoice-type'|translate}}"
+        [nzBodyStyle]="{maxHeight: '60vh', overflowY: 'auto', width:this.screenWidth, backgroundColor:'#f5f6f9'}"
+        (nzOnCancel)="handleCancel()" [nzOkText]="null" [nzOkLoading]="isSaveLoading">
+        <form *nzModalContent nz-form [formGroup]="listForm" [nzAutoTips]="autoTips" nzLayout="vertical"
+            style="padding: 0% 1%;">
+            <div style="padding: 0% 10%;">
+              <nz-form-item>
+                <nz-form-label nzRequired>{{'area'|translate}}</nz-form-label>
+                <nz-form-control>
+                  <nz-select  formControlName="area">
+                    <nz-option *ngFor="let item of areaList" [nzValue]="item.value" [nzLabel]="item.label">
+                    </nz-option>
+                  </nz-select>
+                </nz-form-control>
+              </nz-form-item>
+                <nz-form-item>
+                    <nz-form-label nzRequired>{{'invoice-type-code'|translate}}</nz-form-label>
+                    <nz-form-control>
+                        <input formControlName="invtypecode" nz-input />
+                    </nz-form-control>
+                </nz-form-item>
+                <nz-form-item>
+                    <nz-form-label nzRequired>{{'exp-invoicecategory'|translate}}</nz-form-label>
+                    <nz-form-control>
+                        <input formControlName="invtype" nz-input />
+                    </nz-form-control>
+                </nz-form-item>
+
+            </div>
+        </form>
+    </nz-modal>
+</nz-spin>

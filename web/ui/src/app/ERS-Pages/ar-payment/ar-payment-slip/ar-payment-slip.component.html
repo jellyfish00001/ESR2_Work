@@ -1,0 +1,75 @@
+<nz-spin [nzSpinning]="isSpinning">
+
+  <form *ngIf="headForm && isDataLoaded" [formGroup]="headForm">
+
+    <!-- ===== 表頭（公司／方式／類別／事項等） ===== -->
+    <app-payment-slip-head
+      [form]="headForm"
+      [data]="head"
+      [isPayeeTypeEditable]="!isTwCompany"
+      [isTwCompany]="isTwCompany"
+      [status]="status"
+      [editable]="editable"
+      [hasDetails]="hasDetails"
+      (companyChange)="onCompanyChange()"
+      (paymentTypeChange)="onPaymentTypeChange()"
+      (paymentItemChange)="onPaymentItemChange()"
+      (payeeTypeChange)="onPayeeTypeChange()"
+    >
+    </app-payment-slip-head>
+
+    <!-- ===== 明細列表／新增編輯 ===== -->
+    <app-payment-slip-body
+      [details]="details"
+      (detailsChange)="details = $event"
+      [detailForm]="detailForm"
+      [headForm]="headForm"
+      [status]="status"
+      [editable]="editable"
+      [currList]="currList"
+      [paymentSubjectModule]="currentPaymentSubjectModule"
+      [applicantDepartment]="headForm.get('applicant_dept')?.value || ''"
+      [paymentItemCostCenter]="currentPaymentItemCostCenter"
+      [isTwCompany]="isTwCompany"
+      [baseCurrency]="currentBaseCurrency"
+      [isPaidStatus]="headForm.get('check_status')?.value === 'Paid'"
+      [showIssueReceiptColumn]="showIssueReceiptColumn"
+    >
+    </app-payment-slip-body>
+
+    <!-- ===== 專案分攤（條件顯示） ===== -->
+    <app-payment-slip-projects
+      [paymentProjects]="paymentProjects"
+      [shouldShow]="shouldShowPaymentProjects"
+      [editable]="editable"
+    >
+    </app-payment-slip-projects>
+
+    <!-- ===== 附件／暫存／送出（僅可編輯） ===== -->
+    <app-payment-slip-footer
+      [status]="status"
+      [editable]="editable"
+      [hasDetails]="hasDetails"
+      [fileList]="files"
+      [rno]="rno"
+      [canUploadAttachment]="editable"
+      [isSignMember]="true"
+      (saveDraft)="saveDraft()"
+      (submit)="submit()"
+      (fileListChange)="files = $event"
+    >
+    </app-payment-slip-footer>
+
+    <!-- ===== 簽核區：唯讀（審核中／已簽等）才顯示；同意／駁回／返回 ===== -->
+    <app-ar-payment-sign-off
+      *ngIf="!editable && rno"
+      [rno]="rno"
+      [currentEmplid]="userInfo?.emplid || ''"
+      [refreshKey]="signRefreshKey"
+      (signed)="onSigned()"
+    >
+    </app-ar-payment-sign-off>
+
+  </form>
+
+</nz-spin>

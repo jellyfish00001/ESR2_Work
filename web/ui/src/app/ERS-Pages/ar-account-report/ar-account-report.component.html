@@ -1,0 +1,258 @@
+<nz-spin nzTip="Loading..." [nzSpinning]="isSpinning" [nzDelay]="500">
+  <form nz-form [formGroup]="queryForm">
+    <div class="formInline">
+      <div class="row">
+        <nz-form-item class="formItem">
+          <nz-form-label>{{ 'rno' | translate }}</nz-form-label>
+          <nz-form-control>
+            <input nz-input formControlName="rno"
+              [placeholder]="'ar-account-report.rno-placeholder' | translate" />
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item class="formItem">
+          <nz-form-label>{{ 'docno' | translate }}</nz-form-label>
+          <nz-form-control>
+            <input nz-input formControlName="docNo"
+              [placeholder]="'ar-account-report.docno-placeholder' | translate" />
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item class="formItem">
+          <nz-form-label>{{ 'ar-payment-pending.payment-type' | translate }}</nz-form-label>
+          <nz-form-control>
+            <nz-select formControlName="paymentType" nzAllowClear nzShowSearch
+              [nzPlaceHolder]="'ar-account-report.please-select' | translate">
+              <nz-option *ngFor="let item of paymentTypeList" [nzValue]="item.code"
+                [nzLabel]="item.name || item.code"></nz-option>
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item class="formItem">
+          <nz-form-label>{{ 'ar-payment-pending.payment-subject' | translate }}</nz-form-label>
+          <nz-form-control>
+            <input nz-input formControlName="paymentSubject"
+              [placeholder]="'ar-account-report.payment-subject-placeholder' | translate" />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+
+      <div class="row">
+        <nz-form-item class="formItem">
+          <nz-form-label>{{ 'company' | translate }}</nz-form-label>
+          <nz-form-control>
+            <nz-select formControlName="company" nzAllowClear nzShowSearch
+              [nzPlaceHolder]="'ar-account-report.please-select' | translate">
+              <nz-option *ngFor="let item of companyList" [nzValue]="item" [nzLabel]="item"></nz-option>
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item class="formItem">
+          <nz-form-label>{{ 'poststate' | translate }}</nz-form-label>
+          <nz-form-control>
+            <nz-select formControlName="postStatus" nzAllowClear
+              [nzPlaceHolder]="'ar-account-report.please-select' | translate">
+              <nz-option *ngFor="let item of postStatusOptions" [nzValue]="item.value"
+                [nzLabel]="item.label"></nz-option>
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item class="formItem">
+          <nz-form-label>{{ 'signAccount' | translate }}</nz-form-label>
+          <nz-form-control>
+            <nz-select formControlName="acctant" nzAllowClear nzShowSearch nzServerSearch
+              (nzOnSearch)="onSearchAcctant($event)" [compareWith]="compareFn"
+              [nzPlaceHolder]="'Select users'"
+              [nzDropdownStyle]="{ 'z-index': 9999 }">
+              <ng-container *ngFor="let o of acctantOptions">
+                <nz-option *ngIf="!isAcctantLoading" [nzValue]="o"
+                  [nzLabel]="o.emplid + ' ' + o.display"></nz-option>
+              </ng-container>
+              <nz-option *ngIf="isAcctantLoading" nzDisabled nzCustomContent>
+                <span nz-icon nzType="loading" class="loading-icon"></span>
+              </nz-option>
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item class="formItem">
+          <nz-form-label>{{ 'cuser' | translate }}</nz-form-label>
+          <nz-form-control>
+            <nz-select formControlName="cuser" nzAllowClear nzShowSearch nzServerSearch
+              (nzOnSearch)="onSearchApplicant($event)" [compareWith]="compareFn"
+              [nzPlaceHolder]="'Select users'"
+              [nzDropdownStyle]="{ 'z-index': 9999 }">
+              <ng-container *ngFor="let o of applicantOptions">
+                <nz-option *ngIf="!isApplicantLoading" [nzValue]="o"
+                  [nzLabel]="o.emplid + ' ' + o.display"></nz-option>
+              </ng-container>
+              <nz-option *ngIf="isApplicantLoading" nzDisabled nzCustomContent>
+                <span nz-icon nzType="loading" class="loading-icon"></span>
+              </nz-option>
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+
+      <div class="row">
+        <nz-form-item class="formItem">
+          <nz-form-label>{{ 'postingDateForm' | translate }}</nz-form-label>
+          <nz-form-control>
+            <nz-date-picker formControlName="startDate" style="width: 100%;"></nz-date-picker>
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item class="formItem">
+          <nz-form-label>{{ 'postingDateUpTo' | translate }}</nz-form-label>
+          <nz-form-control>
+            <nz-date-picker formControlName="endDate" style="width: 100%;"></nz-date-picker>
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item class="formItem">
+          <nz-form-label>{{ 'ar-account-report.sign-time-start' | translate }}</nz-form-label>
+          <nz-form-control>
+            <nz-date-picker formControlName="signTimeStart" style="width: 100%;"></nz-date-picker>
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item class="formItem">
+          <nz-form-label>{{ 'ar-account-report.sign-time-end' | translate }}</nz-form-label>
+          <nz-form-control>
+            <nz-date-picker formControlName="signTimeEnd" style="width: 100%;"></nz-date-picker>
+          </nz-form-control>
+        </nz-form-item>
+        <div class="operation-button">
+          <button type="button" nz-button nzType="primary" class="default-button"
+            [nzLoading]="isQueryLoading" (click)="search()">
+            <i nz-icon nzType="search"></i>{{ 'query' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <div class="table-toolbar">
+    <button type="button" nz-button nzType="primary" class="default-button"
+      [disabled]="!showTable" (click)="download('N')">
+      {{ 'button.downloadpage' | translate }}
+    </button>
+    <button type="button" nz-button nzType="primary" class="default-button"
+      [disabled]="!showTable" (click)="download('Y')">
+      {{ 'button.downloadall' | translate }}
+    </button>
+  </div>
+
+  <div *ngIf="showTable" style="padding: 0% 0% 1% 0%">
+    <nz-table #listTable style="padding-bottom: 1%;" nzBordered [nzData]="listTableData" nzSize="small"
+      [nzNoResult]="emptyTpl" [nzScroll]="{ x: '2200px', y: '70vh' }" [nzFrontPagination]="false"
+      [nzShowTotal]="totalTemplate" [nzTotal]="total" [nzShowSizeChanger]="true"
+      (nzPageIndexChange)="pageIndexChange($event)" (nzPageSizeChange)="pageSizeChange($event)"
+      [nzPageIndex]="pageIndex" [nzPageSize]="pageSize">
+      <thead>
+        <tr>
+          <th scope="col" nzWidth="110px" nzAlign="center" nzLeft>
+            {{ 'ar-account-report.detail' | translate }}
+          </th>
+          <th scope="col" *ngFor="let column of listTableColumn" [nzWidth]="column.columnWidth"
+            nzAlign="center" [nzSortFn]="column.sortFn">{{ column.title | translate }}</th>
+          <th scope="col" nzWidth="220px" nzAlign="center" nzRight>{{ 'action' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngFor="let data of listTable.data">
+          <tr>
+            <td nzAlign="center" nzLeft>
+              <a (click)="onExpandChange(data, !data.expand)">
+                <span nz-icon [nzType]="data.expand ? 'down' : 'right'"></span>
+                {{ 'ar-account-report.detail' | translate }}
+              </a>
+            </td>
+            <td nzAlign="center">
+              <a (click)="openDetailPlaceholder(data.rno)">{{ data.rno }}</a>
+            </td>
+            <td nzAlign="center">{{ data.formType }}</td>
+            <td nzAlign="left">{{ data.paymentSubject }}</td>
+            <td nzAlign="center">{{ data.applicantEmplid }}</td>
+            <td nzAlign="center">{{ data.applicantName }}</td>
+            <td nzAlign="left">{{ data.reference }}</td>
+            <td nzAlign="center">{{ data.docNo }}</td>
+            <td nzAlign="center">
+              <nz-tag [nzColor]="tagColors[data.postStatus] || 'default'">{{ data.postStatus }}</nz-tag>
+            </td>
+            <td nzAlign="center">
+              <nz-tag [nzColor]="formStatusColors[data.formStatus] || 'default'">{{ data.formStatus }}</nz-tag>
+            </td>
+            <td nzAlign="center">{{ data.acctant }}</td>
+            <td nzAlign="center">{{ data.signTime }}</td>
+            <td nzAlign="center">{{ data.company }}</td>
+            <td nzAlign="right">{{ data.amount | number:'1.2-2' }}</td>
+            <td nzAlign="center">{{ data.baseCurr }}</td>
+            <td nzAlign="center" nzRight>
+              <button type="button" nz-button nzType="primary" class="default-button action-btn"
+                [disabled]="!data.canReverse" [nzLoading]="isReverseLoading"
+                (click)="openReverseModal(data)">{{ 'button.Reverted' | translate }}</button>
+              <button type="button" nz-button nzType="primary" class="default-button action-btn"
+                [disabled]="!data.canUpdateDocNo" [nzLoading]="isReverseLoading"
+                (click)="openUpdateDocnoModal(data)">{{ 'button.updateReverseDocno' | translate }}</button>
+            </td>
+          </tr>
+          <tr [nzExpand]="data.expand">
+            <td colspan="16">
+              <nz-spin [nzSpinning]="!!data.detailLoading">
+                <nz-table [nzData]="data.detailRows || []" nzSize="small" nzBordered
+                  [nzFrontPagination]="false" [nzScroll]="{ x: '2400px' }">
+                  <thead>
+                    <tr>
+                      <th scope="col" *ngFor="let column of detailTableColumn"
+                        [nzWidth]="column.columnWidth" nzAlign="center">{{ column.title | translate }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let detail of data.detailRows">
+                      <td *ngFor="let column of detailTableColumn" [nzAlign]="column.align">
+                        {{ detail[column.columnKey] }}
+                      </td>
+                    </tr>
+                  </tbody>
+                </nz-table>
+              </nz-spin>
+            </td>
+          </tr>
+        </ng-container>
+      </tbody>
+    </nz-table>
+    <ng-template #totalTemplate let-total>{{ 'total' | translate }} {{ total }}</ng-template>
+    <ng-template #emptyTpl>
+      <nz-empty></nz-empty>
+    </ng-template>
+  </div>
+</nz-spin>
+
+<nz-modal [(nzVisible)]="reverseModalVisible"
+  [nzTitle]="'ReverseReason' | translate"
+  (nzOnCancel)="handleReverseCancel()" (nzOnOk)="handleReverseOk()" [nzWidth]="520">
+  <ng-container *nzModalContent>
+    <form [formGroup]="reverseForm">
+      <nz-form-item>
+        <nz-form-label nzRequired>{{ 'ReverseReason' | translate }}</nz-form-label>
+        <nz-form-control>
+          <input nz-input formControlName="reverseReason"
+            [placeholder]="'inputReverseReason' | translate"
+            (keydown.enter)="handleReverseOk(); $event.preventDefault()" />
+        </nz-form-control>
+      </nz-form-item>
+    </form>
+  </ng-container>
+</nz-modal>
+
+<nz-modal [(nzVisible)]="updateDocnoModalVisible"
+  [nzTitle]="'button.updateReverseDocno' | translate"
+  (nzOnCancel)="handleUpdateDocnoCancel()" (nzOnOk)="handleUpdateDocnoOk()" [nzWidth]="520">
+  <ng-container *nzModalContent>
+    <form [formGroup]="reverseForm">
+      <nz-form-item>
+        <nz-form-label nzRequired>{{ 'ar-account-report.new-docno' | translate }}</nz-form-label>
+        <nz-form-control>
+          <input nz-input formControlName="reverseDocno"
+            [placeholder]="'ar-account-report.new-docno-placeholder' | translate"
+            (keydown.enter)="handleUpdateDocnoOk(); $event.preventDefault()" />
+        </nz-form-control>
+      </nz-form-item>
+    </form>
+  </ng-container>
+</nz-modal>

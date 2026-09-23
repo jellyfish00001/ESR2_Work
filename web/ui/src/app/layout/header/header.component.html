@@ -1,0 +1,114 @@
+<div nz-row class="app-header" nzAlign="middle" nzJustify="center">
+  <div nz-col class="col-menu-burger">
+    <button nz-button class="menu-burger" (click)="toggleCollapsed()">
+      <span nz-icon class="menu-size" nzType="menu" nzTheme="outline"></span>
+    </button>
+  </div>
+  <div nz-col class="col-logo">
+    <img class="wistron-logo" alt="" src="../../../assets/images/Icon/Logo.svg" />
+  </div>
+  <div nz-col class="vertical-border">
+  </div>
+  <div nz-col class="header-font" nzSpan="6">
+    <span>ERS</span>
+    <span style="color: #ffffffd7; font-size: 16px;margin-left: 10px;"> {{ headerService.envLabel }}.</span>
+  </div>
+  <div nz-col nzFlex="15">
+  </div>
+  <!-- <div *ngIf="isTWRegion" nz-col class="col-robot" nzFlex="none"
+    style="display: flex; align-items: center; color: #fff; font-size: 16px; margin-left: 8px;">
+    <span style="display: flex; align-items: center; cursor: pointer; color: #fff; margin-right: 8px;" (click)="openFlowModal()" title="{{'system-flowchart' | translate}}">
+      <span nz-icon nzType="apartment" nzTheme="outline" style="font-size: 24px; color: #fff; margin-right: 4px;"></span>
+      <span style="color:#fff;">{{'flowchart'|translate}}</span>
+    </span>
+    <div class="vertical-border" style="height: 28px; margin: 0 8px; border-left: 1px solid #fff; opacity: 0.3;"></div>
+    <a href="https://columbus.wistron.com/presetKnowledge/3314e6fc-cf65-d5af-7622-4dda1c48a65d/" target="_blank"
+      title="{{'robot' | translate}}" style="display: flex; align-items: center; text-decoration: none;">
+      <span nz-icon nzType="robot" nzTheme="outline" style="font-size: 24px; color: #fff; cursor: pointer;"></span>
+      <span style="color:#fff; margin-left: 4px; cursor: pointer;">{{'robot' | translate}}</span>
+    </a>
+  </div> -->
+  <div *ngIf="isTWRegion" nz-col class="vertical-border"></div>
+  <div nz-col class="col-helpdesk" nzFlex="none"
+    style="display: flex; align-items: center; color: #fff; font-size: 16px; margin-left: 8px;">
+    <span style="cursor:pointer;text-decoration:underline;" (click)="showHelpdeskModal=true">HelpDesk</span>
+    <!-- <span style="margin-left:4px;color:#fff;">ERS_Helpdesk.WHQ.Wistron&#64;wistron.com</span> -->
+  </div>
+  <div nz-col class="vertical-border"></div>
+  <div nz-col class="col-lan" nzFlex="1" nz-dropdown [nzDropdownMenu]="menu">
+    <img class="lan-img" [src]="languageSetting.imageSource" />
+  </div>
+  <div nz-col class="vertical-border">
+  </div>
+  <div nz-col class="col-avatar" nzFlex="1">
+    <nz-avatar class="avatar" [nzText]="headerService.firstChar" [nzSize]="'small'"></nz-avatar>
+    <!-- <nz-avatar class="avatar" [nzText]="nameChar" [nzSize]="'small'"></nz-avatar> -->
+  </div>
+  <div nz-col class="user-name-font">
+    {{ headerService.userEnName }}
+  </div>
+  <div nz-col class="vertical-border">
+  </div>
+  <div nz-col class="col-logout" nzFlex="1">
+    <span nz-icon class="logout-icon" nzType="logout" nzTheme="outline" (click)="signout()"></span>
+  </div>
+  <div nz-col class="col-logout" nzFlex="1" *ngIf="!isPrdEnv">
+    <span nz-icon class="switch-icon" nzType="swap" nzTheme="outline" (click)="switchUser()"></span>
+  </div>
+</div>
+
+<nz-dropdown-menu #menu="nzDropdownMenu">
+  <ul nz-menu nzSelectable>
+    <ng-container *ngFor="let item of languageSettingList">
+      <li nz-menu-item *ngIf="headerService.language !== item.locateName" (click)="setI18n(item.locateName)">{{
+        item.displayName }}</li>
+    </ng-container>
+  </ul>
+</nz-dropdown-menu>
+<nz-modal [nzVisible]="switchModalVisible"
+  [nzBodyStyle]="{height: '20vh', overflowY: 'auto', width:'35vw', backgroundColor:'#f5f6f9'}"
+  nzTitle="{{'switchTitle'|translate}}" [nzFooter]="null" width="800px" (nzOnCancel)="handleCancel()">
+  <ng-container *nzModalContent>
+    <form nz-form [formGroup]="selectUserForm">
+      <nz-form-item class="formItem">
+        <nz-form-label>{{'input-emplid-required'|translate}}</nz-form-label>
+        <nz-form-control>
+          <nz-select nzPlaceHolder="Select users" nzAllowClear nzShowSearch nzServerSearch
+            (nzOnSearch)="onSearch($event)" [compareWith]="compareFn" style="width: 100%;"
+            [nzDropdownStyle]="searchChange$.getValue().length >= 2 ? { display: 'block' } : { display: 'none' }"
+            (ngModelChange)="selectedUser($event)" formControlName="selectedUser">
+            <ng-container *ngFor="let o of employeeInfoList">
+              <nz-option *ngIf="!isLoading" [nzValue]="o" [nzLabel]="o.emplid + '(' + o.display + ')'"></nz-option>
+            </ng-container>
+            <nz-option *ngIf="isLoading && searchChange$.getValue().length >= 3" nzDisabled nzCustomContent>
+              <span nz-icon nzType="loading" class="loading-icon"></span>
+              Loading Data...
+            </nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+    </form>
+    <div style="text-align:right;margin-top:16px;">
+      <button nz-button type="button" (click)="onSwitchUser()"
+        [disabled]="!selectUserForm.valid">{{'switch'|translate}}</button>
+    </div>
+  </ng-container>
+</nz-modal>
+<nz-modal [(nzVisible)]="showFlowModal" nzTitle="{{'system-flowchart' | translate}}" [nzFooter]="null" (nzOnCancel)="closeFlowModal()" [nzWidth]="1000">
+  <div style="padding: 0% 10%;">
+    <ng-container *nzModalContent>
+      <img src="assets/image/flowchart.png" alt="{{'system-flowchart' | translate}}" style="width:100%;display:block;" />
+    </ng-container>
+  </div>
+</nz-modal>
+
+  <nz-modal [(nzVisible)]="showHelpdeskModal" nzTitle="HelpDesk" [nzFooter]="null" (nzOnCancel)="showHelpdeskModal=false">
+      <div style="padding: 0% 10%;">
+    <ng-container *nzModalContent>
+        <div style="text-align:center;padding:24px 0;">
+          <div style="font-size:18px;color:#333;">{{'mailTo'|translate}}: ERS_Helpdesk.WHQ.Wistron&#64;wistron.com</div>
+        </div>
+      </ng-container>
+      </div>
+  </nz-modal>

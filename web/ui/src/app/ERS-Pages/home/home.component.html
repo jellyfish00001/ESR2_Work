@@ -1,0 +1,541 @@
+<div #form class="template-page-content" style="background-color: #f5f5f5;">
+  <div #row1 nz-row nzGutter="16" style="flex: 0 0 auto; overflow: hidden;z-index:9999 ;">
+    <div nz-col nzSpan="12" class="col-xs-12 col-xl-6">
+      <div nz-row class="row mb-3" style="min-height: 95%;margin-bottom: 12px;background-color: white;border-radius: 12px;z-index:9999 ;">
+      <div class="card bg-white shadow-sm mb-3" style="min-height: 95%;background-color: white;border-radius: 12px;display:flex; flex-direction:column; width:100%;padding: 16px;">
+        <ng-container class="card-body p-0 m-3" style="min-height: 100%;flex:1; min-height:0">
+          <h4 class="d-flex align-items-center">{{'pendingForms'|translate}}
+
+          </h4>
+          <div nz-row nzGutter="16" class="row border-top pt-3" style="min-height: 75%;">
+            <div nz-col nzSpan="12" class="col-xs-12 col-xl-6">
+              <div class="card bg-white shadow-sm mb-3" style="min-height: 100%; background-color: rgba(245, 202, 202, 0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                <div class="card-body p-0 m-3" style="width: 100%;">
+
+                  <div nz-row nzGutter="16" class="row border-top pt-3">
+                    <div nz-col nzSpan="12" class="col-xs-12 col-xl-6">
+                      <div class="card bg-white shadow-sm mb-3" style="min-height: 100%;  border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                        <div class="card-body p-0 m-3" style="width: 100%;">
+                          <img style="float: right;" src="../../../assets/imgs/toDoList.svg" width="70" height="70">
+                        </div>
+                      </div>
+                    </div>
+
+                    <div nz-col nzSpan="12" class="col-xs-12 col-xl-6">
+                      <div *ngIf="uberToDoTotal === 0 && accountingToDoTotal === 0 && payToDoTotal === 0 && reverseToDoTotal === 0" class="card bg-white shadow-sm mb-3" style="min-height: 100%;  border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                        <div class="card-body p-0 m-3" style="width: 100%;">
+                          <span (click)="redirectToSignForm()"><h2 style="color: #FE5C5E;font-size: 40px; height: 30px;">{{toDoListTotal}}</h2><h4 style="color: #FE5C5E;">{{'pendingApproval' | translate}}</h4></span>
+
+                           <ng-container *ngIf="uberToDoTotal > 0 || accountingToDoTotal > 0 || payToDoTotal > 0 || reverseToDoTotal > 0">
+                            <div (click)="redirectToSignForm()" *ngIf="toDoListTotal >= 0">
+                              <span><h5 style="color: #FE5C5E;font-weight: bold;">{{'menu.form101' | translate}}</h5><h5 style="color: #FE5C5E;font-weight: bold;">{{toDoListTotal}}</h5></span>
+                            </div>
+                            <div (click)="redirectToSignForm('uber')" *ngIf="uberToDoTotal > 0">
+                              <span><h5 style="color: #FE5C5E;font-weight: bold;">{{'menu.form301' | translate}}</h5><h5 style="color: #FE5C5E;font-weight: bold;">{{uberToDoTotal}}</h5></span>
+                            </div>
+                            <div (click)="redirectToSignForm('accounting')" *ngIf="accountingToDoTotal > 0">
+                              <span><h5 style="color: #FE5C5E;font-weight: bold;">{{'menu.finance-pending-account-list' | translate}}</h5><h5 style="color: #FE5C5E;font-weight: bold;">{{accountingToDoTotal}}</h5></span>
+                            </div>
+                            <div (click)="redirectToSignForm('pay')" *ngIf="payToDoTotal > 0">
+                              <span><h5 style="color: #FE5C5E;font-weight: bold;">{{'menu.finance-pending-payment-list' | translate}}</h5><h5 style="color: #FE5C5E;font-weight: bold;">{{payToDoTotal}}</h5></span>
+                            </div>
+                            <div (click)="redirectToSignForm('reverse')" *ngIf="reverseToDoTotal > 0">
+                              <span><h5 style="color: #FE5C5E;font-weight: bold;">{{'menu.finance-pending-reverse-list' | translate}}</h5><h5 style="color: #FE5C5E;font-weight: bold;">{{reverseToDoTotal}}</h5></span>
+                            </div>
+                          </ng-container>
+                        </div>
+                      </div>
+
+
+                      <div *ngIf="uberToDoTotal > 0 || accountingToDoTotal > 0 || payToDoTotal > 0 || reverseToDoTotal > 0" nz-dropdown [nzDropdownMenu]="menu" class="card bg-white shadow-sm mb-3" style="min-height: 100%;  border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                        <div class="card-body p-0 m-3" style="width: 100%;">
+                          <span><h2 style="color: #FE5C5E;font-size: 40px; height: 30px;">{{toDoListTotal + uberToDoTotal + accountingToDoTotal + payToDoTotal + reverseToDoTotal}}</h2><h4 style="color: #FE5C5E;">{{'pendingApproval' | translate}}</h4></span>
+
+                          <!-- 悬浮弹窗 -->
+                          <nz-dropdown-menu #menu="nzDropdownMenu" style="background-color: #f5f5f5;min-width: 150px;">
+                            <ul nz-menu nzSelectable style="width: 100%;">
+                            <li nz-menu-item *ngIf="toDoListTotal > 0" (click)="redirectToSignForm()" style="cursor: pointer;">
+                              <a style="text-decoration: none; color: #1296db;">{{'menu.form101' | translate}} ({{ toDoListTotal }})</a>
+                            </li>
+                            <li nz-menu-item *ngIf="uberToDoTotal > 0" (click)="redirectToSignForm('uber')" style="cursor: pointer;">
+                              <a style="text-decoration: none; color: #1296db;">{{'menu.form301' | translate}} ({{ uberToDoTotal }})</a>
+                            </li>
+                            <li nz-menu-item *ngIf="accountingToDoTotal > 0" (click)="redirectToSignForm('accounting')" style="cursor: pointer;">
+                              <a style="text-decoration: none; color: #1296db;">{{'menu.finance-pending-account-list' | translate}} ({{ accountingToDoTotal }})</a>
+                            </li>
+                            <li nz-menu-item *ngIf="payToDoTotal > 0" (click)="redirectToSignForm('pay')" style="cursor: pointer;">
+                              <a style="text-decoration: none; color: #1296db;">{{'menu.finance-pending-payment-list' | translate}} ({{ payToDoTotal }})</a>
+                            </li>
+                            <li nz-menu-item *ngIf="reverseToDoTotal > 0" (click)="redirectToSignForm('reverse')" style="cursor: pointer;">
+                              <a style="text-decoration: none; color: #1296db;">{{'menu.finance-pending-reverse-list' | translate}} ({{ reverseToDoTotal }})</a>
+                            </li>
+                          </ul>
+                          </nz-dropdown-menu>
+
+
+                           <!-- <ng-container *ngIf="uberToDoTotal > 0 || accountingToDoTotal > 0 || payToDoTotal > 0 || reverseToDoTotal > 0">
+                            <div (click)="redirectToSignForm()" *ngIf="toDoListTotal >= 0">
+                              <span><h5 style="color: #FE5C5E;font-weight: bold;">待簽核表單</h5><h5 style="color: #FE5C5E;font-weight: bold;">{{toDoListTotal}}</h5></span>
+                            </div>
+                            <div (click)="redirectToSignForm('uber')" *ngIf="uberToDoTotal > 0">
+                              <span><h5 style="color: #FE5C5E;font-weight: bold;">待簽Uber車資表單</h5><h5 style="color: #FE5C5E;font-weight: bold;">{{uberToDoTotal}}</h5></span>
+                            </div>
+                            <div (click)="redirectToSignForm('accounting')" *ngIf="accountingToDoTotal > 0">
+                              <span><h5 style="color: #FE5C5E;font-weight: bold;">待簽核入賬表單</h5><h5 style="color: #FE5C5E;font-weight: bold;">{{accountingToDoTotal}}</h5></span>
+                            </div>
+                            <div (click)="redirectToSignForm('pay')" *ngIf="payToDoTotal > 0">
+                              <span><h5 style="color: #FE5C5E;font-weight: bold;">待簽核付款表單</h5><h5 style="color: #FE5C5E;font-weight: bold;">{{payToDoTotal}}</h5></span>
+                            </div>
+                            <div (click)="redirectToSignForm('reverse')" *ngIf="reverseToDoTotal > 0">
+                              <span><h5 style="color: #FE5C5E;font-weight: bold;">待簽核Reverse表單</h5><h5 style="color: #FE5C5E;font-weight: bold;">{{reverseToDoTotal}}</h5></span>
+                            </div>
+                          </ng-container> -->
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+
+                </div>
+              </div>
+            </div>
+
+            <div nz-col nzSpan="12" class="col-xs-12 col-xl-6">
+              <div (click)="redirectToAppliedForm()" title="{{'clickToRedirect' | translate}}" calss="card bg-white shadow-sm mb-3" style="min-height: 100%;background-color:rgba(99, 154, 255, 0.2);border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                <div class="card-body p-0 m-3" style="width: 100%;">
+                  <div nz-row nzGutter="16" class="row border-top pt-3">
+                    <div nz-col nzSpan="12" class="col-xs-12 col-xl-6">
+                      <div class="card bg-white shadow-sm mb-3" style="min-height: 100%;  border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                        <div class="card-body p-0 m-3" style="width: 100%;">
+                          <img style="float: right;"  src="../../../assets/imgs/onGoing.svg" width="70" height="70">
+                        </div>
+                      </div>
+                    </div>
+
+                    <div nz-col nzSpan="12" class="col-xs-12 col-xl-6">
+                      <div class="card bg-white shadow-sm mb-3" style="min-height: 100%;  border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                        <div class="card-body p-0 m-3" style="width: 100%;">
+                          <span><h2 style="color: #1296db;font-size: 40px; height: 30px;">{{appliedTotal}}</h2><h4 style="color: #1296db;">{{'inProgress' | translate}}</h4></span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </ng-container>
+      </div>
+    </div>
+    </div>
+
+
+    <div nz-col nzSpan="12" class="col-xs-12 col-xl-6">
+      <div nz-row class="row mb-3" style="min-height: 95%;margin-bottom: 12px;background-color: white;border-radius: 12px;">
+        <div class="col-6" style="width: 100%;">
+          <div  class="card bg-white shadow-sm mb-0 floatingCard"
+            style="background-repeat: no-repeat; background-position: bottom -5px right; background-size: 82px 82px;border-radius: 12px;padding: 16px;">
+            <div class="card-body p-0 m-3" style="width: 100%;">
+              <!-- <h4 class="d-flex align-items-center">{{ '系統公告' | translate }}</h4>
+
+              <div style="overflow-y: scroll;" *ngIf="helpDataList.length > 0">
+                <nz-table [nzData]="helpDataList" nzShowPagination="false">
+                  <thead>
+                    <th style="width: 30%;">
+                      {{ 'exp-type' | translate }}
+                    </th>
+                    <th>
+                      {{ '內容' | translate }}
+                    </th>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let item of announcementDataList">
+                      <td>
+                        {{item.type}}
+                      </td>
+                      <td>
+                        {{item.context}}
+                      </td>
+                    </tr>
+                  </tbody>
+                  <nz-empty style="display: none;"></nz-empty>
+                </nz-table>
+              </div> -->
+              <h4 class="d-flex align-items-center" style="margin: 0;">
+                {{ 'userManual' | translate }}
+              </h4>
+
+              <!-- <div nz-row nzGutter="16" class="row border-top pt-3"
+                style="flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;">
+                <button
+                  (click)="redirectToHelp()"
+                  type="button"
+                  nz-button
+                  nzType="primary"
+                  style="font-weight: bold; border-radius: 12px; width: 60%; background-color: #1296db; color: white;"
+                >
+                  <span style="color: white;">幫助文檔</span>
+                </button>
+              </div> -->
+              <div *ngIf="helpDataList.length > 0" style="overflow-y: auto;">
+                <nz-table [nzData]="helpDataList" nzShowPagination="false">
+                  <thead></thead>
+                  <tbody>
+                    <tr *ngFor="let item of helpDataList">
+                      <td>
+                        {{item.name}}
+                      </td>
+                      <td>
+                        <a  (click)="download(item.path,item.url)">{{'download'|translate}}</a>
+                      </td>
+                    </tr>
+                  </tbody>
+                  <nz-empty style="display: none;"></nz-empty>
+                </nz-table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div #row2 nz-row nzGutter="16" style="height: 20vh;z-index: 1;">
+    <div nz-col nzSpan="12" style="height: 100%;">
+      <div class="card shadow-sm mb-3"
+        style="height: 95%; background-color: white; border-radius: 12px; display: flex; flex-direction: column;padding: 16px;">
+        <div (click)="showContact()" title="{{'clickToEnlarge' | translate}}" class="card-body" style="flex: 1; min-height: 0; display: flex; flex-direction: column;">
+          <h4 class="d-flex align-items-center" style="margin: 0;">
+            {{ 'contactWindow' | translate }}
+            <nz-icon nzType="search" nzTheme="outline" />
+          </h4>
+
+          <!-- <div nz-row nzGutter="16" class="row border-top pt-3"
+            style="flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;">
+            <div nz-col nzSpan="12" style="height: 100%;">
+              <div class="card shadow-sm mb-3"
+                style="height: 100%; margin-bottom: 0; background-color: white; border-radius: 12px; display: flex; flex-direction: column;">
+                <div class="card-body" style="flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center;">
+                  <h3 style="margin: 0;">Site IT：{{siteITContact?.name_a}}</h3>
+                  <p style="margin: 0;">
+                    <nz-icon nzType="mail" nzTheme="outline" />
+                    <a href="mailto:{{siteITContact?.email}}" style="color: #245586;">{{siteITContact?.email}}</a>
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div nz-col nzSpan="12" style="height: 100%;">
+              <div class="card shadow-sm mb-3"
+                style="height: 100%; margin-bottom: 0; background-color: white; border-radius: 12px; display: flex; flex-direction: column;">
+                <div class="card-body" style="flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center;">
+                  <h3 style="margin: 0;">Finace：{{siteFinaceContact?.name_a}}</h3>
+                  <p style="margin: 0;">
+                    <nz-icon nzType="mail" nzTheme="outline" />
+                    <a href="mailto:{{siteFinaceContact?.email}}" style="color: #245586;">{{siteFinaceContact?.email}}</a>
+                  </p>
+                </div>
+              </div>
+            </div>
+
+          </div> -->
+          <div style="width: 100%; overflow-y: auto;">
+            <nz-table #listTable style="padding-bottom: 1%;" nzBordered [nzData]="displayContactList" nzSize="small"
+        [nzNoResult]="null"
+        [nzShowTotal]="totalTemplate" [nzTotal]="this.displayContactList.length">
+        <thead>
+          <tr>
+            <ng-container *ngFor="let column of listTableColumn">
+              <th [nzCustomFilter]="column.customFilter" *ngIf="['module','company','rolekey','name_a','remark'].indexOf(column.columnKey) > -1" scope="col" nzAlign="center"
+              >{{ column.title|translate }}
+
+                <nz-filter-trigger *ngIf="column.columnKey === 'company'" [(nzVisible)]="filterVisibility[column.columnKey]"
+                  [nzActive]="filterValues[column.columnKey].length > 0" [nzDropdownMenu]="companyCodeFilter">
+                  <span nz-icon nzType="filter" nzTheme="fill"></span>
+                </nz-filter-trigger>
+              </th>
+            </ng-container>
+
+
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let data of listTable.data">
+            <ng-container *ngFor="let column of listTableColumn">
+              <td *ngIf="['module','company','rolekey','name_a','remark'].indexOf(column.columnKey) > -1" [nzAlign]="column.align">
+                {{
+                  column.columnKey === 'module'
+                  ? (data[column.columnKey] | translate)
+                  : data[column.columnKey]
+                }}
+              </td>
+            </ng-container>
+
+          </tr>
+        </tbody>
+      </nz-table>
+      <ng-template #totalTemplate><span style="color: #555757;">{{'total'|translate}} {{ this.displayContactList.length}}
+        {{'itemData'|translate}}</span></ng-template>
+
+        <nz-dropdown-menu #companyCodeFilter="nzDropdownMenu">
+          <div class="ant-table-filter-dropdown">
+            <div class="search-box">
+              <input type="text" nz-input placeholder="Search Company" [(ngModel)]="filterValues.company" />
+              <button nz-button nzSize="small" nzType="primary" (click)="filter()"
+                class="search-button">{{'Search' | translate}}</button>
+              <button nz-button nzSize="small" (click)="filterReset('company')">{{'Reset' | translate}}</button>
+            </div>
+          </div>
+        </nz-dropdown-menu>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  <div nz-col nzSpan="12" style="height: 100%;">
+      <div class="card shadow-sm mb-3"
+        style="height: 95%; background-color: white; border-radius: 12px; display: flex; flex-direction: column;padding: 16px;">
+        <div class="card-body" style="flex: 1; min-height: 0; display: flex; flex-direction: column;">
+          <!--xxx-->
+          <h4 class="d-flex align-items-center" style="margin: 0;">
+            {{ 'relatedLinks' | translate }}
+          </h4>
+          <div class="border-top pt-3" style="flex: 1; min-height: 0;">
+            <div class="border-top pt-3"
+     style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; overflow: hidden;height: 100%;">
+  <!-- Row 1 -->
+  <div nz-row  style="flex: 1; min-height: 0;margin-left: 8px;">
+    <div nz-col nzSpan="8" style="height: 100%;">
+      <div class="card shadow-sm"
+           style="background-color:#ffffff; height:100%; margin-bottom:0; border-radius:12px; display:flex;">
+        <div class="card-body" style="flex:1; display:flex; align-items:center; min-width:0;">
+          <a class="item"
+             href="https://witravel.wistron.com"
+             target="_blank"
+             rel="noopener noreferrer"
+             aria-label="'openInNewWindow' | translate"
+             style="display:block; width:100%; min-width:0;font-size: large;"
+          >
+            <nz-icon style="color:#1296db;" nzType="global" nzTheme="outline" />&nbsp;WiTravel
+          </a>
+        </div>
+      </div>
+    </div>
+    <div nz-col nzSpan="8" style="height: 100%;">
+      <div class="card shadow-sm"
+           style="background-color:#ffffff; height:100%; margin-bottom:0; border-radius:12px; display:flex;">
+        <div class="card-body" style="flex:1; display:flex; align-items:center; min-width:0;">
+          <a class="item"
+             href="https://wiform.wistron.com"
+             target="_blank"
+             rel="noopener noreferrer"
+             aria-label="'openInNewWindow' | translate"
+             style="display:block; width:100%; min-width:0;font-size: large;"
+          >
+            <nz-icon style="color:#1296db;" nzType="file-text" nzTheme="outline" />&nbsp;WiForm
+          </a>
+        </div>
+      </div>
+    </div>
+    <div nz-col nzSpan="8" style="height: 100%;">
+      <div class="card shadow-sm"
+           style="background-color:#ffffff; height:100%; margin-bottom:0; border-radius:12px; display:flex;">
+        <div class="card-body" style="flex:1; display:flex; align-items:center; min-width:0;">
+          <a class="item"
+             href="https://itsr.wistron.com"
+             target="_blank"
+             rel="noopener noreferrer"
+             aria-label="'openInNewWindow' | translate"
+             style="display:block; width:100%; min-width:0;font-size: large;"
+          >
+            <nz-icon style="color:#1296db;" nzType="pull-request" nzTheme="outline" />&nbsp;ITMS
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 2 -->
+  <div nz-row  style="flex: 1; min-height: 0;margin-left: 8px;">
+    <div nz-col nzSpan="8" style="height: 100%;">
+      <div class="card shadow-sm"
+           style="background-color:#ffffff; height:100%; margin-bottom:0; border-radius:12px; display:flex;">
+        <div class="card-body" style="flex:1; display:flex; align-items:center; min-width:0;">
+          <a class="item"
+             href="https://pmcs.wistron.com"
+             target="_blank"
+             rel="noopener noreferrer"
+             aria-label="'openInNewWindow' | translate"
+             style="display:block; width:100%; min-width:0;font-size: large;"
+          >
+            <nz-icon style="color:#1296db;" nzType="pie-chart" nzTheme="outline" />&nbsp;PMCS
+          </a>
+        </div>
+      </div>
+    </div>
+    <div nz-col nzSpan="8" style="height: 100%;">
+      <div *ngIf="selectedArea === 'TW'" class="card shadow-sm"
+           style="background-color:#ffffff; height:100%; margin-bottom:0; border-radius:12px; display:flex;">
+        <div class="card-body" style="flex:1; display:flex; align-items:center; min-width:0;">
+          <a class="item"
+             href="https://columbus.wistron.com/presetKnowledge/3314e6fc-cf65-d5af-7622-4dda1c48a65d/"
+             target="_blank"
+             rel="noopener noreferrer"
+             aria-label="'openInNewWindow' | translate"
+             style="display:block; width:100%; min-width:0;font-size: large;"
+          >
+            <nz-icon style="color:#1296db;" nzType="question-circle" nzTheme="outline" />&nbsp;{{'columbus' | translate}}
+          </a>
+        </div>
+      </div>
+    </div>
+    <div nz-col nzSpan="8" style="height: 100%;">
+    </div>
+    </div>
+  </div>
+
+
+</div>
+
+          </div>
+
+
+        </div>
+      </div>
+  </div>
+
+  <div #row3 nz-row nzGutter="16" style="height: 50vh;">
+    <div nz-col nzSpan="12" style="height: 100%;">
+      <div class="card shadow-sm mb-3"
+        style="background-color: #ffffff; height: 95%; border-radius: 12px; display: flex; flex-direction: column;padding: 16px;">
+        <div class="card-body" style="flex: 1; min-height: 0; display: flex; flex-direction: column;">
+          <h4 class="d-flex align-items-center" style="margin: 0;">
+            {{ 'flowchart' | translate }}
+            <nz-icon nzType="search" nzTheme="outline" />
+          </h4>
+
+          <div class="border-top pt-3" style="flex: 1; min-height: 0; display: flex;">
+            <img
+              src="{{showFlowChartImg()}}"
+              alt="Flowchart"
+              style="width: 100%; height: 100%; cursor: pointer;"
+              (click)="openFlowModal()"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div nz-col nzSpan="12" style="height: 100%;">
+      <div class="card shadow-sm mb-3"
+        style="background-color: #ffffff; border-radius: 12px; height: 95%; display: flex; flex-direction: column;padding: 16px;">
+        <div class="card-body" style="flex: 1; min-height: 0; display: flex; flex-direction: column;">
+          <h4 class="d-flex align-items-center">{{ 'systemAnnouncement' | translate }}</h4>
+
+              <div style="overflow-y: auto;" *ngIf="announcementDataList.length > 0">
+                <nz-table [nzData]="announcementDataList" nzShowPagination="false">
+                  <thead>
+                    <th style="width: 30%;">
+                      {{ 'exp-type' | translate }}
+                    </th>
+                    <th>
+                      {{ 'subject' | translate }}
+                    </th>
+                    <th>
+                      {{ 'clickToRedirect' | translate }}
+                    </th>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let item of announcementDataList">
+                      <td>
+                        {{item.type}}
+                      </td>
+                      <td>
+                        {{item.subject}}
+                      </td>
+                      <td>
+                        <a href="{{item.link}}" target="_blank"><nz-icon style="color:#1296db;" nzType="link" nzTheme="outline" /></a>
+                      </td>
+                    </tr>
+                  </tbody>
+                  <nz-empty style="display: none;"></nz-empty>
+                </nz-table>
+              </div>
+
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+<nz-modal [(nzVisible)]="showFlowModal" nzTitle="{{'system-flowchart' | translate}}" [nzFooter]="null" (nzOnCancel)="closeFlowModal()" [nzWidth]="1000">
+  <div style="padding: 0% 10%;">
+    <ng-container *nzModalContent>
+      <img src="{{showFlowChartImg()}}" alt="{{'system-flowchart' | translate}}" style="width:100%;display:block;" />
+    </ng-container>
+  </div>
+</nz-modal>
+
+<nz-modal nzClosable="true" [(nzVisible)]="showAnnouncementModal" nzTitle="{{'systemAnnouncement' | translate}}" [nzFooter]="null" (nzOnCancel)="closeAnnouncement()" [nzWidth]="1000">
+  <div style="padding: 0% 10%;">
+    <ng-container *nzModalContent>
+      <nz-form-item>
+        <nz-form-label>{{'exp-type'|translate}}
+        </nz-form-label>
+        <nz-form-control>
+          <input [disabled]="true" [value]="this.selectedAnnouncement.type" nz-input />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label>{{'subject'|translate}}
+        </nz-form-label>
+        <nz-form-control>
+          <input [disabled]="true" [value]="this.selectedAnnouncement.subject" nz-input />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label>{{'content'|translate}}
+        </nz-form-label>
+        <nz-form-control>
+          <!-- <input [disabled]="true" [value]="this.selectedAnnouncement.content" nz-input /> -->
+          <textarea style="width: 100%;" disabled name="content" [value]="this.selectedAnnouncement.content"></textarea>
+        </nz-form-control>
+      </nz-form-item>
+    </ng-container>
+  </div>
+</nz-modal>
+
+<nz-modal [(nzVisible)]="showContactModal" nzTitle="{{'contactWindow' | translate}}" [nzFooter]="null" (nzOnCancel)="closeContact()" [nzWidth]="1000">
+  <div style="padding: 0% 10%;">
+    <ng-container *nzModalContent>
+      <div style="overflow-y: scroll;">
+        <nz-table #listTable style="padding-bottom: 1%;" nzBordered [nzData]="displayContactList" nzSize="small"
+    [nzNoResult]="null" [nzScroll]="{ x: '800px', y: '50vh' }"
+    [nzShowTotal]="totalTemplate" [nzTotal]="this.displayContactList.length">
+    <thead>
+      <tr>
+        <th [nzCustomFilter]="column.customFilter" scope="col" *ngFor="let column of listTableColumn" [nzWidth]="column.columnWidth" nzAlign="center"
+          [nzSortFn]="column.sortFn">{{ column.title|translate }}
+          <nz-filter-trigger *ngIf="column.columnKey === 'company'" [(nzVisible)]="filterVisibility[column.columnKey]"
+          [nzActive]="filterValues[column.columnKey].length > 0" [nzDropdownMenu]="companyCodeFilter">
+          <span nz-icon nzType="filter" nzTheme="fill"></span>
+          </nz-filter-trigger>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let data of listTable.data">
+        <td *ngFor="let column of listTableColumn" [nzAlign]="column.align">
+          {{ data[column.columnKey] }}
+        </td>
+      </tr>
+    </tbody>
+  </nz-table>
+  <ng-template #totalTemplate><span style="color: #555757;">{{'total'|translate}} {{ this.displayContactList.length}}
+    {{'itemData'|translate}}</span></ng-template>
+      </div>
+
+    </ng-container>
+  </div>
+</nz-modal>

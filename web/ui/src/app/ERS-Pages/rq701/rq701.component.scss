@@ -1,0 +1,61 @@
+/* 選擇模板彈窗：選中列高亮 + 左欄自訂單選圓點（與 selectedTemplateRno 強制同步，避免 nz-table 內 radio 不同步） */
+::ng-deep .rq701-template-select-modal {
+  .template-select-modal-body {
+    padding-top: 4px;
+  }
+
+  .template-select-table {
+    display: block;
+    width: 100%;
+  }
+
+  .template-select-row {
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+    user-select: none;
+
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.02);
+    }
+
+    &--selected {
+      background-color: #e6f4ff !important;
+      box-shadow: inset 3px 0 0 #1677ff;
+
+      &:hover {
+        background-color: #bae0ff !important;
+      }
+    }
+  }
+
+  /* 仿 Ant Design Radio：未選中空圈、選中藍圈 + 藍點（條件與列高亮相同） */
+  .template-radio-dot {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    box-sizing: border-box;
+    border: 1px solid #d9d9d9;
+    border-radius: 50%;
+    vertical-align: middle;
+    background: #fff;
+    position: relative;
+    transition: border-color 0.2s;
+  }
+
+  .template-radio-dot--checked {
+    border-color: #1677ff;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 8px;
+      height: 8px;
+      margin-left: -4px;
+      margin-top: -4px;
+      border-radius: 50%;
+      background-color: #1677ff;
+    }
+  }
+}

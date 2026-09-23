@@ -1,0 +1,59 @@
+.fn-border-outline-shadow(@color) {
+    border-color: @color;
+    border-right-width: 1px !important;
+    outline: 0;
+    box-shadow: 0 0 0 2px rgba(@color, 20%);
+  }
+  
+  #mixin-basic-button-setting {
+    min-width: 80px;
+    height: 30px;
+    padding: 3px 16px;
+    margin: 0.5px 16px;
+    border-radius: 4px;
+    .fn-border-outline-shadow(transparent);
+    box-shadow: 0 0 0 0px transparent;
+  
+    &:hover,
+    &:active {
+      cursor: pointer;
+      animation: 0.5 ease;
+    }
+  }
+  
+  #mixin-button-ghost {
+    #mixin-basic-button-setting;
+    background: transparent;
+    color: @color-main-blue;
+    border: 1px solid @color-main-blue;
+  
+    &:hover,
+    &:active {
+      background: @color-main-blue-lighter;
+    }
+  
+    &[disabled] {
+      cursor: not-allowed;
+      background: transparent;
+      border: 1px solid @color-main-blue-lighter;
+      color: @color-main-blue-lighter;
+    }
+  }
+  
+  #mixin-button-primary {
+    #mixin-basic-button-setting;
+    background: @color-zorro-main-wistron-blue;
+    color: @color-main-white;
+  
+    &:hover,
+    &:active {
+      background: @color-main-blue-lighter;
+    }
+  
+    &[disabled] {
+      cursor: not-allowed;
+      background: @color-main-gray;
+      border: 1px solid @color-main-gray;
+    }
+  }
+  

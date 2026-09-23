@@ -1,0 +1,76 @@
+@use "./app/shared/style/design-guide" as *;
+@use "./app/shared/style/nz-global-custome" as *;
+@use "./app/shared/style/custom-styles" as *;
+
+// @font-face {
+//   font-family: "MicrosoftJhengHei";
+//   src: url(./assets/font/msjh-boot-2.ttf);
+// }
+
+// @font-face {
+//   font-family: "MicrosoftJhengHeiBold";
+//   src: url(./assets/font/msjhbd.ttf);
+// }
+
+body {
+  font-family: "MicrosoftJhengHei", "MicrosoftJhengHeiBold", -apple-system, Arial, "PingFang TC", "Microsoft YaHei",
+    sans-serif;
+  // 全站頁面需可捲動（含彈窗開啟時，允許背景頁面使用滑輪捲動）
+  overflow-y: auto;
+}
+
+// ng-zorro/antd modal 預設會在 body 加上 ant-scrolling-effect 以鎖住背景捲動
+// 彈窗開啟時仍可使用滑輪捲動彈窗背後頁面，因此在全域覆寫
+body.ant-scrolling-effect {
+  overflow: auto !important;
+}
+/* 修改滚动条的宽度 */
+// ::-webkit-scrollbar {
+//   width: 8px; /* 垂直滚动条的宽度 */
+//   height: 8px; /* 水平滚动条的高度 */
+// }
+/* 滚动条轨道样式 */
+::-webkit-scrollbar-track {
+  border: none;
+  border-radius: 5px;
+  background-color: transparent;
+}
+/* 滚动条拐角样式 */
+::-webkit-scrollbar-corner {
+  background-color: transparent;
+  display: none;
+}
+/* 滚动条滑块样式 */
+::-webkit-scrollbar-thumb {
+  border-radius: 5px;
+  background-color: #8b8b8b; /* 修改滑块颜色  rgba(0, 0, 0, 0.5)*/
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.5); /* 修改滑块悬停颜色 */
+  }
+}
+
+
+/* 针对 ng-zorro-antd Table 表格滚动条样式 */
+.ant-table-body::-webkit-scrollbar,
+.ant-table-content::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.ant-table-body::-webkit-scrollbar-thumb,
+.ant-table-content::-webkit-scrollbar-thumb {
+  border-radius: 5px;
+  background-color: #8b8b8b;
+}
+
+.ant-table-body::-webkit-scrollbar-track,
+.ant-table-content::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 5px;
+}
+
+.ant-table-body::-webkit-scrollbar-corner,
+.ant-table-content::-webkit-scrollbar-corner {
+  background: transparent;
+}

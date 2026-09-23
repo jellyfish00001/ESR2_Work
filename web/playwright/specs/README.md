@@ -1,0 +1,1 @@
+# 可執行案例\n\n新案例依領域子目錄與中文檔名新增；既有英文案例可留在本目錄根層。\n\n見 .cursor/guides/playwright-scripts.md。\n

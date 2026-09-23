@@ -1,0 +1,121 @@
+<nz-spin [nzTip]="'system.loading' | translate" [nzSpinning]="isSpinning" [nzDelay]="500">
+  <form nz-form [formGroup]="mainForm" style="padding:2% 1%">
+
+    <!-- 第一行：申請人工號 + 申請人姓名 -->
+    <div class="formInline">
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'applicant-emplid' | translate }}</nz-form-label>
+        <nz-form-control>
+          <input formControlName="applicantEmplid" nz-input [disabled]="true" />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'applicant-name' | translate }}</nz-form-label>
+        <nz-form-control>
+          <input formControlName="applicantName" nz-input [disabled]="true" />
+        </nz-form-control>
+      </nz-form-item>
+      <!-- 大量上傳按鈕（AR_Barcode 角色） -->
+      <nz-form-item *ngIf="canBatchUpload" style="padding-left: 12px;">
+        <nz-form-control>
+          <button type="button" nz-button nzType="primary" [nzLoading]="addloading" class="default-button"
+            (click)="UploadFile()">{{ 'batch-upload' | translate }}</button>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+
+    <!-- 第二行：手機條碼 -->
+    <div class="formInline">
+      <nz-form-item class="formItem">
+        <nz-form-label nzRequired>
+          {{ 'ar-mobile-barcode.mobile-barcode' | translate }}
+          <i class="barcode-help-icon" nz-icon nzType="exclamation-circle" nzTheme="twotone" nz-tooltip
+            [nzTooltipTitle]="barcodeHelpTemplate" [nzTooltipPlacement]="'rightTop'"></i>
+          <ng-template #barcodeHelpTemplate>
+            <p>{{ 'ar-mobile-barcode.mobile-barcode-tooltip' | translate }}</p>
+          </ng-template>
+        </nz-form-label>
+        <nz-form-control>
+          <input formControlName="mobileBarcode" nz-input placeholder="" />
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+
+    <!-- 第三行：捐贈發票? -->
+    <div class="formInline">
+      <nz-form-item class="formItem radioItem">
+        <nz-form-label>{{ 'ar-mobile-barcode.donate-invoice' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-radio-group formControlName="donateInvoice">
+            <label nz-radio nzValue="N">{{ 'no' | translate }}</label>
+            <label nz-radio nzValue="Y">{{ 'yes' | translate }}</label>
+          </nz-radio-group>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+
+    <!-- 第四行：愛心碼 -->
+    <div class="formInline">
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'ar-mobile-barcode.love-code' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="loveCode" style="min-width: 320px;" nzAllowClear [nzPlaceHolder]="'ar-mobile-barcode.placeholder-select' | translate">
+            <nz-option *ngFor="let item of loveCodeList" [nzValue]="item.code" [nzLabel]="item.code + ' (' + item.name + ')'">
+            </nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+
+    <!-- 第五行：是否列印發票? -->
+    <div class="formInline">
+      <nz-form-item class="formItem radioItem">
+        <nz-form-label>{{ 'ar-mobile-barcode.print-invoice' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-radio-group formControlName="printInvoice">
+            <label nz-radio nzValue="N">{{ 'no' | translate }}</label>
+            <label nz-radio nzValue="Y">{{ 'yes' | translate }}</label>
+          </nz-radio-group>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+
+    <!-- 第六行：更新日期 -->
+    <div class="formInline">
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'ar-mobile-barcode.update-date' | translate }}</nz-form-label>
+        <nz-form-control>
+          <span>{{ updateDate }}</span>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+
+    <!-- 儲存按鈕 -->
+    <div class="formInline">
+      <nz-form-item class="formItem">
+        <nz-form-control>
+          <button nz-button nzType="primary" class="default-button" [nzLoading]="isSaveLoading" (click)="onSave()">{{ 'button.save' | translate }}</button>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+
+  </form>
+
+  <!-- 大量上傳彈窗 -->
+  <nz-modal [(nzVisible)]="batchUploadModal" [nzTitle]="'batch-upload' | translate" nzMaskClosable="false"
+    nzWrapClassName="app-draggable-modal"
+    nzOkText="Upload" (nzOnCancel)="this.batchUploadModal = false" (nzOnOk)="handleBatchUpload()"
+    [nzOkLoading]="addloading">
+    <nz-space *nzModalContent style="margin-bottom: 30px;">
+      <label nzRequired style="padding-top: 5px;">{{ 'upload-file' | translate }} : </label>
+      <nz-upload [nzFileList]="batchUploadList" [nzBeforeUpload]="beforeUpload" [nzMultiple]="false"
+        nzAccept=".xls,.xlsx"
+        (nzChange)="handleFileChange($event)" [nzShowUploadList]="uploadIcons" [nzFilter]="filters"
+        [nzPreview]="handlePreview">
+        <button type="button" nz-button><i nz-icon nzType="upload"></i>Select</button>
+      </nz-upload>
+      <a style="margin-left:5px; padding-top: 5px; cursor: pointer;" (click)="DownloadTemplate($event)">{{ 'file-upload-mobile-barcode-sample' | translate }}</a>
+    </nz-space>
+  </nz-modal>
+
+</nz-spin>

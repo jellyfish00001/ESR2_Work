@@ -1,0 +1,31 @@
+:host {
+  .ant-card {
+    margin: 16px;
+  }
+
+  form {
+    margin-bottom: 16px;
+
+    [nz-row] {
+      margin-bottom: 16px;
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+      }
+
+      input, nz-select {
+        width: 100%;
+      }
+    }
+  }
+
+  button {
+    margin-right: 8px;
+  }
+
+  nz-table {
+    margin-top: 16px;
+  }
+}

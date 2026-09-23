@@ -1,0 +1,16 @@
+<div class="inner-contents">
+  <app-common-select [contentSelect]="contentGroup" [btnSelect]="btnGroup" (sendSelectData)="query($event)"
+    (showModalIsVisible)="newOpenModal()"></app-common-select>
+
+  <div class="item-information">
+    <app-edit-table [isLoading]="isLoading" [listOfData]="listOfData" [headerArray]="headerArray"
+      [nzWidthConfig]="headerWidth" [isCheckFlag]="false" [isOperationFlag]="true" [operationalArray]="operationalArray"
+      (optionalTagData)="optionalTagData($event)">
+    </app-edit-table>
+  </div>
+</div>
+<!-- 模态框 -->
+<app-base-modal [isVisibleModal]="isVisibleInternal" [modalTitle]='modalTitle' [subDataArray]="newAuthorityModalData"
+  [isVisibleOperateButton]='true' (sendModalIsVisible)="isVisibleModalValue($event)"
+  (sendSiteData)="sendInternalData($event)">
+</app-base-modal>

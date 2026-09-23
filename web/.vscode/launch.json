@@ -1,0 +1,43 @@
+{
+  // Cursor / VS Code 偵錯設定（工作區根目錄 = web/）
+  // Cursor：coreclr 由 Anysphere C#（anysphere.csharp）提供；VS Code：公司 MS C# / Dev Kit
+  // 勿在 Cursor 安裝 Microsoft C# Dev Kit（授權會失敗並搶佔偵錯引擎）
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": ".NET Core Launch (ERS.Host)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/api/src/ERS.Host/bin/Debug/net6.0/ERS.Host.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/api/src/ERS.Host",
+      "stopAtEntry": false,
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://localhost:5000"
+      },
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "\\bNow listening on:\\s+(https?://\\S+)",
+        "uriFormat": "%s/swagger"
+      }
+    },
+    {
+      "name": ".NET Core Attach (ERS.Host)",
+      "type": "coreclr",
+      "request": "attach",
+      "processId": "${command:pickProcess}"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Full stack (API debug + UI)",
+      "configurations": [".NET Core Launch (ERS.Host)"],
+      "preLaunchTask": "ui: npm start",
+      "stopAll": true
+    }
+  ]
+}

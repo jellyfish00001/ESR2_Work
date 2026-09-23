@@ -1,0 +1,842 @@
+include:
+  - remote: 'https://gitlab.wistron.com/wistronit/citemplate/-/raw/main/.gitlab-ci.common.yml'
+
+stages:
+  - verify
+ # - build
+ # - test
+  - package
+  - release
+ # - image-verify
+ # - sbom
+ #  - deploy
+ #  - deploy-prd
+
+# build-api:
+#   stage: build
+#   rules:
+#     - changes:
+#         - ers/**/*
+#         - .gitlab-ci.yml
+#   image: ${HARBOR_URL}/base_image/docker:28-dind
+#   before_script:
+#     - echo ${HARBOR_PASSWORD} | docker login -u ${HARBOR_USER} --password-stdin ${HARBOR_URL}
+#   tags:
+#     - wks-runner08
+#   script:
+#     - ls
+#     - docker build -f ./ers/src/ERS.Host/Dockerfile -t ${HARBOR_URL}/${HARBOR_PROJECT}/qas/service/$SERVICE_NAME .
+
+# cache:
+#   key: "$CI_JOB_NAME-$CI_COMMIT_REF_SLUG"
+#   paths:
+#     - out/
+
+# build-web:
+#   stage: build
+#   rules:
+#     - changes:
+#         - angular/**/*
+#         - .gitlab-ci.yml
+#   image: ${HARBOR_URL}/${HARBOR_PROJECT}/tools/node:18
+#   cache:
+#     key: ${CI_COMMIT_REF_SLUG}
+#     paths:
+#       - angular/out/
+#     policy: push
+#   tags:
+#     - wks-runner08
+#   script:
+#     - cd ./angular
+#     - npm cache clean -f
+#     - npm i
+#     - ng build --output-path ./out
+
+# unit-test:
+#   stage: test
+#   rules:
+#     - changes:
+#         - ers/**/*
+#         - .gitlab-ci.yml
+#   image: ${HARBOR_URL}/base_image/dotnetsdk:6.0-jdk17
+#   tags:
+#     - k8s-runners
+#   script:
+#     - echo $CI_PIPELINE_SOURCE
+#     - echo $IsReBuild
+#     - cd ./ers/test/ERS.Application.Tests
+#     # - dotnet test /p:CollectCoverage=true /p:CoverletOutputFormat=opencover /p:UseSourceLink=true /p:CoverletOutput=./TestResults/ /p:ThresholdType=line --nologo
+#     - dotnet test /p:CollectCoverage=true /p:CoverletOutputFormat=opencover /p:UseSourceLink=true /p:CoverletOutput=./TestResults/ /p:ThresholdType=line --logger "trx;LogFileName=TestResults.trx"
+#   artifacts:
+#     paths:
+#       - ./ers/test/ERS.Application.Tests/TestResults/
+
+
+# sonar_scan_app_ui: #SAST
+#   stage: verify
+#   tags:
+#     - k8s-runners
+#   rules:
+#     - if: '$CI_COMMIT_REF_NAME == "dev"'
+#       changes:
+#         - app/ui/**/*
+#         - .gitlab-ci.yml
+#   variables:
+#     WISTRON_CI_PARAMETERS: -Dsonar.sources=./app/ui -Dsonar.projectKey=ers2-app-ui -Dsonar.host.url=${SONARQUBE_URL} -Dsonar.login=${SONARQUBE_ERS_APP_FRONTEND_TOKEN} -Dsonar.exclusions=**/*.html,app/ui/src/app/pages/historical-data-query/components/historical-data-approved/**/*.ts,app/ui/src/app/pages/request-schedule-maintenance/components/schedule-assemble-approved/**/*.ts,app/ui/src/app/pages/request-schedule-maintenance/request-schedule-maintenance/**/*.ts
+#   extends: .sonarqube_scan
+
+# sonar_scan_app_api: #SAST
+#   image: harbor.wistron.com/base_image/dotnetsdk:8.0
+#   stage: verify
+#   tags:
+#     - k8s-runners
+#   rules:
+#     - if: '$CI_COMMIT_REF_NAME == "dev"'
+#       changes:
+#         - app/api/**/*
+#         - .gitlab-ci.yml
+#   variables:
+#     WISTRON_CI_PARAMETERS: /k:ers2-app-api /d:sonar.login=${SONARQUBE_ERS_APP_GATEWAY_TOKEN} /d:sonar.host.url=${SONARQUBE_URL}
+#   before_script:
+#     - dotnet tool install --global dotnet-sonarscanner
+#     - export PATH=$PATH:$HOME/.dotnet/tools
+#     - cd app/api
+#   extends: .sonarqube_scan_for_dotnet
+
+sonar_scan_web_ui: #SAST
+  stage: verify
+  tags:
+    - k8s-runners
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "dev"'
+      changes:
+        - web/ui/**/*
+        - .gitlab-ci.yml
+  variables:
+    WISTRON_CI_PARAMETERS:  -Dsonar.sources=./web/ui -Dsonar.projectKey=ers2-web-ui -Dsonar.host.url=${SONARQUBE_URL} -Dsonar.login=${SONARQUBE_ERS_WEB_UI_TOKEN} 
+  extends: .sonarqube_scan
+
+# sonar_scan_web_api: #SAST
+#   image: harbor.wistron.com/base_image/dotnetsdk:8.0
+#   stage: verify
+#   tags:
+#     - k8s-runners
+#   rules:
+#     - if: '$CI_COMMIT_REF_NAME == "dev"'
+#       changes:
+#         - web/api/**/*
+#         - .gitlab-ci.yml
+#   variables:
+#     WISTRON_CI_PARAMETERS: /k:ers2-web-api /d:sonar.login=${SONARQUBE_ERS_WEB_BACKEND_TOKEN} /d:sonar.host.url=${SONARQUBE_URL}
+#   before_script:
+#     - dotnet tool install --global dotnet-sonarscanner
+#     - export PATH=$PATH:$HOME/.dotnet/tools
+#     - cd web/api
+#   extends: .sonarqube_scan_for_dotnet
+
+# sonar_scan_app_frontend: #SAST
+#   stage: verify
+#   tags:
+#     - k8s-runners
+#   rules:
+#     - if: '$CI_COMMIT_REF_NAME == "dev"'
+#       changes:
+#         - app/ui/**/*
+#         - .gitlab-ci.yml
+#   variables:
+#     WISTRON_CI_PARAMETERS: -Dsonar.sources=./app/ui -Dsonar.projectKey=ERS-APP-Frontend -Dsonar.host.url=${SONARQUBE_URL} -Dsonar.login=${SONARQUBE_ERS_APP_FRONTEND_TOKEN} -Dsonar.exclusions=**/*.html,app/ui/src/app/pages/historical-data-query/components/historical-data-approved/**/*.ts,app/ui/src/app/pages/request-schedule-maintenance/components/schedule-assemble-approved/**/*.ts,app/ui/src/app/pages/request-schedule-maintenance/request-schedule-maintenance/**/*.ts
+#   extends: .sonarqube_scan
+
+# sonar_scan_app_gateway: #SAST
+#   image: harbor.wistron.com/base_image/dotnetsdk:8.0
+#   stage: verify
+#   tags:
+#     - k8s-runners
+#   rules:
+#     - if: '$CI_COMMIT_REF_NAME == "dev"'
+#       changes:
+#         - app/api/**/*
+#         - .gitlab-ci.yml
+#   variables:
+#     WISTRON_CI_PARAMETERS: /k:ERS-APP-Gateway /d:sonar.login=${SONARQUBE_ERS_APP_GATEWAY_TOKEN} /d:sonar.host.url=${SONARQUBE_URL}
+#   before_script:
+#     - dotnet tool install --global dotnet-sonarscanner
+#     - export PATH=$PATH:$HOME/.dotnet/tools
+#     - cd app/api
+#   extends: .sonarqube_scan_for_dotnet
+
+
+
+sca: #lifecycle_scan 软件组合分析，用于识别代码库中的开源软件
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev"'
+  stage: verify
+  tags:
+    - k8s-runners
+  before_script:
+    - echo $CI_PROJECT_NAME
+  variables:
+    WISTRON_CI_PARAMETERS: -i $CI_PROJECT_NAME ./app/api ./app/api-aad ./app/ui-aad ./web/api ./web/ui
+  extends: .lifecycle_scan
+  allow_failure: true
+
+secret_scanning:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev"'
+  stage: verify #secret_scan
+  tags:
+    - k8s-runners
+  variables:
+    WISTRON_CI_PARAMETERS: "auto"
+  extends: .gitleaks_scan
+
+trivy_dockerfile_scan_app_frontend:
+  stage: verify #config_scan
+  tags:
+    - k8s-runners
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "dev"'
+      changes:
+        - ./app/ui/**/*
+        - .gitlab-ci.yml
+  variables:
+    WISTRON_CI_PARAMETERS: './app/ui/Dockerfile'
+  extends: .trivy_dockerfile_scan
+
+trivy_dockerfile_scan_app_gateway:
+  stage: verify #config_scan
+  tags:
+    - k8s-runners
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "dev"'
+      changes:
+        - app/api/**/*
+        - .gitlab-ci.yml
+  variables:
+    WISTRON_CI_PARAMETERS: './app/api/Dockerfile'
+  extends: .trivy_dockerfile_scan
+
+trivy_dockerfile_scan_web_backend:
+  stage: verify #config_scan
+  tags:
+    - k8s-runners
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "dev"'
+      changes:
+        - web/api/**/*
+        - .gitlab-ci.yml
+  variables:
+    WISTRON_CI_PARAMETERS: './web/api/src/ERS.Host/Dockerfile'
+  extends: .trivy_dockerfile_scan
+
+zap_scan: #SAST owasp
+  stage: verify #zap
+  tags:
+    - k8s-runners
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "dev"'
+  variables:
+    WISTRON_CI_PARAMETERS: "https://ers-app-api-qas.wistron.com/swagger" ##调整为各自项目的Swagger
+  extends: .owasp_zap_scan
+
+get_version:
+  stage: package
+  needs: [] #不按顺序执行
+  cache: {} #不加载缓存
+  image: ${HARBOR_URL}/base_image/alpine:3.20
+  only:
+    - dev
+    - qas
+    - main
+    - wmxprd
+  tags:
+    - k8s-runners
+  script:
+    - SERVICE_VERSION=`date +%Y%m%d%H%M` #镜像版本号改为自动生成年月日时分格式，202304061541
+    - echo $SERVICE_VERSION
+    - echo "SERVICE_VERSION=$SERVICE_VERSION" >> build.env
+  artifacts:
+    reports:
+      dotenv: build.env #将环境变量添加到文件中，后续job会自动载入此env
+
+build-push-image-dev-api:
+  stage: release
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "dev"'
+      changes:
+        - web/api/**/*
+        - .gitlab-ci.yml
+  image: ${HARBOR_URL}/base_image/docker:28-dind
+  tags:
+    - k8s-runners
+  script:
+    - ls
+    - echo $SERVICE_VERSION
+    - docker build -f ./web/api/src/ERS.Host/Dockerfile -t ${HARBOR_URL}/${HARBOR_PROJECT}/dev/service/$SERVICE_NAME:$SERVICE_VERSION .
+    - echo "${HARBOR_PASSWORD}" | docker login -u "${HARBOR_USER}" --password-stdin "${HARBOR_URL}"
+    - docker push ${HARBOR_URL}/${HARBOR_PROJECT}/dev/service/$SERVICE_NAME:$SERVICE_VERSION
+    # - cosign login "${HARBOR_URL}" -u "${HARBOR_USER}" --password "${HARBOR_PASSWORD}" # Image Signature for Security
+    # - cosign sign --key ${cosignKey} ${HARBOR_URL}/${HARBOR_PROJECT}/dev/service/$SERVICE_NAME:$SERVICE_VERSION
+
+build-push-image-dev-web:
+  stage: release
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "dev"'
+      changes:
+        - web/ui/**/*
+        - .gitlab-ci.yml
+  image: ${HARBOR_URL}/base_image/docker:28-dind
+  tags:
+    - k8s-runners
+  before_script:
+    - echo ${HARBOR_PASSWORD} | docker login -u ${HARBOR_USER} --password-stdin ${HARBOR_URL}
+  script:
+    - ls
+    - docker build -f ./web/ui/Dockerfile -t ${HARBOR_URL}/${HARBOR_PROJECT}/dev/web/$SERVICE_NAME:$SERVICE_VERSION .
+    - echo "${HARBOR_PASSWORD}" | docker login -u "${HARBOR_USER}" --password-stdin "${HARBOR_URL}"
+    - docker push ${HARBOR_URL}/${HARBOR_PROJECT}/dev/web/$SERVICE_NAME:$SERVICE_VERSION
+    # - cosign login "${HARBOR_URL}" -u "${HARBOR_USER}" --password "${HARBOR_PASSWORD}" # Image Signature for Security
+    # - cosign sign --key ${cosignKey} ${HARBOR_URL}/${HARBOR_PROJECT}/dev/web/$SERVICE_NAME:$SERVICE_VERSION
+
+build-push-image-dev-job:
+  stage: release
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "dev"'
+      changes:
+        - web/api/**/*
+        - .gitlab-ci.yml
+  image: ${HARBOR_URL}/base_image/docker:28-dind
+  tags:
+    - k8s-runners
+  script:
+    - ls
+    - echo $SERVICE_VERSION
+    - docker build -f ./web/api/src/ERS.Job/Dockerfile -t ${HARBOR_URL}/${HARBOR_PROJECT}/dev/job/$SERVICE_NAME:$SERVICE_VERSION .
+    - echo "${HARBOR_PASSWORD}" | docker login -u "${HARBOR_USER}" --password-stdin "${HARBOR_URL}"
+    - docker push ${HARBOR_URL}/${HARBOR_PROJECT}/dev/job/$SERVICE_NAME:$SERVICE_VERSION
+    # - cosign login "${HARBOR_URL}" -u "${HARBOR_USER}" --password "${HARBOR_PASSWORD}" # Image Signature for Security
+    # - cosign sign --key ${cosignKey} ${HARBOR_URL}/${HARBOR_PROJECT}/dev/job/$SERVICE_NAME:$SERVICE_VERSION
+
+build-push-image-qas-api:
+  stage: release
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "qas"'
+      changes:
+        - web/api/**/*
+        - .gitlab-ci.yml
+  image: ${HARBOR_URL}/base_image/docker:28-dind
+  tags:
+    - k8s-runners
+  script:
+    - ls
+    - echo $SERVICE_VERSION
+    - docker build -f ./web/api/src/ERS.Host/Dockerfile -t ${HARBOR_URL}/${HARBOR_PROJECT}/qas/service/$SERVICE_NAME:$SERVICE_VERSION .
+    - echo "${HARBOR_PASSWORD}" | docker login -u "${HARBOR_USER}" --password-stdin "${HARBOR_URL}"
+    - docker push ${HARBOR_URL}/${HARBOR_PROJECT}/qas/service/$SERVICE_NAME:$SERVICE_VERSION
+    # - cosign login "${HARBOR_URL}" -u "${HARBOR_USER}" --password "${HARBOR_PASSWORD}" # Image Signature for Security
+    # - cosign sign --key ${cosignKey} ${HARBOR_URL}/${HARBOR_PROJECT}/qas/service/$SERVICE_NAME:$SERVICE_VERSION
+
+
+build-push-image-qas-job:
+  stage: release
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "qas"'
+      changes:
+        - web/api/**/*
+        - .gitlab-ci.yml
+  image: ${HARBOR_URL}/base_image/docker:28-dind
+  tags:
+    - k8s-runners
+  script:
+    - ls
+    - echo $SERVICE_VERSION
+    - docker build -f ./web/api/src/ERS.Job/Dockerfile -t ${HARBOR_URL}/${HARBOR_PROJECT}/qas/job/$SERVICE_NAME:$SERVICE_VERSION .
+    - echo "${HARBOR_PASSWORD}" | docker login -u "${HARBOR_USER}" --password-stdin "${HARBOR_URL}"
+    - docker push ${HARBOR_URL}/${HARBOR_PROJECT}/qas/job/$SERVICE_NAME:$SERVICE_VERSION
+    # - cosign login "${HARBOR_URL}" -u "${HARBOR_USER}" --password "${HARBOR_PASSWORD}" # Image Signature for Security
+    # - cosign sign --key ${cosignKey} ${HARBOR_URL}/${HARBOR_PROJECT}/qas/job/$SERVICE_NAME:$SERVICE_VERSION
+
+build-push-image-qas-web:
+  stage: release
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "qas"'
+      changes:
+        - web/ui/**/*
+        - .gitlab-ci.yml
+  image: ${HARBOR_URL}/base_image/docker:28-dind
+  tags:
+    - k8s-runners
+  before_script:
+    - echo ${HARBOR_PASSWORD} | docker login -u ${HARBOR_USER} --password-stdin ${HARBOR_URL}
+  script:
+    - ls
+    - docker build -f ./web/ui/Dockerfile -t ${HARBOR_URL}/${HARBOR_PROJECT}/qas/web/$SERVICE_NAME:$SERVICE_VERSION .
+    - echo "${HARBOR_PASSWORD}" | docker login -u "${HARBOR_USER}" --password-stdin "${HARBOR_URL}"
+    - docker push ${HARBOR_URL}/${HARBOR_PROJECT}/qas/web/$SERVICE_NAME:$SERVICE_VERSION
+    # - cosign login "${HARBOR_URL}" -u "${HARBOR_USER}" --password "${HARBOR_PASSWORD}" # Image Signature for Security
+    # - cosign sign --key ${cosignKey} ${HARBOR_URL}/${HARBOR_PROJECT}/qas/web/$SERVICE_NAME:$SERVICE_VERSION
+
+
+build-push-image-prd-api:
+  stage: release
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "main"'
+      changes:
+        - web/api/**/*
+        - .gitlab-ci.yml
+  image: ${HARBOR_URL}/base_image/docker:28-dind
+  tags:
+    - k8s-runners
+  script:
+    - ls
+    - echo $SERVICE_VERSION
+    - docker build -f ./web/api/src/ERS.Host/Dockerfile -t ${HARBOR_URL}/${HARBOR_PROJECT}/prd/service/$SERVICE_NAME:$SERVICE_VERSION .
+    - echo "${HARBOR_PASSWORD}" | docker login -u "${HARBOR_USER}" --password-stdin "${HARBOR_URL}"
+    - docker push ${HARBOR_URL}/${HARBOR_PROJECT}/prd/service/$SERVICE_NAME:$SERVICE_VERSION
+    # - cosign login "${HARBOR_URL}" -u "${HARBOR_USER}" --password "${HARBOR_PASSWORD}"
+    # - cosign sign --key ${cosignKey} ${HARBOR_URL}/${HARBOR_PROJECT}/prd/service/$SERVICE_NAME:$SERVICE_VERSION
+
+build-push-image-prd-job:
+  stage: release
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "main"'
+      changes:
+        - web/api/**/*
+        - .gitlab-ci.yml
+  image: ${HARBOR_URL}/base_image/docker:28-dind
+  tags:
+    - k8s-runners
+  script:
+    - ls
+    - echo $SERVICE_VERSION
+    - docker build -f ./web/api/src/ERS.Job/Dockerfile -t ${HARBOR_URL}/${HARBOR_PROJECT}/prd/job/$SERVICE_NAME:$SERVICE_VERSION .
+    - echo "${HARBOR_PASSWORD}" | docker login -u "${HARBOR_USER}" --password-stdin "${HARBOR_URL}"
+    - docker push ${HARBOR_URL}/${HARBOR_PROJECT}/prd/job/$SERVICE_NAME:$SERVICE_VERSION
+    # - cosign login "${HARBOR_URL}" -u "${HARBOR_USER}" --password "${HARBOR_PASSWORD}" # Image Signature for Security
+    # - cosign sign --key ${cosignKey} ${HARBOR_URL}/${HARBOR_PROJECT}/prd/job/$SERVICE_NAME:$SERVICE_VERSION
+
+build-push-image-prd-web:
+  stage: release
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "main"'
+      changes:
+        - web/ui/**/*
+        - .gitlab-ci.yml
+  image: ${HARBOR_URL}/base_image/docker:28-dind
+  tags:
+    - k8s-runners
+  script:
+    - ls
+    - echo $SERVICE_VERSION
+    - docker build -f ./web/ui/Dockerfile -t ${HARBOR_URL}/${HARBOR_PROJECT}/prd/web/$SERVICE_NAME:$SERVICE_VERSION .
+    - echo "${HARBOR_PASSWORD}" | docker login -u "${HARBOR_USER}" --password-stdin "${HARBOR_URL}"
+    - docker push ${HARBOR_URL}/${HARBOR_PROJECT}/prd/web/$SERVICE_NAME:$SERVICE_VERSION
+    # - cosign login "${HARBOR_URL}" -u "${HARBOR_USER}" --password "${HARBOR_PASSWORD}"
+    # - cosign sign --key ${cosignKey} ${HARBOR_URL}/${HARBOR_PROJECT}/prd/web/$SERVICE_NAME:$SERVICE_VERSION
+
+build-push-image-qas-app-ocr:
+  stage: release
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "qas"'
+      changes:
+        - ocr/azure_ocr_api/**/*
+        - .gitlab-ci.yml
+  image: ${HARBOR_URL}/base_image/docker:28-dind
+  tags:
+    - k8s-runners
+  script:
+    - ls
+    - echo $SERVICE_VERSION
+    - docker build -f ./ocr/azure_ocr_api/Dockerfile -t ${HARBOR_URL}/${HARBOR_PROJECT}/prd/ocr/$SERVICE_NAME:$SERVICE_VERSION .
+    - echo "${HARBOR_PASSWORD}" | docker login -u "${HARBOR_USER}" --password-stdin "${HARBOR_URL}"
+    - docker push ${HARBOR_URL}/${HARBOR_PROJECT}/prd/ocr/$SERVICE_NAME:$SERVICE_VERSION
+    # - cosign login "${HARBOR_URL}" -u "${HARBOR_USER}" --password "${HARBOR_PASSWORD}"
+    # - cosign sign --key ${cosignKey} ${HARBOR_URL}/${HARBOR_PROJECT}/prd/web/$SERVICE_NAME:$SERVICE_VERSION
+
+build-push-image-prd-app-ocr:
+  stage: release
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "main"'
+      changes:
+        - ocr/azure_ocr_api/**/*
+        - .gitlab-ci.yml
+  image: ${HARBOR_URL}/base_image/docker:28-dind
+  tags:
+    - k8s-runners
+  script:
+    - ls
+    - echo $SERVICE_VERSION
+    - docker build -f ./ocr/azure_ocr_api/Dockerfile -t ${HARBOR_URL}/${HARBOR_PROJECT}/prd/ocr/$SERVICE_NAME:$SERVICE_VERSION .
+    - echo "${HARBOR_PASSWORD}" | docker login -u "${HARBOR_USER}" --password-stdin "${HARBOR_URL}"
+    - docker push ${HARBOR_URL}/${HARBOR_PROJECT}/prd/ocr/$SERVICE_NAME:$SERVICE_VERSION
+    # - cosign login "${HARBOR_URL}" -u "${HARBOR_USER}" --password "${HARBOR_PASSWORD}"
+    # - cosign sign --key ${cosignKey} ${HARBOR_URL}/${HARBOR_PROJECT}/prd/web/$SERVICE_NAME:$SERVICE_VERSION
+
+
+build-push-image-prd-app-api:
+  stage: release
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "main"'
+      changes:
+        - app/api/**/*
+        - .gitlab-ci.yml
+  image: ${HARBOR_URL}/base_image/docker:28-dind
+  tags:
+    - k8s-runners
+  script:
+    - ls
+    - echo $SERVICE_VERSION
+    - docker build -f ./app/api/Dockerfile -t ${HARBOR_URL}/${HARBOR_PROJECT}/prd/app/api/$SERVICE_NAME:$SERVICE_VERSION .
+    - echo "${HARBOR_PASSWORD}" | docker login -u "${HARBOR_USER}" --password-stdin "${HARBOR_URL}"
+    - docker push ${HARBOR_URL}/${HARBOR_PROJECT}/prd/app/api/$SERVICE_NAME:$SERVICE_VERSION
+    # - cosign login "${HARBOR_URL}" -u "${HARBOR_USER}" --password "${HARBOR_PASSWORD}"
+    # - cosign sign --key ${cosignKey} ${HARBOR_URL}/${HARBOR_PROJECT}/prd/web/$SERVICE_NAME:$SERVICE_VERSION
+
+build-push-image-prd-app-aad-api:
+  stage: release
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "main"'
+      changes:
+        - app/api-aad/**/*
+        - .gitlab-ci.yml
+  image: ${HARBOR_URL}/base_image/docker:28-dind
+  tags:
+    - k8s-runners
+  script:
+    - ls
+    - echo $SERVICE_VERSION
+    - docker build -f ./app/api-aad/Dockerfile -t ${HARBOR_URL}/${HARBOR_PROJECT}/prd/app/api-aad/$SERVICE_NAME:$SERVICE_VERSION .
+    - echo "${HARBOR_PASSWORD}" | docker login -u "${HARBOR_USER}" --password-stdin "${HARBOR_URL}"
+    - docker push ${HARBOR_URL}/${HARBOR_PROJECT}/prd/app/api-aad/$SERVICE_NAME:$SERVICE_VERSION
+    # - cosign login "${HARBOR_URL}" -u "${HARBOR_USER}" --password "${HARBOR_PASSWORD}"
+    # - cosign sign --key ${cosignKey} ${HARBOR_URL}/${HARBOR_PROJECT}/prd/web/$SERVICE_NAME:$SERVICE_VERSION
+
+build-push-image-dev-app-api:
+  stage: release
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "dev"'
+      changes:
+        - app/api/**/*
+        - .gitlab-ci.yml
+  image: ${HARBOR_URL}/base_image/docker:28-dind
+  tags:
+    - k8s-runners
+  script:
+    - ls
+    - echo $SERVICE_VERSION
+    - docker build -f ./app/api/Dockerfile -t ${HARBOR_URL}/${HARBOR_PROJECT}/dev/app/api/$SERVICE_NAME:$SERVICE_VERSION .
+    - echo "${HARBOR_PASSWORD}" | docker login -u "${HARBOR_USER}" --password-stdin "${HARBOR_URL}"
+    - docker push ${HARBOR_URL}/${HARBOR_PROJECT}/dev/app/api/$SERVICE_NAME:$SERVICE_VERSION
+    # - cosign login "${HARBOR_URL}" -u "${HARBOR_USER}" --password "${HARBOR_PASSWORD}"
+    # - cosign sign --key ${cosignKey} ${HARBOR_URL}/${HARBOR_PROJECT}/prd/web/$SERVICE_NAME:$SERVICE_VERSION
+
+build-push-image-dev-app-aad-api:
+  stage: release
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "dev"'
+      changes:
+        - app/api-aad/**/*
+        - .gitlab-ci.yml
+  image: ${HARBOR_URL}/base_image/docker:28-dind
+  tags:
+    - k8s-runners
+  script:
+    - ls
+    - echo $SERVICE_VERSION
+    - docker build -f ./app/api-aad/Dockerfile -t ${HARBOR_URL}/${HARBOR_PROJECT}/dev/app/api-aad/$SERVICE_NAME:$SERVICE_VERSION .
+    - echo "${HARBOR_PASSWORD}" | docker login -u "${HARBOR_USER}" --password-stdin "${HARBOR_URL}"
+    - docker push ${HARBOR_URL}/${HARBOR_PROJECT}/dev/app/api-aad/$SERVICE_NAME:$SERVICE_VERSION
+    # - cosign login "${HARBOR_URL}" -u "${HARBOR_USER}" --password "${HARBOR_PASSWORD}"
+    # - cosign sign --key ${cosignKey} ${HARBOR_URL}/${HARBOR_PROJECT}/prd/web/$SERVICE_NAME:$SERVICE_VERSION
+
+build-push-image-qas-app-api:
+  stage: release
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "qas"'
+      changes:
+        - app/api/**/*
+        - .gitlab-ci.yml
+  image: ${HARBOR_URL}/base_image/docker:28-dind
+  tags:
+    - k8s-runners
+  script:
+    - ls
+    - echo $SERVICE_VERSION
+    - docker build -f ./app/api/Dockerfile -t ${HARBOR_URL}/${HARBOR_PROJECT}/qas/app/api/$SERVICE_NAME:$SERVICE_VERSION .
+    - echo "${HARBOR_PASSWORD}" | docker login -u "${HARBOR_USER}" --password-stdin "${HARBOR_URL}"
+    - docker push ${HARBOR_URL}/${HARBOR_PROJECT}/qas/app/api/$SERVICE_NAME:$SERVICE_VERSION
+    # - cosign login "${HARBOR_URL}" -u "${HARBOR_USER}" --password "${HARBOR_PASSWORD}"
+    # - cosign sign --key ${cosignKey} ${HARBOR_URL}/${HARBOR_PROJECT}/prd/web/$SERVICE_NAME:$SERVICE_VERSION
+
+build-push-image-qas-app-aad-api:
+  stage: release
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "qas"'
+      changes:
+        - app/api-aad/**/*
+        - .gitlab-ci.yml
+  image: ${HARBOR_URL}/base_image/docker:28-dind
+  tags:
+    - k8s-runners
+  script:
+    - ls
+    - echo $SERVICE_VERSION
+    - docker build -f ./app/api-aad/Dockerfile -t ${HARBOR_URL}/${HARBOR_PROJECT}/qas/app/api-aad/$SERVICE_NAME:$SERVICE_VERSION .
+    - echo "${HARBOR_PASSWORD}" | docker login -u "${HARBOR_USER}" --password-stdin "${HARBOR_URL}"
+    - docker push ${HARBOR_URL}/${HARBOR_PROJECT}/qas/app/api-aad/$SERVICE_NAME:$SERVICE_VERSION
+    # - cosign login "${HARBOR_URL}" -u "${HARBOR_USER}" --password "${HARBOR_PASSWORD}"
+    # - cosign sign --key ${cosignKey} ${HARBOR_URL}/${HARBOR_PROJECT}/prd/web/$SERVICE_NAME:$SERVICE_VERSION
+
+build-push-image-dev-app-ui:
+  stage: release
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "dev"'
+      changes:
+        - app/ui/**/*
+        - .gitlab-ci.yml
+  image: ${HARBOR_URL}/base_image/docker:28-dind
+  tags:
+    - k8s-runners
+  script:
+    - ls
+    - echo $SERVICE_VERSION
+    - docker build -f ./app/ui/Dockerfile -t ${HARBOR_URL}/${HARBOR_PROJECT}/dev/app/ui/$SERVICE_NAME:$SERVICE_VERSION .
+    - echo "${HARBOR_PASSWORD}" | docker login -u "${HARBOR_USER}" --password-stdin "${HARBOR_URL}"
+    - docker push ${HARBOR_URL}/${HARBOR_PROJECT}/dev/app/ui/$SERVICE_NAME:$SERVICE_VERSION
+    # - cosign login "${HARBOR_URL}" -u "${HARBOR_USER}" --password "${HARBOR_PASSWORD}"
+    # - cosign sign --key ${cosignKey} ${HARBOR_URL}/${HARBOR_PROJECT}/dev/app/ui/$SERVICE_NAME:$SERVICE_VERSION
+
+
+
+build-push-image-prd-app-ui:
+  stage: release
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "main"'
+      changes:
+        - app/ui/**/*
+        - .gitlab-ci.yml
+  image: ${HARBOR_URL}/base_image/docker:28-dind
+  tags:
+    - k8s-runners
+  script:
+    - ls
+    - echo $SERVICE_VERSION
+    - docker build -f ./app/ui/Dockerfile -t ${HARBOR_URL}/${HARBOR_PROJECT}/prd/app/ui/$SERVICE_NAME:$SERVICE_VERSION .
+    - echo "${HARBOR_PASSWORD}" | docker login -u "${HARBOR_USER}" --password-stdin "${HARBOR_URL}"
+    - docker push ${HARBOR_URL}/${HARBOR_PROJECT}/prd/app/ui/$SERVICE_NAME:$SERVICE_VERSION
+    # - cosign login "${HARBOR_URL}" -u "${HARBOR_USER}" --password "${HARBOR_PASSWORD}"
+    # - cosign sign --key ${cosignKey} ${HARBOR_URL}/${HARBOR_PROJECT}/prd/app/ui/$SERVICE_NAME:$SERVICE_VERSION
+
+build-push-image-dev-app-ui-aad:
+  stage: release
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "dev"'
+      changes:
+        - app/ui-aad/**/*
+        - .gitlab-ci.yml
+  image: ${HARBOR_URL}/base_image/docker:28-dind
+  tags:
+    - k8s-runners
+  script:
+    - ls
+    - echo $SERVICE_VERSION
+    - docker build -f ./app/ui-aad/Dockerfile -t ${HARBOR_URL}/${HARBOR_PROJECT}/dev/app/ui-aad/$SERVICE_NAME:$SERVICE_VERSION .
+    - echo "${HARBOR_PASSWORD}" | docker login -u "${HARBOR_USER}" --password-stdin "${HARBOR_URL}"
+    - docker push ${HARBOR_URL}/${HARBOR_PROJECT}/dev/app/ui-aad/$SERVICE_NAME:$SERVICE_VERSION
+
+build-push-image-prd-app-ui-aad:
+  stage: release
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "main"'
+      changes:
+        - app/ui-aad/**/*
+        - .gitlab-ci.yml
+  image: ${HARBOR_URL}/base_image/docker:28-dind
+  tags:
+    - k8s-runners
+  script:
+    - ls
+    - echo $SERVICE_VERSION
+    - docker build -f ./app/ui-aad/Dockerfile -t ${HARBOR_URL}/${HARBOR_PROJECT}/prd/app/ui-aad/$SERVICE_NAME:$SERVICE_VERSION .
+    - echo "${HARBOR_PASSWORD}" | docker login -u "${HARBOR_USER}" --password-stdin "${HARBOR_URL}"
+    - docker push ${HARBOR_URL}/${HARBOR_PROJECT}/prd/app/ui-aad/$SERVICE_NAME:$SERVICE_VERSION
+
+build-push-image-qas-app-ui-aad:
+  stage: release
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "qas"'
+      changes:
+        - app/ui-aad/**/*
+        - .gitlab-ci.yml
+  image: ${HARBOR_URL}/base_image/docker:28-dind
+  tags:
+    - k8s-runners
+  script:
+    - ls
+    - echo $SERVICE_VERSION
+    - docker build -f ./app/ui-aad/Dockerfile -t ${HARBOR_URL}/${HARBOR_PROJECT}/qas/app/ui-aad/$SERVICE_NAME:$SERVICE_VERSION .
+    - echo "${HARBOR_PASSWORD}" | docker login -u "${HARBOR_USER}" --password-stdin "${HARBOR_URL}"
+    - docker push ${HARBOR_URL}/${HARBOR_PROJECT}/qas/app/ui-aad/$SERVICE_NAME:$SERVICE_VERSION
+
+build-push-image-qas-app-ocr-ui:
+  stage: release
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "qas"'
+      changes:
+        - ocr/ocr_di_ui/**/*
+        - .gitlab-ci.yml
+  image: ${HARBOR_URL}/base_image/docker:28-dind
+  tags:
+    - k8s-runners
+  script:
+    - ls
+    - echo $SERVICE_VERSION
+    - docker build -f ./ocr/ocr_di_ui/Dockerfile -t ${HARBOR_URL}/${HARBOR_PROJECT}/prd/ocr/ui/$SERVICE_NAME:$SERVICE_VERSION .
+    - echo "${HARBOR_PASSWORD}" | docker login -u "${HARBOR_USER}" --password-stdin "${HARBOR_URL}"
+    - docker push ${HARBOR_URL}/${HARBOR_PROJECT}/prd/ocr/ui/$SERVICE_NAME:$SERVICE_VERSION
+    # - cosign login "${HARBOR_URL}" -u "${HARBOR_USER}" --password "${HARBOR_PASSWORD}"
+    # - cosign sign --key ${cosignKey} ${HARBOR_URL}/${HARBOR_PROJECT}/prd/web/$SERVICE_NAME:$SERVICE_VERSION
+
+build-push-image-prd-app-ocr-ui:
+  stage: release
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "main"'
+      changes:
+        - ocr/ocr_di_ui/**/*
+        - .gitlab-ci.yml
+  image: ${HARBOR_URL}/base_image/docker:28-dind
+  tags:
+    - k8s-runners
+  script:
+    - ls
+    - echo $SERVICE_VERSION
+    - docker build -f ./ocr/ocr_di_ui/Dockerfile -t ${HARBOR_URL}/${HARBOR_PROJECT}/prd/ocr/ui/$SERVICE_NAME:$SERVICE_VERSION .
+    - echo "${HARBOR_PASSWORD}" | docker login -u "${HARBOR_USER}" --password-stdin "${HARBOR_URL}"
+    - docker push ${HARBOR_URL}/${HARBOR_PROJECT}/prd/ocr/ui/$SERVICE_NAME:$SERVICE_VERSION
+    # - cosign login "${HARBOR_URL}" -u "${HARBOR_USER}" --password "${HARBOR_PASSWORD}"
+    # - cosign sign --key ${cosignKey} ${HARBOR_URL}/${HARBOR_PROJECT}/prd/web/$SERVICE_NAME:$SERVICE_VERSION
+
+build-push-image-wmxprd-api:
+  stage: release
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "wmxprd"'
+      changes:
+        - web/api/**/*
+        - .gitlab-ci.yml
+  image: ${HARBOR_URL}/base_image/docker:28-dind
+  tags:
+    - k8s-runners
+  script:
+    - ls
+    - echo $SERVICE_VERSION
+    - docker build -f ./web/api/src/ERS.Host/Dockerfile -t ${HARBOR_URL}/${HARBOR_PROJECT}/wmxprd/service/$SERVICE_NAME:$SERVICE_VERSION .
+    - echo "${HARBOR_PASSWORD}" | docker login -u "${HARBOR_USER}" --password-stdin "${HARBOR_URL}"
+    - docker push ${HARBOR_URL}/${HARBOR_PROJECT}/wmxprd/service/$SERVICE_NAME:$SERVICE_VERSION
+    # - cosign login "${HARBOR_URL}" -u "${HARBOR_USER}" --password "${HARBOR_PASSWORD}"
+    # - cosign sign --key ${cosignKey} ${HARBOR_URL}/${HARBOR_PROJECT}/prd/service/$SERVICE_NAME:$SERVICE_VERSION
+
+build-push-image-wmxprd-job:
+    stage: release
+    rules:
+      - if: '$CI_COMMIT_REF_NAME == "wmxprd"'
+        changes:
+          - web/api/**/*
+          - .gitlab-ci.yml
+    image: ${HARBOR_URL}/base_image/docker:28-dind
+    tags:
+      - k8s-runners
+    script:
+      - ls
+      - echo $SERVICE_VERSION
+      - docker build -f ./web/api/src/ERS.Job/Dockerfile -t ${HARBOR_URL}/${HARBOR_PROJECT}/wmxprd/job/$SERVICE_NAME:$SERVICE_VERSION .
+      - echo "${HARBOR_PASSWORD}" | docker login -u "${HARBOR_USER}" --password-stdin "${HARBOR_URL}"
+      - docker push ${HARBOR_URL}/${HARBOR_PROJECT}/wmxprd/job/$SERVICE_NAME:$SERVICE_VERSION
+      # - cosign login "${HARBOR_URL}" -u "${HARBOR_USER}" --password "${HARBOR_PASSWORD}" # Image Signature for Security
+      # - cosign sign --key ${cosignKey} ${HARBOR_URL}/${HARBOR_PROJECT}/prd/job/$SERVICE_NAME:$SERVICE_VERSION
+
+build-push-image-wmxprd-web:
+    stage: release
+    rules:
+      - if: '$CI_COMMIT_REF_NAME == "wmxprd"'
+        changes:
+          - web/ui/**/*
+          - .gitlab-ci.yml
+    image: ${HARBOR_URL}/base_image/docker:28-dind
+    tags:
+      - k8s-runners
+    script:
+      - ls
+      - echo $SERVICE_VERSION
+      - docker build -f ./web/ui/Dockerfile -t ${HARBOR_URL}/${HARBOR_PROJECT}/wmxprd/web/$SERVICE_NAME:$SERVICE_VERSION .
+      - echo "${HARBOR_PASSWORD}" | docker login -u "${HARBOR_USER}" --password-stdin "${HARBOR_URL}"
+      - docker push ${HARBOR_URL}/${HARBOR_PROJECT}/wmxprd/web/$SERVICE_NAME:$SERVICE_VERSION
+      # - cosign login "${HARBOR_URL}" -u "${HARBOR_USER}" --password "${HARBOR_PASSWORD}"
+      # - cosign sign --key ${cosignKey} ${HARBOR_URL}/${HARBOR_PROJECT}/prd/web/$SERVICE_NAME:$SERVICE_VERSION
+
+# image_signing-api:
+#   stage: image-verify
+#   rules:
+#     - changes:
+#         - ers/**/*
+#         - .gitlab-ci.yml
+#   tags:
+#     - k8s-runners
+#   before_script:
+#     - echo "$HARBOR_PASSWORD" | docker login -u "$HARBOR_USER" --password-stdin ${HARBOR_URL}
+#   variables:
+#     cosignKey_name: cosignKey
+#     WISTRON_CI_PARAMETERS: ${HARBOR_URL}/${HARBOR_PROJECT}/qas/service/$SERVICE_NAME:$SERVICE_VERSION
+#   extends: .cosign_image_signing
+
+# image_signing-web:
+#   stage: image-verify
+#   rules:
+#     - changes:
+#         - angular/**/*
+#         - .gitlab-ci.yml
+#   tags:
+#     - k8s-runners
+#   before_script:
+#     - echo "$HARBOR_PASSWORD" | docker login -u "$HARBOR_USER" --password-stdin ${HARBOR_URL}
+#   variables:
+#     cosignKey_name: cosignKey
+#     WISTRON_CI_PARAMETERS: ${HARBOR_URL}/${HARBOR_PROJECT}/qas/web/$SERVICE_NAME:$SERVICE_VERSION
+#   extends: .cosign_image_signing
+
+# source_sbom:
+#   stage: sbom
+#   tags:
+#     - wks-runner08
+#   variables:
+#     WISTRON_CI_PARAMETERS: "."
+#   extends: .syft_source_cyclonedx
+
+
+# image_sbom-api:
+#   stage: sbom
+#   rules:
+#     - changes:
+#         - ers/**/*
+#         - .gitlab-ci.yml
+#   tags:
+#     - wks-runner08
+#   variables:
+#     WISTRON_CI_PARAMETERS: "${HARBOR_URL}/${HARBOR_PROJECT}/qas/service/$SERVICE_NAME:$SERVICE_VERSION"
+#   before_script:
+#     - echo "$HARBOR_PASSWORD" | docker login -u "$HARBOR_USER" --password-stdin ${HARBOR_URL}
+#   extends: .syft_image_cyclonedx
+
+# image_sbom-web:
+#   stage: sbom
+#   rules:
+#     - changes:
+#         - angular/**/*
+#         - .gitlab-ci.yml
+#   tags:
+#     - wks-runner08
+#   variables:
+#     WISTRON_CI_PARAMETERS: "${HARBOR_URL}/${HARBOR_PROJECT}/qas/web/$SERVICE_NAME:$SERVICE_VERSION"
+#   before_script:
+#     - echo "$HARBOR_PASSWORD" | docker login -u "$HARBOR_USER" --password-stdin ${HARBOR_URL}
+#   extends: .syft_image_cyclonedx
+

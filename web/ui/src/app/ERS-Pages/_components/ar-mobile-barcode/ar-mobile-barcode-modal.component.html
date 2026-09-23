@@ -1,0 +1,15 @@
+<nz-modal
+  [(nzVisible)]="visible"
+  [nzTitle]="'title.ar-mobile-barcode-master' | translate"
+  nzWrapClassName="app-draggable-modal"
+  [nzMaskClosable]="false"
+  [nzFooter]="null"
+  [nzWidth]="720"
+  (nzOnCancel)="handleCancel()">
+  <ng-container *nzModalContent>
+    <app-ar-mobile-barcode-master
+      *ngIf="visible"
+      (saved)="onFormSaved()">
+    </app-ar-mobile-barcode-master>
+  </ng-container>
+</nz-modal>

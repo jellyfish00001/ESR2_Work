@@ -1,0 +1,91 @@
+<nz-spin nzTip="Loading..." [nzSpinning]="isSpinning" [nzDelay]="500">
+  <form nz-form [formGroup]="queryForm" [nzAutoTips]="autoTips">
+    <!-- 查询栏位 -->
+    <div class="formInline">
+      <nz-form-item class="formItem">
+        <nz-form-label>{{'invoicerail'|translate}}</nz-form-label>
+        <nz-form-control>
+          <input formControlName="invoicerail" nz-input />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item class="formItem">
+        <nz-form-label>{{'year'|translate}}</nz-form-label>
+        <nz-form-control>
+          <input formControlName="year" nz-input />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item class="formItem">
+        <nz-form-label>{{'month'|translate}}</nz-form-label>
+        <nz-form-control>
+          <nz-input-number formControlName="month" nz-input [nzMax]="12" [nzMin]="1" [nzStep]="1"></nz-input-number>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item class="formItem">
+        <nz-form-label>{{'exp-invoicecategory'|translate}}</nz-form-label>
+        <nz-form-control>
+          <input formControlName="invoicetype" nz-input />
+        </nz-form-control>
+      </nz-form-item>
+      <button nz-button class="default-button" style="margin-left: 20px;" (click)="queryResultWithParam(true)"
+        nzType="primary" [nzLoading]="this.isQueryLoading"><i nz-icon nzType="search"></i>{{'query'|translate}}</button>
+    </div>
+    <!-- BD明细表格 -->
+    <div *ngIf="this.showTable" style="padding: 0% 0% 1% 0%">
+      <div class="operation-button">
+        <!-- <button nz-button nzType="primary" [nzLoading]="addloading" class="default-button"
+          (click)="addRow()">{{'button.add'|translate}}</button>
+        <button nz-button nz-popconfirm nzType="primary" [disabled]="setOfCheckedId.size === 0" class="default-button"
+          [nzLoading]="deleteloading" nzPopconfirmTitle="Sure to delete?"
+          (nzOnConfirm)="deleteRow()">{{'button.delete'|translate}}</button> -->
+        <button nz-button nzType="primary" [nzLoading]="addloading" class="default-button"
+          (click)="clickBatchUpload()">{{'batch-upload'|translate}}</button>
+      </div>
+      <nz-table #listTable style="padding-bottom: 1%;" nzBordered [nzData]="listTableData" nzSize="small"
+        [nzNoResult]="null" [nzScroll]="{ x: '1555px', y: '80vh' }" [nzFrontPagination]="false"
+        [nzShowTotal]="totalTemplate" [nzTotal]="this.total" [nzShowSizeChanger]="true"
+        (nzPageIndexChange)="pageIndexChange($event)" (nzPageSizeChange)="pageSizeChange($event)"
+        [nzPageIndex]="this.pageIndex" [nzPageSize]="this.pageSize"
+        (nzCurrentPageDataChange)="onCurrentPageDataChange($event)">
+        <thead>
+          <tr>
+            <!-- <th nzLeft nzWidth="30px" [nzChecked]="checked" [nzIndeterminate]="indeterminate" nzAlign="center"
+              (nzCheckedChange)="onAllChecked($event)"></th> -->
+            <th scope="col" *ngFor="let column of listTableColumn" [nzWidth]="column.columnWidth" nzAlign="center"
+              [nzSortFn]="column.sortFn">{{ column.title|translate }}</th>
+            <!-- <th [nzRight]="!this.userInfo?.isMobile" nzAlign="center" nzWidth="85px">{{'action'|translate}}</th> -->
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let data of listTable.data">
+            <!-- <td nzLeft [nzChecked]="setOfCheckedId.has(data.id)" [nzDisabled]="data.disabled"
+              (nzCheckedChange)="onItemChecked(data.id, $event)"></td> -->
+            <td *ngFor="let column of listTableColumn" [nzAlign]="column.align">
+              {{ data[column.columnKey] }}</td>
+            <!-- <td [nzRight]="!this.userInfo?.isMobile" nzAlign="center">
+              <a style="margin-right: 10px;" (click)="editRow(data)">{{'button.edit'|translate}}</a>
+              <a nz-popconfirm nzPopconfirmTitle="Sure to delete?"
+                (nzOnConfirm)="deleteRow(data.id)">{{'button.delete'|translate}}</a>
+            </td> -->
+          </tr>
+        </tbody>
+      </nz-table>
+      <ng-template #totalTemplate><span style="color: #555757;">{{'total'|translate}} {{ this.total
+          }} {{'itemData'|translate}}</span></ng-template>
+    </div>
+  </form>
+  <!-- 上传文件 -->
+  <nz-modal [(nzVisible)]="batchUploadModal" nzTitle="{{'batch-upload'|translate}}" nzMaskClosable="false"
+    nzOkText="Upload" (nzOnCancel)="this.batchUploadModal = false" (nzOnOk)="handleBatchUpload()"
+    [nzOkLoading]="isSaveLoading">
+    <nz-space *nzModalContent style="margin-bottom: 30px;">
+      <label nzRequired style="padding-top: 5px;">{{'upload-file'|translate}} : </label>
+      <nz-upload [nzFileList]="batchUploadList" [nzBeforeUpload]="beforeUpload" nzMultiple="false"
+        (nzChange)="handleFileChange($event)" [nzShowUploadList]="uploadIcons" [nzFilter]="filters"
+        [nzPreview]="handlePreview">
+        <button nz-button><i nz-icon nzType="upload"></i>Select</button>
+      </nz-upload>
+      <a href="../../../assets/file/upload-invoicerail-sample.xlsx" style="margin-left:5px;padding-top: 5px;"
+        [download]="this.translate.instant('file-upload-invoicerail-sample')+'.xlsx'">{{'file-upload-invoicerail-sample'|translate}}</a>
+    </nz-space>
+  </nz-modal>
+</nz-spin>

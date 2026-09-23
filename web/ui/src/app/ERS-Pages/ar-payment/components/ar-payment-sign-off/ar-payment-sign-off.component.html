@@ -1,0 +1,185 @@
+<form nz-form [formGroup]="signForm">
+  <nz-spin [nzSpinning]="busy">
+
+    <!-- ===== 簽核意見（僅待簽人） ===== -->
+    <nz-form-item *ngIf="isSignMember">
+      <nz-form-label>{{ 'sign-off-comment' | translate }}</nz-form-label>
+      <nz-form-control>
+        <input
+          formControlName="comment"
+          nz-input
+          maxlength="500"
+          [ngClass]="{ 'highlight-input': isCommentRequired }"
+          [placeholder]="'reject-placeholder' | translate"
+        />
+      </nz-form-control>
+    </nz-form-item>
+
+    <!-- ===== 動作鈕：同意／駁回／返回（僅待簽人） ===== -->
+    <div *ngIf="isSignMember" class="ar-sign-actions">
+      <!-- 同意 -->
+      <button
+        type="button"
+        nz-button
+        nzType="primary"
+        class="default-button"
+        [nzLoading]="busy"
+        (click)="handleApprove()"
+      >
+        <i nz-icon nzType="check"></i>{{ 'approve' | translate }}
+      </button>
+
+      <!-- 駁回（必填意見＋popconfirm） -->
+      <button
+        type="button"
+        nz-button
+        nzType="default"
+        nzDanger
+        [nzLoading]="busy"
+        nz-popconfirm
+        [nzPopconfirmTitle]="'reject.confirm.content' | translate"
+        nzPopconfirmPlacement="top"
+        [nzOkText]="'confirm' | translate"
+        [nzCancelText]="'cancel' | translate"
+        nzOkType="danger"
+        (nzOnConfirm)="handleReject()"
+        (nzOnVisibleChange)="checkCommentBeforeAction($event)"
+      >
+        <i nz-icon nzType="close"></i>{{ 'audit.reject' | translate }}
+      </button>
+
+      <!-- 返回申請人（必填意見＋popconfirm） -->
+      <button
+        type="button"
+        nz-button
+        nzType="default"
+        nzDanger
+        [nzLoading]="busy"
+        nz-popconfirm
+        [nzPopconfirmTitle]="'return.confirm.content' | translate"
+        nzPopconfirmPlacement="top"
+        [nzOkText]="'confirm' | translate"
+        [nzCancelText]="'cancel' | translate"
+        nzOkType="danger"
+        (nzOnConfirm)="handleReturn()"
+        (nzOnVisibleChange)="checkCommentBeforeAction($event)"
+      >
+        <i nz-icon nzType="arrow-left"></i>{{ 'return' | translate }}
+      </button>
+    </div>
+
+    <!-- ===== 非待簽人提示 ===== -->
+    <nz-alert
+      *ngIf="!isSignMember && rno"
+      nzType="info"
+      [nzMessage]="'notSignMemberTips' | translate"
+      nzShowIcon
+      class="ar-sign-alert"
+    ></nz-alert>
+
+    <!-- ===== 簽核紀錄＋簽核流程表 ===== -->
+    <div nz-row [nzGutter]="24" class="ar-sign-tables">
+
+      <!-- 簽核紀錄（已完成關卡） -->
+      <div nz-col nzLg="14" nzSm="24">
+        <p>{{ 'signform.title' | translate }}:</p>
+        <nz-table
+          #signLogTable
+          nzBordered
+          nzSize="small"
+          [nzData]="signLogTableData"
+          [nzNoResult]="null"
+          [nzShowPagination]="false"
+          [nzFrontPagination]="false"
+        >
+          <thead>
+            <tr>
+              <th
+                scope="col"
+                *ngFor="let column of signLogColumns"
+                [nzWidth]="column.columnWidth"
+                nzAlign="center"
+              >
+                {{ column.title | translate }}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let data of signLogTable.data">
+              <td *ngFor="let column of signLogColumns" [nzAlign]="column.align">
+                <ng-container [ngSwitch]="column.columnKey">
+                  <ng-container *ngSwitchCase="'status'">
+                    <nz-tag [nzColor]="tagColors[data[column.columnKey]]">
+                      {{ data[column.columnKey] }}
+                    </nz-tag>
+                  </ng-container>
+                  <ng-container *ngSwitchDefault>
+                    {{ data[column.columnKey] }}
+                  </ng-container>
+                </ng-container>
+              </td>
+            </tr>
+          </tbody>
+        </nz-table>
+      </div>
+
+      <!-- 簽核流程（待簽／未來關） -->
+      <div nz-col nzLg="10" nzSm="24">
+        <p>{{ 'signform2.title' | translate }}:</p>
+        <nz-table
+          #signTable
+          nzBordered
+          nzSize="small"
+          [nzData]="signTableData"
+          [nzNoResult]="null"
+          [nzShowPagination]="false"
+          [nzFrontPagination]="false"
+        >
+          <thead>
+            <tr>
+              <th
+                scope="col"
+                *ngFor="let column of signFlowColumns"
+                [nzWidth]="column.columnWidth"
+                nzAlign="center"
+              >
+                {{ column.title | translate }}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let data of signTable.data">
+              <td *ngFor="let column of signFlowColumns" [nzAlign]="column.align">
+                <ng-container [ngSwitch]="column.columnKey">
+                  <ng-container *ngSwitchCase="'deptid'">
+                    <span *ngIf="data[column.columnKey] as deptids">
+                      <ng-container *ngFor="let name of deptids.split(';'); let i = index">
+                        {{ name }}<br *ngIf="i < deptids.split(';').length - 1" />
+                      </ng-container>
+                    </span>
+                  </ng-container>
+                  <ng-container *ngSwitchCase="'signUser'">
+                    <span *ngIf="data[column.columnKey] as signUsers">
+                      <ng-container *ngFor="let name of signUsers.split(';'); let i = index">
+                        {{ name }}<br *ngIf="i < signUsers.split(';').length - 1" />
+                      </ng-container>
+                    </span>
+                  </ng-container>
+                  <ng-container *ngSwitchCase="'status'">
+                    <nz-tag [nzColor]="tagColors[data[column.columnKey]]">
+                      {{ data[column.columnKey] }}
+                    </nz-tag>
+                  </ng-container>
+                  <ng-container *ngSwitchDefault>
+                    {{ data[column.columnKey] }}
+                  </ng-container>
+                </ng-container>
+              </td>
+            </tr>
+          </tbody>
+        </nz-table>
+      </div>
+    </div>
+
+  </nz-spin>
+</form>

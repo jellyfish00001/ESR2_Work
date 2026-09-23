@@ -1,0 +1,72 @@
+<div class="item-information">
+    <section nz-row [nzGutter]="[16,16]" class="item-content">
+        <!--<div class="subitem-content" nz-col [nzXs]="24" [nzSm]="12" [nzLg]="6" [nzXl]="10">
+            <h4 class="subitem-content-title">
+                Model Name:
+            </h4>
+            <div class="subitem-content-body">
+                <input nz-input [(ngModel)]="model" type="text" placeholder="please input model" />
+            </div>
+        </div>
+        <div class="subitem-content" nz-col [nzXs]="24" [nzSm]="12" [nzLg]="6" [nzXl]="10">
+            <h4 class="subitem-content-title">
+                Source Column Name:
+            </h4>
+            <div class="subitem-content-body">
+                <input nz-input [(ngModel)]="sourceName" type="text" placeholder="please input compose model id" />
+            </div>
+        </div>-->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="12">
+            <h4 class="subitem-content-title">
+                <!--<span class="required-icon">*</span>-->
+                Model Name:
+            </h4>
+            <div class="subitem-content-body">
+                <nz-select class="filter-size-normal" nzShowSearch nzAllowClear [(ngModel)]="model"
+                    nzPlaceHolder="please select model" (ngModelChange)="bindModelChange($event)">
+                    <nz-option *ngFor="let select of modelList" [nzValue]="select.value"
+                        [nzLabel]="select.label | translate"></nz-option>
+                </nz-select>
+            </div>
+        </div>
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="12">
+            <h4 class="subitem-content-title">
+                 <!--<span class="required-icon">*</span>-->
+                Source Column Name:
+            </h4>
+            <div class="subitem-content-body">
+                <nz-select class="filter-size-normal" nzShowSearch nzAllowClear [(ngModel)]="sourceName"
+                    nzPlaceHolder="please select source column name">
+                    <nz-option *ngFor="let select of sourceNameList" [nzValue]="select.value"
+                        [nzLabel]="select.label | translate"></nz-option>
+                </nz-select>
+            </div>
+        </div>
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="12">
+            <h4 class="subitem-content-title">
+                Target Column Name:
+            </h4>
+            <div class="subitem-content-body">
+                <input nz-input [(ngModel)]="targetName" type="text" placeholder="please input Client ID" />
+            </div>
+        </div>
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="12">
+            <h4 class="subitem-content-title">
+                <!--  <span class="required-icon">*</span>-->
+                Rule:
+            </h4>
+            <div class="subitem-content-body">
+                <nz-select class="filter-size-normal" nzShowSearch nzAllowClear [(ngModel)]="rule"
+                    nzPlaceHolder="please select rule" (ngModelChange)="bindDataChange($event)">
+                    <nz-option *ngFor="let select of rulelist" [nzValue]="select.value"
+                        [nzLabel]="select.label | translate"></nz-option>
+                </nz-select>
+            </div>
+        </div>
+        <br>
+    </section>
+    <section nz-row nzAlign="middle" class="item-content-btn btns">
+        <button nz-button nzType="primary" class="button-confirm" (click)="addAgent()">New Add</button>
+        <button nz-button class="button-agent button-confirm" (click)="queryData()">Query</button>
+    </section>
+</div>

@@ -1,0 +1,30 @@
+.rq704-attachment-section {
+  padding: 0 3%;
+  max-width: 100%;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.rq704-attachment-item {
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+.rq704-attachment-link {
+  margin-right: 10px;
+  white-space: nowrap;
+  word-break: keep-all;
+  max-width: 100%;
+}
+
+:host ::ng-deep .rq704-attachment-section .ant-upload-list-item {
+  max-width: 100%;
+}
+
+:host ::ng-deep .rq704-attachment-section .ant-upload-list-item-name {
+  white-space: nowrap;
+  max-width: none;
+  padding-right: 8px;
+}

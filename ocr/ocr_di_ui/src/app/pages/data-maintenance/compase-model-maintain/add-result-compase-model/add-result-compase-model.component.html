@@ -1,0 +1,8 @@
+<nz-modal [(nzVisible)]="isVisibleModal" nzMaskClosable="false" [nzWidth]="nzWidth" [nzTitle]="modalTitle" (nzOnCancel)="handleCancel()">
+    <p>{{content}}</p>
+</nz-modal>
+<ng-template #addTemplate>
+    <div>
+      <button nz-button nzType="primary" (click)="handleNewOk()">{{'common.confirm' | translate}}</button>
+    </div>
+  </ng-template>

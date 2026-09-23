@@ -1,0 +1,30 @@
+{
+  "name": "ers-playwright",
+  "private": true,
+  "version": "1.0.0",
+  "description": "ERS 可組裝 Playwright 回歸（繳款開立等）",
+  "scripts": {
+    "auth": "playwright test --project=setup",
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "test:開立": "playwright test specs/繳款/劇本 --grep 開立",
+    "test:開立規格": "playwright test --project=chromium --grep 開立規格",
+    "test:開立暫存": "playwright test specs/繳款/劇本/開立繳款單並暫存.spec.ts",
+    "test:開立送出": "playwright test specs/繳款/劇本/開立繳款單並送出.spec.ts",
+    "test:已申請": "playwright test specs/繳款/劇本 --grep 已申請",
+    "test:待簽核": "playwright test --project=chromium --grep 待簽核",
+    "test:簽核": "playwright test --project=chromium --grep \"開立送出後|簽核同意後|再開立再送出|同意後\"",
+    "test:詳情導頁": "playwright test --project=chromium --grep 詳情導頁",
+    "test:主檔": "playwright test --project=chromium --grep 主檔煙霧",
+    "test:半套": "playwright test --project=chromium --grep 半套",
+    "test:ordered": "node scripts/run-ordered.mjs main",
+    "test:ordered:main": "node scripts/run-ordered.mjs main",
+    "test:ordered:rigorous": "node scripts/run-ordered.mjs rigorous",
+    "test:ordered:all": "node scripts/run-ordered.mjs all",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "dotenv": "^16.4.5"
+  }
+}

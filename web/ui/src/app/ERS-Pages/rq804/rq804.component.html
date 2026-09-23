@@ -1,0 +1,127 @@
+<nz-spin nzTip="Loading..." [nzSpinning]="isSpinning" [nzDelay]="500">
+  <div class="header" style="display: flex;align-items: center;justify-content: space-between;">
+    <div *ngIf="isFinUser" class="title">{{'title.rq804-fin'|translate}}</div>
+    <div *ngIf="!isFinUser" class="title">{{'title.rq804-supervisor'|translate}}</div>
+    <button nz-button class="default-button" nzType="primary" (click)="print()">
+      {{ 'button.print' | translate }}
+    </button>
+  </div>
+  <!-- 套用 rq801 -->
+  <div style="padding: 2% 3%">
+    <app-rq801 [auditMode]="true" [finUser]="isFinUser" [paymentWayListMode]="'all'">
+    </app-rq801>
+  </div>
+
+  <!-- 入賬明細列表 -->
+  <div style="padding: 1% 3%">
+    <app-cash-carry-detail-table *ngIf="showCarryDetail()" [rno]="rno" [company]="company" [area]="area"
+      [userInfo]="userInfo" [actamt]="infoForm.controls.actualReimbursementAmount.value" [baseCurrency]="currency"
+      (validationResult)="handleCashCarryValidation($event)" (carryDetailData)="handleCashCarryDataChange($event)"
+      [signList]="signList">
+    </app-cash-carry-detail-table>
+  </div>
+
+  <!-- 附件 -->
+  <div style="padding: 0% 3%; max-width: 400px; width: 100%;">
+    <nz-form-label>{{'attachment'|translate}}</nz-form-label>
+    <div *ngIf="!(showDeanWayCheckbox && isCarryDetailEmpty); else elsa">
+      <!-- 可編輯附件按鈕 -->
+      <app-upload
+        [rno]="rno"
+        [fileList]="attachmentList"
+        [allowMultiple]="true"
+        [action]="false"
+        [showRemove]="canUploadAttachment"
+        [showButton]="canUploadAttachment&&isSignMember"
+        [buttonLabel]="canUploadAttachment ? ('supplement-attachment' | translate) : ''"
+        [beforeUpload]="beforeUploadHandler('attachmentList')"
+        (fileListChange)="onFileListChange($event, 'attachmentList')"
+        (fileRemove)="onFileRemove($event, 'attachmentList')">
+      </app-upload>
+    </div>
+
+    <ng-template #elsa>
+      <button type="button" nz-button nzType="primary" nz-popconfirm
+        [nzPopconfirmTitle]="'button.carryDetailData' | translate"
+        [nzLoading]="isRepostLoading"
+        [disabled]="isSubmitButtonDisabled()"
+        (nzOnConfirm)="CarryDetailByFile()"
+        class="default-button">{{'button.carryDetailData'|translate}}
+      </button>
+      &nbsp;
+      <div *ngFor="let item of attachmentList" style="margin-bottom: 8px; display: flex; align-items: center;">
+        <a [href]="item.url" target="_blank" style="margin-right: 10px;">{{ item.filename}}</a>
+        <input type="checkbox" [checked]="item.isForAccounting" (change)="toggleDeanWay(item)"/>
+      </div>
+    </ng-template>
+  </div>
+
+  <!-- summary金额显示栏位 -->
+  <div style="padding: 0% 3%;">
+    <form nz-form [formGroup]="infoForm" [nzAutoTips]="autoTips">
+      <div class="formInline" style="margin-top: 2%; padding-bottom: 2%;">
+        <nz-form-item class="formItem" style="margin-right: 10px;">
+          <nz-form-label>{{'requestAmount'|translate}}</nz-form-label>
+          <nz-form-control *ngIf="currency && area">
+            <app-number-input formControlName="requestAmount"
+              [area]="area"
+              [curr]="currency"
+              [forceFractionDigits]="isForeignCurrencyDisplay ? 2 : null"
+              [disabled]="true">
+            </app-number-input>
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item class="formItem" style="margin-right: 10px;">
+          <nz-form-label>{{'actualReimbursementAmount'|translate}}</nz-form-label>
+          <nz-form-control  *ngIf="currency && area">
+            <app-number-input formControlName="actualReimbursementAmount"
+              [area]="area"
+              [curr]="currency"
+              [forceFractionDigits]="isForeignCurrencyDisplay ? 2 : null"
+              [disabled]="!isFinance1Pending">
+            </app-number-input>
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item class="formItem">
+          <nz-form-control>
+            <button *ngIf="isSignMember && isFinance1Pending && canEditAmountArea" nz-button nzType="primary"
+              class="default-button" (click)="saveCashAmount()">
+              {{'button.save'|translate}}
+            </button>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <sign-off [showExModal]="false" [rno]='rno' [showSignPaperForm]="false" (approve)="approve($event)" [isSignLoading]="isSpinning"
+        (transform)="transform($event)" (reject)="reject($event)" (return)="return($event)" (review)="review($event)"
+        (isSignMemberChange)="handleIsSignMemberChange($event)"
+        (showResendButtonChange)="handleShowResendButtonChange($event)"
+        (signStepsChange)="handleSignStepsChange($event)"
+        (checkboxState)="updateCheckboxState($event)"
+        (operableType)="handleOperableTypeChange($event)"
+        [needPaper]="needPaper">
+      </sign-off>
+    </form>
+  </div>
+  <!-- 编辑表格弹窗 -->
+  <nz-modal [(nzVisible)]="showModal" nzMaskClosable="false" [nzFooter]="modalFooter"
+    nzWrapClassName="app-draggable-modal app-resizable-modal app-modal-size-md"
+    [nzTitle]="this.translate.instant((!editloading)? 'button.view' :'editRemarks')"
+    [nzBodyStyle]="{maxHeight: '60vh', overflowY: 'auto', width:'30vw', backgroundColor:'#f5f6f9'}"
+    (nzOnCancel)="handleCancel()" [nzOkLoading]="isSaveLoading">
+    <form *nzModalContent nz-form [formGroup]="editForm" [nzAutoTips]="autoTips" nzLayout="vertical"
+      style="padding: 0% 1%;">
+      <nz-form-item>
+        <nz-form-label nzRequired>{{'accountingRemarks'|translate}}</nz-form-label>
+        <nz-form-control>
+          <input formControlName="accountingRemarks" nz-input />
+        </nz-form-control>
+      </nz-form-item>
+    </form>
+    <ng-template #modalFooter>
+      <button type="button" nz-button nzType="default" class="default-button"
+        (click)="handleCancel()">{{'cancel'|translate}}</button>
+      <button *ngIf="editloading" type="button" nz-button nzType="primary" class="default-button"
+        (click)="handleOk()">{{'button.ok'|translate}}</button>
+    </ng-template>
+  </nz-modal>
+</nz-spin>

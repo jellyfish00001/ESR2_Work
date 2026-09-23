@@ -1,0 +1,25 @@
+<div class="item-information">
+    <section nz-row [nzGutter]="[16,16]" class="item-content">
+        <div class="subitem-content" nz-col [nzXs]="24" [nzSm]="12" [nzLg]="6" [nzXl]="24">
+            <h4 class="subitem-content-title">
+                EAID:
+            </h4>
+            <div class="subitem-content-body">
+                <input nz-input [(ngModel)]="eaid" type="text" placeholder="please input eaid" />
+            </div>
+        </div>
+        <div class="subitem-content" nz-col [nzXs]="24" [nzSm]="12" [nzLg]="6" [nzXl]="24">
+            <h4 class="subitem-content-title">
+                System Name:
+            </h4>
+            <div class="subitem-content-body">
+                <input nz-input [(ngModel)]="systemName" type="text" placeholder="please input system name" />
+            </div>
+        </div>
+        <br>
+    </section>
+    <section nz-row nzAlign="middle" class="item-content-btn btns">
+        <button nz-button nzType="primary" class="button-confirm" (click)="addAgent()">New Add</button>
+        <button nz-button class="button-agent button-confirm" (click)="queryData()">Query</button>
+    </section>
+</div>

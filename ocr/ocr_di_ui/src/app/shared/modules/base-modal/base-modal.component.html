@@ -1,0 +1,22 @@
+<nz-modal [(nzVisible)]="isVisibleModal" nzMaskClosable="false" [nzWidth]="nzWidths" [nzTitle]="modalTitle" (nzOnCancel)="handleCancels()">
+    <ng-container *nzModalContent>
+      <app-normal-select #card [subData]="subDataArray" (contentData)="cardData($event)" (emplidNumbChange)="emplidDataChange($event)" (dataChange)="permissionsSelect($event)"></app-normal-select>
+    </ng-container>
+    <ng-container *nzModalFooter>
+      <div *ngTemplateOutlet="isVisibleOperateButton ? addBtnTemplate : editBtnTemplate"></div>
+    </ng-container>
+  </nz-modal>
+  <ng-template #addBtnTemplate>
+    <div>
+      <button id="btncancel" nz-button nzType="default" (click)="newCancel()">{{'common.cancel' | translate}}</button>
+      <button id="btnadd" nz-button nzType="primary" (click)="handleNewOk()">{{'common.confirm' | translate}}</button>
+    </div>
+  </ng-template>
+  
+  <ng-template #editBtnTemplate>
+    <div>
+      <button id="btncancel" nz-button nzType="default" (click)="editCancel()">{{'common.cancel' | translate}}</button>
+      <button id="btnedit" nz-button nzType="primary" (click)="handleEditOk()">{{'common.confirm' | translate}}</button>
+    </div>
+  </ng-template>
+  

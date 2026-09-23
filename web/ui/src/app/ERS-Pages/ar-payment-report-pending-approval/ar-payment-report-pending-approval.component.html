@@ -1,0 +1,167 @@
+<nz-spin nzTip="Loading..." [nzSpinning]="isSpinning" [nzDelay]="500">
+  <!-- 查詢表單 -->
+  <form nz-form [formGroup]="queryForm">
+    <!-- 查詢欄位 -->
+    <div class="formInline">
+      <!-- 申請單號 -->
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'ar-payment-pending.rno' | translate }}</nz-form-label>
+        <nz-form-control>
+          <input nz-input formControlName="rno"
+            [placeholder]="'ar-payment-pending.rno-placeholder' | translate" />
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 公司別 -->
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'ar-payment-pending.company' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="company" nzAllowClear nzShowSearch style="min-width: 110px;"
+            [nzPlaceHolder]="'ar-payment-pending.all' | translate">
+            <nz-option *ngFor="let item of companyList" [nzValue]="item" [nzLabel]="item"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 申請人 -->
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'ar-payment-pending.applicant' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="applicantEmplid" nzAllowClear nzShowSearch nzServerSearch
+            (nzOnSearch)="onSearch($event)" [compareWith]="compareFn" style="min-width: 180px;"
+            [nzPlaceHolder]="'ar-payment-pending.all' | translate">
+            <ng-container *ngFor="let o of employeeInfoList">
+              <nz-option *ngIf="!isEmployeeLoading" [nzValue]="o"
+                [nzLabel]="o.emplid + ' ' + o.display"></nz-option>
+            </ng-container>
+            <nz-option *ngIf="isEmployeeLoading" nzDisabled nzCustomContent>
+              <span nz-icon nzType="loading" class="loading-icon"></span>
+            </nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 開始日期 -->
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'ar-payment-pending.start-date' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-date-picker formControlName="startDate" style="width: 140px;"></nz-date-picker>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 結束日期 -->
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'ar-payment-pending.end-date' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-date-picker formControlName="endDate" style="width: 140px;"></nz-date-picker>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 繳款類別 -->
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'ar-payment-pending.payment-type' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="paymentType" nzAllowClear nzShowSearch style="min-width: 160px;"
+            [nzPlaceHolder]="'ar-payment-pending.all' | translate">
+            <nz-option *ngFor="let item of paymentTypeList" [nzValue]="item.code"
+              [nzLabel]="item.name || item.code"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 繳款事項 -->
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'ar-payment-pending.payment-subject' | translate }}</nz-form-label>
+        <nz-form-control>
+          <input nz-input formControlName="paymentSubject"
+            [placeholder]="'ar-payment-pending.payment-subject-placeholder' | translate" />
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 查詢按鈕 -->
+      <div class="operation-button">
+        <button type="button" nz-button nzType="primary" class="default-button"
+          [nzLoading]="isQueryLoading" (click)="search()">
+          <i nz-icon nzType="search"></i>{{ 'query' | translate }}
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <!-- AR04 分攤上下傳 -->
+  <div class="formInline" *ngIf="showAllocateActions">
+    <div class="operation-button">
+      <button type="button" nz-button nzType="default" class="default-button"
+        [nzLoading]="isDownloading" (click)="downloadAllocate()">
+        <i nz-icon nzType="download"></i>{{ 'ar-payment-pending.download-allocate' | translate }}
+      </button>
+      <button type="button" nz-button nzType="primary" class="default-button" (click)="openUpload()">
+        <i nz-icon nzType="upload"></i>{{ 'ar-payment-pending.upload-allocate' | translate }}
+      </button>
+    </div>
+  </div>
+
+  <!-- 待簽核列表 -->
+  <div *ngIf="showTable" style="padding: 0% 0% 1% 0%">
+    <nz-table #listTable style="padding-bottom: 1%;" nzBordered [nzData]="listTableData" nzSize="small"
+      [nzNoResult]="emptyTpl" [nzScroll]="{ x: '1600px', y: '70vh' }" [nzFrontPagination]="false"
+      [nzShowTotal]="totalTemplate" [nzTotal]="total" [nzShowSizeChanger]="true"
+      (nzPageIndexChange)="pageIndexChange($event)" (nzPageSizeChange)="pageSizeChange($event)"
+      [nzPageIndex]="pageIndex" [nzPageSize]="pageSize">
+      <thead>
+        <tr>
+          <th scope="col" *ngFor="let column of listTableColumn" [nzWidth]="column.columnWidth"
+            nzAlign="center">{{ column.title | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let data of listTable.data">
+          <td nzAlign="center">{{ data.company }}</td>
+          <td nzAlign="center">
+            <a (click)="openDetail(data.rno)">{{ data.rno }}</a>
+          </td>
+          <td nzAlign="center">{{ data.formType }}</td>
+          <td nzAlign="center">{{ data.paymentTypeName }}</td>
+          <td nzAlign="center">{{ data.paymentSubject }}</td>
+          <td nzAlign="center">{{ data.currency }}</td>
+          <td nzAlign="right">{{ data.amount | number:'1.2-2' }}</td>
+          <td nzAlign="center">{{ data.applicantEmplid }}</td>
+          <td nzAlign="center">{{ data.applicantName }}</td>
+          <td nzAlign="center">{{ data.applicantDept }}</td>
+          <td nzAlign="center">{{ data.applyDate }}</td>
+          <td nzAlign="center">
+            <a (click)="openDetail(data.rno)">{{ data.stepName }}</a>
+          </td>
+          <td nzAlign="right">{{ data.pendingDays }}</td>
+        </tr>
+      </tbody>
+    </nz-table>
+
+    <!-- 分頁總筆數 -->
+    <ng-template #totalTemplate>
+      <span style="color: #555757;">{{ 'total' | translate }} {{ total }}</span>
+    </ng-template>
+    <ng-template #emptyTpl></ng-template>
+  </div>
+
+  <!-- 上傳分攤彈窗 -->
+  <nz-modal [(nzVisible)]="showUploadModal" nzMaskClosable="false"
+    [nzTitle]="'ar-payment-pending.upload-allocate' | translate"
+    (nzOnCancel)="closeUpload()" [nzFooter]="uploadFooter">
+    <ng-container *nzModalContent>
+      <p>{{ 'ar-payment-pending.upload-hint' | translate }}</p>
+      <nz-upload [nzBeforeUpload]="beforeUpload" [(nzFileList)]="batchUploadList" [nzLimit]="1">
+        <button nz-button type="button">
+          <i nz-icon nzType="upload"></i>{{ 'batch-upload' | translate }}
+        </button>
+      </nz-upload>
+    </ng-container>
+  </nz-modal>
+
+  <!-- 上傳分攤 footer -->
+  <ng-template #uploadFooter>
+    <button nz-button type="button" (click)="closeUpload()">{{ 'cancel' | translate }}</button>
+    <button nz-button type="button" nzType="primary" [nzLoading]="isUploading"
+      (click)="confirmUpload()">{{ 'confirm' | translate }}</button>
+  </ng-template>
+</nz-spin>

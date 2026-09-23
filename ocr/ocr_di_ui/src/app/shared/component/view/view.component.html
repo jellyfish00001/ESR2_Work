@@ -1,0 +1,137 @@
+<h4>{{viewTitle}}</h4>
+    <!-- 菜单栏---用不到 -->
+    <article class="articleBar" *ngIf="isShowCheckBar && checkedDataCount">
+      <div class="left">
+        <span>{{'common.choose' | translate}}{{checkedDataCount}}{{'common.item' | translate}}</span>
+        <div class="button" *ngFor="let item of checkBarButtonData" (click)="btnHasClick(item.operationalTag)">
+          {{item.operationalTitle}}
+        </div>
+      </div>
+      <div class="right" (click)="cancelChecked()">{{'common.deselect' | translate}}</div>
+    </article>
+  
+    <!-- nzData  数据数组 -->
+    <!-- nzWidthConfig  表头分组时指定每列宽度，与 th 的 [nzWidth] 不可混用 -->
+    <!-- nzScroll  横向或纵向支持滚动，也可用于指定滚动区域的宽高度：{ x: "300px", y: "300px" } -->
+    <!-- nzPageSize  每页展示多少数据，可双向绑定 -->
+    <!-- nzPageIndex  当前页码，可双向绑定 -->
+    <!-- nzPageSizeOptions  页数选择器可选值 [ 10, 20, 30, 40, 50 ] -->
+    <!-- nzShowSizeChanger  是否可以改变 nzPageSize -->
+    <!-- nzAlign   列内容的对齐方式-->
+    <!--nzNoResult   无数据时显示内容  [nzNoResult]="noResultTpl"  -->
+    <!-- nzShowPagination  是否显示分页器 -->
+    <!-- nzLoading   页面是否加载中 -->
+    <!-- nzShowTotal  用于显示数据总量和当前数据范围，用法参照 Pagination 组件 eg：页、项 -->
+    <!-- nzFrontPagination  是否在前端对数据进行分页，如果在服务器分页数据或者需要在前端显示全部数据时传入 false -->
+    <!-- nzPageSizeChange   页数改变时的回调函数 -->
+    <!-- nzCurrentPageDataChange  当前页面展示数据改变的回调函数 -->
+    <!-- nzPageIndexChange  当前页码改变时的回调函数 -->
+  
+    <!-- 表格模板   nzAlign="left"-->
+    <nz-table nz-col nzXs="0" nzSm="24" #rowSelectionTable nzShowSizeChanger [nzPageSizeOptions]="pageSizeOptions"
+      [nzData]="listOfData" [nzScroll]="nzScroll" [nzWidthConfig]="nzWidthConfig" [nzPageSize]="pageSize"
+      [(nzPageIndex)]="currentIndex" nzAlign="center" [nzNoResult]="emptyTemplate" [nzShowPagination]="showPagination"
+      [nzLoading]="isLoading" (nzPageSizeChange)="onPageSizeChange($event)" [nzShowTotal]="totalTemplateDomestic"
+      (nzCurrentPageDataChange)="currentPageDataChange($event)" (nzPageIndexChange)="pageIndexChange($event)"
+      [nzFrontPagination]="frontPagination">
+      <!-- 头部 -->
+      <thead>
+        <tr>
+          <!-- 是否展示check一列 -->
+          <th id="select-table" *ngIf="isCheckFlag" [nzChecked]="allChecked" [nzIndeterminate]="indeterminate"
+            (nzCheckedChange)="onAllChecked($event)" nzLeft>
+          </th>
+          <!-- 遍歷表頭内容   nzSortFn 指定排序   nzSortPriority 配置多列排序优先级-->
+          <th id="select-table" *ngFor="let column of headerArray" [nzSortFn]="column.compare" [nzSortPriority]="column.priority">
+            {{ column.title }}
+          </th>
+          <!-- 是否展示操作欄一列 -->
+          <!--<th id="select-table" nzRight nzAlign="center" *ngIf="isOperationFlag">
+            {{ "common.operate" | translate }}
+          </th>-->
+        </tr>
+      </thead>
+      <!-- 内容 -->
+      <tbody>
+        <!-- 遍歷表格內容  data代表一行数据-->
+        <tr *ngFor="let data of rowSelectionTable.data,let key = index">
+          <!-- 是否展示check一列 -->
+          <td *ngIf="isCheckFlag" [nzChecked]="data.checked" (nzCheckedChange)="refreshStatus(data)" nzLeft></td>
+  
+          <!-- 遍歷表內容  objectKeys拿到data中的属性名 key代表属性名：name/age  k代表属性名的索引-->
+          <ng-container *ngFor="let key of objectKeys(data); let k = index">
+            <td *ngIf="key !== 'checked' && key !== 'id'">
+              <ng-container [ngSwitch]="headerArray[k]?.operate">
+                <ng-container *ngSwitchCase="'link'">
+                  <a href="#" target="_blank" (click)="showImage($event, data[key])">{{data[key]}}</a>
+                </ng-container>
+                <ng-container *ngSwitchCase="'image'">
+                  <img *ngIf="data[key]" src="/assets/images/viewphotos.png" alt="" (click)="showBigImage(data[key])"
+                    style="display: inline-block; width: 30px; height: 30px;"><span *ngIf="!data[key]">- -</span>
+                </ng-container>
+                <ng-container *ngSwitchCase="'rate'">
+                  <nz-rate class="large" [ngModel]="data[key]" nzDisabled></nz-rate>
+                </ng-container>
+                <!-- 添加其他操作条件... -->
+                <ng-container *ngSwitchDefault>
+                  <span class="max-lines">{{ data[key] | translate }}</span>
+                </ng-container>
+              </ng-container>
+            </td>
+          </ng-container>
+          
+          <!-- 渲染按钮 -->
+          <td nzRight nzAlign="center" *ngIf="isOperationFlag">
+            <nz-button-group>
+              <ng-container *ngFor="let item of operationalArray">
+                <ng-container *ngIf="item.icon === 'edit'&& item.visible">
+                  <button nz-button nzType="primary" nz-tooltip [nzTooltipTitle]="'common.edit' | translate" nzTooltipColor="blue"
+                    nzTooltipPlacement="bottomRight" (click)="operationalFunct(data,'edit')">
+                    <span nz-icon nzType="edit" nzTheme="outline"></span>
+                  </button>
+                </ng-container>
+                <ng-container *ngIf="item.icon === 'delete'&& item.visible">
+                  <button nz-button nz-tooltip [nzTooltipTitle]="'common.delete' | translate" nzTooltipColor="red" nzTooltipPlacement="bottom"
+                    [ngStyle]="{ 'background-color': '#ff4d4f', 'border-color': '#ff4d4f', 'color': '#fff' }"
+                    (click)="operationalFunct(data,'delete')">
+                    <span nz-icon nzType="delete" nzTheme="outline"></span>
+                  </button>
+                </ng-container>
+              </ng-container>
+            </nz-button-group>
+          </td>  
+        </tr>
+      </tbody>
+    </nz-table>
+  
+  
+  <!-- 共計 xxx 項 -->
+  <ng-template #totalTemplateDomestic let-total> {{ "common.total" | translate }} {{ listOfData.length || "-" }}
+    {{ "common.items" | translate }}
+  </ng-template>
+  
+  <!-- 没有数据时显示模板1 -->
+  <ng-template #noResultTpl>
+    <div class="no-result">
+      <img src="../../../../../assets/images/noData.png" alt="No Result Image">
+      <p>{{noResult | translate}}</p>
+    </div>
+  </ng-template>
+  
+  <!-- 没有数据时显示模板2 -->
+  <ng-template #emptyTemplate>
+    <div class="searching-empty flex h-full w-full items-center justify-center">
+      <div class="flex flex-col">
+        <img src="assets/images/searching-empty.png" alt="hint" width="440px" />
+        <p class="my-6 text-center text-xl font-bold">查無資訊，請重新搜尋</p>
+      </div>
+    </div>
+  </ng-template>
+<!-- 查看图片 -->
+<nz-modal nzCentered="true" nzClosable="false" [(nzVisible)]="imgIsVisible"
+  [nzContent]="modalContent" [nzFooter]="null" (nzOnCancel)="handleCancel()">
+
+  <ng-template #modalContent>
+    <img src="{{bigImageData}}" alt="" style="width: 100%;">
+  </ng-template>
+</nz-modal>

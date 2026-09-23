@@ -1,0 +1,21 @@
+:host {
+  display: block;
+}
+
+.formInline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+
+.formItem {
+  margin-bottom: 0;
+}
+
+.operation-button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}

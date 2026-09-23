@@ -1,0 +1,1 @@
+# 可重用操作片段\n\n見 .cursor/guides/playwright-scripts.md。\n

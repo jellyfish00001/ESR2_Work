@@ -1,0 +1,97 @@
+<nz-spin nzTip="Loading..." [nzSpinning]="isSpinning" [nzDelay]="500">
+  <!-- Current System Title-->
+  <div class="header" style="margin-bottom: 10px; width: 90%;">
+    <div style="display: flex; align-items: center;">
+      <h3 style="margin: 0;">{{'CurrentProxy-title' | translate}}</h3>
+      <button nz-button class="default-button" nzType="primary" [nzLoading]="addloading" (click)="addRow()"
+        style="margin-left: 10px;">{{'button.add' | translate}}</button>
+    </div>
+  </div>
+
+
+  <!-- Table -->
+  <div style="padding: 0% 0% 1% 0%; width: 90%;">
+    <nz-table #listTable style="padding-bottom: 1%;" nzBordered [nzData]="listTableData" nzSize="small"
+      [nzNoResult]="null" [nzScroll]="{ x: '1050px', y: '80vh' }" [nzFrontPagination]="false"
+      [nzShowTotal]="totalTemplate" [nzTotal]="this.total" [nzShowSizeChanger]="true"
+      (nzPageIndexChange)="pageIndexChange($event)" (nzPageSizeChange)="pageSizeChange($event)"
+      [nzPageIndex]="this.pageIndex" [nzPageSize]="this.pageSize"
+      (nzCurrentPageDataChange)="onCurrentPageDataChange($event)">
+      <thead>
+        <tr>
+          <th nzLeft nzWidth="5%" [nzChecked]="checked" [nzIndeterminate]="indeterminate" nzAlign="center"
+            (nzCheckedChange)="onAllChecked($event)"></th>
+          <th scope="col" *ngFor="let column of listTableColumn" [nzWidth]="column.columnWidth" nzAlign="center"
+            [nzSortFn]="column.sortFn">{{ column.title|translate }}</th>
+          <th [nzRight]="!this.userInfo?.isMobile" nzAlign="center" nzWidth="15%">{{'action'|translate}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let data of listTable.data">
+          <td nzLeft [nzChecked]="setOfCheckedId.has(data.id)" [nzDisabled]="data.disabled"
+            (nzCheckedChange)="onItemChecked(data.id, $event)">
+          </td>
+          <td *ngFor="let column of listTableColumn" [nzAlign]="column.align">
+            <ng-container *ngIf="column.columnKey === 'disabled'; else defaultColumn">
+              <nz-switch [ngModel]="data.disabled" (ngModelChange)="onToggle($event, data.id)"></nz-switch>
+            </ng-container>
+            <ng-template #defaultColumn>{{ data[column.columnKey] }}</ng-template>
+          </td>
+          <td [nzRight]="!this.userInfo?.isMobile" nzAlign="center">
+            <a *ngIf="data['requesid'] === userInfo?.emplid" nz-popconfirm nzPopconfirmTitle="Sure to delete?"
+              (nzOnConfirm)="deleteRow(data.id)">{{'button.delete'|translate}}</a>
+          </td>
+        </tr>
+      </tbody>
+    </nz-table>
+    <ng-template #totalTemplate><span style="color: #555757;">{{'total'|translate}} {{ this.total}}
+        {{'itemData'|translate}}</span></ng-template>
+  </div>
+
+  <!-- 新增编辑表格弹窗 -->
+  <nz-modal [(nzVisible)]="showModal" nzMaskClosable="false"
+    [nzTitle]="this.translate.instant('title.proxyconfiguration')"
+    [nzBodyStyle]="{maxHeight: '60vh', overflowY: 'auto', width:this.screenWidth, backgroundColor:'#f5f6f9'}"
+    (nzOnCancel)="handleCancel()" (nzOnOk)="handleOk()" [nzOkLoading]="isSaveLoading"
+    [nzOkText]="this.translate.instant('confirm')" [nzCancelText]="this.translate.instant('cancel')">
+    <form *nzModalContent nz-form [formGroup]="listForm" nzLayout="vertical" style="padding: 0% 1%;">
+      <div style="padding: 0% 10%;">
+        <nz-form-item><!-- 系統 -->
+          <nz-form-label nzRequired>{{ 'system' | translate }}</nz-form-label>
+          <nz-form-control>
+            <input nz-input formControlName="system" [readonly]="true" [value]="'ERS'" />
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item><!-- 代理選擇 -->
+          <nz-form-label nzRequired>{{ 'proxy-name' | translate }}</nz-form-label>
+          <nz-form-control>
+            <input nz-input formControlName="proxySearch" [nzAutocomplete]="auto"
+              placeholder="{{ 'search-people' | translate }}" />
+            <nz-autocomplete #auto (selectionChange)="onProxyChange($event)">
+              <nz-auto-option *ngFor="let proxy of peopleList" [nzValue]="proxy.id">
+                {{ proxy.id }} / {{ proxy.name_a }}
+              </nz-auto-option>
+            </nz-autocomplete>
+          </nz-form-control>
+        </nz-form-item>
+        <div style="display: flex; align-items: center; gap: 1rem;">
+          <!-- 代理开始日 -->
+          <nz-form-item style="flex: 1;">
+            <nz-form-label nzRequired>{{ 'date-start' | translate }}</nz-form-label>
+            <nz-form-control>
+              <nz-date-picker formControlName="sdate"></nz-date-picker>
+            </nz-form-control>
+          </nz-form-item>
+
+          <!-- 代理结束日 -->
+          <nz-form-item style="flex: 1;">
+            <nz-form-label nzRequired>{{ 'date-end' | translate }}</nz-form-label>
+            <nz-form-control>
+              <nz-date-picker formControlName="edate"></nz-date-picker>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+      </div>
+    </form>
+  </nz-modal>
+</nz-spin>

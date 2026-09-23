@@ -1,0 +1,42 @@
+.formInline {
+  display: flex;
+  flex-direction: column;
+  gap: 16px; /* 每行之间的间距 */
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap; /* 允许换行 */
+  gap: 16px; /* 每个字段之间的间距 */
+}
+
+.formItem {
+  flex: 1 1 22%; /* 默认每行最多显示4个字段 */
+  max-width: 25%; /* 每个字段的最大宽度 */
+  box-sizing: border-box;
+}
+
+nz-form-label {
+  word-wrap: break-word; /* 防止字段名称超出边界 */
+  white-space: normal; /* 强制换行 */
+  overflow-wrap: break-word; /* 长字段换行处理 */
+}
+
+button.default-button {
+  text-align: right;
+}
+
+/* 响应式调整：针对不同视窗宽度 */
+@media screen and (max-width: 1200px) {
+  .formItem {
+    flex: 1 1 45%; /* 每行显示2个字段，适用于中屏幕 */
+    max-width: 50%;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .formItem {
+    flex: 1 1 100%; /* 每行显示1个字段，适用于小屏幕 */
+    max-width: 100%;
+  }
+}

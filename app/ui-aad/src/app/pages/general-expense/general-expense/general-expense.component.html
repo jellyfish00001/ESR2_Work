@@ -1,0 +1,427 @@
+<Flex [direction]="'column'" [wrap]="'nowrap'" [justify]="'center'" [align]="'start'" [alignContent]="'center'">
+  <FlexItem class="full-width border6">
+    <app-header-navbar [iconName]="iconName" [title]="currentTitle"></app-header-navbar>
+  </FlexItem>
+  <WhiteSpace [size]="'sm'"></WhiteSpace>
+  <FlexItem class="full-width border6">
+    <WingBlank [size]="'lg'">
+      <WhiteSpace [size]="'sm'"></WhiteSpace>
+      <div class="sm-title">{{'payee-information' | translate}}</div>
+      <WingBlank>
+        <form [formGroup]="registerForm">
+          <List>
+            <ListItem style="border: none;">
+              <div class="form-title"><span class="title-mark">*&nbsp;</span><span>{{'employee-id' | translate}}</span>
+              </div>
+              <WhiteSpace [size]="'sm'"></WhiteSpace>
+              <InputItem [placeholder]="'please-enter' | translate" formControlName="empNo" (onBlur)="getUser($event)">
+              </InputItem>
+              <div *ngIf="registerForm.get('empNo')?.touched && registerForm.get('empNo')?.invalid" class="error">
+                {{'is-required' | translate}}
+              </div>
+            </ListItem>
+            <WhiteSpace [size]="'sm'"></WhiteSpace>
+            <ListItem style="border: none;">
+              <div class="form-title"><span class="title-mark">*&nbsp;</span><span>{{'name' | translate}}</span></div>
+              <WhiteSpace [size]="'sm'"></WhiteSpace>
+              <InputItem [placeholder]="'please-enter' | translate" formControlName="empName"></InputItem>
+            </ListItem>
+            <WhiteSpace [size]="'sm'"></WhiteSpace>
+            <ListItem style="border: none;">
+              <div class="form-title"><span class="title-mark">*&nbsp;</span><span>{{'department' | translate}}</span>
+              </div>
+              <WhiteSpace [size]="'sm'"></WhiteSpace>
+              <InputItem [placeholder]="'please-enter' | translate" formControlName="deptid"></InputItem>
+            </ListItem>
+
+            <!-- 公司別 -->
+            <WhiteSpace [size]="'sm'"></WhiteSpace>
+            <ListItem style="border: none;">
+              <div class="form-title"><span class="title-mark">*&nbsp;</span><span>{{'company' | translate}}</span>
+              </div>
+              <WhiteSpace [size]="'sm'"></WhiteSpace>
+              <ListItem Picker [arrow]="'down'" [data]="companyData" (onPickerChange)="companyChange($event)"
+                formControlName="company">
+                <Brief [ngClass]="companyValue? 'brief-some-class' : ''">{{ companyName }}</Brief>
+              </ListItem>
+              <div *ngIf="registerForm.get('company')?.touched && registerForm.get('company')?.invalid" class="error">
+                {{'is-required' | translate}}
+              </div>
+            </ListItem>
+
+            <!-- 付款方式 -->
+            <WhiteSpace [size]="'sm'"></WhiteSpace>
+            <ListItem style="border: none;">
+              <div class="form-title"><span class="title-mark">*&nbsp;</span><span>{{'paymentMethod' | translate}}</span>
+              </div>
+              <WhiteSpace [size]="'sm'"></WhiteSpace>
+              <ListItem Picker [arrow]="'down'" [data]="paymentWayList" (onPickerChange)="paymentWayChange($event)" formControlName="paymentway">
+                <Brief [ngClass]="patmentvalue? 'brief-some-class' : ''">{{ patmentname }}</Brief>
+              </ListItem>
+              <div *ngIf="registerForm.get('paymentWay')?.touched && registerForm.get('paymentway')?.invalid" class="error">
+                {{'is-required' | translate}}
+              </div>
+            </ListItem>
+
+            <WhiteSpace [size]="'sm'"></WhiteSpace>
+            <ListItem style="border: none;">
+              <div class="form-title"><span>Project Code</span></div>
+              <WhiteSpace [size]="'sm'"></WhiteSpace>
+              <InputItem [placeholder]="'please-enter' | translate" formControlName="projectCode"
+                (onChange)="getProjectCode($event)" (onBlur)="isShowProCodeList()"></InputItem>
+            </ListItem>
+            <ng-container *ngIf="isShowProCode">
+              <List [className]="'dropdown'">
+                <ListItem class="options" *ngFor="let code of projectCodeList" (click)="selectCode(code)">
+                  {{code}}
+                </ListItem>
+                <ng-container *ngIf="projectCodeList.length === 0">
+                  <ListItem class="options" class="no-data">{{'no-data' | translate}}</ListItem>
+                </ng-container>
+              </List>
+            </ng-container>
+          </List>
+        </form>
+      </WingBlank>
+      <WhiteSpace></WhiteSpace>
+      <div class="sm-title">{{'expense-information' | translate}}</div>
+      <Accordion [defaultActiveKey]="'0'">
+        <AccordionPanel class="panel-item" *ngFor="let item of accordionData; let i = index" [key]="i.toString()"
+          [header]="item.title | translate">
+          <List class="panel-item-list">
+            <ListItem class="panel-item-list" (onBlur)="hideList(i)">
+              <div class="form-title"><span class="title-mark">*&nbsp;</span><span>{{'ReimbursementScene' | translate}}</span>
+              </div>
+              <WhiteSpace [size]="'sm'"></WhiteSpace>
+              <!-- 費用類型-報銷情景 -->
+              <!-- <ListItem Picker [arrow]="'down'" [data]="expenseTypeData" [(ngModel)]="item.content.expense_type"
+                (onPickerChange)="expenseTypeChange($event,i)">
+                <Brief [ngClass]="item.content.expense_type.length ? 'brief-some-class' : ''">
+                  {{item.content.expense_type.length?item.content.expense_type[0].label:('please-enter' | translate)}}
+                </Brief>
+              </ListItem> -->
+              <!-- (onBlur)="hideList(i)" -->
+              <SearchBar [placeholder]="'please-enter' | translate"
+                [(ngModel)]="item.content.expense_type.label"
+                [cancelText]="''"
+                (onClear)="clearExpType(value,i)"
+                (onChange)="changeExpenseTypeDepList($event,i)"
+                (onFocus)="showList(i)"
+                (onBlur)="hideList(i)">
+              </SearchBar>
+              <div *ngIf="item.errors.expense_type" class="error">
+                {{'is-required' | translate}}
+              </div>
+            </ListItem>
+            <!-- 費用類型-報銷情景 -->
+            <ng-container *ngIf="item.content.isShowExpType">
+              <List [className]="'dropdown'">
+                <ListItem class="options" *ngFor="let expenseType of expenseTypeData" (click)="selectExpenseType(expenseType,i)">
+                  {{ expenseType.label }}</ListItem>
+                <ng-container *ngIf="expenseTypeData.length === 0">
+                  <ListItem class="options" class="no-data">{{'no-data' | translate}}</ListItem>
+                </ng-container>
+              </List>
+            </ng-container>
+            <WhiteSpace [size]="'sm'"></WhiteSpace>
+            <!-- 归属部门 -->
+            <ListItem class="panel-item-list searchExpDep">
+              <div class="form-title"><span
+                  class="title-mark">*&nbsp;</span><span>{{'expense-department' | translate}}</span></div>
+              <WhiteSpace [size]="'sm'"></WhiteSpace>
+              <SearchBar
+                [placeholder]="'please-enter' | translate"
+                [(ngModel)]="item.content.expense_Dept"
+                [cancelText]="''"
+                (onClear)="clear(value,i)"
+                (onChange)="onChangeExpDepList($event,i)"
+                (onBlur)="validateInput(i)">
+              </SearchBar>
+              <div *ngIf="item.errors.expense_Dept" class="error">
+                {{'is-required' | translate}}
+              </div>
+            </ListItem>
+            <ng-container *ngIf="item.content.isShowExpDepart">
+              <List [className]="'dropdown'">
+                <ng-container *ngIf="expenseDepartData.length === 0">
+                  <ListItem class="options" class="no-data">{{'no-data' | translate}}</ListItem>
+                </ng-container>
+                <ListItem class="options" *ngFor="let dept of expenseDepartData" (click)="selectExpenseDept(dept,i)">
+                  {{ dept.deptid }}:{{ dept.descr }}</ListItem>
+              </List>
+            </ng-container>
+            <WhiteSpace [size]="'sm'"></WhiteSpace>
+                <!-- 费用归属日期-->
+            <ListItem class="panel-item-list">
+              <div class="date-list">
+                <div class="form-title"><span class="title-mark">*</span><span>{{'expense-date' | translate}}</span>
+                </div>
+                <WhiteSpace></WhiteSpace>
+                <ListItem DatePicker [extra]="_date" [mode]="'date'"
+                  [(ngModel)]="item.content.expense_date" (onOk)="onChangeExpenseDate($event,i)">
+                  <Brief [ngClass]="item.content.isTicket?'':(item.content.expense_date ? 'brief-some-class' : '')">
+                    {{item.dateExpname }}
+                  </Brief>
+                </ListItem>
+              </div>
+              <div *ngIf="item.errors.document_date" class="error">
+                {{'is-required' | translate}}
+              </div>
+            </ListItem>
+            <WhiteSpace [size]="'sm'"></WhiteSpace>
+            <!-- 凭证附件 -->
+            <ListItem class="panel-item-list">
+              <div class="form-title"><span
+                  class="title-mark">*</span><span>{{'invoice-attachments' | translate}}</span></div>
+              <WhiteSpace></WhiteSpace>
+              <!-- NEW -->
+              <div class="image-upload-content" *ngIf="!item.content.receipt.length">
+                <input
+                  #fileEle
+                  [id]="'singleUpload' + i"
+                  type="file"
+                  accept="image/jpeg,image/jpg,application/pdf"
+                  (change)="beforeUploadSingle1($event, i)"
+                  style="display: none"
+                />
+                <label [for]="'singleUpload' + i" class="image-upload-content-click">
+                  <Icon [src]="'assets/icons/CameraOutlined.png'" [ngStyle]="{marginRight: '8px'}"></Icon>
+                  <div class="ant-upload-text">Photo</div>
+                </label>
+              </div>
+              <!-- OLD -->
+              <!-- <div class="image-upload-content" *ngIf="!item.content.receipt.length">
+                <input #fileEle [id]="'singleUpload' + i" type="file" accept="image/jpeg,image/jpg,application/pdf"
+                  (change)="beforeUploadSingle1($event, i)" style="display: none" />
+                <label [for]="'singleUpload' + i" class="image-upload-content-click">
+                  <Icon [src]="'assets/icons/CameraOutlined.png'" [ngStyle]="{marginRight: '8px'}"></Icon>
+                  <div class="ant-upload-text">Photo</div>
+                </label>
+              </div> -->
+
+              <!-- 链接显示块-->
+              <div class="file-list" *ngIf="item.content.receipt.length">
+                <div *ngFor="let file of item.content.receipt; let j = index" class="image-upload-content-click">
+                  <label class="file-item">
+                    <div class="file-cont">
+                      <Icon [src]="'assets/icons/linkicon.png'"></Icon>
+                      <span class="file-name" (click)="viewImage(file)">{{ file.name }}</span>
+                    </div>
+                    <div Button class="img-delect" [icon]="btnicon" (click)="deleteFile(i, j)"></div>
+                  </label>
+                </div>
+              </div>
+              <span class="tips" *ngIf="!item.content.receipt.length">{{'upload-file-message' | translate}}</span>
+              <div *ngIf="item.errors.receipt" class="error">
+                {{'is-required' | translate}}
+              </div>
+            </ListItem>
+            <WhiteSpace [size]="'sm'"></WhiteSpace>
+            <!-- 其他附件 -->
+            <ListItem class="panel-item-list">
+              <div class="form-title">
+                <span *ngIf="item.content.isRequiresAttachment" class="title-mark">*</span>
+                <span>{{'other-attatchment' | translate}}</span>
+                <span class="tipTitle" (mouseenter)="showTip()" (mouseleave)="hideTip()">
+                  <Icon [src]="'assets/icons/tip.png'" [ngStyle]="{marginRight: '8px'}"></Icon>
+                  <div *ngIf="isTipVisible" class="custom-tooltip">
+                    {{'tip-message' | translate}}
+                  </div>
+                </span>
+              </div>
+              <WhiteSpace></WhiteSpace>
+              <div class="image-upload-content">
+                <!-- accept="image/jpeg,image/jpg,image/png,application/pdf"  -->
+                <input [id]="'multipleUpload' + i" type="file" #fileEles multiple
+                  (change)="beforeUploadMultiple($event, i)"
+                  style="display: none" />
+                <label [for]="'multipleUpload' + i" class="image-upload-content-click">
+                  <Icon [src]="'assets/icons/UploadOutlined.png'" [ngStyle]="{marginRight: '8px'}"></Icon>
+                  <div class="ant-upload-text">Upload</div>
+                </label>
+              </div>
+              <div class="file-list" *ngIf="item.content.otherFile.length">
+                <div *ngFor="let files of item.content.otherFile; let K = index" class="image-upload-content-click">
+                  <label class="file-item">
+                    <div class="file-cont">
+                      <Icon [src]="'assets/icons/linkicon.png'"></Icon>
+                      <span class="file-name" (click)="viewImage(files)">{{ files.name }}</span>
+                    </div>
+                    <div Button class="img-delect" [icon]="btnicon" (click)="deleteOtherFile(i, K)"></div>
+                  </label>
+                </div>
+              </div>
+              <!-- <span class="tips" *ngIf="!item.content.otherFile.length">{{'upload-files-message' | translate}}</span> -->
+            </ListItem>
+            <WhiteSpace [size]="'sm'"></WhiteSpace>
+            <NoticeBar *ngIf="item.content.isNoticeBarVisible" (onClick)="onClickBar(i)" [option]="{ content: noticeBarContent, icon: 'noticeIcon', mode: 'closable', action: '', fontSize: '12px', scrolling: false, marqueeProps: { loop: false, leading: 50, trailing: 50, fps: 40, style: {} } }"></NoticeBar>
+            <!-- 單據號碼 -->
+            <ListItem class="panel-item-list">
+              <div class="form-title"><span>{{'invoice-no' | translate}}</span></div>
+              <WhiteSpace></WhiteSpace>
+              <InputItem [placeholder]="'please-enter' | translate" [(ngModel)]="item.content.document_number"
+                [disabled]="item.content.isTicket">
+              </InputItem>
+            </ListItem>
+            <WhiteSpace [size]="'sm'"></WhiteSpace>
+            <!-- 发票代码 -->
+            <ListItem class="panel-item-list invo-code">
+              <div class="form-title"><span>{{'invoice-code' | translate}}</span></div>
+              <WhiteSpace></WhiteSpace>
+              <InputItem [placeholder]="'please-enter' | translate" [(ngModel)]="item.content.invoice_code"
+                [disabled]="item.content.isTicket">
+              </InputItem>
+            </ListItem>
+            <WhiteSpace [size]="'sm'" class="invo-code"></WhiteSpace>
+            <!-- 日期 -->
+            <ListItem class="panel-item-list">
+              <div class="date-list">
+                <div class="form-title"><span class="title-mark">*</span><span>{{'invoice-date' | translate}}</span>
+                </div>
+                <WhiteSpace></WhiteSpace>
+                <ListItem DatePicker [disabled]="item.content.isTicket" [extra]="_date" [mode]="'date'"
+                  [(ngModel)]="item.content.document_date" (onOk)="onChangeDate($event,i)">
+                  <Brief [ngClass]="item.content.isTicket?'':(item.content.document_date ? 'brief-some-class' : '')">
+                    {{item.datename }}</Brief>
+                </ListItem>
+              </div>
+              <div *ngIf="item.errors.document_date" class="error">
+                {{'is-required' | translate}}
+              </div>
+            </ListItem>
+            <WhiteSpace [size]="'sm'"></WhiteSpace>
+            <!-- 币别 -->
+            <ListItem class="panel-item-list">
+              <div class="form-title"><span class="title-mark">*</span><span>{{'currency' | translate}}</span></div>
+              <WhiteSpace></WhiteSpace>
+              <ListItem Picker [arrow]="'down'" [data]="currencyData" [(ngModel)]="item.content.currency" [disabled]="item.content.isTicket"
+                (ngModelChange)="onChangeCurrency($event,i)">
+                <Brief [ngClass]="item.content.isTicket ? '' : (item.content.currency.length ? 'brief-some-class' : '')">
+                  {{ item.content.currency[0] }}</Brief>
+              </ListItem>
+              <div *ngIf="item.errors.currency" class="error">
+                {{'is-required' | translate}}
+              </div>
+            </ListItem>
+            <WhiteSpace [size]="'sm'"></WhiteSpace>
+            <!-- 申请金额(發票金額) -->
+            <ListItem class="panel-item-list">
+              <div class="form-title"><span class="title-mark">*</span><span>{{'requested-amount' | translate}}</span>
+              </div>
+              <WhiteSpace></WhiteSpace>
+              <InputItem class="box-input1" [type]="item.content.isTicket?'text':'money'" [moneyKeyboardAlign]="'left'"
+                [placeholder]="'please-enter' | translate" [disabled]="item.content.isTicket"
+                [(ngModel)]="item.content.amount_applied" (onChange)="amountChange($event,i)" (onFocus)="onAmountInputFocus()">
+              </InputItem>
+              <div *ngIf="item.errors.amount_applied" class="error">
+                {{'is-required' | translate}}
+              </div>
+            </ListItem>
+            <WhiteSpace [size]="'sm'"></WhiteSpace>
+            <!-- 折算本位币 -->
+            <ListItem class="panel-item-list">
+              <div class="form-title"><span>{{'local-currency-amount' | translate}}</span></div>
+              <WhiteSpace></WhiteSpace>
+              <InputItem class="box-input1" [disabled]="true" [(ngModel)]="item.content.local_currency">
+              </InputItem>
+            </ListItem>
+            <WhiteSpace [size]="'sm'"></WhiteSpace>
+            <!-- 稅前金額（不含稅金額） -->
+            <ListItem class="panel-item-list">
+              <div class="form-title"><span>{{'amount-before-tax' | translate}}</span></div>
+              <WhiteSpace></WhiteSpace>
+              <InputItem class="box-input1" [type]="item.content.isTicket?'text':'money'" [moneyKeyboardAlign]="'left'"
+                [disabled]="item.content.isTicket"
+                [placeholder]="'please-enter' | translate" [(ngModel)]="item.content.pretax_amount">
+              </InputItem>
+            </ListItem>
+            <WhiteSpace [size]="'sm'"></WhiteSpace>
+            <!-- 發票稅金（稅額） -->
+            <ListItem class="panel-item-list">
+              <div class="form-title"><span>{{'invoice-tax' | translate}}</span></div>
+              <WhiteSpace></WhiteSpace>
+              <InputItem class="box-input1" [type]="item.content.isTicket?'text':'money'" [moneyKeyboardAlign]="'left'"
+               [disabled]="item.content.isTicket" [placeholder]="'please-enter' | translate" [(ngModel)]="item.content.invoice_tax" (onChange)="pretaxChange($event,i)">
+              </InputItem>
+            </ListItem>
+            <WhiteSpace [size]="'sm'"></WhiteSpace>
+            <!--賣方統一編號 -->
+            <ListItem class="panel-item-list">
+              <div class="form-title"><span>{{'vendor-tax-id' | translate}}</span></div>
+              <WhiteSpace></WhiteSpace>
+              <InputItem [placeholder]="'please-enter' | translate" [disabled]="item.content.isTicket"
+                [(ngModel)]="item.content.seller_uniform_number">
+              </InputItem>
+            </ListItem>
+            <WhiteSpace [size]="'sm'"></WhiteSpace>
+            <!-- remark -->
+            <ListItem style="border: none;">
+              <div class="form-title"><span class="title-mark">*</span><span>{{'description' | translate}}</span></div>
+              <WhiteSpace [size]="'sm'"></WhiteSpace>
+              <TextareaItem [rows]="2" [count]="38" [clear]="true" [value]="item.content.remark"
+                [(ngModel)]="item.content.remark">
+              </TextareaItem>
+              <div *ngIf="item.errors.remark" class="error">
+                {{'is-required' | translate}}
+              </div>
+            </ListItem>
+          </List>
+          <div Button *ngIf="accordionData.length > 1" class="btn-delect" [icon]="delecticon" [size]="'large'"
+            (click)="removeAccordionItem(i)">{{'delete' | translate}}</div>
+        </AccordionPanel>
+        <div class="btn-add" Button [type]="'ghost'" [icon]="addicon" [size]="'large'" (click)="addAccordionItem()">
+          {{'add' | translate}}
+        </div>
+      </Accordion>
+    </WingBlank>
+  </FlexItem>
+  <FlexItem class="full-width">
+    <WhiteSpace></WhiteSpace>
+    <WingBlank>
+      <div class="btns">
+        <div class="btn-item savebtn" Button [type]="'ghost'" [inline]="true" [loading]="saveBtn"
+          (click)="storedDraft()">{{'save-draft' | translate}}</div>
+        <div class="btn-item sendbtn" Button [inline]="true" [loading]="saveBtn" (click)="Submit()">
+          {{'submit' | translate}}</div>
+      </div>
+    </WingBlank>
+    <WhiteSpace size='lg'></WhiteSpace>
+  </FlexItem>
+</Flex>
+
+
+<ng-template #delecticon>
+  <Icon [src]="'assets/icons/delect.png'"
+    [ngStyle]="{width: '23px', height: '23px', display: 'flex', alignItems: 'center' }"></Icon>
+</ng-template>
+<ng-template #addicon>
+  <Icon [src]="'assets/icons/add.png'"
+    [ngStyle]="{width: '23px', height: '23px', display: 'flex', alignItems: 'center' }"></Icon>
+</ng-template>
+
+<ng-template #btnicon>
+  <Icon [src]="'assets/icons/deleteicon.png'"></Icon>
+</ng-template>
+
+<ng-template #icon>
+  <Icon [type]="'left'"></Icon>
+</ng-template>
+
+<ng-template #_date>
+  <Icon [src]="'assets/icons/date.png'"></Icon>
+</ng-template>
+
+<!-- 图片查看模态框 -->
+<div *ngIf="showImageViewer" class="image-viewer-overlay" (click)="closeImageViewer()">
+  <div class="image-viewer-content" *ngIf="!isPdf">
+    <img [src]="currentImageUrl" class="image-viewer-image">
+  </div>
+</div>
+
+<!-- 遮罩層 -->
+<app-delect-popover [showOverlay]="showOverlay" (cancel)="cancelDelete()" (confirm)="confirmDelete()">
+</app-delect-popover>
+<!-- message -->
+<app-message-tip [showMsg]="showMessage" [message]="msgText"></app-message-tip>
+<app-data-status-msg></app-data-status-msg>
+

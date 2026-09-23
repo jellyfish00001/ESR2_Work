@@ -1,0 +1,219 @@
+<nz-spin nzTip="Loading..." [nzSpinning]="isSpinning" [nzDelay]="500">
+  <form nz-form [formGroup]="queryForm" [nzAutoTips]="autoTips">
+    <div>
+
+      <!-- 样式二 -->
+
+      <div class="formInline">
+        
+        <nz-form-item class="formItem">
+          <nz-form-label style="width: 110px;">{{'company-code'|translate}}</nz-form-label>
+          <nz-form-control>
+            <nz-select formControlName="companyCode"  (ngModelChange)="companyCategoryChange($event)">
+              <nz-option *ngFor="let item of companyList" [nzValue]="item" [nzLabel]="item">
+              </nz-option>
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item class="formItem">
+          <nz-form-label style="width: 110px;">{{'voucher-type'|translate}}</nz-form-label>
+          <nz-form-control>
+            <nz-select formControlName="voucherType" style="width: 178px;" nzMode="multiple"
+              nzPlaceHolder="{{'select'|translate}}">
+              <nz-option *ngFor="let item of invTypeList" [nzValue]="item.invtypecode"
+                [nzLabel]="item.invtype"></nz-option>
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item class="formItem">
+          <nz-form-label style="width: 110px;">{{'form-type'|translate}}</nz-form-label>
+          <nz-form-control>
+            <nz-select formControlName="formType" style="width: 178px;" nzMode="multiple"
+              nzPlaceHolder="{{'select'|translate}}">
+              <nz-option *ngFor="let item of formTypeList" [nzLabel]="item.label" [nzValue]="item.value"></nz-option>
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item class="formItem">
+          <nz-form-label>{{'expense-category'|translate}}</nz-form-label>
+          <nz-form-control style="width: 200px;">
+            <nz-select formControlName="expcode" nzAllowClear style="width: 178px;" nzMode="multiple">
+              <nz-option *ngFor="let item of expensecodeList" [nzValue]="item.expcode"
+                [nzLabel]="this.commonSrv.getLocalizedName(item.expname,item.expnamezhcn,item.expnamezhtw,item.expnamees,item.expnamevn,item.expnamecz)">
+              </nz-option>
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item class="formItem">
+          <nz-form-label style="width: 110px;">{{'state'|translate}}</nz-form-label>
+          <nz-form-control>
+            <nz-select formControlName="state" style="width: 178px;" nzMode="multiple"
+              nzPlaceHolder="{{'select'|translate}}">
+              <nz-option *ngFor="let item of stateList" [nzLabel]="item.label" [nzValue]="item.value"></nz-option>
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item class="formItem">
+          <nz-form-label style="width: 110px;">{{'signAccount'|translate}}</nz-form-label>
+          <nz-form-control>
+            <input formControlName="identification" style="width: 178px;" nz-input />
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item class="formItem">
+          <nz-form-label style="width: 110px;">{{'postingDate'|translate}}</nz-form-label>
+          <nz-form-control>
+            <nz-date-picker formControlName="postingdate" style="width: 178px;" nzMode="date">
+            </nz-date-picker>
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item class="formItem">
+          <nz-form-label style="width: 110px;">{{'rno'|translate}}</nz-form-label>
+          <nz-form-control>
+            <input formControlName="rno" style="width: 178px;" nz-input />
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item class="formItem">
+          <nz-form-label style="width: 110px;">{{'sysNo'|translate}}</nz-form-label>
+          <nz-form-control>
+            <input formControlName="sysNo" style="width: 178px;" nz-input />
+          </nz-form-control>
+        </nz-form-item>
+
+
+        <!-- <div nz-col nzMd="6" nzSm="24" style="text-align: right;">
+        <button nz-button class="default-button" (click)="queryResultWithParam(true)" nzType="primary"
+          [nzLoading]="this.isQueryLoading"><i nz-icon nzType="search"></i>{{'query'|translate}}</button>
+        <button nz-button class="default-button" (click)="ResetQueryParams()" nzType="primary"
+          [nzLoading]="this.isQueryLoading"><i nz-icon nzType="undo"></i>{{'reset-query-params'|translate}}</button>
+        </div> -->
+        <div style="text-align: right;">
+          <nz-form-item class="formItem">
+            <button nz-button class="default-button" (click)="queryResultWithParam(true)" nzType="primary"
+              [nzLoading]="this.isQueryLoading"><i nz-icon nzType="search"></i>{{'query'|translate}}</button>
+          </nz-form-item>
+        </div>
+
+
+      </div>
+
+    </div>
+  </form>
+
+  <!-- 查询结果表格 -->
+  <div *ngIf="this.showTable" style="padding: 0% 0% 1% 0%">
+    <nz-table #listTable style="padding-bottom: 1%;" nzBordered [nzData]="QueryHeadTableData" nzSize="small"
+      [nzNoResult]="null" [nzScroll]="{ x: '1400px', y: '80vh' }" [nzFrontPagination]="false"
+      [nzShowTotal]="totalTemplate" [nzTotal]="this.total" [nzShowSizeChanger]="true"
+      (nzPageIndexChange)="pageIndexChange($event)" (nzPageSizeChange)="pageSizeChange($event)"
+      [nzPageIndex]="this.pageIndex" [nzPageSize]="this.pageSize">
+      <thead>
+        <tr>
+          <th scope="col" *ngFor="let column of detailListTableColumn" [nzWidth]="column.columnWidth" nzAlign="center"
+            [nzSortFn]="column.sortFn">{{ column.title|translate }}</th>
+          <th [nzRight]="!this.userInfo?.isMobile" nzAlign="center" nzWidth="85px">{{'button.view'|translate}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let data of listTable.data">
+
+          <td *ngFor="let column of detailListTableColumn" [nzAlign]="column.align">
+            <ng-container *ngIf="column.columnKey !== 'rno'; else rnoTemplate">
+              <ng-container [ngSwitch]="column.columnKey">
+                <ng-container *ngSwitchCase="'sysno'">
+                  <a (click)="DownloadSysno(data)" style="cursor: pointer;">
+                    {{ data[column.columnKey] }}
+                  </a>
+                </ng-container>
+                <ng-container *ngSwitchCase="'bank'">
+                  <a (click)="DownloadBnakNo(data)" style="cursor: pointer;">
+                    {{ data[column.columnKey] }}
+                  </a>
+                </ng-container>
+                <ng-container *ngSwitchCase="'statusLabel'">
+                  <nz-tag [nzColor]="tagColors[data['status']]">
+                    {{ data[column.columnKey] }}
+                  </nz-tag>
+                </ng-container>
+                <ng-container *ngSwitchCase="'amt'">
+                  {{ data[column.columnKey] | number:'1.0-2'}}
+                </ng-container>
+                <ng-container *ngSwitchDefault>
+                  {{ data[column.columnKey] }}
+                </ng-container>
+              </ng-container>
+            </ng-container>
+
+            <!-- rno 模板 -->
+            <ng-template #rnoTemplate>
+              <a (click)="checkForm(data)" style="cursor: pointer;">
+                {{ data[column.columnKey] }}
+              </a>
+            </ng-template>
+          </td>
+
+          <td [nzRight]="!this.userInfo?.isMobile" nzAlign="center">
+            <a style="margin-right: 10px;" (click)="onViewDetail(data)">{{'button.view'|translate}}</a>
+          </td>
+        </tr>
+      </tbody>
+    </nz-table>
+    <ng-template #totalTemplate><span style="color: #555757;">{{'total'|translate}} {{ this.total
+        }} {{'itemData'|translate}}</span></ng-template>
+
+
+    <nz-table *ngIf="showDetailTable" [nzData]="detailTableData" style="padding-bottom: 1%;" nzBordered nzSize="small"
+      [nzNoResult]="null" [nzScroll]="{ x: '1600px', y: '80vh' }" [nzFrontPagination]="false"
+      [nzTotal]="this.DetailTotal" [nzShowTotal]="detailTotalTemplate" [nzShowSizeChanger]="false">
+      <thead>
+        <tr>
+          <th scope="col" *ngFor="let column of QueryDetailListTableColumn" [nzWidth]="column.columnWidth"
+            nzAlign="center" [nzSortFn]="column.sortFn">{{ column.title|translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let detail of detailTableData">
+          <td *ngFor="let column of QueryDetailListTableColumn" [nzAlign]="column.align">
+            <ng-container *ngIf="column.columnKey !== 'rno'; else rnoTemplate">
+              <ng-container [ngSwitch]="column.columnKey">
+                <ng-container *ngSwitchCase="'sysno'">
+                  <a (click)="DownloadSysno(detail)" style="cursor: pointer;">
+                    {{ detail[column.columnKey] }}
+                  </a>
+                </ng-container>
+                <ng-container *ngSwitchCase="'statusLabel'">
+                  <nz-tag [nzColor]="tagColors[detail['status']]">
+                    {{ detail[column.columnKey] }}
+                  </nz-tag>
+                </ng-container>
+                <ng-container *ngSwitchDefault>
+                  <span>{{ detail[column.columnKey] }}</span>
+                </ng-container>
+              </ng-container>
+            </ng-container>
+
+            <!-- rno 模板 -->
+            <ng-template #rnoTemplate>
+              <a (click)="checkForm(detail)" style="cursor: pointer;">
+                {{ detail[column.columnKey] }}
+              </a>
+            </ng-template>
+          </td>
+        </tr>
+      </tbody>
+    </nz-table>
+    <ng-template #detailTotalTemplate>
+      <span style="color: #555757;">
+        {{ 'total' | translate }} {{ this.DetailTotal }} {{ 'itemData' | translate }}
+      </span>
+    </ng-template>
+  </div>
+
+  <!-- 查询结果为空时显示暂无数据 -->
+  <div *ngIf="showTable && QueryHeadTableData?.length === 0" style="text-align:center;padding:24px;color:#888;">
+    {{'nodata'|translate}}
+  </div>
+</nz-spin>

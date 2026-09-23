@@ -1,0 +1,9 @@
+.page-loading{
+  height: 100vh;
+  display: flex;
+  justify-content: center;   // 水平居中
+  align-items: center;       // 垂直居中
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 4px;
+
+}

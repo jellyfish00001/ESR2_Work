@@ -1,0 +1,52 @@
+<nz-spin nzTip="Loading..." [nzSpinning]="isSpinning" [nzDelay]="500">
+
+  <form nz-form [formGroup]="infoForm">
+    <div><!-- [S]查詢欄位 -->
+      <div class="formInline">
+        <nz-form-item class="formItem">
+          <nz-form-label>{{'company-code'|translate}}</nz-form-label>
+          <nz-form-control>
+            <nz-select formControlName="companycode">
+              <nz-option *ngFor="let item of companyList" [nzValue]="item.company" [nzLabel]="item.company">
+              </nz-option>
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+        <button nz-button class="default-button" style="margin-left: 20px;" (click)="queryResultWithParam()"
+          nzType="primary" [nzLoading]="this.isQueryLoading">
+          <i nz-icon nzType="search"></i>{{'query'|translate}}
+        </button>
+      </div>
+    </div>
+
+    <!-- IT 聯絡窗口明細 -->
+    <div *ngIf="this.showTable" style="padding: 0% 0% 1% 0%; width: 80%">
+      <nz-table #listTable style="padding-bottom: 1%;" nzBordered [nzData]="listTableData" nzSize="small"
+        [nzNoResult]="null" [nzScroll]="{ x: '1050px', y: '80vh' }" [nzFrontPagination]="false"
+        [nzShowTotal]="totalTemplate" [nzTotal]="this.total" [nzShowSizeChanger]="true"
+        (nzPageIndexChange)="pageIndexChange($event)" (nzPageSizeChange)="pageSizeChange($event)"
+        [nzPageIndex]="this.pageIndex" [nzPageSize]="this.pageSize"
+        (nzCurrentPageDataChange)="onCurrentPageDataChange($event)">
+        <thead>
+          <tr>
+            <th scope="col" *ngFor="let column of listTableColumn" [nzWidth]="column.columnWidth" nzAlign="center"
+              [nzSortFn]="column.sortFn">{{ column.title|translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let data of listTable.data">
+            <td *ngFor="let column of listTableColumn" [nzAlign]="column.align">
+              {{
+                column.columnKey === 'module'
+                ? (data[column.columnKey] | translate)
+                : data[column.columnKey]
+              }}
+            </td>
+          </tr>
+        </tbody>
+      </nz-table>
+      <ng-template #totalTemplate><span style="color: #555757;">{{'total'|translate}} {{ this.total}}
+          {{'itemData'|translate}}</span></ng-template>
+    </div>
+  </form>
+</nz-spin>

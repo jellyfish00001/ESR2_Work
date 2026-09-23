@@ -1,0 +1,53 @@
+<nz-modal [(nzVisible)]="visible" [nzTitle]="translate.instant(title)" [nzWidth]="modalWidth" [nzClosable]="true"
+  [nzMaskClosable]="false" (nzOnCancel)="handleCancel()">
+
+  <div *nzModalContent>
+    <form nz-form [formGroup]="editForm">
+
+      <!-- 批量編輯表格 -->
+      <nz-table #invoiceTable [nzData]="tableData" [nzShowPagination]="false" [nzScroll]="{ x: '600px', y: '400px' }"
+        nzSize="small" nzBordered>
+
+        <thead>
+          <tr>
+            <th *ngFor="let column of invoiceTableColumn" [nzWidth]="column.columnWidth" [nzAlign]="column.align">
+              {{ column.title | translate }}
+            </th>
+          </tr>
+        </thead>
+
+        <tbody formArrayName="invoices">
+          <tr *ngFor="let data of tableData; let i = index" [formGroupName]="i">
+            <td *ngFor="let column of invoiceTableColumn" [nzAlign]="column.align">
+              <ng-container [ngSwitch]="column.columnKey">
+                <!-- 賣方統編 -->
+                <ng-container *ngSwitchCase="'sellertaxid'">
+                  <input nz-input formControlName="sellertaxid" size="small" style="width: 100%;" />
+                </ng-container>
+                <!-- 發票號碼 -->
+                <ng-container *ngSwitchCase="'invno'">
+                  <input nz-input formControlName="invno" size="small" style="width: 100%;" />
+                </ng-container>
+                <!-- 發票日期 -->
+                <ng-container *ngSwitchCase="'invdate'">
+                  <nz-date-picker formControlName="invdate" nzFormat="yyyy/MM/dd" nzSize="small" style="width: 100%;">
+                  </nz-date-picker>
+                </ng-container>
+              </ng-container>
+            </td>
+          </tr>
+        </tbody>
+      </nz-table>
+    </form>
+  </div>
+  <!-- 彈窗底部按鈕 -->
+  <div *nzModalFooter>
+    <button nz-button nzType="default" (click)="handleCancel()">
+      {{ 'cancel' | translate }}
+    </button>
+    <button nz-button nzType="primary" [nzLoading]="isLoading" [disabled]="readOnly || !editForm.valid"
+      (click)="handleOk()">
+      {{ 'confirm' | translate }}
+    </button>
+  </div>
+</nz-modal>

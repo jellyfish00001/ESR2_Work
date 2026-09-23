@@ -1,0 +1,348 @@
+<div class="item-information">
+    <section nz-row [nzGutter]="[16,16]" class="item-content">
+      <ng-container *ngFor="let item of subDataCopy let key=index" [ngSwitch]="item.tag">
+        <!-- input -->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="12" *ngSwitchCase="'input'">
+          <h4 class="subitem-content-title">
+            <span class="required-icon" *ngIf="item?.required">*</span>
+            {{item.title}}
+          </h4>
+          <div class="subitem-content-body">
+            <!-- (blur)="blurData(item.value, item.identify, subData)"  失去焦点时触发 -->
+            <input nz-input [(ngModel)]="item.value" type="text" placeholder="{{item.placeholder}}"
+              [disabled]="item.disabled" (ngModelChange)="bindDataChange($event, item.identify, subDataCopy)" />
+            <div class="required" *ngIf="item.alertMsgStatus">{{item.alertMsg}}</div>
+          </div>
+        </div>
+  
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="12" *ngSwitchCase="'inputMachineNo'">
+          <h4 class="subitem-content-title">
+            <span class="required-icon" *ngIf="item?.required">*</span>
+            {{item.title}}
+          </h4>
+          <div class="subitem-content-body">
+            <!-- (blur)="blurData(item.value, item.identify, subData)"  失去焦点时触发 -->
+            <input nz-input [(ngModel)]="item.value" type="text" placeholder="{{item.placeholder}}"
+              [disabled]="item.disabled" (ngModelChange)="bindDataChange($event, item.identify, subDataCopy)" />
+            <div class="required" *ngIf="item.alertMsgStatus">{{item.alertMsg}}</div>
+          </div>
+        </div>
+        <!-- </ng-container> -->
+  
+        <!--input 工號帶姓名-->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="12" *ngSwitchCase="'inputIdName'">
+          <h4 class="subitem-content-title">
+            <span class="required-icon" *ngIf="item?.required">*</span>
+            {{item.title}}
+          </h4>
+          <div class="subitem-content-body">
+            <input nz-input [(ngModel)]="item.value" type="text" placeholder="{{item.placeholder}}"
+              [disabled]="item.disabled" (blur)="blurData(item.value, item.identify, subDataCopy)"
+              (ngModelChange)="bindDataChange($event, item.identify, subDataCopy)" />
+            <div class="required" *ngIf="item.alertMsgStatus">{{item.alertMsg}}</div>
+          </div>
+        </div>
+  
+  
+  
+  
+        <!--input 卡機編號帶site廠商   工號帶個人信息 -->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="12" *ngSwitchCase="'inputCard'">
+          <h4 class="subitem-content-title">
+            <span class="required-icon" *ngIf="item?.required">*</span>
+            {{item.title}}
+          </h4>
+          <div class="subitem-content-body">
+            <input nz-input [(ngModel)]="item.value" type="text" placeholder="{{item.placeholder}}"
+              [disabled]="item.disabled" (ngModelChange)="bindDataChange($event, item.identify, subDataCopy)"
+              (blur)="blurData(item.value, item.identify, subDataCopy)" />
+            <div class="required" *ngIf="item.alertMsgStatus">{{item.alertMsg}}</div>
+          </div>
+        </div>
+  
+        <!-- inputNumber -->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" [nzLg]="item.nzLg ? item.nzLg : '12'"
+          *ngSwitchCase="'inputNumber'">
+          <h4 class="subitem-content-title">
+            <span class="required-icon" *ngIf="item?.required">*</span>
+            {{item.title}}
+          </h4>
+          <div class="subitem-content-body">
+            <input #inputElement nz-input nz-tooltip nzTooltipTrigger="focus" nzTooltipPlacement="topLeft"
+              nzOverlayClassName="numeric-input" [(ngModel)]="item.value" [nzTooltipTitle]="title"
+              placeholder="{{item.placeholder}}" [disabled]="item.disabled"
+              (ngModelChange)="onChange($event, item.identify)" (blur)="onBlur(item.value,item.identify)" />
+            <div class="required" *ngIf="item.alertMsgStatus">{{item.alertMsg}}</div>
+          </div>
+        </div>
+  
+        <!-- 小数点 -->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="12" *ngSwitchCase="'inputnumberprecision'">
+          <h4 class="subitem-content-title">
+            <span class="required-icon" *ngIf="item?.required">*</span>
+            {{item.title}}
+          </h4>
+          <div class="subitem-content-body">
+            <nz-input-number [(ngModel)]="item.value" [nzPrecision]="precision" nzPrecisionMode="cut"
+              [nzPlaceHolder]="item.placeholder"></nz-input-number>
+            <div class="required" *ngIf="item.alertMsgStatus">{{item.alertMsg}}</div>
+          </div>
+        </div>
+  
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="12" *ngSwitchCase="'inputtextarea'">
+          <h4 class="subitem-content-title">
+            <span class="required-icon" *ngIf="item?.required">*</span>
+            {{item.title}}
+          </h4>
+          <div class="subitem-content-body">
+            <textarea nz-input placeholder="{{item.placeholder}}" nzAutosize [(ngModel)]="item.value"
+              [disabled]="item.disabled" (ngModelChange)="bindDataChange($event, item.identify, subDataCopy)"></textarea>
+            <div class="required" *ngIf="item.alertMsgStatus">{{item.alertMsg}}</div>
+          </div>
+        </div>
+  
+        <!-- select -->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="12" *ngSwitchCase="'select'">
+          <h4 class="subitem-content-title">
+            <span class="required-icon" *ngIf="item?.required">*</span>
+            {{item.title}}
+          </h4>
+          <div class="subitem-content-body">
+            <nz-select class="filter-size-normal" nzShowSearch nzAllowClear [(ngModel)]="item.value"
+              [disabled]="item.disabled" nzPlaceHolder="{{item.placeholder}}"
+              (ngModelChange)="bindDataChange($event, item.identify, subDataCopy)">
+              <nz-option *ngFor="let select of item.data" [nzValue]="select" [nzLabel]="select | translate"></nz-option>
+            </nz-select>
+            <div class="required" *ngIf="item.alertMsgStatus">{{item.alertMsg}}</div>
+          </div>
+        </div>
+  
+        <!--site sitecode -->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="12" *ngSwitchCase="'selectObjsite'">
+          <h4 class="subitem-content-title">
+            <span class="required-icon" *ngIf="item?.required">*</span>
+            {{item.title}}
+          </h4>
+          <div class="subitem-content-body">
+            <nz-select class="filter-size-normal" nzAllowClear [(ngModel)]="item.value" [disabled]="item.disabled"
+              nzPlaceHolder="{{item.placeholder}}"
+              (ngModelChange)="bindSiteDataChange($event, item.identify, subDataCopy)">
+              <nz-option *ngFor="let select of item.data" [nzValue]="select" [nzLabel]="select.label"></nz-option>
+            </nz-select>
+            <div class="required" *ngIf="item.alertMsgStatus">{{item.alertMsg}}</div>
+          </div>
+        </div>
+  
+        <!-- selectObj -->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="12" *ngSwitchCase="'selectObj'">
+          <h4 class="subitem-content-title">
+            <span class="required-icon" *ngIf="item?.required">*</span>
+            {{item.title}}
+          </h4>
+          <div class="subitem-content-body">
+            <nz-select class="filter-size-normal" nzAllowClear [(ngModel)]="item.value" [disabled]="item.disabled"
+              nzPlaceHolder="{{item.placeholder}}" (ngModelChange)="bindDataChange($event, item.identify, subDataCopy)">
+              <nz-option *ngFor="let select of item.data" [nzValue]="select.value" [nzLabel]="select.label"></nz-option>
+            </nz-select>
+            <div class="required" *ngIf="item.alertMsgStatus">{{item.alertMsg}}</div>
+          </div>
+        </div>
+  
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="12" *ngSwitchCase="'selectLocation'">
+          <h4 class="subitem-content-title">
+            <span class="required-icon" *ngIf="item?.required">*</span>
+            {{item.title}}
+          </h4>
+          <div class="subitem-content-body">
+            <nz-select class="filter-size-normal" nzAllowClear [(ngModel)]="item.value" [disabled]="item.disabled"
+              nzPlaceHolder="{{item.placeholder}}" (ngModelChange)="bindLocationDataChange($event, item.identify, subDataCopy)">
+              <nz-option *ngFor="let select of item.data" [nzValue]="select.value" [nzLabel]="select.label"></nz-option>
+            </nz-select>
+            <div class="required" *ngIf="item.alertMsgStatus">{{item.alertMsg}}</div>
+          </div>
+        </div>
+  
+  
+        <!-- objectSelect 返回item.value -->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="12" *ngSwitchCase="'objselect'">
+          <h4 class="subitem-content-title">
+            <span class="required-icon" *ngIf="item?.required">*</span>
+            {{item.title}}
+          </h4>
+          <div class="subitem-content-body">
+            <nz-select class="filter-size-normal" nzAllowClear [(ngModel)]="item.value" [disabled]="item.disabled"
+              nzPlaceHolder="{{item.placeholder}}" (ngModelChange)="bindDataChange($event, item.identify, subDataCopy)">
+              <nz-option *ngFor="let select of item.data" [nzValue]="select.value" [nzLabel]="select.name"></nz-option>
+            </nz-select>
+            <div class="required" *ngIf="item.alertMsgStatus">{{item.alertMsg}}</div>
+          </div>
+        </div>
+  
+        <!-- objectSelect -->
+        <!-- <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="12" *ngSwitchCase="'objselectType'">
+          <h4 class="subitem-content-title">
+            <span class="required-icon" *ngIf="item?.required">*</span>
+            {{item.title}}
+          </h4>
+          <div class="subitem-content-body">
+            <nz-select class="filter-size-normal" nzAllowClear [(ngModel)]="item.value" [disabled]="item.disabled"
+              nzPlaceHolder="{{item.placeholder}}">
+              <nz-option *ngFor="let select of item.data" [nzValue]="select" [nzLabel]="select.name"></nz-option>
+            </nz-select>
+            <div class="required" *ngIf="item.alertMsgStatus">{{item.alertMsg}}</div>
+          </div>
+        </div> -->
+  
+        <!-- objectSelect item.value ——> 可用於返回結果{key1:value1;key2:value2}  -->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="12" *ngSwitchCase="'objectSelect'">
+          <h4 class="subitem-content-title">
+            <span class="required-icon" *ngIf="item?.required">*</span>
+            {{item.title}}
+          </h4>
+          <div class="subitem-content-body">
+            <nz-select class="filter-size-normal" nzAllowClear [(ngModel)]="item.value" [disabled]="item.disabled"
+              nzPlaceHolder="{{item.placeholder}}" (ngModelChange)="bindDataChange($event, item.identify, subDataCopy)">
+              <nz-option *ngFor="let select of item.data" [nzValue]="select" [nzLabel]="select">
+              </nz-option>
+            </nz-select>
+            <div class="required" *ngIf="item.alertMsgStatus">{{item.alertMsg}}</div>
+          </div>
+        </div>
+  
+        <!-- 月份 -->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="12" *ngSwitchCase="'monthpicker'">
+          <h4 class="subitem-content-title">
+            <span class="required-icon" *ngIf="item?.required">*</span>
+            {{item.title}}
+          </h4>
+          <div class="subitem-content-body">
+            <nz-date-picker nzMode="month" [(ngModel)]="item.value" [nzDisabled]="item.disabled"
+              (ngModelChange)="bindDataChange($event, item.identify, subDataCopy)"></nz-date-picker>
+            <div class="required" *ngIf="item.alertMsgStatus">{{item.alertMsg}}</div>
+          </div>
+        </div>
+  
+        <!-- time -->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="12" *ngSwitchCase="'time'">
+          <h4 class="subitem-content-title">
+            <span class="required-icon" *ngIf="item?.required">*</span>
+            {{item.title}}
+          </h4>
+          <div class="subitem-content-body">
+            <nz-time-picker class="chooseTime" nzPlaceHolder="{{item.placeholder}}" [(ngModel)]="item.value"
+              [nzDisabled]="item.disabled" nzFormat="HH:mm"
+              (ngModelChange)="bindDataChange($event, item.identify, subDataCopy)"
+              (ngModelChange)="timeData($event,item.identify,subDataCopy)"></nz-time-picker>
+            <div class="required" *ngIf="item.alertMsgStatus">{{item.alertMsg}}</div>
+          </div>
+        </div>
+  
+        <!-- datetime -->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="12" *ngSwitchCase="'datetime'">
+          <h4 class="subitem-content-title">
+            <span class="required-icon" *ngIf="item?.required">*</span>
+            {{item.title}}
+          </h4>
+          <div class="subitem-content-body">
+            <nz-date-picker class="chooseDate" nzShowTime nzFormat="yyyy-MM-dd HH:mm:ss"
+              nzPlaceHolder="{{item.placeholder}}" [(ngModel)]="item.value" [nzDisabled]="item.disabled"
+              (ngModelChange)="bindDataChange($event, item.identify, subDataCopy)"></nz-date-picker>
+            <div class="required" *ngIf="item.alertMsgStatus">{{item.alertMsg}}</div>
+          </div>
+        </div>
+  
+        <!-- date -->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="12" *ngSwitchCase="'date'">
+          <h4 class="subitem-content-title">
+            <span class="required-icon" *ngIf="item?.required">*</span>
+            {{item.title}}
+          </h4>
+          <div class="subitem-content-body">
+            <nz-date-picker class="chooseDate" nzPlaceHolder="{{item.placeholder}}" [(ngModel)]="item.value"
+              [nzDisabled]="item.disabled" (ngModelChange)="bindDataChange($event, item.identify, subDataCopy)"
+              (ngModelChange)="dateOnChange($event, item.identify, subDataCopy)"></nz-date-picker>
+            <div class="required" *ngIf="item.alertMsgStatus">{{item.alertMsg}}</div>
+          </div>
+        </div>
+  
+        <!-- startEndDate -->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="12" *ngSwitchCase="'startEndDate'">
+          <h4 class="subitem-content-title">
+            <span class="required-icon" *ngIf="item?.required">*</span>
+            {{item.title}}
+          </h4>
+          <div class="subitem-content-body">
+            <nz-range-picker [nzRanges]="ranges" ngModel [(ngModel)]="item.value"
+              (ngModelChange)="bindDataChange($event, item.identify, subDataCopy)"
+              (ngModelChange)="startEndDateonChange($event, item.identify, subDataCopy)"></nz-range-picker>
+            <div class="required" *ngIf="item.alertMsgStatus">{{item.alertMsg}}</div>
+          </div>
+        </div>
+  
+  
+        <!-- objectAutocomplete -->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="6" *ngSwitchCase="'objectAutocomplete'">
+          <h4 class="subitem-content-title">
+            <span class="required-icon" *ngIf="item?.required">*</span>
+            {{item.title}}
+          </h4>
+          <div class="subitem-content-body">
+            <input nz-input [(ngModel)]="item.value" type="text" placeholder="{{item.placeholder}}" required=""
+              (ngModelChange)="bindDataChange($event, item.identify, subDataCopy)"
+              (input)="onInputChange(item.identify, item.value)" [nzAutocomplete]="objectAuto" />
+            <nz-autocomplete #objectAuto>
+              <nz-auto-option [nzValue]="autoItem" [nzLabel]="autoItem['label']" *ngFor="let autoItem of item.data">
+                {{autoItem.label}}
+              </nz-auto-option>
+            </nz-autocomplete>
+            <div class="required" *ngIf="item.alertMsgStatus">{{item.alertMsg}}</div>
+          </div>
+        </div>
+  
+        <!-- uploadIMG -->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="12" *ngSwitchCase="'uploadimg'">
+          <h4 class="subitem-content-title">
+            <span class="required-icon" *ngIf="item?.required">*</span>
+            {{item.title}}
+          </h4>
+          <div class="subitem-content-body">
+            <!-- [(nzFileList)]="fileList" -->
+            <nz-upload nzAction="" nzListType="picture-card" [(nzFileList)]="item.fileList"
+              [nzShowButton]="item.fileList.length < 1" 
+              [nzShowUploadList]="item.showUploadList" [nzBeforeUpload]="beforeUpload"
+              (nzChange)="uploadChange($event, item.identify, subDataCopy)">
+              <div>
+                <i nz-icon nzType="plus"></i>
+                <div style="margin-top: 8px">Upload</div>
+              </div>
+            </nz-upload>
+            <nz-modal [nzVisible]="previewVisible" [nzContent]="modalContent" [nzFooter]="null"
+              (nzOnCancel)="previewVisible = false">
+              <ng-template #modalContent>
+                <img [src]="previewImage" [ngStyle]="{ width: '100%' }" alt=""/>
+              </ng-template>
+            </nz-modal>
+            <div class="required" *ngIf="item.alertMsgStatus">{{item.alertMsg}}</div>
+          </div>
+        </div>
+  
+        <!-- radio -->
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="12" *ngSwitchCase="'radio'">
+          <h4 class="subitem-content-title">
+            <span class="required-icon" *ngIf="item?.required">*</span>
+            {{item.title}}
+          </h4>
+          <div class="subitem-content-body">
+            <nz-radio-group [(ngModel)]="item.value" (ngModelChange)="bindDataChange($event, item.identify, subDataCopy)">
+              <ng-container *ngFor="let radioItem of objectKey(item.radio)">
+                <label nz-radio nzValue="{{radioItem}}">{{item.radio[radioItem] | translate}}</label>
+              </ng-container>
+            </nz-radio-group>
+            <div class="required" *ngIf="item.alertMsgStatus">{{item.alertMsg}}</div>
+          </div>
+        </div>
+  
+      </ng-container>
+    </section>
+  </div>
+  

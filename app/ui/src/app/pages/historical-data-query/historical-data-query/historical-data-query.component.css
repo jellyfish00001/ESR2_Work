@@ -1,0 +1,39 @@
+* {
+  margin: 0;
+  padding: 0;
+}
+
+.full-width {
+  width: 100%;
+  height: 100vh;
+}
+:host ::ng-deep .am-navbar{
+  height: 55px;
+  color:#3D91B2;
+  background-color: transparent;
+}
+:host ::ng-deep .am-icon-md {
+  width: 26px;
+  height: 26px;
+ vertical-align: -8px;
+}
+
+.border6 {
+  position: relative;
+}
+
+.border6::after {
+  content: '';
+  position: absolute;
+  background-color: #00000026;
+  display: block;
+  z-index: 1;
+  top: auto;
+  right: auto;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2PX;
+  transform-origin: 50% 50%;
+  transform: scaleY(.5);
+}

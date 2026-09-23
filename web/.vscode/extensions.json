@@ -1,0 +1,11 @@
+{
+  "recommendations": [
+    "anysphere.csharp"
+  ],
+  "unwantedRecommendations": [
+    "ms-dotnettools.csdevkit",
+    "ms-dotnettools.csharp",
+    "ms-dotnettools.vscodeintellicode-csharp",
+    "JetBrains.resharper-code"
+  ]
+}

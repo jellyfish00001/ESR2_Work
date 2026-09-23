@@ -1,0 +1,215 @@
+<nz-spin nzTip="Loading..." [nzSpinning]="isSpinning" [nzDelay]="500">
+  <form nz-form [formGroup]="queryForm" [nzAutoTips]="autoTips">
+    <div>
+      <div class="formInline">
+        <nz-form-item class="formItem">
+          <nz-form-label>{{'start-date'|translate}}</nz-form-label>
+          <nz-form-control>
+            <nz-date-picker style="width: 100%;" nzMode="date" formControlName="startDate">
+            </nz-date-picker>
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item class="formItem">
+          <nz-form-label>{{'end-date'|translate}}</nz-form-label>
+          <nz-form-control>
+            <nz-date-picker style="width: 100%;" nzMode="date" formControlName="endDate">
+            </nz-date-picker>
+          </nz-form-control>
+        </nz-form-item>
+        <!-- <nz-form-item class="formItem">
+          <nz-form-label>{{'reimbursement-scene'|translate}}</nz-form-label>
+          <nz-form-control>
+            <input formControlName="expname" nz-input />
+          </nz-form-control>
+        </nz-form-item> -->
+        <nz-form-item class="formItem">
+          <nz-form-label>{{'reimbursement-scene'|translate}}</nz-form-label>
+          <nz-form-control>
+            <input formControlName="senarioname" nz-input />
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item class="formItem">
+          <nz-form-label>{{'application-number'|translate}}</nz-form-label>
+          <nz-form-control>
+            <input formControlName="rno" nz-input />
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item class="formItem">
+          <nz-form-label>{{'applicant'|translate}}</nz-form-label>
+          <nz-form-control>
+            <input formControlName="applicantEmplid" nz-input />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <!-- 样式二 -->
+      <div class="formInline">
+        <nz-form-item>
+          <nz-form-label style="width: 110px;">{{'selfsignform.requirespaperattachment'|translate}}</nz-form-label>
+          <nz-form-control class="checkboxGroup">
+            <nz-checkbox-group [nzOptions]="checkboxPaper" formControlName="paper"></nz-checkbox-group>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+        <div class="formInline">
+        <nz-form-item>
+          <nz-form-label style="width: 110px;">{{'selfsignform.isbypass'|translate}}</nz-form-label>
+          <nz-form-control class="checkboxGroup">
+            <nz-checkbox-group [nzOptions]="checkboxByPass" formControlName="isBypass"></nz-checkbox-group>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div class="formInline">
+        <nz-form-item>
+          <nz-form-label style="width: 110px;">
+            {{'state'|translate}}
+            <i nz-icon nzType="question-circle" nzTheme="twotone" nz-tooltip [nzTooltipTitle]="noteTemplate"
+              [nzTooltipPlacement]="'rightTop'"></i>
+            <ng-template #noteTemplate>
+              <p>{{'state-tooltip-title'|translate}}</p>
+              <p>{{'state-tooltip-content1'|translate}}</p>
+              <p>{{'state-tooltip-content2'|translate}}</p>
+              <p>{{'state-tooltip-content3'|translate}}</p>
+              <p>{{'state-tooltip-content4'|translate}}</p>
+              <p>{{'state-tooltip-content5'|translate}}</p>
+              <p>{{'state-tooltip-content6'|translate}}</p>
+              <p>{{'state-tooltip-content7'|translate}}</p>
+              <p>{{'state-tooltip-content8'|translate}}</p>
+              <p>{{'state-tooltip-content9'|translate}}</p>
+              <p>{{'state-tooltip-content10'|translate}}</p>
+              <p>{{'state-tooltip-content11'|translate}}</p>
+            </ng-template>
+          </nz-form-label>
+          <nz-form-control class="checkboxGroup">
+            <nz-checkbox-group [nzOptions]="stateFilterOptions" formControlName="state"></nz-checkbox-group>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div class="formInline">
+        <nz-form-item>
+          <nz-form-label style="width: 110px;">{{'form-type'|translate}}</nz-form-label>
+          <nz-form-control class="checkboxGroup">
+            <nz-checkbox-group [nzOptions]="formTypeList" formControlName="formType"></nz-checkbox-group>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-row [nzGutter]="24">
+        <div nz-col nzMd="18" nzSm="24" class="formInline" style="padding-left: unset !important;">
+          <nz-form-item>
+            <nz-form-label style="width: 110px;">{{'company-code'|translate}}</nz-form-label>
+            <nz-form-control class="checkboxGroup">
+              <nz-checkbox-group [nzOptions]="companyList" formControlName="companyCode">
+              </nz-checkbox-group>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col nzMd="6" nzSm="24">
+          <button nz-button style="margin-right: 12px;" class="default-button" (click)="runMainQuery()"
+            nzType="primary" [nzLoading]="this.isQueryLoading"><i nz-icon
+              nzType="search"></i>{{'query'|translate}}</button>
+          <button nz-button class="default-button" (click)="ResetQueryParams()" nzType="primary"
+            [nzLoading]="this.isQueryLoading"><i nz-icon nzType="undo"></i>{{'reset-query-params'|translate}}</button>
+        </div>
+      </div>
+    </div>
+    <!-- 查询结果表格 -->
+    <div *ngIf="this.showTable" style="padding: 0% 0% 1% 0%">
+      <div class="operation-button">
+        <button nz-button class="default-button" nzType="primary" (click)="download()"
+          [nzLoading]="isDownloading">
+          <i nz-icon nzType="download"></i>{{'download'|translate}}
+        </button>
+      </div>
+      <nz-table #listTable style="padding-bottom: 1%;" nzBordered [nzData]="detailTableData" nzSize="small"
+        [nzNoResult]="null" [nzScroll]="{ x: '1800px', y: '80vh' }" [nzFrontPagination]="false"
+        [nzShowTotal]="totalTemplate" [nzTotal]="this.total" [nzShowSizeChanger]="true"
+        (nzPageIndexChange)="pageIndexChange($event)" (nzPageSizeChange)="pageSizeChange($event)"
+        [nzPageIndex]="this.pageIndex" [nzPageSize]="this.pageSize">
+        <thead>
+          <tr>
+            <th scope="col" *ngFor="let column of detailListTableColumn" [nzWidth]="column.columnWidth" nzAlign="center"
+              [nzSortFn]="column.sortFn" [nzFilters]="column.nzFilters" [nzFilterMultiple]="column.filterMultiple"
+              (nzFilterChange)="onFilterChange($event, column.columnKey)">
+              {{ column.title|translate }}
+            </th>
+            <th [nzRight]="!this.userInfo?.isMobile" nzAlign="center" nzWidth="160px">{{'action'|translate}}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let data of listTable.data">
+            <td *ngFor="let column of detailListTableColumn" [nzAlign]="column.align">
+              <ng-container *ngIf="column.columnKey !== 'rno'; else rnoTemplate">
+                <!-- 處理 "step" 特定欄位 -->
+                <ng-container *ngIf="column.columnKey === 'step'; else defaultTemplate">
+                  <nz-tag [nzColor]="tagColors[data['status']]" [style.max-width]="column.columnWidth"
+                    style="white-space: normal; word-wrap: break-word;">
+                    {{ data[column.columnKey] }}
+                  </nz-tag>
+                </ng-container>
+                <!-- 預設模板 -->
+                <ng-template #defaultTemplate>
+                  <span>{{ data[column.columnKey] }}</span>
+                </ng-template>
+              </ng-container>
+              <!-- rno 模板 -->
+              <ng-template #rnoTemplate>
+                <a (click)="checkForm(data)" style="cursor: pointer;">
+                  {{ data[column.columnKey] }}
+                </a>
+              </ng-template>
+            </td>
+            <td [nzRight]="!this.userInfo?.isMobile" nzAlign="center">
+              <button nz-button class="default-button" nzType="primary" style="margin-right: 3px;"
+                (click)="editRow(data)"
+                [disabled]="
+                  !(
+                    data.status === 'temporary' ||
+                    data.status === 'rejected' ||
+                    (data.status === 'canceled' && data.formcode !== 'CASH_UBER')
+                  ) ||
+                  !userInfo?.alluserid?.includes(data.applicant)
+                "
+                [ngStyle]="
+                  !(
+                    data.status === 'temporary' ||
+                    data.status === 'rejected' ||
+                    (data.status === 'canceled' && data.formcode !== 'CASH_UBER')
+                  ) ||
+                  !userInfo?.alluserid?.includes(data.applicant) ? {'background-color':'#f5f5f5','border-color':'#d9d9d9','cursor':'not-allowed','color':'#000'} : null
+                ">
+                {{'button.edit'|translate}}
+              </button>
+              <button nz-button class="default-button" nzType="primary" (click)="handleCancel(data)"
+                [disabled]="!['temporary', 'pending_approval', 'returned'].includes(data.status) || !userInfo?.alluserid?.includes(data.applicant)"
+                [ngStyle]="(!['temporary', 'pending_approval', 'returned'].includes(data.status) || !userInfo?.alluserid?.includes(data.applicant)) ? {'background-color':'#f5f5f5','border-color':'#d9d9d9','cursor':'not-allowed','color':'#000'} : null">
+                {{'cancel'|translate}}
+              </button>
+              <!-- <button *ngIf="data.isDeanWay && isFin" nz-button class="default-button" nzType="primary"
+                (click)="returnFinance1(data)">{{'ReturnFinance1'|translate}}</button> -->
+            </td>
+          </tr>
+        </tbody>
+      </nz-table>
+      <!-- 取消原因弹窗 -->
+      <nz-modal [(nzVisible)]="cancelModalVisible" nzTitle="{{'cancelReason'|translate}}"
+        (nzOnCancel)="handleCancelModalCancel()" (nzOnOk)="handleCancelModalOk()" [nzWidth]="1000"
+        nzWrapClassName="custom-cancel-modal"
+        [nzBodyStyle]="{height: '20vh', overflowY: 'auto', width:'30vw', backgroundColor:'#f5f6f9'}">
+        <ng-container *nzModalContent>
+          <form [formGroup]="cancelForm">
+            <nz-form-item>
+              <nz-form-label nzRequired>{{'cancelReason'|translate}}</nz-form-label>
+              <nz-form-control>
+                <textarea nz-input formControlName="cancelReason" placeholder="{{'inputcancelReason'|translate}}"
+                  rows="3" style="width: 100%;"></textarea>
+              </nz-form-control>
+            </nz-form-item>
+          </form>
+        </ng-container>
+      </nz-modal>
+      <ng-template #totalTemplate><span style="color: #555757;">{{'total'|translate}} {{ this.total
+          }} {{'itemData'|translate}}</span></ng-template>
+    </div>
+
+  </form>
+</nz-spin>

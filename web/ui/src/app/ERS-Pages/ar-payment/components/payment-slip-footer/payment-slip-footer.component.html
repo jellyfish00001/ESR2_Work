@@ -1,0 +1,48 @@
+<!-- Footer 上传附件窗口&submit -->
+<!-- 編輯模式：上傳附件 -->
+<div class="formInline" style="padding: 3% 0%" *ngIf="editable">
+    <div style="margin-bottom: 5px;">
+        <nz-form-label>{{ 'attachment' | translate }}</nz-form-label>
+    </div>
+    <!-- 使用 app-upload 統一處理邏輯 -->
+    <app-upload
+        [rno]="rno"
+        [fileList]="attachmentList"
+        [allowMultiple]="true"
+        [action]="false"
+        [showRemove]="true"
+        [showButton]="true"
+        [buttonLabel]="'upload' | translate"
+        [showUploadButton]="false"
+        [beforeUpload]="beforeUploadHandler('attachmentList')"
+        (fileListChange)="onFileListChange($event, 'attachmentList')"
+        (fileRemove)="onFileRemove($event, 'attachmentList')">
+    </app-upload>
+    <!-- 暫存 -->
+    <button type="button" nz-button nzType="default" (click)="saveDraft.emit()"
+        style="margin-right: 12px; margin-left: 12px;" class="default-button">{{'save'|translate}}</button>
+    <!-- 提交 -->
+    <button type="button" nz-button nzType="primary" [disabled]="!hasDetails" (click)="submit.emit()"
+        class="default-button">{{'submit'|translate}}</button>
+</div>
+
+<!-- 非編輯模式：查看附件列表 -->
+<div style="padding: 3% 0%" *ngIf="!editable">
+    <div *ngIf="attachmentList && attachmentList.length > 0; else noAttachment">
+        <div style="margin-bottom: 5px;">
+            <nz-form-label>{{ 'attachment' | translate }}</nz-form-label>
+        </div>
+        <ul style="list-style-type: none; padding: 0;">
+            <li *ngFor="let file of attachmentList" style="padding: 8px 0; border-bottom: 1px solid #f0f0f0;">
+                <a [href]="file.url || file.path" target="_blank" rel="noopener noreferrer">
+                    {{ file.name || file.fileName }}
+                </a>
+            </li>
+        </ul>
+    </div>
+    <ng-template #noAttachment>
+        <div style="color: #999; padding: 12px 0;">
+            <!-- {{ 'no-attachment' | translate }} -->
+        </div>
+    </ng-template>
+</div>

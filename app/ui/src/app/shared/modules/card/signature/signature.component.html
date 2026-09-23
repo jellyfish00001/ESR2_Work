@@ -1,0 +1,8 @@
+<Modal [(ngModel)]="isModal" [transparent]="true" [closable]="true" (onClose)="onClose()">
+  <!-- [ngStyle]="{ height: 100, overflow: 'scroll' }"  [title]="'Title'"-->
+  <div>
+    <Steps [current]="current">
+      <Step *ngFor="let v of stepsData" [status]="v.status" [title]="v.title" [description]="v.description"></Step>
+    </Steps>
+  </div>
+</Modal>

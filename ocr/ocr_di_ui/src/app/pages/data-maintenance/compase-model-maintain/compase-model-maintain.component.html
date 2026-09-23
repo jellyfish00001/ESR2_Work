@@ -1,0 +1,25 @@
+<div class="inner-contents">
+    <app-query-compase-model (sendSelectData)="filterSearch($event)"
+        (showModalIsVisible)="openShowModal()"></app-query-compase-model>
+    <div class="item-information">
+        <app-view [isLoading]="isVenLoading" [listOfData]="modelListDatas" [headerArray]="modelTitleHeader"
+            [nzWidthConfig]="headerWidth" [viewTitle]="modelListTitle" [isCheckFlag]="false" [isOperationFlag]="true"
+            [operationalArray]="ControlsArray" (optionalTagData)="optionalModelToDatas($event)"></app-view>
+    </div>
+    <div class="item-information">
+        <app-view [isLoading]="isVenLoading" [listOfData]="modelFieldListDatas" [headerArray]="modelFieldTitleHeader"
+            [nzWidthConfig]="headerWidth" [viewTitle]="modelFieldListTitle" [isCheckFlag]="false"
+            [isOperationFlag]="true" [operationalArray]="ControlsArray"
+            (optionalTagData)="optionalModelFieldToDatas($event)"></app-view>
+    </div>
+    <div class="item-information">
+        <app-view [isLoading]="isVenLoading" [listOfData]="modelFiteldListItemDatas" [headerArray]="modelFieldItemTitleHeader"
+            [nzWidthConfig]="headerWidth" [viewTitle]="modelFieldListItemTitle" [isCheckFlag]="false"
+            [isOperationFlag]="true" [operationalArray]="ControlsArray"
+            (optionalTagData)="optionalModelFieldItemToDatas($event)"></app-view>
+    </div>
+</div>
+    <app-add-compase-model [isVisibleModal]="isVisibleNew" [modalTitle]='newModalTitle' [isVisibleOperateButton]='true'
+    (sendModalIsVisible)="newModalValue($event)" (addData)="saveNewData($event)"></app-add-compase-model>
+<app-add-result-compase-model [isVisibleModal]="isViewResult" [modalTitle]='resultModalTitle'
+    (sendModalIsVisible)="resultModalValue($event)" [addResult]='addResult'></app-add-result-compase-model>

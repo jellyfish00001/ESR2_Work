@@ -1,0 +1,41 @@
+<div class="item-information">
+    <section nz-row [nzGutter]="[16,16]" class="item-content">
+        <div class="subitem-content" nz-col [nzXs]="24" [nzSm]="12" [nzLg]="6" [nzXl]="24">
+            <h4 class="subitem-content-title">
+                Region:
+            </h4>
+            <div class="subitem-content-body">
+                <input nz-input [(ngModel)]="region" type="text" placeholder="please input model region" />
+            </div>
+        </div>
+        <div class="subitem-content" nz-col [nzXs]="24" [nzSm]="12" [nzLg]="6" [nzXl]="24">
+            <h4 class="subitem-content-title">
+                Compose Model ID:
+            </h4>
+            <div class="subitem-content-body">
+                <input nz-input [(ngModel)]="com_model_id" type="text" placeholder="please input compose model id" />
+            </div>
+        </div>
+        <div class="subitem-content" nz-col [nzXs]="24" [nzSm]="12" [nzLg]="6" [nzXl]="24">
+            <h4 class="subitem-content-title">
+                Client ID:
+            </h4>
+            <div class="subitem-content-body">
+                <input nz-input [(ngModel)]="client_id" type="text" placeholder="please input Client ID" />
+            </div>
+        </div>
+        <div class="subitem-content" nz-col [nzXs]="24" [nzSm]="12" [nzLg]="6" [nzXl]="24">
+            <h4 class="subitem-content-title">
+                EndPoint:
+            </h4>
+            <div class="subitem-content-body">
+                <input nz-input [(ngModel)]="endPoint" type="text" placeholder="please input EndPoint" />
+            </div>
+        </div>
+        <br>
+    </section>
+    <section nz-row nzAlign="middle" class="item-content-btn btns">
+        <button nz-button nzType="primary" class="button-confirm" (click)="addAgent()">New Add</button>
+        <button nz-button class="button-agent button-confirm" (click)="queryData()">Query</button>
+    </section>
+</div>

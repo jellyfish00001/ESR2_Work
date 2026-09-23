@@ -1,0 +1,11 @@
+<nz-layout class="app-layout">
+  <ng-container *ngIf="dataReady; else loading">
+      <app-header></app-header>
+      <app-menu></app-menu>
+  </ng-container>
+</nz-layout>
+<ng-template #loading>
+  <div class="page-loading">
+    <nz-spin nzSimple nzSize="large" nzTip="Loading..."></nz-spin>
+  </div>
+</ng-template>

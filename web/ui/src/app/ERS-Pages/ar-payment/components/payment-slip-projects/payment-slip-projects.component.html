@@ -1,0 +1,28 @@
+<div *ngIf="shouldShow" style="padding:2% 0%">
+    <div class="operation-button" >
+       <nz-form-label>{{'title.share-dept'|translate}}</nz-form-label>
+    </div>
+    <nz-table
+       #projectsTable
+       nzBordered
+       [nzData]="paymentProjects"
+       [nzFrontPagination]="false"
+       [nzScroll]="{ x: '900px' }"
+       nzSize="small"
+    >
+    <thead>
+      <tr>
+        <th nzAlign="center" *ngFor="let col of visibleColumns" [nzWidth]="col.columnWidth">
+          {{ col.title | translate }}
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let project of projectsTable.data">
+        <td nzAlign="center" *ngFor="let col of visibleColumns">
+          <span>{{ col.formatter ? col.formatter(project[col.columnKey]) : project[col.columnKey] }}</span>
+        </td>
+      </tr>
+    </tbody>
+    </nz-table>
+  </div>

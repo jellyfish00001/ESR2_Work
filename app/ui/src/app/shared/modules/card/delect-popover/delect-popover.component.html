@@ -1,0 +1,21 @@
+<div *ngIf="showOverlay" class="overlay">
+  <div class="overlay-content">
+    <!-- <div class="overlay-header"> -->
+      <div class="header-top">
+          <ng-container>
+            <ng-container *ngTemplateOutlet="vector"></ng-container>
+          </ng-container>
+          <span>確定刪除</span>
+      </div>
+      <div class="header-bottom" >確定要刪除這筆單據資訊?</div>
+    <!-- </div> -->
+     <div class="overlay-footer">
+      <div class="savebtn" Button [type]="'ghost'" [inline]="true" (click)="cancelDelete()">取消</div>
+      <div class="sendbtn" Button [inline]="true" (click)="confirmDelete()">刪除</div>
+     </div>
+  </div>
+</div>
+<ng-template #vector>
+  <!-- <img class="message-icon" src="assets/icons/vector.png" alt="Vector Icon" style=" margin-right: 8px;"> -->
+  <img src="assets/icons/vector.png" alt="Vector Icon" style="width: 22px; height: 22px;  margin-right: 8px;">
+</ng-template>

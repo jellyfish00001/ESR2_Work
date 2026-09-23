@@ -1,0 +1,38 @@
+.editable-cell {
+  position: relative;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+
+.editable-row:hover .editable-cell {
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  padding: 4px 11px;
+}
+
+.non-editable-cell {
+  position: relative;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+
+.highlight-cell{
+  background-color: #ffeeaa;
+  color: #000;
+}
+
+::ng-deep .formItem .ant-form-item-label>label,
+.ant-radio-wrapper{
+  width: auto !important;
+}
+::ng-deep .ant-table.ant-table-small .ant-table-thead > tr > th {
+  width: auto !important;
+}
+
+
+.diff-warning {
+      color:rgb(255, 0, 0, 1);
+      margin-left: 4px;
+      font-size: 14px;
+      vertical-align: middle;
+}

@@ -1,0 +1,12 @@
+{
+    "api": "https://ers-ocr.wistron.com",
+    "portalapi": "https://portalapp-qas.wistron.com",
+    "portal": {
+      "loginUrl": "https://fin-qas.k8sqas-whq.k8s.wistron.com/#/login?app=ocrPortalQAS"
+    },
+    "matomo": {
+      "url": "https://matomo-dev.wistron.com/",
+      "siteId": 381
+    },
+    "environment": "prd"
+  }

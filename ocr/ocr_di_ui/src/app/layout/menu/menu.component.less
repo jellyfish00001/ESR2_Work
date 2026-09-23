@@ -1,0 +1,211 @@
+@import "../../../css/color.less";
+
+@menu-width: 208px;
+@menu-color: #203033;
+@font-color: #ffffff80;
+
+.menu-wrapper {
+  height: 100%;
+  position: relative;
+  // overflow: hidden;
+  overflow-y: auto;
+  line-height: 64px;
+  background-color: @menu-color;
+  color: @public-color1;
+  transition: all 0.3s;
+  // background-color: #9ac258;
+
+  .menu-layout {
+    height: 100%;
+    // overflow: auto;
+    .menu-sider {
+      background-color: @menu-color;
+      position: relative;
+      .systemname {
+        // height: 48px;
+        font-size: x-large;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        padding-left: 10%;
+        // overflow: hidden;
+        // background-color: #9ac258;
+      }
+
+      .system-name {
+        height: 48px;
+        font-size: large;
+        display: flex;
+        align-items: center;
+      }
+
+      .menu-item {
+        background-color: @menu-color;
+        color: @public-color1;
+        width: calc(100% - 1px); // 去掉每個 menu item 偽元素::after 的空間
+
+        .menu-divider {
+          border-bottom: 1px solid #9ac25833;
+        }
+
+        .ulSelected {
+          color: #9ac258;
+        }
+
+        .menu-project {
+          background-color: @public-color2;
+          color: @font-color;
+          margin: 0;
+          border-bottom: 1px solid #9ac25833;
+
+          // 强制2行换行（未起作用，有空再看）
+          max-height: 40px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          word-break: break-all;
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          -webkit-box-orient: vertical;
+          p {
+            white-space: pre-line;
+            line-height: normal;
+            display: inline-block;
+          }
+        }
+
+        // menu-鼠标悬浮样式
+        li:hover {
+          color: #ffffffcc;
+          background-color: #ffffff1a;
+        }
+
+        //menu-鼠标选中样式
+        .ant-menu-submenu-selected {
+          color: #9ac258;
+          background-color: #0000004d;
+        }
+
+        .ant-menu-item-selected,
+        a:hover {
+          color: #9ac258;
+          background-color: #0000004d;
+          border-left: 4px solid #9ac258;
+        }
+
+        .selectedmenu {
+          color: #9ac258;
+          background-color: #0000004d;
+          border-left: 4px solid #9ac258;
+        }
+      }
+
+      ::ng-deep.ant-menu-inline,
+      .ant-menu-vertical {
+        border-right: none;
+      }
+
+      ::ng-deep span.ant-menu-submenu-arrow {
+        color: @font-color !important;
+      }
+
+      ::ng-deep .ant-menu.ant-menu-inline {
+        background-color: @menu-color;
+        color: @font-color;
+      }
+
+      .menu-wrapper[_ngcontent-ueq-c94] {
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+        line-height: 64px;
+        background-color: #203033;
+        color: @public-color1;
+        transition: all 0.3s;
+        width: 64px;
+      }
+
+      .menu-footer {
+        background: @menu-color;
+        text-align: right;
+        padding: 8px 16px 8px 0;
+        line-height: normal;
+
+        .anticon-menu-unfold + .version-code {
+          // 指定開合菜單按鈕的鄰居version-code，在縮小菜單的狀態下不顯示version
+          display: none;
+        }
+
+        .menu-trigger {
+          padding: 16px 0;
+          position: relative;
+
+          &:hover,
+          &:focus,
+          &:active {
+            cursor: pointer;
+            animation: 0.5 ease;
+          }
+
+          &::before {
+            content: "";
+            padding: 24px;
+            display: block;
+            position: absolute;
+            transform: translate(-50%, -50%);
+            top: 50%;
+            left: 50%;
+          }
+        }
+
+        .version-code {
+          font-size: 12px;
+        }
+      }
+    }
+  }
+}
+
+.mobile {
+  display: flex;
+  justify-content: space-around;
+  // background-color: red;
+  height: 64px;
+  width: 100%;
+
+  .left {
+    flex: 1;
+    padding-left: 10px;
+    ::ng-deep .ant-select-selector {
+      color: white;
+      background-color: transparent !important;
+    }
+  }
+
+  .right {
+    width: 64px;
+    height: 64px;
+    text-align: center;
+    // background-color: blue;
+  }
+}
+
+.menu-divider ::ng-deep span.ng-star-inserted:nth-of-type(2) {
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  display: -webkit-box;
+  word-break: break-all;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: pre-line;
+  line-height: normal;
+  width: 127px;
+}
+nz-select {
+  width: 100%;
+  background-color: transparent !important;
+  font-size: 16px;
+  color: #ffffff;
+}
+::ng-deep .ant-select-arrow svg{
+  color: #ffffff;
+}

@@ -1,0 +1,22 @@
+<nz-header>
+    <div class="app-header">
+        <div class="header-left">
+            <img src="assets/images/logo-wistron.png" alt="logo" class="logo">
+            <div class="left-divider"></div>
+        </div>
+        <div class="header-right">
+            <div class="position-info">
+            </div>
+            <div class="user-info">
+                <nz-select class="selectLanguage" nzBorderless="true" [(ngModel)]="language"
+                    (ngModelChange)="switchLanguage(language)">
+                    <nz-option *ngFor="let item of langSet" [nzValue]="item.key" [nzLabel]="item.value"></nz-option>
+                </nz-select>
+                <div class="user-name">{{userId}} {{eName}}</div>
+                <div nz-tooltip class="user-avatar">
+                    <span class="logout" (click)="loginOut()">{{'header.logout' | translate}}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</nz-header>

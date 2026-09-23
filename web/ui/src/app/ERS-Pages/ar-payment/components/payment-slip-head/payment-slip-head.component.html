@@ -1,0 +1,230 @@
+<div [formGroup]="form" class="formInline">
+  <!-- 單據號碼：非編輯模式顯示。 -->
+  <nz-form-item class="formItem" *ngIf="!editable">
+    <nz-form-label>{{ 'rno' | translate }}</nz-form-label>
+    <nz-form-control>
+      <input nz-input formControlName="rno" />
+    </nz-form-control>
+  </nz-form-item>
+
+  <!-- 申請日期 -->
+  <nz-form-item class="formItem">
+    <nz-form-label>{{ 'apply-date' | translate }}</nz-form-label>
+    <nz-form-control>
+      <input nz-input formControlName="cdate" [disabled]="true" />
+    </nz-form-control>
+  </nz-form-item>
+
+  <!-- 申請人工號 -->
+  <nz-form-item class="formItem">
+    <nz-form-label>{{ 'applicant-emplid' | translate }}</nz-form-label>
+    <nz-form-control>
+      <input nz-input formControlName="applicant_emplid" [disabled]="true"/>
+    </nz-form-control>
+  </nz-form-item>
+
+  <!-- 申請人姓名 -->
+  <nz-form-item class="formItem">
+    <nz-form-label>{{ 'applicant-name' | translate }}</nz-form-label>
+    <nz-form-control>
+      <input nz-input formControlName="applicant_name" [disabled]="true"/>
+    </nz-form-control>
+  </nz-form-item>
+
+  <!-- 申請人部門 -->
+  <nz-form-item class="formItem">
+    <nz-form-label>{{ 'applied-dept' | translate }}</nz-form-label>
+    <nz-form-control>
+      <input nz-input formControlName="applicant_dept" [disabled]="true"/>
+    </nz-form-control>
+  </nz-form-item>
+
+  <!-- 公司別 -->
+  <nz-form-item class="formItem">
+    <nz-form-label nzRequired>{{ 'company' | translate }}</nz-form-label>
+    <nz-form-control>
+      <nz-select formControlName="company" [nzDisabled]="!editable" (ngModelChange)="onCompanyChange($event)">
+        <nz-option
+          *ngFor="let company of options.companies"
+          [nzValue]="company.companyCategory"
+          [nzLabel]="company.companyCategory">
+        </nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+
+  <!-- 繳款方式 -->
+  <nz-form-item class="formItem">
+    <nz-form-label nzRequired>{{ 'payment-method' | translate }}</nz-form-label>
+    <nz-form-control>
+      <nz-select formControlName="payment_method" [nzDisabled]="!editable">
+        <nz-option
+          *ngFor="let method of paymentMethods"
+          [nzValue]="method.code"
+          [nzLabel]="method.name">
+        </nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+
+  <!-- 繳款類別 -->
+  <nz-form-item class="formItem">
+    <nz-form-label nzRequired>{{ 'payment-type' | translate }}</nz-form-label>
+    <nz-form-control>
+      <nz-select
+        formControlName="payment_type"
+        [nzDisabled]="!editable"
+        (ngModelChange)="onPaymentTypeChange($event)">
+        <nz-option
+          *ngFor="let type of paymentTypes"
+          [nzValue]="type.code"
+          [nzLabel]="type.name">
+        </nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+
+  <!-- 繳款事項 -->
+  <nz-form-item class="formItem">
+    <nz-form-label nzRequired>{{ 'payment-item' | translate }}</nz-form-label>
+    <nz-form-control>
+      <nz-select
+        formControlName="payment_subject"
+        [nzDisabled]="!editable || hasDetails"
+        nzShowSearch
+        (ngModelChange)="onPaymentItemChange($event)">
+        <nz-option
+          *ngFor="let item of paymentItems"
+          [nzValue]="item.code"
+          [nzLabel]="item.name">
+        </nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+
+  <!-- 繳款對象 -->
+  <nz-form-item class="formItem">
+    <nz-form-label nzRequired>{{ 'payee-type' | translate }}</nz-form-label>
+    <nz-form-control>
+      <nz-select
+        formControlName="category"
+        [nzDisabled]="!editable || !isPayeeTypeEditable"
+        (ngModelChange)="onPayeeTypeChange($event)">
+        <nz-option nzValue="Employee" nzLabel="{{ 'Employee' | translate }}"></nz-option>
+        <nz-option nzValue="Vendor" nzLabel="{{ 'Vendor' | translate }}"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+
+  <!-- 客戶代碼 -->
+  <nz-form-item class="formItem">
+    <nz-form-label>{{ 'customer-code' | translate }}</nz-form-label>
+    <nz-form-control>
+      <nz-select
+        formControlName="customer_code"
+        nzShowSearch
+        [nzDisabled]="!editable || form.get('category')?.value === 'Employee'">
+        <nz-option
+          *ngFor="let customer of customerOptions"
+          [nzValue]="customer.code"
+          [nzLabel]="customer.code + ': ' + customer.name">
+        </nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+
+  <!-- 總金額：由明細 amount_lc 加總。 -->
+  <nz-form-item class="formItem">
+    <nz-form-label>{{ 'ar-payment-approved.total-amount' | translate }}</nz-form-label>
+    <nz-form-control>
+      <app-number-input formControlName="total_amount" [area]="selectedArea" [disabled]="true">
+      </app-number-input>
+    </nz-form-control>
+  </nz-form-item>
+
+  <!-- 狀態：編輯模式隱藏。 -->
+  <nz-form-item class="formItem" *ngIf="!editable">
+    <nz-form-label>{{ 'status' | translate }}</nz-form-label>
+    <nz-form-control>
+      <input nz-input [formControlName]="'status'" [placeholder]="'status' | translate" disabled />
+    </nz-form-control>
+  </nz-form-item>
+
+  <!-- 繳款狀態 -->
+  <nz-form-item class="formItem">
+    <nz-form-label>{{ 'payment-status' | translate }}</nz-form-label>
+    <nz-form-control>
+      <nz-select formControlName="check_status" [nzDisabled]="!editable">
+        <nz-option nzValue="Unpaid" nzLabel="{{ 'Unpaid' | translate }}"></nz-option>
+        <nz-option nzValue="Paid" nzLabel="{{ 'Paid' | translate }}"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+</div>
+
+<!-- 載具區域 ：僅 TW 公司顯示 -->
+<div *ngIf="isTwCompany" class="barcodeArea">
+  <!-- 第一列：行動條碼、捐贈發票、列印發票、管理按鈕 -->
+  <div class="formInline">
+    <!-- 行動條碼 -->
+    <nz-form-item class="formItem" [formGroup]="form">
+      <nz-form-label nzRequired>{{ 'mobile-barcode' | translate }}</nz-form-label>
+      <nz-form-control>
+        <nz-select
+          formControlName="mobile_barcode"
+          [nzDisabled]="!editable"
+          nzShowSearch
+          (ngModelChange)="onBarcodeChange($event)">
+          <nz-option
+            *ngFor="let option of barcodeOptions"
+            [nzValue]="option.barcode_id"
+            [nzLabel]="option.barcode_id">
+          </nz-option>
+        </nz-select>
+      </nz-form-control>
+    </nz-form-item>
+
+    <!-- 捐贈發票 -->
+    <nz-form-item class="formItem" [formGroup]="form">
+      <nz-form-label nzRequired>{{ 'donate-invoice' | translate }}</nz-form-label>
+      <nz-form-control>
+        <nz-select formControlName="donate_invoice" [nzDisabled]="!editable">
+          <nz-option nzValue="Y" nzLabel="Yes"></nz-option>
+          <nz-option nzValue="N" nzLabel="No"></nz-option>
+        </nz-select>
+      </nz-form-control>
+    </nz-form-item>
+
+    <!-- 列印發票 -->
+    <nz-form-item class="formItem" [formGroup]="form">
+      <nz-form-label nzRequired>{{ 'print-invoice' | translate }}</nz-form-label>
+      <nz-form-control>
+        <nz-select formControlName="print_invoice" [nzDisabled]="!editable">
+          <nz-option nzValue="Y" nzLabel="Yes"></nz-option>
+          <nz-option nzValue="N" nzLabel="No"></nz-option>
+        </nz-select>
+      </nz-form-control>
+    </nz-form-item>
+
+    <!-- 管理行動條碼按鈕 -->
+    <nz-form-item class="formItem">
+      <nz-form-control>
+        <button type="button" nz-button nzType="default" class="default-button"
+          (click)="onManageMobileBarcodeClick()" [disabled]="!editable">
+          {{ 'manage-mobile-barcode' | translate }}
+        </button>
+      </nz-form-control>
+    </nz-form-item>
+  </div>
+
+  <!-- 第二列：行動條碼公告 -->
+  <div class="barcodeAnnouncementRow" *ngIf="barcodeAnnouncement">
+    <div class="announcement-text" [innerHTML]="barcodeAnnouncement"></div>
+  </div>
+</div>
+
+<!-- 手機條碼主檔彈窗 -->
+<app-ar-mobile-barcode-modal
+  [visible]="mobileBarcodeModalVisible"
+  (visibleChange)="onMobileBarcodeModalVisibleChange($event)">
+</app-ar-mobile-barcode-modal>

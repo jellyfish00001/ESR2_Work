@@ -1,0 +1,64 @@
+<nz-modal [(nzVisible)]="isVisibleModal" nzMaskClosable="false" [nzWidth]="nzWidth" [nzTitle]="modalTitle"
+(nzOnCancel)="addCancel()">
+
+  <ng-container *nzModalContent>
+    <div class="item-information" >
+      <section class="item-content" nz-row [nzGutter]="[16,16]">
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="12">
+          <h4 class="subitem-content-title">
+            <span class="required-icon">*</span>
+            {{'authority.AU03.title' | translate}}:
+          </h4>
+          <div class="subitem-content-body">
+            <nz-select nzAllowClear [(ngModel)]="inputDataCopy.permissionstype" nzPlaceHolder="請選擇權限類型" [disabled]="!isVisibleOperateButton" (ngModelChange)="handleSelectChange($event)">
+              <nz-option *ngFor="let select of permissionTypeArray" [nzValue]="select.value" [nzLabel]="select.label">
+              </nz-option>
+            </nz-select>
+            <div *ngIf="alerSelectStatus" class="required">{{'authority.AU03.required' | translate}}</div>
+          </div>
+        </div>
+        <div class="subitem-content" nz-col nzXs="24" nzSm="12" nzLg="12">
+          <h4 class="subitem-content-title">
+            <span class="required-icon">*</span>
+            {{'authority.AU03.pageid' | translate}}:
+          </h4>
+          <div class="subitem-content-body">
+            <nz-select nzAllowClear [(ngModel)]="inputDataCopy.pagepath" placeholder="請選擇頁面ID" [disabled]="!isVisibleOperateButton" (ngModelChange)="handleInput($event)">
+              <nz-option *ngFor="let select of pageIdAllArray" [nzValue]="select.value" [nzLabel]="select.label | translate">
+              </nz-option>
+            </nz-select>
+            <!-- <input nz-input [(ngModel)]="inputDataCopy.pageid" type="text" nzSm="12" maxlength="100"
+              placeholder="請輸入頁面ID" [disabled]="!isVisibleOperateButton" (input)="handleInput()" /> -->
+              <div *ngIf="alertPageidStatus" class="required">{{'authority.AU03.required' | translate}}</div>
+          </div>
+        </div>
+        <div class="subitem-content" nz-col>
+          <h4 class="subitem-content-title">
+            <span class="required-icon">*</span>
+            {{'authority.AU03.holdfunction' | translate}}:
+          </h4>
+          <div class="subitem-content-body">
+            <nz-checkbox-group [(ngModel)]="inputDataCopy.holdfunction" (ngModelChange)="checkChange(inputDataCopy.holdfunction)"></nz-checkbox-group>
+          </div>
+        </div>
+      </section>
+    </div>
+  </ng-container>
+
+  <ng-container *nzModalFooter>
+    <div *ngTemplateOutlet="isVisibleOperateButton ? addTemplate : editTemplate"></div>
+  </ng-container>
+</nz-modal>
+<ng-template #addTemplate>
+  <div>
+    <button nz-button nzType="default" (click)="addCancel()">{{'authority.AU03.cancel' | translate}}</button>
+    <button nz-button nzType="primary" (click)="addHandleOk()">{{'authority.AU03.confirm' | translate}}</button>
+  </div>
+</ng-template>
+
+<ng-template #editTemplate>
+  <div>
+    <button nz-button nzType="default" (click)="editCancel()">{{'authority.AU03.cancel' | translate}}</button>
+    <button nz-button nzType="primary" (click)="editHandleOk()">{{'authority.AU03.confirm' | translate}}</button>
+  </div>
+</ng-template>

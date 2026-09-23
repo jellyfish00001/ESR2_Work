@@ -1,0 +1,306 @@
+<form nz-form [formGroup]="signForm" [nzAutoTips]="autoTips">
+  <!-- <button type="button" *ngIf="this.userRole=='Fin'" nz-button nzType="primary" nzGhost style="margin-bottom: 1%"
+    [nzLoading]="isDownloadLoading" (click)="download()"><i nz-icon
+      nzType="download"></i>{{'col.invoice-list'|translate}}</button> -->
+  <!-- 邀签选择栏位 -->
+  <div *ngIf="isSignMember && isCanInvite" class="formInline">
+    <nz-form-item style="margin-right:10px">
+      <nz-form-label>{{'invite-colleague'|translate}}</nz-form-label>
+      <nz-form-control>
+        <nz-select nzShowSearch nzAllowClear nzServerSearch formControlName="inviteColleague" [nzShowArrow]="false"
+          style="width: 178px;" [nzFilterOption]="nzFilterOption" (nzOnSearch)="getEmployeeList($event)"
+          nzPlaceHolder="">
+          <nz-option *ngFor="let item of employeeList" [nzValue]="item.emplid" [nzLabel]="item.emplid+'/'+item.name">
+          </nz-option>
+        </nz-select>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-control>
+        <nz-radio-group formControlName="inviteType">
+          <label nz-radio nzValue="-1">{{'before'|translate}}</label>
+          <label nz-radio nzValue="1">{{'after'|translate}}</label>
+        </nz-radio-group>
+      </nz-form-control>
+    </nz-form-item>
+  </div>
+  <!-- 意见栏位 -->
+  <!-- <div class="formInline"> -->
+  <nz-form-item *ngIf="isSignMember || isCanOperableType">
+    <nz-form-label>{{'sign-off-comment'|translate}}</nz-form-label>
+    <nz-form-control>
+      <input #commentInput formControlName="comment" nz-input [ngClass]="{'highlight-input': isCommentRequired}"
+        placeholder="{{'reject-placeholder'|translate}}" />
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="(isSignMember ||isCanOperableType) && isPaperSignMember">
+    <nz-form-label><span style="color: red;">{{'sign-paper-form-meanwhile'|translate}}</span></nz-form-label>
+    <nz-form-control>
+      <label nz-checkbox formControlName="signPaperForm">{{'yes'|translate}}</label>
+    </nz-form-control>
+  </nz-form-item>
+  <!-- </div> -->
+  <!-- 签核按钮组 -->
+  <div
+    style="display: flex; justify-content: center; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 20px;">
+    <div *ngIf="isSignMember" style="text-align: center; display: flex; gap: 10px;">
+      <nz-space>
+        <!-- 同意 Button -->
+        <button type="button" nz-button nzType="primary" style="margin-right: 20px;" class="default-button"
+          [nzLoading]="isSignLoading" (click)="handleApprove()">
+          <i nz-icon nzType="check" style="margin-right:1px;"></i>{{'approve'|translate}}
+        </button>
+
+        <!-- 正常簽核顯示 Button 顯示，非迴轉返回 -->
+        <div *ngIf="isReverseReturnApplicant">
+          <!-- 駁回 Button -->
+          <button nz-button nzType="default" nzDanger style="margin-right: 20px;" [nzLoading]="isSignLoading"
+            nz-popconfirm
+            [nzPopconfirmTitle]="(isUberSign ? 'uber.reject.confirm.content' : 'reject.confirm.content') | translate"
+            nzPopconfirmPlacement="top" (nzOnConfirm)="handleReject()"
+            (nzOnVisibleChange)="checkCommentBeforeReject($event)" [nzOkText]="'confirm'|translate"
+            [nzCancelText]="'cancel'|translate" nzOkType="danger"
+            style="margin-right: 20px;position:relative;z-index:1;" [ngStyle]="{
+            '--btn-reject-bg': '#fff',
+            '--btn-reject-color': '#ff4d4f',
+            '--btn-reject-border': '#ff4d4f'
+          }"
+            onmouseover="this.style.background='var(--btn-reject-bg)';this.style.color='var(--btn-reject-color)';this.style.borderColor='var(--btn-reject-border)'"
+            onmouseout="this.style.background='var(--btn-reject-bg)';this.style.color='var(--btn-reject-color)';this.style.borderColor='var(--btn-reject-border)'"
+            [disabled]="!reverseReject" nz-tooltip
+            [nzTooltipTitle]="!reverseReject ? ('allReverseOrPostfailCanreject'|translate) : null">
+            <i nz-icon nzType="close" style="margin-right:1px;"></i>{{ (isUberSign ? 'uber.reject' : 'audit.reject') |
+            translate }}
+          </button>
+
+          <!-- 返回 Button -->
+          <button *ngIf="(isAccount1 && showTransform) || (isUberSign && !isGeneralAffair)" nz-button nzType="default"
+            nzDanger style="margin-right: 20px;" [nzLoading]="isSignLoading" nz-popconfirm
+            [nzPopconfirmTitle]="'return.confirm.content'|translate" nzPopconfirmPlacement="top"
+            (nzOnConfirm)="handleReturn()" (nzOnVisibleChange)="checkCommentBeforeReject($event)"
+            [nzOkText]="'confirm'|translate" [nzCancelText]="'cancel'|translate" nzOkType="danger"
+            style="margin-right: 20px;position:relative;z-index:1;" [ngStyle]="{
+                      '--btn-reject-bg': '#fff',
+                      '--btn-reject-color': '#ff4d4f',
+                      '--btn-reject-border': '#ff4d4f'
+                    }"
+            onmouseover="this.style.background='var(--btn-reject-bg)';this.style.color='var(--btn-reject-color)';this.style.borderColor='var(--btn-reject-border)'"
+            onmouseout="this.style.background='var(--btn-reject-bg)';this.style.color='var(--btn-reject-color)';this.style.borderColor='var(--btn-reject-border)'">
+            <i nz-icon nzType="arrow-left" style="margin-right:1px;"></i>{{ isUberSign ? ('uberReturn' | translate) :
+            ('return' | translate) }}
+          </button>
+
+          <!-- DEBUG INFO: isAccount1={{isAccount1}} -->
+          <!-- 轉單 Button -->
+          <button *ngIf="isAccount1 && showTransform" type="button" nz-button nzType="primary" id="transformButton"
+            style="margin-right: 20px;" class="default-button" [nzLoading]="isSignLoading" (click)="handleTransform()">
+            <i nz-icon nzType="swap" style="margin-right:1px;"></i>{{'audit.transform'|translate}}
+          </button>
+        </div>
+
+        <!-- 回转返回 Button -->
+        <div>
+          <button *ngIf="reversereturn || reverseReturnButton" type="button" nz-button nzType="primary"
+            id="transformButton" style="margin-right: 20px;" class="default-button" [nzLoading]="isSignLoading"
+            (click)="handleReverseReturnOk()" nz-tooltip [nzTooltipTitle]="'audit.return.tooltip'|translate">
+            <i nz-icon nzType="swap" style="margin-right:1px;"></i>{{'return'|translate}}
+          </button>
+        </div>
+      </nz-space>
+    </div>
+
+    <!-- 財務已簽核且已入帳 -->
+    <div *ngIf="isCanOperableType" style="text-align: center; display: flex; gap: 2px;">
+      <!-- 返回 Button -->
+      <button *ngIf="CanReturnAndReview || CanReturnAndReject || CanReturn" nz-button nzType="default" nzDanger
+        style="margin-right: 20px;" [nzLoading]="isSignLoading" nz-popconfirm
+        [nzPopconfirmTitle]="'return.confirm.content'|translate" nzPopconfirmPlacement="top"
+        (nzOnConfirm)="handleReturn()" (nzOnVisibleChange)="checkCommentBeforeReject($event)"
+        [nzOkText]="'confirm'|translate" [nzCancelText]="'cancel'|translate" nzOkType="danger"
+        style="margin-right: 20px;position:relative;z-index:1;" nz-tooltip [nzTooltipTitle]="'finance.note'|translate"
+        [ngStyle]="{
+                  '--btn-reject-bg': '#fff',
+                  '--btn-reject-color': '#ff4d4f',
+                  '--btn-reject-border': '#ff4d4f'
+                }"
+        onmouseover="this.style.background='var(--btn-reject-bg)';this.style.color='var(--btn-reject-color)';this.style.borderColor='var(--btn-reject-border)'"
+        onmouseout="this.style.background='var(--btn-reject-bg)';this.style.color='var(--btn-reject-color)';this.style.borderColor='var(--btn-reject-border)'">
+        <i nz-icon nzType="arrow-left" style="margin-right:1px;"></i>{{'finance.return'|translate}}
+      </button>
+      <!-- 駁回 Button -->
+      <button *ngIf="CanReturnAndReject||CanReject" nz-button nzType="default" nzDanger style="margin-right: 20px;"
+        [nzLoading]="isSignLoading" nz-popconfirm
+        [nzPopconfirmTitle]="(isUberSign ? 'uber.reject.confirm.content' : 'reject.confirm.content') | translate"
+        nzPopconfirmPlacement="top" (nzOnConfirm)="handleReject()"
+        (nzOnVisibleChange)="checkCommentBeforeReject($event)" [nzOkText]="'confirm'|translate"
+        [nzCancelText]="'cancel'|translate" nzOkType="danger" style="margin-right: 20px;position:relative;z-index:1;"
+        [ngStyle]="{
+        '--btn-reject-bg': '#fff',
+        '--btn-reject-color': '#ff4d4f',
+        '--btn-reject-border': '#ff4d4f'
+      }"
+        onmouseover="this.style.background='var(--btn-reject-bg)';this.style.color='var(--btn-reject-color)';this.style.borderColor='var(--btn-reject-border)'"
+        onmouseout="this.style.background='var(--btn-reject-bg)';this.style.color='var(--btn-reject-color)';this.style.borderColor='var(--btn-reject-border)'"
+        [disabled]="reversereturn" nz-tooltip
+        [nzTooltipTitle]="reversereturn ? ('allReverseCanreject'|translate) : null">
+        <i nz-icon nzType="close" style="margin-right:1px;"></i>{{ (isUberSign ? 'uber.reject' : 'audit.reject') |
+        translate }}
+      </button>
+      <!-- 重簽 Button -->
+      <button *ngIf="CanReturnAndReview" nz-button nzType="default" nzDanger style="margin-right: 20px;"
+        [nzLoading]="isSignLoading" nz-popconfirm [nzPopconfirmTitle]="'return.confirm.PostedReview'|translate"
+        nzPopconfirmPlacement="top" (nzOnConfirm)="handleReview()"
+        (nzOnVisibleChange)="checkCommentBeforeReject($event)" [nzOkText]="'confirm'|translate"
+        [nzCancelText]="'cancel'|translate" nzOkType="danger" style="margin-right: 20px;position:relative;z-index:1;"
+        [ngStyle]="{
+                  '--btn-reject-bg': '#fff',
+                  '--btn-reject-color': '#ff4d4f',
+                  '--btn-reject-border': '#ff4d4f'
+                }"
+        onmouseover="this.style.background='var(--btn-reject-bg)';this.style.color='var(--btn-reject-color)';this.style.borderColor='var(--btn-reject-border)'"
+        onmouseout="this.style.background='var(--btn-reject-bg)';this.style.color='var(--btn-reject-color)';this.style.borderColor='var(--btn-reject-border)'">
+        <i nz-icon nzType="arrow-left" style="margin-right:1px;"></i>{{'finance.PostedReview'|translate}}
+      </button>
+    </div>
+  </div>
+
+  <div style="padding:1% 0%;" *ngIf="showApplicationReason && applicationReason">
+    {{'creatReason'|translate}} :<br>
+    <p style="white-space: pre-wrap; word-break: break-word; margin-bottom: 0;">{{ applicationReason }}</p>
+  </div>
+  <!-- 异常报销总提示 -->
+  <div style="padding:1% 0%;" *ngIf="this.isHoliday">
+    <span style="background-color: yellow;">{{'holidayTip'|translate}} : {{holidayDes}}</span><br>
+  </div>
+  <div style="padding:1% 0%;" *ngIf="this.exTotalWarning.length>0 && this.showExModal">
+    {{'title.exception-warning'|translate}} :<br>
+    <p *ngFor="let item of exTotalWarning"><span [innerHTML]="DecorateLine(item)"></span></p>
+  </div>
+</form>
+<!--需要纸本簽核提醒-->
+<nz-alert *ngIf="needPaper === 'Y'" nzType="warning" nzMessage="{{ 'needPaperAttachmentTips' | translate}}"
+  nzShowIcon></nz-alert>
+<br />
+<!--當前單據無需簽核提醒-->
+<nz-alert *ngIf="!isSignMember" nzType="info" nzMessage="{{ 'notSignMemberTips' | translate}}" nzShowIcon></nz-alert>
+<br />
+<div nz-row [nzGutter]="24">
+  <div nz-col nzLg="14" nzSm="24">
+    <p>{{'signform.title'|translate}}:</p>
+    <nz-table #signLogTable nzBordered style="padding-bottom: 0%;" [nzData]="signLogTableData" nzSize="small"
+      [nzNoResult]="null" nzShowPagination="false" nzFrontPagination="false">
+      <thead>
+        <tr>
+          <th scope="col" *ngFor="let column of SignLogTableColumn" [nzWidth]="column.columnWidth" nzAlign="center">
+            {{ column.title|translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let data of signLogTable.data">
+          <td *ngFor="let column of SignLogTableColumn" [nzAlign]="column.align">
+            <ng-container [ngSwitch]="column.columnKey">
+              <ng-container *ngSwitchCase="'status'">
+                <nz-tag [nzColor]="tagColors[data[column.columnKey]]">
+                  {{ data[column.columnKey] }}
+                </nz-tag>
+              </ng-container>
+              <ng-container *ngSwitchDefault>
+                {{ data[column.columnKey] }}
+              </ng-container>
+            </ng-container>
+          </td>
+        </tr>
+      </tbody>
+    </nz-table>
+  </div>
+  <div nz-col nzLg="10" nzSm="24">
+    <p>{{'signform2.title'|translate}}:</p>
+    <nz-table #signTable nzBordered style="padding-bottom: 0%;" [nzData]="signTableData" nzSize="small"
+      [nzNoResult]="null" nzShowPagination="false" nzFrontPagination="false">
+      <thead>
+        <tr>
+          <th scope="col" *ngFor="let column of SignTableColumn" [nzWidth]="column.columnWidth" nzAlign="center">
+            {{ column.title|translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let data of signTable.data">
+          <td *ngFor="let column of SignTableColumn" [nzAlign]="column.align">
+            <ng-container [ngSwitch]="column.columnKey">
+              <ng-container *ngSwitchCase="'deptid'">
+                <span *ngIf="data[column.columnKey] as deptids">
+                  <ng-container *ngFor="let name of deptids.split(';'); let i = index">
+                    {{ name }}<br *ngIf="i < deptids.split(';').length - 1">
+                  </ng-container>
+                </span>
+              </ng-container>
+              <ng-container *ngSwitchCase="'signUser'">
+                <span *ngIf="data[column.columnKey] as signUsers">
+                  <ng-container *ngFor="let name of signUsers.split(';'); let i = index">
+                    {{ name }}<br *ngIf="i < signUsers.split(';').length - 1">
+                  </ng-container>
+                </span>
+              </ng-container>
+              <ng-container *ngSwitchCase="'status'">
+                <nz-tag [nzColor]="tagColors[data[column.columnKey]]">
+                  {{ data[column.columnKey] }}
+                </nz-tag>
+              </ng-container>
+              <ng-container *ngSwitchDefault>
+                {{ data[column.columnKey] }}
+              </ng-container>
+            </ng-container>
+          </td>
+        </tr>
+      </tbody>
+    </nz-table>
+  </div>
+</div>
+
+<!-- 异常报销汇总提示弹窗 -->
+<nz-modal [(nzVisible)]="totalExTipModal" nzTitle="{{'title.exception-warning'|translate}}" nzMaskClosable="false"
+  nzOkText="{{'approve'|translate}}" (nzOnCancel)="totalExTipModal = false" (nzOnOk)="approveConfirm()"
+  [nzOkLoading]="isSignLoading" [nzBodyStyle]="{backgroundColor:'#f5f6f9'}">
+  <ng-container *nzModalContent>
+    <div *ngIf="this.exTotalWarning.length>0">
+      <!-- {{'title.exception-warning'|translate}} :<br> -->
+      <div *ngFor="let item of exTotalWarning"><span [innerHTML]="DecorateLine(item)"></span></div>
+    </div>
+    <p *ngIf="this.exTotalWarning.length==0">{{'null'|translate}}</p>
+  </ng-container>
+</nz-modal>
+
+<!-- 超支警告彈窗 -->
+<nz-modal [(nzVisible)]="overspendingModal" nzTitle="{{'tips'|translate}}" nzMaskClosable="false"
+  nzOkText="{{'approve'|translate}}" nzCancelText="{{'cancel'|translate}}" (nzOnCancel)="cancelOverspendingWarning()"
+  (nzOnOk)="approveWithOverspendingWarning()" [nzOkLoading]="isSignLoading" [nzBodyStyle]="{backgroundColor:'#f5f6f9'}">
+  <ng-container *nzModalContent>
+    <div [innerHTML]="overspendingMessage"></div>
+  </ng-container>
+</nz-modal>
+
+<!-- 会计转单 -->
+<nz-modal [(nzVisible)]="showModal" nzMaskClosable="false" nzTitle="{{'title.Accountant-transform'|translate}}"
+  [nzBodyStyle]="{height: '70vh', overflowY: 'auto', width:'90vw', backgroundColor:'#f5f6f9'}"
+  (nzOnCancel)="handleCancel()" (nzOnOk)="handleOk()" [nzOkLoading]="isSignLoading"
+  [nzOkDisabled]="selectAccountant.size === 0">
+  <nz-table *nzModalContent #listTable nzBordered style="padding-bottom: 1%;" [nzData]="FinDetailTableData"
+    nzSize="small" [nzNoResult]="null" [nzFrontPagination]="false" [nzFrontPagination]="false">
+    <thead>
+      <tr>
+        <th nzLeft nzWidth="30px"></th>
+        <th scope="col" *ngFor="let column of FinDetailListTableColumn" [nzWidth]="column.columnWidth" nzAlign="center"
+          [nzSortFn]="column.sortFn">{{ column.title|translate }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let data of listTable.data">
+        <!-- <td nzLeft [nzChecked]="selectAccountant.has(data.Id)" (nzCheckedChange)="onItemChecked(data.Id, $event)"></td> -->
+        <td nzLeft><label nz-radio [nzValue]="data.Id" [ngModel]="this.selectAccountant.has(data.Id)"
+            (ngModelChange)="onItemChecked(data.Id, $event)"></label></td>
+        <td *ngFor="let column of FinDetailListTableColumn" [nzAlign]="column.align">{{ data[column.columnKey]
+          }}</td>
+      </tr>
+    </tbody>
+  </nz-table>
+</nz-modal>

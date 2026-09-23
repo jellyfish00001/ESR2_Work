@@ -1,0 +1,31 @@
+{
+  "idmConfig": {
+    "APPURL_FOR_IDM": "http://localhost:4200",
+    "IDM_URL": "https://authqwt.wistron.com",
+    "CLIENT_ID": "ers",
+    "isEnableOfflineAccess": false
+  },
+  "RelativePath": "/ers",
+  "debug": true,
+  "language": [{
+      "lable": "English",
+      "value": "en"
+    },
+    {
+      "lable": "简体中文",
+      "value": "zh_CN"
+    },
+    {
+      "lable": "繁體中文",
+      "value": "zh_TW"
+    }
+  ],
+  "BPMProxy": "https://bpm-oa-d.wistron.com/common/proxy",
+  "BPMSignLevel1": "https://bpm-oa-d.wistron.com/finance/apps/nuclear-definitely-permissions",
+  "BPMSignLevel2": "https://bpm-oa-d.wistron.com/finance/apps/nuclear-definitely-project",
+  "ersUrl": "http://localhost:5000",
+  "api": "https://ers-app-api-qas.wistron.com",
+  "api1": "http://10.66.144.157:5149",
+  "authApi": "https://adm-auth-api-qas.wistron.com",
+  "environment": "dev"
+}

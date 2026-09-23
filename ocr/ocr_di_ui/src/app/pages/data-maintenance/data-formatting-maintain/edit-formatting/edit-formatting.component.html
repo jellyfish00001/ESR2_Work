@@ -1,0 +1,94 @@
+<nz-modal [(nzVisible)]="isVisibleModal" nzMaskClosable="false" [nzWidth]="nzWidth" [nzTitle]="modalTitle"
+    (nzOnCancel)="handleCancel()">
+    <ng-container *nzModalContent>
+        <section nz-row [nzGutter]="[16,16]" class="item-content">
+            <div class="subitem-content" nz-col [nzXs]="24" [nzSm]="12" [nzLg]="6" [nzXl]="24">
+                <h4 class="subitem-content-title">
+                    <span class="required-icon">*</span>
+                    Model Name:
+                </h4>
+                <div class="subitem-content-body">
+                    <input nz-input [(ngModel)]="datas.model" type="text" placeholder="please input eaid" readonly />
+                </div>
+            </div>
+            <div class="subitem-content" nz-col [nzXs]="24" [nzSm]="12" [nzLg]="6" [nzXl]="24">
+                <h4 class="subitem-content-title">
+                    <span class="required-icon">*</span>
+                    Source Column Name:
+                </h4>
+                <div class="subitem-content-body">
+                    <input nz-input [(ngModel)]="datas.sourceName" type="text" placeholder="please input" readonly/>
+                </div>
+            </div>
+            <div class="subitem-content" nz-col [nzXs]="24" [nzSm]="12" [nzLg]="6" [nzXl]="24">
+                <h4 class="subitem-content-title">
+                    <span class="required-icon">*</span>
+                    Target Column Name:
+                </h4>
+                <div class="subitem-content-body">
+                    <input nz-input [(ngModel)]="datas.targetName" type="text" placeholder="please input" readonly/>
+                </div>
+            </div>
+             <div class="subitem-content" nz-col [nzXs]="24" [nzSm]="12" [nzLg]="6" [nzXl]="24">
+                <h4 class="subitem-content-title">
+                    <span class="required-icon">*</span>
+                    Rule:
+                </h4>
+                <div class="subitem-content-body">
+                    <input nz-input [(ngModel)]="datas.rule" type="text" placeholder="please input" readonly/>
+                </div>
+            </div>
+            <div class="subitem-content" nz-col [nzXs]="24" [nzSm]="12" [nzLg]="6" [nzXl]="24" *ngIf="componentVisible.splitBy">
+                <h4 class="subitem-content-title">
+                    Split By:
+                </h4>
+                <div class="subitem-content-body">
+                    <input nz-input [(ngModel)]="datas.splitBy" type="text" placeholder="please input" />
+                </div>
+            </div>
+            <div class="subitem-content" nz-col [nzXs]="24" [nzSm]="12" [nzLg]="6" [nzXl]="24" *ngIf="componentVisible.numberOfSplit">
+                <h4 class="subitem-content-title">
+                    Number Of Split:
+                </h4>
+                <div class="subitem-content-body">
+                    <input nz-input [(ngModel)]="datas.numberOfSplit" type="text" placeholder="please input" />
+                </div>
+            </div>
+            <div class="subitem-content" nz-col [nzXs]="24" [nzSm]="12" [nzLg]="6" [nzXl]="24" *ngIf="componentVisible.sourceFormat">
+                <h4 class="subitem-content-title">
+                    Source Column Name:
+                </h4>
+                <div class="subitem-content-body">
+                    <input nz-input [(ngModel)]="datas.sourceFormat" type="text" placeholder="please input" />
+                </div>
+            </div>
+            <div class="subitem-content" nz-col [nzXs]="24" [nzSm]="12" [nzLg]="6" [nzXl]="24" *ngIf="componentVisible.targetFormat">
+                <h4 class="subitem-content-title">
+                    Target Column Name:
+                </h4>
+                <div class="subitem-content-body">
+                    <input nz-input [(ngModel)]="datas.targetFormat" type="text" placeholder="please input" />
+                </div>
+            </div>
+            <div class="subitem-content" nz-col [nzXs]="24" [nzSm]="12" [nzLg]="6" [nzXl]="24" *ngIf="componentVisible.stringLength">
+                <h4 class="subitem-content-title">
+                    String Length:
+                </h4>
+                <div class="subitem-content-body">
+                    <input nz-input [(ngModel)]="datas.stringLength" type="number" placeholder="please input" />
+                </div>
+            </div>
+
+            <br>
+        </section>
+    </ng-container>
+    <ng-container *nzModalFooter>
+        <div *ngTemplateOutlet="editTemplate"></div>
+    </ng-container>
+</nz-modal>
+<ng-template #editTemplate>
+    <div>
+        <button nz-button nzType="default" (click)="editCancel()">{{'common.cancel' | translate}}</button>
+        <button nz-button nzType="primary" (click)="handleEditOk()">{{'common.confirm' | translate}}</button>
+    </div>
+</ng-template>

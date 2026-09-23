@@ -1,0 +1,144 @@
+<a (click)="openModal()">{{linkName}}</a>
+<!-- item发票文件明细list弹窗 -->
+<nz-modal [(nzVisible)]="showPicList" nzTitle="{{linkName}}" [nzFooter]="null"
+  [nzBodyStyle]="{minWidth:'70vw' ,maxHeight: '60vh', overflowY: 'auto', backgroundColor:'#f5f6f9'}" (nzOnCancel)="handlePicCancel()"
+  (nzOnOk)="handlePicCancel()">
+  <ng-container *nzModalContent>
+    <div *ngIf="fileList.length>0">
+      <nz-table [nzFrontPagination]="false" [nzShowTotal]="fileList.length" [nzData]="fileList" nzSize="small"
+        [nzScroll]="{ x: '1000px', y: '500px' }" [nzNoResult]="null">
+        <thead>
+          <tr *ngIf="fileCategory==='invoice'">
+            <th nzAlign="center" nzWidth="100px">{{'invoice-type'|translate}}</th>
+            <th nzAlign="center" nzWidth="120px">{{'invoice-no'|translate}}</th>
+            <th nzAlign="center" nzWidth="120px">{{'price-excluding-tax'|translate}}</th>
+            <th nzAlign="center" nzWidth="120px">{{'tax-amount'|translate}}
+            <th nzAlign="center" nzWidth="120px">{{'tax-taxloss'|translate}}
+            <th nzAlign="center" nzWidth="120px">{{'total-amount-including-tax'|translate}}</th>
+            <th nzAlign="center" nzWidth="140px">{{'seller-tax-number'|translate}}</th>
+            <th nzAlign="center" nzWidth="60px">{{'col.invoice-file'|translate}}</th>
+            <th nzAlign="center" nzWidth="120px">{{'viewOcrResult'|translate}}</th>
+            <th *ngIf="pageKey === 'rq104'" nzAlign="center" nzWidth="120px">{{'action'|translate}}</th>
+          </tr>
+          <tr *ngIf="fileCategory==='attachment'">
+            <th nzAlign="center" nzWidth="120px">{{'exp-filecategory'|translate}}</th>
+            <th nzAlign="center" nzWidth="120px">{{'attachment'|translate}}</th>
+            <th nzAlign="center" nzWidth="120px">{{'create-date'|translate}}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of fileList">
+            <td *ngIf="fileCategory==='invoice'" nzAlign="center"><!--發票類型-->
+              {{ item.invtypename }}
+            </td>
+            <td *ngIf="fileCategory==='invoice'" nzAlign="center">
+              <span><!--發票號碼-->
+                {{ item.invno || item.invoiceNo }}
+                <span *ngIf="hasDiff.invno && item === fileList[0]" class="diff-warning">(OCR: {{ originalOcrResult?.invno ? originalOcrResult?.invno : '' }})</span>
+              </span>
+            </td>
+            <td *ngIf="fileCategory==='invoice'" nzAlign="center">
+              <span><!--不含稅金額-->
+                {{ item.amount }}
+                <!--<span *ngIf="hasDiff.amount && item === fileList[0]" class="diff-warning">(OCR: {{ originalOcrResult?.amount ? originalOcrResult?.amount : '' }})</span>-->
+              </span>
+            </td>
+            <td *ngIf="fileCategory==='invoice'" nzAlign="center">
+              <span><!--稅額-->
+                {{ item.taxamount }}
+                <!--<span *ngIf="hasDiff.taxamount && item === fileList[0]" class="diff-warning">(OCR: {{ originalOcrResult?.taxamount ? originalOcrResult?.taxamount : '' }})</span>-->
+              </span>
+            </td>
+            <td *ngIf="fileCategory==='invoice'" nzAlign="center">
+              <span><!--稅損-->
+                {{ item.taxLoss }}
+              </span>
+            </td>
+            <td *ngIf="fileCategory==='invoice'" nzAlign="center">
+              <span><!--含稅總金額-->
+                {{ item.oamount }}
+                <span *ngIf="hasDiff.oamount && item === fileList[0]" class="diff-warning">(OCR: {{ originalOcrResult?.oamount ? originalOcrResult?.oamount: '' }})</span>
+              </span>
+            </td>
+            <td *ngIf="fileCategory==='invoice'" nzAlign="center">
+              <span><!--賣方稅號-->
+                {{ item.collectionNo || item.sellerTaxId }}
+                <span *ngIf="hasDiff.salestaxno && item === fileList[0]" class="diff-warning">(OCR: {{ originalOcrResult?.salestaxno }})</span>
+              </span>
+            </td>
+            <td *ngIf="fileCategory==='invoice'" nzAlign="center"><a *ngIf="item.fileurl" target="_blank"
+                href="{{item.fileurl}}">{{'button.view'|translate}}</a></td>
+            <td *ngIf="fileCategory==='invoice' && pageKey === 'rq104' && item.source === 'manual'"><a
+                style="margin-right: 10px;" (click)="editRow(item)">{{'button.edit'|translate}}</a>
+              <br>
+            </td>
+            <td *ngIf="fileCategory==='invoice' && item.invoiceid" nzAlign="center"><!--OCR或發票池-->
+              <span *ngIf="item.existpool">{{'FromPool'|translate}}</span>
+              <span *ngIf="!item.existpool && item.ocrid"><a (click)="showOcrResult(item)">{{'viewOcrResult'|translate}}</a></span>
+            </td>
+            <td *ngIf="fileCategory==='attachment'" nzAlign="center">{{item.category || 'File'}}</td>
+            <td *ngIf="fileCategory==='attachment'" nzAlign="center">
+              <a *ngIf="item.safeUrl" target="_blank" [href]="item.safeUrl">{{item.name || item.filename || item.tofn || 'File'}}</a>
+              <span *ngIf="!item.safeUrl">{{item.name || item.filename || item.tofn || 'File'}}</span>
+            </td>
+            <td *ngIf="fileCategory==='attachment'" nzAlign="center">{{item.lastModifiedDate || item.cdate |
+              date:'yyyy-MM-dd'}}</td>
+          </tr>
+          <tr *ngIf="fileCategory==='invoice' && fileList.length>1" nzAlign="center"><!--發票總金額-->
+            <td colspan="5" style="text-align: right;font-weight: 500;"></td>
+            <td colspan="2">{{'totalAmount'|translate}}: {{ totalAmount }}</td>
+            <td colspan="2" style="text-align: right;font-weight: 500;"></td>
+          </tr>
+        </tbody>
+      </nz-table>
+
+    </div>
+    <p *ngIf="fileList.length==0" style="text-align: center;">{{'No Data'|translate}}</p>
+  </ng-container>
+
+  <!-- 编辑表格弹窗 -->
+  <nz-modal [(nzVisible)]="showEditModel" nzMaskClosable="false" [nzFooter]="modalFooter"
+    [nzTitle]="'editinvoice' | translate"
+    [nzBodyStyle]="{maxHeight: '60vh', overflowY: 'auto', width:'30vw', backgroundColor:'#f5f6f9'}"
+    (nzOnCancel)="handleCancel()" [nzOkLoading]="isSaveLoading">
+    <form *nzModalContent nz-form [formGroup]="editForm" [nzAutoTips]="autoTips" nzLayout="vertical"
+      style="padding: 0% 1%;">
+      <nz-form-item>
+        <nz-form-label>{{'invoice-no'|translate}}</nz-form-label>
+        <nz-form-control>
+          <input formControlName="invno" nz-input />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label>{{'price-excluding-tax'|translate}}</nz-form-label>
+        <nz-form-control>
+          <input type="number" formControlName="amount" nz-input />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label>{{'tax-amount'|translate}}</nz-form-label>
+        <nz-form-control>
+          <input type="number" formControlName="taxamount" nz-input />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label>{{'total-amount-including-tax'|translate}}</nz-form-label>
+        <nz-form-control>
+          <input type="number" formControlName="oamount" nz-input />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label>{{'seller-tax-number'|translate}}</nz-form-label>
+        <nz-form-control>
+          <input formControlName="paymentNo" nz-input />
+        </nz-form-control>
+      </nz-form-item>
+    </form>
+    <ng-template #modalFooter>
+      <button type="button" nz-button nzType="default" class="default-button"
+        (click)="handleCancel()">{{'cancel'|translate}}</button>
+      <button type="button" nz-button nzType="primary" class="default-button"
+        (click)="handleOk()">{{'button.ok'|translate}}</button>
+    </ng-template>
+  </nz-modal>
+</nz-modal>

@@ -1,0 +1,297 @@
+<nz-spin nzTip="Loading..." [nzSpinning]="isSpinning" [nzDelay]="500">
+  <!-- ====== Head 查詢區域 ====== -->
+  <form nz-form [formGroup]="queryForm">
+    <div class="formInline">
+      <!-- 公司別 -->
+      <nz-form-item class="formItem">
+        <nz-form-label nzRequired>{{ 'company' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-select
+            formControlName="company"
+            nzAllowClear
+            nzPlaceHolder="Please select">
+            <nz-option
+              *ngFor="let item of companyList"
+              [nzValue]="item"
+              [nzLabel]="item">
+            </nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 帳單類型 -->
+      <nz-form-item class="formItem">
+        <nz-form-label nzRequired>{{ 'ArBankStmt_type' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-select
+            formControlName="stmtType"
+            nzPlaceHolder="Please select"
+            style="width: 250px">
+            <nz-option
+              *ngFor="let item of stmtTypeList"
+              [nzValue]="item.value"
+              [nzLabel]="item.label | translate">
+            </nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 狀態 -->
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'status' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-select
+            formControlName="status"
+            nzPlaceHolder="Please select">
+            <nz-option
+              *ngFor="let item of statusList"
+              [nzValue]="item.value"
+              [nzLabel]="item.label | translate">
+            </nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 單號 -->
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'rno' | translate }}</nz-form-label>
+        <nz-form-control>
+          <input
+            nz-input
+            formControlName="rno"
+            [placeholder]="'rno' | translate">
+          </nz-form-control>
+      </nz-form-item>
+
+      <!-- 操作按鈕 -->
+      <div class="operation-button">
+        <button nz-button nzType="primary" class="default-button"
+          [nzLoading]="isQueryLoading" (click)="onQuery(true)"> {{ 'query' | translate }}</button>
+
+        <button nz-button class="default-button" (click)="onReset()" nzType="primary"
+          [nzLoading]="this.isQueryLoading"><i nz-icon nzType="undo"></i>{{'reset-query-params'|translate}}</button>
+
+      </div>
+    </div>
+  </form>
+
+  <!-- ====== 第二行功能按鈕 ====== -->
+  <div class="operation-button" style="padding: 1% 0% 1% 0%">
+    <button
+      type="button"
+      nz-button
+      class="default-button"
+      [disabled]="checkedCount === 0"
+      (nzOnConfirm)="onExempt()"
+      nz-popconfirm nzPopconfirmTitle="{{ 'sure_exempt' | translate }}"
+      style="
+        background-color:#8B2E2E;
+        border-color:#8B2E2E;
+        color:#FFFFFF;">
+      {{ 'ar_exempt' | translate }} : (<span>{{ checkedCount }}</span>)
+    </button>
+
+    <button
+      type="button"
+      nz-button
+      nzType="primary"
+      class="default-button"
+      (click)="onOpenUploadModal()">
+      <i nz-icon nzType="upload"></i>
+      {{ 'upload' | translate }}
+    </button>
+
+    <button
+      type="button"
+      nz-button
+      nzType="primary"
+      class="default-button"
+      (click)="onDownload()">
+      <i nz-icon nzType="download"></i>
+      {{ 'download' | translate }}
+    </button>
+
+  </div>
+
+    <!-- ====== 數據表格 ====== -->
+    <div *ngIf="showTable" style="padding: 1% 0% 1% 0%">
+      <nz-table
+        nzBordered
+        nzShowSizeChanger
+        [nzData]="listTableData"
+        nzSize="small"
+        [nzScroll]="{ x: '3000px', y: '80vh' }"
+        [nzPageIndex]="pageIndex"
+        [nzPageSize]="pageSize"
+        [nzShowTotal]="totalTemplate"
+        (nzPageIndexChange)="pageIndexChange($event)"
+        (nzPageSizeChange)="pageSizeChange($event)"
+        [nzFrontPagination]="false"
+        [nzTotal]="total"
+        [nzShowSizeChanger]="true"
+        [nzLoading]="isQueryLoading">
+        <thead>
+          <tr>
+            <th nzAlign="center" nzWidth="50px">
+              <label
+                nz-checkbox
+                [(ngModel)]="allChecked"
+                (ngModelChange)="onSelectionChange($event)">
+              </label>
+            </th>
+            <th nzAlign="center" *ngFor="let col of listTableColumn" [nzWidth]="col.columnWidth">
+              {{ col.title | translate }}
+            </th>
+            <th [nzRight]="!this.userInfo?.isMobile" nzAlign="center" nzWidth="120px">
+              {{'action'|translate}}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let data of listTableData">
+            <td nzAlign="center">
+              <label
+                nz-checkbox
+                [nzDisabled]="data.status === 'exempt'"
+                [ngModel]="selectedRows.has(data.id)"
+                (ngModelChange)="onSelectionChange($event, data.id)">
+              </label>
+            </td>
+            <td *ngFor="let col of listTableColumn" [nzAlign]="col.align">
+              <ng-container *ngIf="col.columnKey !== 'rno'; else rnoTemplate">
+                <!-- 處理 "status" 特定欄位 -->
+                <ng-container *ngIf="col.columnKey === 'status'; else defaultTemplate">
+                  <nz-tag [nzColor]="tagColors[data['status']]" [style.max-width]="col.columnWidth"
+                    style="white-space: normal; word-wrap: break-word;">
+                    {{ getStatusLabel(data[col.columnKey]) | translate}}
+                  </nz-tag>
+                </ng-container>
+                <!-- 預設模板 -->
+                <ng-template #defaultTemplate>
+                  <span>{{ col.formatter ? col.formatter(data[col.columnKey]) : data[col.columnKey] }}</span>
+                </ng-template>
+              </ng-container>
+              <!-- rno 模板 -->
+              <ng-template #rnoTemplate>
+                <a (click)="checkForm(data)" style="cursor: pointer;">
+                  {{ data[col.columnKey] }}
+                </a>
+              </ng-template>
+            </td>
+            <td nzRight nzAlign="center">
+              <a
+                nz-popconfirm
+                nzPopconfirmTitle="{{ 'sure_exempt' | translate }}"
+                (nzOnConfirm)="onExempt(data.id)"
+                [style.pointer-events]="data.status === 'exempt' ? 'none' : 'auto'"
+                [style.color]="data.status === 'exempt' ? '#999' : null"
+                [style.cursor]="data.status === 'exempt' ? 'not-allowed' : 'pointer'">
+                {{ 'ar_exempt' | translate }}
+              </a>
+            </td>
+          </tr>
+        </tbody>
+      </nz-table>
+
+      <!-- 分頁顯示模板 -->
+      <ng-template #totalTemplate>
+        <span style="color: #555757;">
+          {{ 'total' | translate }} {{ total }} {{ 'itemData' | translate }}
+        </span>
+      </ng-template>
+    </div>
+
+    <!-- ====== 上傳 Modal ====== -->
+    <nz-modal [(nzVisible)]="showUploadModal" nzTitle="{{ 'upload' | translate }}"
+      [nzOkLoading]="uploadLoading" (nzOnCancel)="onUploadModalCancel()" (nzOnOk)="onUploadConfirm()"
+      [nzBodyStyle]="{maxHeight: '60vh', overflowY: 'auto', width:'30vw'}">
+
+      <form *nzModalContent nz-form [formGroup]="uploadForm" nzLayout="vertical" style="padding: 0% 1%;">
+        <div>
+          <!-- 公司別 -->
+          <nz-form-item>
+            <nz-form-label nzRequired>{{ 'company' | translate }}</nz-form-label>
+            <nz-form-control [nzErrorTip]="'Please select company'">
+              <nz-select
+                formControlName="company"
+                nzPlaceHolder="Please select">
+                <nz-option
+                  *ngFor="let item of companyList"
+                  [nzValue]="item"
+                  [nzLabel]="item">
+                </nz-option>
+              </nz-select>
+            </nz-form-control>
+          </nz-form-item>
+
+          <!-- 帳單類型 -->
+          <nz-form-item>
+            <nz-form-label nzRequired>{{ 'ArBankStmt_type' | translate }}</nz-form-label>
+            <nz-form-control [nzErrorTip]="'Please select statement type'">
+              <nz-select
+                formControlName="stmtType"
+                nzPlaceHolder="Please select">
+                <nz-option
+                  *ngFor="let item of stmtTypeList"
+                  [nzValue]="item.value"
+                  [nzLabel]="item.label | translate">
+                </nz-option>
+              </nz-select>
+            </nz-form-control>
+          </nz-form-item>
+
+          <!-- 幣別 -->
+          <nz-form-item>
+            <nz-form-label nzRequired>{{ 'currency' | translate }}</nz-form-label>
+            <nz-form-control [nzErrorTip]="'Please select currency'">
+              <nz-select
+                formControlName="currency"
+                nzPlaceHolder="Please select">
+                <nz-option
+                  *ngFor="let item of currencyList"
+                  [nzValue]="item"
+                  [nzLabel]="item">
+                </nz-option>
+              </nz-select>
+            </nz-form-control>
+          </nz-form-item>
+
+          <!-- 檔案上傳 + 範例下載 -->
+          <div style="margin-bottom: 20px; margin-top: 20px;">
+            <nz-space>
+              <label nzRequired style="padding-top: 5px;">
+                {{ 'upload-file' | translate }} :
+              </label>
+
+              <input
+                #fileInput
+                type="file"
+                accept=".xlsx,.xls"
+                style="display:none"
+                (change)="onFileSelected($event)">
+
+              <button
+                nz-button
+                type="button"
+                (click)="fileInput.click()">
+                <i nz-icon nzType="upload"></i>
+                {{ 'selectFile' | translate }}
+              </button>
+
+              <a
+                [href]="templateFilePath"
+                download
+                style="margin-left:10px;padding-top:5px;">
+                {{ 'downloadTemplate' | translate }}
+              </a>
+            </nz-space>
+
+            <div *ngIf="uploadFile" style="margin-top:8px;">
+              {{ uploadFile.name }}
+            </div>
+
+          </div>
+        </div>
+      </form>
+    </nz-modal>
+</nz-spin>
