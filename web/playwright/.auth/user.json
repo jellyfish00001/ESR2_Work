@@ -1,0 +1,285 @@
+{
+  "cookies": [
+    {
+      "name": "msal.cache.encryption",
+      "value": "%7B%22id%22%3A%2201a13348-6a0f-78e7-9d5a-e70109af8b7f%22%2C%22key%22%3A%22LsgzchTkch-P8wB_qq6I1DjfcHT3qrC__sZRBABIxoE%22%7D",
+      "domain": "localhost",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "_pk_id.383.1fff",
+      "value": "b62830961a060ce7.1791861746.",
+      "domain": "localhost",
+      "path": "/",
+      "expires": 1825816946,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_pk_ses.383.1fff",
+      "value": "1",
+      "domain": "localhost",
+      "path": "/",
+      "expires": 1791863565,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "esctx-p9KX8vNJGIE",
+      "value": "BgABCQEAAAA9VeaV3ywaSLp1O3c4_Et5RXZvU3RzQXJ0aWZhY3RzDQAAAAAAY2WFFVOfX-OxKQeasDn8SkLKrkI50x1f9hl89i9aHqjOuAUgDdLnQUuDi82CYNV15r7cR7-u1-waKyF-j6wn9QSDXZbqBukoocypIlznDZsaHY1k6Ixo2_1fEaOijOZZRwN7dvzLxLmBYCLb2Gj7zm4ao9rmKrmNjOP3_9GCNqPGPZZ0-A8ibWh2OlFTwDwvA1izKY-VJxWaH4QAXhF8yABb9wPOAfW3JFR_OPzowdGo2au3XWGPeAcf2BnzIo-1Mm7i9YgGSw5xG3aAj9lMu2UuybvgIGssq_K5A-JaFCaufOAe03bWFRkJJZdHZzwCtpVudHOpUtNQoFDVPmq_h5ZP9VpPKy4mei9qMHCMK26-PXJybLDz9yC5A7Ux2QIp0KaNvE-JSpACGIffPcXQTt3gceSJ-VHuUdsYQDdpwwmABi7HhoJfcvNBGJf_5Le1DD-4IRE1hzPaAsI8Q7S4Njyqi1A0D2xKoT-FX6JlbVfjoi1SDTDd6XFNctbIDwwitVN31t6vrdjWYp2jRAzGRACNzXHn-CpNfIootbnBAyWJf96qjs8Gan356z6WvKV1AoDLevGEmlE1eJTGyjiCK5Eg8dannWtUFdmyG2Dg5HxO9UHaoiBQsLycR7gaI3is0Ts3xrRY-B_Ys5jsKIrG7VL3OOIyHtzHqfLgwQw3jdHhQssBBaLAMefeVAel9bm0IAA",
+      "domain": ".login.microsoftonline.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "x-ms-gateway-slice",
+      "value": "estsfd",
+      "domain": "login.microsoftonline.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "stsservicecookie",
+      "value": "estsfd",
+      "domain": "login.microsoftonline.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "AADSSO",
+      "value": "NA|NoExtension",
+      "domain": ".login.microsoftonline.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "SSOCOOKIEPULLED",
+      "value": "1",
+      "domain": "login.microsoftonline.com",
+      "path": "/",
+      "expires": 1791861808,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "esctx",
+      "value": "PBgABBwEAAAA9VeaV3ywaSLp1O3c4_Et5RXZvU3RzQXJ0aWZhY3RzDQAAAAAAFQNGOFh0ZvlmufRPUW6yy2slislNm7ndJUMK_AVOP6gGqmyT3FXyhxudOEOsM8dZJoMWaZXa9RdtcXrY9x9ml85lIlOU9sX67AOMjO77BIe0wK-9lMeOc1tmhoVh3f0yArahAxOUZJ7mo-zasAUhf3LEOm0L1KAzuXMSKaf2KLvUG1r-EmAEzGIcKxdpRQeUsgGHMfHcXUuHbXvflF-rz_C0lYOSt3DRCGHshCufBrhZxnKtMQeYu9ZiYOlC4hSf97ZtDttE8i2i5gOT6RgkWCWLCy8ps2FJr13lCU7jM5nGwrSk4AULLsux-X6jNbPC6AN_tCUz_ewcOiCbMc1zoPEBwuRx2JaMuAcZ9O2RNuccfxRlu6aAahXiUVZKZxq0Bq0WjJx2luI2qtEnTMTd3zMn558cHdtCnbHcKk5-etAOZKYIdewBgj6C8VEFYv_5T51voi0leab2mfC-8fYNCYDFP_AsCwadvC6CV1_mOb1vCgRdYPhz7w6LpnNbGnpkcnGYI_1C3vRUldNIdsUe0qs0zfAmRRhXfAdyraJKf-qs7WYzpqXusOqnz4wLjJRwGAp4xKFE4Sb5j5NAm_COtDatD00OPxumhXmTjD_PYG6CB2txggINNomiZKjUif7UxDq4ncefg99uOzc3oHP5GaD1SjooIlP46wFhsC5dW5o7W2GIjDDEKy49uMpgZil_8pN2yP7bOERz9UGwkpgNWL7MrpVTt3R7kz9BdtwbxnggAA",
+      "domain": ".login.microsoftonline.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "esctx-npywC8UX5tw",
+      "value": "BgABCQEAAAA9VeaV3ywaSLp1O3c4_Et5RXZvU3RzQXJ0aWZhY3RzDQAAAAAAQbaSVV9lgVjYnfh240tBNHP7_fuvQTSY4kQ327jGxRRGB8kiEYC-u5pHyAVZu0zQz2JMnAp2lvH1Bpz8HOQHWj7BQBFD15_e0qDyV-VrUX0btvcv7FyTK3OC4Ecn-uCcL6rqPu4LRZzytEtlN_KK6XlYjOfq6KNJR_4Bto8nhYAb6cMRhRhIzdfA6QX0dUR-O8BGPhLCSS1V9BYgdZPvbrIe7yRrDA5jpvSwzYW3SakDbzFv3YKM6dH8Pmi3aYL9bKpW07lCYdAHU2ACtH3couDTAH6tNhz0yMNQLQjJzn5PdjlOWZavddwMDP24wWoVyLFt_SzSzTFJA5aNaFH6iLMxWjjNmMR4JjgHdqQF7ZOYzgbMyUgeLj7fn_VuiQYMdHomCoSCtN5vzXb4r02HY-2XtMUjoM4WSA_m2dPp2uELr5liLlbChcI2i2pOncP2zbatFz1O08ePGDYiw4Fb45R-5AsRAM2bn81NToKXrdqA91IhOpnmv_cmZjrGXmLH0A45pH7wbLQWxNbRsKo6yFZvy7yKPet3-w_0yjpueTEUKgDly4N96EXpuSSh5tQtFBmchqkk92aH2i-LeI2Ncaq3rpLuZpQpIyd--6JdUjf5FNMkFoyEUyCdRvXFKyxVCOps6SKujZ3PQoa7qnxcxyIrH_n1G2QFH8qU8pkNkzZlt1vWlMsUzTW98LjlPBXnIAA",
+      "domain": ".login.microsoftonline.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "brcap",
+      "value": "0",
+      "domain": ".login.microsoftonline.com",
+      "path": "/",
+      "expires": 1825557750,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "uaid",
+      "value": "059c08f1ab9a44a1bca3076599aa3116",
+      "domain": ".login.live.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "MSPRequ",
+      "value": "id=N&lt=1791861750&co=1",
+      "domain": ".login.live.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "wlidperf",
+      "value": "FR=L&ST=1791861761502",
+      "domain": ".microsoftonline.com",
+      "path": "/",
+      "expires": 1825557761,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "ESTSAUTHLIGHT",
+      "value": "+009a9a3a-15d1-0146-f331-985b2a05b717",
+      "domain": "login.microsoftonline.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "CCState",
+      "value": "RWhJS0VMcHgvN2ZsMXY1SGcxU1BPaWN4aXBvPQ==",
+      "domain": ".login.microsoftonline.com",
+      "path": "/",
+      "expires": 1792725764.378877,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "ESTSAUTHPERSISTENT",
+      "value": "1.AUkA4JUH3sDX6065u7yU2JgNO7cOUn4FVztAp_M6lUL1uukAAABJAA.BQABFwQAAAADAOz_BQD0_0V2b1N0c0FydGlmYWN0cxAAAAAAACoS2D40dtrzJkjpFFVHvbx4uCFZR77197bXnvp0OhluJJDayOf8sFJsx2nQ85sCkheaP-z03qe1VTKVsM8XusegMQ2EZCBz2DQtYGXqZKraBnHU05tKFZl3aq0XVGF7crvU9c6tEtrKn09FZg7T0Ih4VhqM7THteDN4WaodKFUXnM4VtPwoCIg3WIiDwd3LlRZcxVrcE5Ldsv8LMQJ_sTD_J4VXcM9ZJTjc8wOa2yuobfHUTSSoOON7TUmR7mZY4VTJGfZVV-5j1QtHGM34MEcvDobVV2nkihYJkvzYC1DEeCzAOg8OSnbI5-Nye86UTyxNC46P6zlwlHkIE1afqjOm_AUmaGmcsw6wTGC8k0OO0oVcVV89aW3g4s-kZAwgsZLBaWWH46fvyRPEpX18SGWDPnkgx1-GN4BFAZV3no2lkBNl-dIIh_r3HjD2ZGDVXKBtxh8TaPFgPv-40lmW58BTSbBwhJb5OaP-XuAaN2l3Wbt4ulEag3saxf1mITigkP8ppWiJXTEUl-Pbn5Ch_7metES4hjP3NLOkKS6SqPCbD3z8EJmVUdIm5enjqFaFD5WdA1ooXmnHzrYbM-Q9hYCwQstNS1MF0oYe9Kn5ptHJDDTwV2Cg39tKzasF0d1MOqxHk-N0QgsgzIP83Me6AATgEF2qXoHwSW4QFY1PZQLiPL6a-8IY0SH8efiRZm0UI7wBq16Z7Jm-PJ2kKxawe-3gNHY_zKkzFaC9wT5Xp478IQxqW8SBV0f6DZAhwHyJm34AD9-AO948y_Ulpyf3_xOapUEMaBnrVEyqwhWQm5V5zwE7Y7nSkViIJl0d8htfe9yJ2D0_ZBtxMqV-3HFHqsE2ASnl9TOEZhAqrf5Mp0IgD8J2M1sTHLnxq495ghsbhvJb1rTNhJ-t-pz7DVyzU7qfd78GIu3wPzdxtCQk-tWb1f4QKt9MgqaJJ4RbTbarT9yIG694846KSMDPPpGv1EF4czUZB7oi22B1u97M6AcZ-hdllHoq",
+      "domain": ".login.microsoftonline.com",
+      "path": "/",
+      "expires": 1799637764.377974,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "ESTSAUTH",
+      "value": "1.AUkA4JUH3sDX6065u7yU2JgNO7cOUn4FVztAp_M6lUL1uukAAABJAA.BQABFwQAAAADAOz_BQD0_0V2b1N0c0FydGlmYWN0cw8AAAAAAESdtIIX4CHlUEQZH2TUBjP6DJvjSwSx4N0q2VpWSVL5b0JF6MBl2XXPUo7pZdlU3MPWr40HEpzSXeCTqX3559nBnXrbvmFqdW0hs7QCPa-7vi9wQSdrV4LOASvPd2KfQfliUp0T2c1qYAp5wsKTaYlgW9x5a_Kt6PEQHKTS5DJOt71-Gk_isdJ5NfRJk3bTpx99Z3ky6DIk_IvL-GacBOTEr71aTqZOZwKwIkg6ln-wZzwYGaZN3pyhcXd97ooyIxq31gTMIXcfbuc3SlbCF_3CgzZd-lFlL3pjVFZFmpcP9NqeT5GFG_wuK_DDaKpH-ZHUtei6Bs_0dUmWT5IfWyvBf9agk0FWmiF41SaSrba87zWOZ-bzENktJUvfWoQmmCCfaD3FJlSqLLe8IA1SaPuUSWb--Mrr4_AMHlX41kCUmpDVzM7RCTnvSn5ZqyppkqAi7xHUrfbCV2SndjvoAOK53YU-2LH-gRPDwmGKlFqWUL2sB9Ghc0dy9X0LVU_5_F9mE68TcUxALkb17f7VJkjEKvd29_28TAszTCDfeDiCk3BLX9AQIZ9Ac3JdPOstwlitqw-5aFYesVFCg9TPb81Cn9-asvThlTIvcDH_orY-NRfTv6u2iAtdNmHeVvu1ULLR1omPQJePQtGR8xJNAxuVWw16r-NMmoDp9nirQe0dws5zoKoHaQUb0mJX4vVo8s5faWennGguC6BoLEvAqiw4xTFmV_DkrW_TRltENqT3gP_oQf43X_b26gdCQzL4n4VxoFDWRRPyvRBaO7yvedMIAVHlQAuX47fopLsNVKGANBHjhYlqHqljBp7FVqtrAhzdZ3S69d0-31d_JXDMO9M3BvawuzZ_ICWdqvxw1ifFPa60rIz7KKub67f1DhUOmMVDWQAoHHJtBV2SVefE_5lpdczyCvoeYzomPHrWiztCM7RUpQdZCto2v_-AcMFPXoKP3TYOlvt1LVy1aRtB37abyhLBbu5nfXJiOcXVDQDYRaGH6kX3wGPPS1MXYwoMGsKgtk1R1yhnnZ1_PB08u35MU0JP4m-a5-ypExPrZw70_l4mN69wsBlvfK8qyNsvTGuYZ2v37pmYAALnBh61jnudbMUthUYvSAkCtgRh5u3CQRpW_pmqfRG0TEwlzzKz78l-kW6ROtMr7WP4w0yHz8oGqhYuppCc-iXcq6eHEyGh_evzAoWCVOqReq1L",
+      "domain": ".login.microsoftonline.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "buid",
+      "value": "1.AUkA4JUH3sDX6065u7yU2JgNO7cOUn4FVztAp_M6lUL1uukAAABJAA.BgABGgEAAAA9VeaV3ywaSLp1O3c4_Et5RXZvU3RzQXJ0aWZhY3RzAwAAAAAAaag4vqR0eT75M0lbBcj8ZU9WJ0-ZBrh_DN9ByRgKU5xFWeYBErssaBu-M8RRH6e6vz_lRCRK6fXHFdvChEEyhTjif0x7mVsnNn0PE7vNl06AeEvih__DTq1XQEGwD6yh-cxRTxJd-lUg1kQAmrZ1XZOkZSbCht7zPJ1XcOw45u8ad4B3yoUqYYT0jubKvhvXoQbYFO6bPxhx0Sfxthw3HFdF9qR80J5xaPWqJyuKdk6RKCxIeBhxz4p8WNPP-INE-kilCPK9c64bAjE9ZkQdgXzylgWN38vueYgsWyDGcwDnLEetKrcKz1vHYT-wDAFCiGw0lEqiVn5gUqUjHJvdmV9w9UNB_Xv1IuYFDC3FFgc_A3y5RNbM8aHOASQc_h5eJCZcrYimBsfR47MGBzxF7uq4oTXn5CZJ40Z0mYOWTCLIHNNjqqXf6mz8bxcZtc0pRu3WDazyDKtQZFVrT3mlEItMklZAOty9D_vNISSy6x_U-6xcaBD0NUFDvStbjcYBIoVj1RK02JQ9cK9_m5WopK7-DR70-U6wXIOoXWxnB7nmch00tX9WA7C8vkkol96301KdlWCHYaP5Mcao7jqsDFJ6FYrFSo37Pyr5HrbCEm6YiW8qHVwn6Dx0YVlZBBiKoDFoYskrQjS4uBPeBKXIiSRyhR6-5-7qH21geQZhB6CY2mU2GOZNhKo4xVG9cSyb2d2_dXC0CykR8CVp7xb2fG5sdRUpw2a3qxMC7ega6m0gAA",
+      "domain": "login.microsoftonline.com",
+      "path": "/",
+      "expires": 1794453764.378674,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "SignInStateCookie",
+      "value": "CBQABFgIAAAADAOz_BQD0_0V2b1N0c0FydGlmYWN0cwYAAAAAAMuZHlF6DjWHGQLqAbQn7Zgtsi-bt2VWZial5u01llV8BaHmb-byYH1RdiVeSNKA6LN___7upHPzdbdKcybpysB4bFm_9tbpQU-WKkadk9iwRolIoFH518HsjdxQUEEqk8oqB82VYbSBnF051ky8yweEfB_jU3Wx36BDMglCTvKOAfjSJ5SBL7_g0OHdgEtrREcAgJxtVX1rVRukQkWp3RmvKqslPhsRs5QimTYn2AahyTbYynM6akj83HvJSiP3g8TfZOgMCyN8qNmlw1bEsfhYvsLNzW2gIblrKPu1Z-v376cHylp1kQ40i8pP5gSfMMxbRpFrzXKUuKYqv4Fyme51mZFG2PjowCTAqHQdnuLlpKtSqM02mRdcRpZ02VU-L0ZnY_2E7BrT_vuuG8Qq4twkUblF3dRT_hz1Q2WWsbtzD0UtZqMYig9DeGy5jxpLUgI6Gd0aGwhtqbamlZDoslD8RsSsAgjQPyxTkW09HtKggaNfLcF-BBG5epgUnE50fPfWiNuTHU3m4g6D1g_J2SAFnC9Z4RCQ6Qv9HYWBwU8NaKhbeRXydzjhtwpq7pSUX5WQGJcfEIDQxBFPHHx9PfKL0d3ULC5-YVrb7pCUBJmHgj54dmqRF2gSU9Tsph9prP5s1zzcAtDqLiSwbk4bmdweBfkQmsd8G29HDPxJjqGKUiI5zei0VAC7u-ohWj2HUumAFykxbs11Nt_RVYwFwx63GjHhXxs709HCWf9O1ljfQk7EOQBkmggJAaWBQ2qFDvg9IfNm1uPmmrci7UXXJwLygCvPjZEe7w",
+      "domain": ".login.microsoftonline.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "fpc",
+      "value": "ArZbakKn601Fo9zqjzEZEVSQk8KWAQAAAPSaX-IOAAAAA5LomQEAAAAAm1_iDgAAAIiyTXIBAAAAA5tf4g4AAAA",
+      "domain": "login.microsoftonline.com",
+      "path": "/",
+      "expires": 1794453764.379287,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    }
+  ],
+  "origins": [
+    {
+      "origin": "http://localhost:4200",
+      "localStorage": [
+        {
+          "name": "msal.2|4563352f-2bd2-460f-9308-5d33b70db64f.de0795e0-d7c0-4eeb-b9bb-bc94d8980d3b|login.windows.net|de0795e0-d7c0-4eeb-b9bb-bc94d8980d3b",
+          "value": "{\"id\":\"01a13348-6a0f-78e7-9d5a-e70109af8b7f\",\"nonce\":\"84zwKhvJfkxNYgLLDQZO-g\",\"data\":\"RgkqZvVYVcRGoIET5HnPrPw1nTKPrmXZx4BjeZheL9WH0FvIlBm4-qYHekCW3qH1EtLt6LnwFjVKBiNk7hnY2UvEFvICAICpg4syiI6D5MErdaJz6hlz2GkjPFY596cpT6I9g0TM-LjH9vIh_JmWGVeYep6R6-5V0tl1eYw_Yvu7ZfwVWdPShQaQn7ERysS-9gP8ATnrH4UQ9Bsgrh7ifNj7Y17LfYnhA_EolxlHlFvokTql8vWH-sR0vNcdPVzPmCvghji5u5nU_ERPxiK3QTmXHAOm168FzU2ti7V31BiYB84ZDT4sBZTVuX9zfy2S5usHuJ0DKN7-MTLJLSR54frWNcyJ5qnL4c5yDkisLxjU1c_Klpc-0hDxpYoQDNs9M3TvuTulCbvV6ISGQLZM_HXUW3RlzvUk5nJ6EMKNi4RIJ2cDorhu6mBMOpwgk0jqYRspJ2uKgfq_ogir2TvsIJYnPJMFremZ2RdSkogWjld4s6oM1tjE7Df4fb92lDU7iRQ0Joq1IjhJf3_33EFMx0EkMBOahKqRI34UQXzTtsTe9GH_xhF569g28Uh-SuE_16BjV1yjelg49aNRAGHVwX_dL1yAa6ufdQxMFAkFX3X2dxmlf0eIIfJF3wgB2d9Nzyj5ewM7-YRFs1Cr9sOZa3MZITHJYK9T6TU1TDjEhAxRxDHpcMXAl8ro9SCyLSNN5eBvD8b-R6VU3oDXH-fj4ANNSifkpObOMYmHvkzgveap8de2HjvnvpGIjWrk_MslxfZHN7GKK0kBOZOlQgL4Zb9e4rBbvBKqifeOrPHj9Rb_c07w43qpftvwuNphV4XF76upiIoOgJcp_HyoNjqWey6_W9VtDCeOJcJnh2iSSIVC4s4ctUEVA8oNJzON5yhWnNm3TZ26RlV-IxSV1W7OlW-3zYUfpvkn70z4qFUwwg1Srh_9WRy5p-bvpTAlTj5GKuQICyMO3FjCpp0E\",\"lastUpdatedAt\":\"1791861765271\"}"
+        },
+        {
+          "name": "userInfo",
+          "value": "{\"emplid\":\"Wits.JohnnyHo\",\"deptid\":\"MLLF00\",\"cname\":\"何冠頤\",\"ename\":\"Johnny Ho\",\"email\":\"Wits.JohnnyHo@wistron.com\",\"phone\":\"77405\",\"isaccount\":false,\"company\":\"M00\",\"proxylist\":[],\"alluserid\":[\"Wits.JohnnyHo\"]}"
+        },
+        {
+          "name": "msal.2.account.keys",
+          "value": "[\"msal.2|4563352f-2bd2-460f-9308-5d33b70db64f.de0795e0-d7c0-4eeb-b9bb-bc94d8980d3b|login.windows.net|de0795e0-d7c0-4eeb-b9bb-bc94d8980d3b\"]"
+        },
+        {
+          "name": "msal.2|4563352f-2bd2-460f-9308-5d33b70db64f.de0795e0-d7c0-4eeb-b9bb-bc94d8980d3b|login.windows.net|idtoken|7e520eb7-5705-403b-a7f3-3a9542f5bae9|de0795e0-d7c0-4eeb-b9bb-bc94d8980d3b|||",
+          "value": "{\"id\":\"01a13348-6a0f-78e7-9d5a-e70109af8b7f\",\"nonce\":\"wncjTDeZZ9Oy1t1FArH7jA\",\"data\":\"l6SwMA8oz4MZGW-ZWVqViJ0NVzLiu7GvewS1u6JBAWMu1ux03sqEa2gnL_ZG4JMcNuY928-JoALKREKdKn_HBZAjysDzvix6zxqgErgGSGzVEeGUcgqlsX_CqrEU1q8Wz5ihgWaw1wWeYG-fNdRZYDrT97qy4mlGkYURfUhsTLoU_hVb2Ni371YpbkRaAgTMARfZdUfFqOi8-K8LsEDyJ4FsXbTV_phpeDMytMKRNj1rCHJ_V79Xokdp0AqcfdEclZpUq4j-1rJ7c_QGMHKzgX2sQh-29tklGFLZwHRFqZKUSIc2uGrQ8ZwGwGvDOqgEKNlryzsjO53A1N_Ps10V28pEbfEjoCie0MYyXNC3gKCeUZqqzI19QVt2KAz20gdFwmOvmmFQQRRTSheI9zR_DSUrzkSglgx7im31p1nbuyYX-RGGgqQlH4nTNMMtMbPPOx89JyZ5HXfFHZVBSHZdhQ3prWIgPL4r9MUnDF30qPsUQz-eXpQNI5NPnpxvNNt4KDUGIMGN1RcBnhp89nxIP3cnhKbrEuvWnRmEvGacoLF5Z75xWg2njP91bQuEtmzTE6Vg4aK8Z6FtnArE_n0tPiz8eR1jnFlyNg_3KbrxjsG6ZhEn0FPtXTGDvVNeBp4km2TIwbtutib8DpV8uA82iabOlGkO1LDjp2jOh3q_PH6ncPTYBuN-__hpTeuewHlYKGDd3MDYiGxJ07t6MlhuyaT_oOqDkE7K5Vcxx7QJkM64Z2lyPry9z5IOgX3xt36Bul5eL7fmdjK4jWTZfE00ESsaFQwD3B-WbYNTRfdP6U_5lPE-Do3n8Jk2fSGUD1jhlJSDN1zrcJ9jQ0vzwzOC4SxP_31Px2Q1pe0nwPJ759Wxn4cjbImR5l1V3imTiUE9hWdOFZs8S6h9o6uvLAFZsYcyZCaO6kr87k8AaPPVsQoo5129RTVgxaFVGrNs0ULA5Lh0zL42EPiELZRjmhSEa9d6Z7UnsqKRhfxhOviKqyzGcPFYdXyR_XRrzRhDf4-XxxFRsE131mtTCIzobyPAR-Pc2T3_28XAllrUWfsrrAfPoPsS2ZYBhdkqg22Ls4aHnMGZfWRV-ZrMdl0lI9XRyeVb3KoC6olHVFp9EMxqvGt4p7Ugb0OC4qALsmRhbrnocStT04BO0AcigCtRmofDjoFo2S4ljPFjrgCj3PvY0BfD7tsK5h8tI-gC8leq8shkTx2NjkwetD0EBj3NR4m01WTdp8_hVMil5f398HpGWQr3EQZgjHeAiWWAuGdBIiJEz1gODLyvzMmVTbbxrRJ-Rcgjb3USmykyTibu0LkfS5ZbrwWxMKykZKA_TmAXwifFAcQJtkwKYzNi-7OdmfzpoWYIZpQ9UM1TPVgwxliD9DHqYGwhvLnwAIp_yqwrXPci_c9f0ttdPvz_eEd8dKCUs-gRVwuUoyFdTpx1gnLftWk3IbF3P4eVh8AcuM0gS02K_5hGkcgGxLfMLok68G9oYonFKDi7mxbTzU6ruTZv8QGTKQE7oky7xqhbCiiPJ-2Q3kdIb2-hGeyFz7WZaAKjv99FSdINuF9HEloo-t4inIWI226B74hPIH0MrC-aRk_XutMkrI71e_tZ36-1I-qLj7o0WpsWY-1N8pip7xNVEBcjrVfY08iS69WxUl5M8ALMQH0S0ACK8Jx1cUjwzUY40WUdcERepeuNvp0aeIAp8CpfXSKDc6XrYrqNwsrNazjrk8YuRca_1kuhBHfornl7OASEdwxac_DhznBXtW_2Q3OTazc6b4V-JqQBFoPAri57l_PxXnDPv9u8wb9t31oU6MydJtlTJioM7QDiUOqt2uO-WvC48E0SsV55Q0n9c5wOgdjoljBTIem58KcT_ER9T_GhIS9wYKVTPdE0FdyPPpPCfqW3qxVSYxUY4RwGIdD1mZAnyfzGC2iIAhE9AYu6GmbupcokwCxeCiVC-4mRIZ3Va43ijleqlwrP9hfaBbzwYoua1E24vK9g_VktTWSuz4dJe51l292zVeFNNWGoSdC_glBMJ_niecHPWSBOZ5f7LAXZ0kBFNfI_xA_DkwkH-_GRYP_VGZCPbv3c4f1vHhX-217D05wNQvbzHPfIgcqIaDmA4sUrz6exnGT8zfnUf7eZUF5I2qGXRTj3fj449pFg3h81I1X_2v8yJTtIkRs17rpVq3oHorvi6taTWWiq384WSxHIGrdX4ADHAU_DJpUBeejHmG2jtiJJGe1d0Tfz6reHJsezcNQVE2Uf461Y9El6-_r1aXlpzA\",\"lastUpdatedAt\":\"1791861765272\"}"
+        },
+        {
+          "name": "sessionOriginEmail",
+          "value": "Wits.JohnnyHo@wistron.com"
+        },
+        {
+          "name": "sessionOriginUser",
+          "value": "WITS.JOHNNYHO"
+        },
+        {
+          "name": "intranet",
+          "value": "true"
+        },
+        {
+          "name": "msal.2|4563352f-2bd2-460f-9308-5d33b70db64f.de0795e0-d7c0-4eeb-b9bb-bc94d8980d3b|login.windows.net|refreshtoken|7e520eb7-5705-403b-a7f3-3a9542f5bae9||||",
+          "value": "{\"id\":\"01a13348-6a0f-78e7-9d5a-e70109af8b7f\",\"nonce\":\"vofVEAMHQL2EkuDwQBgJmg\",\"data\":\"lUWUx8zpPVIOZmbnUkE-TSTht9WBFYb3dfaTU3UWk9-i2ewtHBd4bhKzXfo9mG3m3UEncIiq-3TNvuPdyDlOWYR2qIfirVqk3uHWlZjLFT6uuSlvPPR7ictlYW0Hz732EwFKYqdUo9wsfclZsWK3lvCJQxMjwajnkG2L8S6WkIkhUGopBIye1MtgrLRGAXr3GqVkaA2phHVUi1hYfD9jAmdEb68HdCjz-p9Ipd3AvgcEVNCMFME9xXiH7A8_zaUOyAwfpH-A1F5BLb-5oCtrYehnTRcuEJclA-CywuWCGu6-VSsy9Jmzd0CN3rTfBjyWM1s8f71-nmQ58o9FNalpWUPh73aoZtrdQ8Z6neEy6feeqPj5n3ybG7o1j90yE2Is8FFEpQuZNip726xMzcxP7gtrDZOxB3vjzMwamDMoI-Iv7m6Af1bmsWLScAut9qZNk9k9ZPoIDr2qYRbXK_SJgPr1d7Wb9dv1gW6dZs9T1gAAfsdpNN5HbBwObmy0eiwzvaNQxMkWxdgOUC7RaeJuXvk2BAiini43IyFK_sbtVeCOoHAlBbmeKi-kiZRTOeB4NHO2au706PD-Kj1PnEXZUEhIPgvr5Rikv0x6DwVKeNE9lfubbomcOYmWkOSYuVHssh6b3Rkp72Rz_kC4lXe4u7Efo-SF8DwnBdBCr_A58Zp5OIQFc_gmbXRB-IzCL5wrLgqdgzOGMUZBULaYe3DHpzUeEc6o8yYi7JO5ltGdCXptohbO9LzfrCgA4CBsCTfjbnTOIxkqTW3Fz4URRQqkvXnkyp3_iFih8nmuTrF9srSP5owDc1-NF1JEOLfwDszz17ghHjpccJSfu-Mmvfc2gxclWhl8Ig63WbnKmbsJjYuFYGm016aNT9Dc_0V8wQo7aAXPF_JStFCtAWn27RNrzfcx5jsd-ZBiOFyR_0PpfrBvzaAbWdBW6EzqCVUVs_lxBUA_vfg85fd7ILg1nMEOYIogxn1Hc0K6DBH_-8RYZWd0u9ZJsnvj6FgO2qRgTNxoErKxmy6zaZMDFiAg1PkALniYzgP_e3WjYQMrZVB8XdYOXdTvg10hN23aQwH10XasPDt2ksfaVytyXH9qgYbSOsFo4eusHgqgufZm-LRHKqOZIHupSpK5QZTbEJiVqysZ6LITDg2jWi3ugfRkUCUpU5Yz6v6w1C4mv4IvescKP0MWnGPDZTzf5pfpnxNski18hT5QMeSYUNgJ_F0zfXY1o27S12pc0m9uPFqSYbKboAHPiXXVtbEdoD-TihemnpbVqZ0RBtqOjlx4rXNKLJjQOwzGgqyZhDu-cie-7vPdBzv1jURY0_wMHHK9QIEsXZMI7TY-4gQKYy2pq2EYRB_jgCbiSj3hg_nF13yWfNZAq1IysMTZyD4UcZg63VhPYoo80zsCMeke3DBP-iHwFRSHYlu5bhVWACbhcx9swXR_KjnSUl46P_7qsufHqpZfRIXSFXnVllrkECSow9ygw1nbd7dLA0iks-DHf3vQ1B5Mte77BHDicAknkafP2109_sm9B8acLScl6FoUZEC1DuhgkhHMqXq7LGxs4Jv8TaiiKsy6s0lcYCUaXXGvsoChFspDBg9ykpFOYBSBLCWH3YnoETcGeJ1zItP8eSDzGey2fZfIkUMuyKvk_PH-d6ng735pHxg6xlyQkm7a8qchcl4A0dRYMlMNNoJ8pZqgour1tWGqyQCNITuGEdCG4aa2P-t2bYCK6b3wutqpjR-1DtwQU7lNS9M37Q5Gtyeb6ALVBXWZOCDs7T3oeou41I9TSt4RMBarvIQ0Gx6tSl4Fx6tJ4HXthbE7tq1Ptx3tvZnPr2VlMSuLDOZ5ELW2bfiAOBiUGYVdX-jh2tVqPlu9vsJjQBk5zrcUR3dV_62YkbIqt7fn8HWXOTgGvRhDmp_uqOnOUVRGqGX20vT3-tuyDqXB6CWCRZVOacfv11zAC1SwNS7yzWqzo4F5rE_RFDvUVKOXQaz3jlw9zJ8vujkzVPEKfGqwNXcK261aiHtTUq98V82-o1FUPtGnG70IDapbVk3KMbEgmUX4VQIYdpHhFf6B-__MHqpoBvps5uwwdkUxt7feNl6KhbS7dJRzyHwNm9tE8lBsWCCfHwc6DUexRZJlshC78Q-zPPovyblkWnlCw0vEzRuy37YMWHOAqJZ_R-utY_wHM8vycPOd7fhPFn5y1WTIaP1M0zTrKAeuEsXABfucJ1ifb9GfYBGwz6eGanFkaeMe1lg7xMk6eO3gp1AKMUror3kAEesChAiv8Uza-A\",\"lastUpdatedAt\":\"1791861765274\"}"
+        },
+        {
+          "name": "server-telemetry-7e520eb7-5705-403b-a7f3-3a9542f5bae9",
+          "value": "{\"failedRequests\":[],\"errors\":[],\"cacheHits\":4}"
+        },
+        {
+          "name": "msal.7e520eb7-5705-403b-a7f3-3a9542f5bae9.active-account-filters",
+          "value": "{\"homeAccountId\":\"4563352f-2bd2-460f-9308-5d33b70db64f.de0795e0-d7c0-4eeb-b9bb-bc94d8980d3b\",\"localAccountId\":\"4563352f-2bd2-460f-9308-5d33b70db64f\",\"tenantId\":\"de0795e0-d7c0-4eeb-b9bb-bc94d8980d3b\",\"lastUpdatedAt\":\"1791861765\"}"
+        },
+        {
+          "name": "msal.2|4563352f-2bd2-460f-9308-5d33b70db64f.de0795e0-d7c0-4eeb-b9bb-bc94d8980d3b|login.windows.net|accesstoken|7e520eb7-5705-403b-a7f3-3a9542f5bae9|de0795e0-d7c0-4eeb-b9bb-bc94d8980d3b|openid profile email user.read||",
+          "value": "{\"id\":\"01a13348-6a0f-78e7-9d5a-e70109af8b7f\",\"nonce\":\"7KOaXmns1vTrcGeWtIWhJA\",\"data\":\"fAzA6-Dn6bOXoDfwcx0vUm35UO-U3I9ERKkCmXOruVBDe3GA-U3QPadp0GbAqZuVxbnKjOJSDQFTdnmzpi7cLFSrT1OInC5Z5sX-eEeEdaEazAiKs841C7KHvRQZMhSNqgJHBoOxrHU3eH11O92WfXS7OBGU2Y7nBOa6eZ2Ws4l1png4WduoiKcVD-7sOIlCatZ-zrNIjdCODH5PR90YVZYa9Fy-b2XM5ul267Ckk18ADVGTq6IvhtfPQB10VM98BMoYKoKtuH1FNgvP7_c5UT6K4XG-PmEWOQftFuL_8d4SR2KKHA9QS7-5W1WRqeTXL6bwbb0zh1K40G67pC5KiNMW-Eh-DYzyA2cw4i8xkf4CnXyNYUzXWwN9lP7hJAQRuYYOm7zIBpcq5SB1rL_jQ24qeG0hc9_pLIUt7CrpzNf9iI9jRSoWYSDSTrzCJPQXQGYiKdX124Ou7aRw4-jjYvYjAHDLrxRjZUqH-bKXoZDZelZ2CjWbpA1xBmwUOPIEtA8shOZadvYvEozWYxbq9fwzDBmyPupJoaOt6rbk3pau_V4ecIKqBrkKsoEBWDWQ27UGuoXsmdwKIv38il8je0_zcaDiA3YJ1aFASQCCyEMP92fi51ENYRkhYQBrINnC2_vlhibGVshnomwDfg8WX8UK_oqYXiSRLjrtmANJL8ius3GxBN6TEXpKEVJO4fYBOo9ikztGkLETi5tkHdIT7Q8e6DV5hSeLE_QxfUn77MSP5wgAyM9UxHE9WZtajmdQFt8laXSJMchi5AoMybiUpuKfs8IU9QtgPtHiM3mPqP5uZ-PPGS3WA0CBEpAV84Yq-CtDIlhLCkMBazzh1BLHzicOj-5dgmQLqr7etd0p1gtqFaUcXiguSdECEUNhv-XOiDyn76OLeab2n5WloUlgOgn-HCcLDdNUy0_fAmj3YHT4WhWTgSrg9k6imzWnSCK3xprl4lv9I0xo9Gz3S7RvjVYmvHzqRnSP7gA_ES001S6MAvos-VbCEeTYNmTiECE0GRyxJTkGJEWL-TbAf8HkWiFhBNMQfTs4D363pAun0l7Nxvel0c7fx8ZUCkewc-7w3UY7Npdm_I-f36X3P86FgU_Wej_0kRvB19aHLESbKCG_VlloFafq4bfBK8VshxnXqNAEgGCzU_J5aNw-X4xY1NtfnXZuKDXjfrCAY4fXNhwemWzzpngyOR_zvLocTvT8-p7aLxzsncqduGALDPVx_MA1kj2VMqx7PWVzPxWDjDPFwmvL81NsNfA9SF0tTJ0AL4Bbd2vZN--mqNOlQu0Hq6IZVKTsgfs2A8ndAoMgPn83Lg334Zq5PzmxcKIOZPtX1DYgeiu8Jrh7pIzsLwkowVbCnsCZY43dsYU5fsI5_R27rv2NRsTZBdYCf5Kr_1nB9cRCHOlSslg7PtTW_GHe-Mcy4qF7WkIsxholTzaeBbg0kHSD1109gT1bKDCLVRbpkk81xfmcWmfVTb6D7RYSljbNnefbGL8jm7VA2Ny7lnesFytayMYZqk_DwbX92ZOTM90l06VuF8I-Ah7fpkuqFucbDwW9ofGZ0_6EFiVjEJRADSki4cxv69Q6hfKW7VX7aMj7vN7ucbAgXFszNu6pwDKsPd7IQTCee4qDChCo_jwCLcpGcBWoHO4dAWje7yLO1wSQB5o1obBy8v0x-fphEEGf713gO39NgQmSRgBiJAutAorTZ-7PPxN62ZxZS-o4cs0vspkBMyhYQQ-JiA5rCw6hbDG_R5N5yTi0xJkPtF33bR7Q4hMNSIxSb-ZrrQFcgUCPmysTmO0dR9JZ-620V9vUz_LM3K563JLirFEF46F_Ud_hGZm4t5m4u08kradpuyk8WMLdXblD6Dej1lqLmB4N4NwN951jlhCw1RNEPr0ONmOKquwCqKPxBjFsOIAGzPcY-ALvQOHFzGAr3Gq-n3Q_bPRmbYX90zr1Kg_-TifHlcs5GG3R2DQVaM-oou08CJPwl1fvguyZ6RcQUA7-G2zFzGO6IKCQYAzrJDzvTpVAhEv3MO0mj-Fg9S8SMExxezp-g-HAJIwevMK5vtzgVosIWBBypBJN4DwthaLXgoaKB7Dh1lotBFQrloeFz4RuHcnBT5BIZ7qDIrMiZvxRh_q9bdkob4wNEP4GoAAh94wmFXn4401RKdly1Qk72W_FYpBhLOw6SzJkr-TZdrgul-tGen9otW0oQaLunIOFceflvfrlkAvZFK_Vf5kz_cI5QT2GmndkzplsfG2ZmqIlWGkxK3v9Efc0C7iCNRCxTncohlk8CbID_FRnL9xBjx26MGyMQAW1n8XsEWZOokz3UolM95pIDAEOdaTHyf03tSISU002c1mRbu8GNklCFw7C8e30FbQjL0Ls2gXANdsD_M_ssI_OlWHNGMwO3JNRllBWXnApR3jMFIb1krYSSgiZKufLgQ6R_l3ftmRVx0d4_EBkQ93pmPp_xI1rTNck0d1XLcMsG1C3cfP9Srxajar24hga9d--M5gHtHVCM1FiWXs8XusEps8lkCfZ26xsGqsiXIUM32AsSnuI2WpFBTZwlg_FfV0F1J1gdvN_-2JFwvcqiYRqkoc9PXeVuR2g_YPmpwWIizDba8lYFFTzR_7LjO8e4LJXUnxtEPf330ayFzr-zcoEz946rE0_TXd82eheDV8_kA-M4wFupFLFK-LU4FHELNh6gD3R3lxgfkiBl8EWpUOvmMDfmmcT3a3maX0blkMdRaHMr4rH-gtNmgmaxz_0o72EMpqa5H5xR1WBNWq7mdR96tdkteT3I5FVrI-zzzTzKd0UgOr7TRypPD5laxR-Xn-5hhGudsGRLFxhQWQSU6H6M5xdOMiC9tjxyPrpZalTsfVsjqlYAhqr6s9VEuIUE3l7XUCs3-2NETZB8Ny0fTJfUetVGUej1AZGVyOKuZ-LILv8Ooz_-07L3EaKjqs5s4APeEfRCcBL5_qarx4Ochz0mywLT8s9YLFdo0HY1ma2vTE2YqoTYBdw2kpvYpWHO6uY15W6bDUm5YtErjuPsrhaFojRaU7G4CLl7EnIIl4A75x7zplKYVuB8rGeEVtNPfU8gJ7I3Um2o8eus5I07ca2YN7yCwintppFq-dud8HrDVLwKjWSu56Yzg3iWQ4Nu21s2ZbSExs9TAViclNdKZwwFfBVuwGWKG7Ab5xH55SNU98IituPL5SbQJ1jyMYgFur0LOAMZX83aoU8f8Qp3a94z0jNK7fyPpB0p5kyo8coPRYeqEcGWeoAP1bwPQgo1N3u_4UJ4XWiv2Ai97Rgl1O1wVkbfDZiS1BmZvDX0OsoLMxgKKFxkHHqRt76EC-Ya8jFciYTpP_uxiyQB8Yv_yHhvncPcprs8zlzkihWFeAfmH-Jjlajq6Qla1bs_u25UBsmYl97B2aALPCa7mFy8kkFCuEM3enWVrV14M6pTC7C7Vjimx5_Th56yiqfmfk7CerwIyZl0_yRaR7l6IRckU3w_YuzWxCmAl3DaZ43uvfoRIxOfckZWeQU7BqOzLf031bYR4msBuz-wATaJ6Ii7JymuUuEsJzobpjWCeggTQle6mpNZFBLmu9r8a2nHJaZDTajJz6N25Qu1rWcxKLl3XBJckrw0B7IlbM361gM-yI1-PnStIq9edEjRgX-IfWfkRfWhApnG2Jwh6jUq71hf8jHUwN1hfkmEa24nRUtqG09RYWitgHmnYgwTiEoAbGANuc9mkpcao1pE1lcjn9f0jJYtleV2O3-pYgXZz6YETIjFHxikKsTJR7qdOZ96uThGgVYjosp3Pnj_9Gvp8Je_RuWGy8GJDa0QGRQU4Tdm-exoMy6tWvm6m87BEVLS0_5Hi8o7WY2E7KQwjXLrt8Q85K0_I01jGKLSx5N3Hy9Ud2r3rVa-jQC62wJvnU5OrWNJidajDi06j2McRwynA\",\"lastUpdatedAt\":\"1791861765273\"}"
+        },
+        {
+          "name": "i18n",
+          "value": "zh_TW"
+        },
+        {
+          "name": "sessionOriginEnName",
+          "value": "Johnny Ho"
+        },
+        {
+          "name": "language",
+          "value": "zh_TW"
+        },
+        {
+          "name": "msal.version",
+          "value": "4.28.1"
+        },
+        {
+          "name": "msal.2.token.keys.7e520eb7-5705-403b-a7f3-3a9542f5bae9",
+          "value": "{\"idToken\":[\"msal.2|4563352f-2bd2-460f-9308-5d33b70db64f.de0795e0-d7c0-4eeb-b9bb-bc94d8980d3b|login.windows.net|idtoken|7e520eb7-5705-403b-a7f3-3a9542f5bae9|de0795e0-d7c0-4eeb-b9bb-bc94d8980d3b|||\"],\"accessToken\":[\"msal.2|4563352f-2bd2-460f-9308-5d33b70db64f.de0795e0-d7c0-4eeb-b9bb-bc94d8980d3b|login.windows.net|accesstoken|7e520eb7-5705-403b-a7f3-3a9542f5bae9|de0795e0-d7c0-4eeb-b9bb-bc94d8980d3b|openid profile email user.read||\"],\"refreshToken\":[\"msal.2|4563352f-2bd2-460f-9308-5d33b70db64f.de0795e0-d7c0-4eeb-b9bb-bc94d8980d3b|login.windows.net|refreshtoken|7e520eb7-5705-403b-a7f3-3a9542f5bae9||||\"]}"
+        }
+      ]
+    }
+  ]
+}

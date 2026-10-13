@@ -347,8 +347,6 @@ web/ui/dist/angular
 web/.cursor/temp/
 web/.copilot/temp/
 web/playwright/node_modules/
-web/playwright/.auth/
-web/playwright/.env
 web/playwright/**/test-results/
 web/playwright/**/CLI-test-results/
 web/playwright/**/UI-test-results/
