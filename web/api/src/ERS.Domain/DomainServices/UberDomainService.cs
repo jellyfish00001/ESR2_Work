@@ -6,7 +6,6 @@ using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Reflection;
 using System.Text;
-using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using ERS.Application.Contracts.DTO.PapreSign;
@@ -652,10 +651,6 @@ namespace ERS.Domain.DomainServices
                     new List<string> { ERSConsts.FormStatus.PendingApproval.ToValue() },
                     new List<string> { ERSConsts.FinanceSignType.UberApplyer.ToValue(), ERSConsts.FinanceSignType.ApplicantSupplement.ToValue() });
 
-                bool canSubmitApplicant = await _approvalFlowRepository.CheckCanEdit(cashUberHeadDto.Rno,
-                    new List<string> { ERSConsts.FormStatus.PendingApproval.ToValue() },
-                    new List<string> { ERSConsts.FinanceSignType.ApplicantSupplement.ToValue() });
-
                 // 各方案
                 if (cashUberHeadDto.Program == ERSConsts.UberProgram.FULL_SHUTTLE.ToValue())
                 {
@@ -710,50 +705,16 @@ namespace ERS.Domain.DomainServices
                 // 申請人需再 WEB 執行才能走下方流程
                 if (canSubmit && !isMCP)
                 {
-                    switch (cashUberHeadDto.company)
+                    cashHead.passengers = cashUberHeadDto?.passengers;
+                    foreach (var cashDetail in newCashDetailList)
                     {
-                        // WIH 公司別不分方案都須添加乘車人數，並且分攤部門統一使用 deptid
-                        case ERSConsts.Company_Code_WIH:
-                            cashHead.passengers = cashUberHeadDto?.passengers;
-                            foreach (var cashDetail in newCashDetailList)
-                            {
-                                cashDetail.deptid = cashUberHeadDto.deptid;
-                            }
+                        cashDetail.deptid = cashUberHeadDto.deptid;
+                    }
 
-                            // 部門如果在生成簽核單據有查詢異常應該終止
-                            var resultSignWIH = await _iApprovalFlowDomainService.ApplyUberApprovalFlowSecond(cashHead, newCashDetailList, userid);
-                            if (resultSignWIH.status == 3)
-                            {
-                                return ResultHelper.Error(result, resultSignWIH.message);
-                            }
-
-                            break;
-                        // 其他公司別
-                        default:
-                            var deptDataList = JsonSerializer.Deserialize<List<departCost>>(cashUberHeadDto.deptid);
-
-                            foreach (var cashDetail in newCashDetailList)
-                            {
-                                var deptInfo = deptDataList.FirstOrDefault(x => x.id == cashDetail.Id);
-
-                                if (deptInfo != null)
-                                {
-                                    cashDetail.deptid = deptInfo.deptId;
-                                }
-                            }
-
-                            // 補件單據才需要重複生成簽核流程
-                            if (canSubmitApplicant)
-                            {
-                                // 這段只用來產生新的簽核流程，如果 deptid 直接便更會影響顯示，在顯示上有 string (MLLF00) 或 JSON
-                                List<CashDetail> uberCashDetailList = _objectMapper.Map<List<CashDetail>, List<CashDetail>>(newCashDetailList);
-                                uberCashDetailList.ForEach(x =>
-                                {
-                                    x.deptid = cashUberHeadDto.deptid;
-                                });
-
-                            }
-                            break;
+                    var resultSign = await _iApprovalFlowDomainService.ApplyUberApprovalFlowSecond(cashHead, newCashDetailList, userid);
+                    if (resultSign.status == 3)
+                    {
+                        return ResultHelper.Error(result, resultSign.message);
                     }
                 }
 
@@ -1467,7 +1428,7 @@ namespace ERS.Domain.DomainServices
                         Email = record.Email,
                         Program = record.Program,
                         expenseCode = record.ExpenseCode,
-                        islist = uberDayData?.SignStatus == ERSConsts.FormStatus.Approved.ToValue() ? true: false,
+                        islist = uberDayData?.SignStatus == ERSConsts.FormStatus.Approved.ToValue() ? true : false,
                         cuser = ERSConsts.Job_Name_MonthyJob,
                         cdate = DateTime.Now,
                         company = record.Company

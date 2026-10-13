@@ -128,13 +128,5 @@ namespace ERS.Entities.Bank
         [Column("status")]
         [Comment("狀態")]
         public string status { get; set; }
-
-        /// <summary>
-        /// 幣種
-        /// </summary>
-        [StringLength(10)]
-        [Column("currency")]
-        [Comment("幣種")]
-        public string currency { get; set; }
     }
 }

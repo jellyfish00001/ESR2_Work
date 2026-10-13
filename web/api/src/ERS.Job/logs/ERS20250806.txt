@@ -1,0 +1,94 @@
+2025-08-06 13:18:31.591 +08:00 [INF] Loaded ABP modules:
+2025-08-06 13:18:31.682 +08:00 [INF] - ERS.Job.ERSJobModule
+2025-08-06 13:18:31.683 +08:00 [INF]   - ERS.ERSDomainModule
+2025-08-06 13:18:31.684 +08:00 [INF]     - ERS.ERSDomainSharedModule
+2025-08-06 13:18:31.685 +08:00 [INF]     - Volo.Abp.AutoMapper.AbpAutoMapperModule
+2025-08-06 13:18:31.686 +08:00 [INF]       - Volo.Abp.ObjectMapping.AbpObjectMappingModule
+2025-08-06 13:18:31.686 +08:00 [INF]       - Volo.Abp.ObjectExtending.AbpObjectExtendingModule
+2025-08-06 13:18:31.687 +08:00 [INF]         - Volo.Abp.Localization.AbpLocalizationAbstractionsModule
+2025-08-06 13:18:31.688 +08:00 [INF]         - Volo.Abp.Validation.AbpValidationAbstractionsModule
+2025-08-06 13:18:31.689 +08:00 [INF]       - Volo.Abp.Auditing.AbpAuditingModule
+2025-08-06 13:18:31.690 +08:00 [INF]         - Volo.Abp.Data.AbpDataModule
+2025-08-06 13:18:31.692 +08:00 [INF]           - Volo.Abp.Uow.AbpUnitOfWorkModule
+2025-08-06 13:18:31.695 +08:00 [INF]           - Volo.Abp.EventBus.Abstractions.AbpEventBusAbstractionsModule
+2025-08-06 13:18:31.700 +08:00 [INF]         - Volo.Abp.Json.AbpJsonModule
+2025-08-06 13:18:31.702 +08:00 [INF]           - Volo.Abp.Timing.AbpTimingModule
+2025-08-06 13:18:31.705 +08:00 [INF]             - Volo.Abp.Localization.AbpLocalizationModule
+2025-08-06 13:18:31.707 +08:00 [INF]               - Volo.Abp.VirtualFileSystem.AbpVirtualFileSystemModule
+2025-08-06 13:18:31.708 +08:00 [INF]               - Volo.Abp.Settings.AbpSettingsModule
+2025-08-06 13:18:31.710 +08:00 [INF]                 - Volo.Abp.Security.AbpSecurityModule
+2025-08-06 13:18:31.716 +08:00 [INF]                 - Volo.Abp.MultiTenancy.AbpMultiTenancyModule
+2025-08-06 13:18:31.720 +08:00 [INF]         - Volo.Abp.Threading.AbpThreadingModule
+2025-08-06 13:18:31.724 +08:00 [INF]         - Volo.Abp.Auditing.AbpAuditingContractsModule
+2025-08-06 13:18:31.726 +08:00 [INF]   - ERS.EntityFrameworkCore.ERSEntityFrameworkCoreModule
+2025-08-06 13:18:31.731 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.AbpEntityFrameworkCoreModule
+2025-08-06 13:18:31.738 +08:00 [INF]       - Volo.Abp.Domain.AbpDddDomainModule
+2025-08-06 13:18:31.743 +08:00 [INF]         - Volo.Abp.EventBus.AbpEventBusModule
+2025-08-06 13:18:31.746 +08:00 [INF]           - Volo.Abp.Guids.AbpGuidsModule
+2025-08-06 13:18:31.749 +08:00 [INF]           - Volo.Abp.BackgroundWorkers.AbpBackgroundWorkersModule
+2025-08-06 13:18:31.752 +08:00 [INF]           - Volo.Abp.DistributedLocking.AbpDistributedLockingAbstractionsModule
+2025-08-06 13:18:31.754 +08:00 [INF]         - Volo.Abp.ExceptionHandling.AbpExceptionHandlingModule
+2025-08-06 13:18:31.757 +08:00 [INF]         - Volo.Abp.Specifications.AbpSpecificationsModule
+2025-08-06 13:18:31.763 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.PostgreSql.AbpEntityFrameworkCorePostgreSqlModule
+2025-08-06 13:18:31.765 +08:00 [INF]     - Volo.Abp.Caching.StackExchangeRedis.AbpCachingStackExchangeRedisModule
+2025-08-06 13:18:31.767 +08:00 [INF]       - Volo.Abp.Caching.AbpCachingModule
+2025-08-06 13:18:31.769 +08:00 [INF]         - Volo.Abp.Serialization.AbpSerializationModule
+2025-08-06 13:18:31.771 +08:00 [INF]   - ERS.ERSApplicationContractsModule
+2025-08-06 13:18:31.778 +08:00 [INF]   - Volo.Abp.Hangfire.AbpHangfireModule
+2025-08-06 13:18:31.782 +08:00 [INF]     - Volo.Abp.Authorization.AbpAuthorizationAbstractionsModule
+2025-08-06 13:18:31.791 +08:00 [INF]   - Volo.Abp.Autofac.AbpAutofacModule
+2025-08-06 13:18:31.793 +08:00 [INF]     - Volo.Abp.Castle.AbpCastleCoreModule
+2025-08-06 13:18:31.795 +08:00 [INF]   - Volo.Abp.AspNetCore.Serilog.AbpAspNetCoreSerilogModule
+2025-08-06 13:18:31.797 +08:00 [INF]     - Volo.Abp.AspNetCore.AbpAspNetCoreModule
+2025-08-06 13:18:31.799 +08:00 [INF]       - Volo.Abp.Http.AbpHttpModule
+2025-08-06 13:18:31.801 +08:00 [INF]         - Volo.Abp.Http.AbpHttpAbstractionsModule
+2025-08-06 13:18:31.804 +08:00 [INF]         - Volo.Abp.Minify.AbpMinifyModule
+2025-08-06 13:18:31.812 +08:00 [INF]       - Volo.Abp.Authorization.AbpAuthorizationModule
+2025-08-06 13:18:31.815 +08:00 [INF]       - Volo.Abp.Validation.AbpValidationModule
+2025-08-06 13:18:31.911 +08:00 [INF] Starting Hangfire Server using job storage: 'Hangfire.MemoryStorage.MemoryStorage'
+2025-08-06 13:18:31.917 +08:00 [INF] Using the following options for Hangfire Server:
+    Worker count: 20
+    Listening queues: 'default'
+    Shutdown timeout: 00:00:15
+    Schedule polling interval: 00:00:15
+2025-08-06 13:18:32.337 +08:00 [INF] Server wks-31n00334:38224:092e41f4 successfully announced in 337.3446 ms
+2025-08-06 13:18:32.351 +08:00 [INF] Server wks-31n00334:38224:092e41f4 is starting the registered dispatchers: ServerWatchdog, ServerJobCancellationWatcher, ExpirationManager, CountersAggregator, Worker, DelayedJobScheduler, RecurringJobScheduler...
+2025-08-06 13:18:32.545 +08:00 [INF] Server wks-31n00334:38224:092e41f4 all the dispatchers started
+2025-08-06 13:18:39.400 +08:00 [INF] Initialized all ABP modules.
+2025-08-06 13:18:45.151 +08:00 [WRN] Failed to determine the https port for redirect.
+2025-08-06 13:19:15.425 +08:00 [INF] 产生单号: U25080600065
+2025-08-06 13:19:34.516 +08:00 [WRN] Failed to process the job '7507e6c2-9f6c-4484-b07c-501a120692ae': an exception occurred. Retry attempt 1 of 10 will be performed in 00:00:21.
+Microsoft.EntityFrameworkCore.DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.
+ ---> Npgsql.PostgresException (0x80004005): 22001: value too long for type character varying(1)
+   at Npgsql.Internal.NpgsqlConnector.<ReadMessage>g__ReadMessageLong|223_0(NpgsqlConnector connector, Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+   at Npgsql.NpgsqlDataReader.NextResult(Boolean async, Boolean isConsuming, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(CommandBehavior behavior, Boolean async, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteReader(CommandBehavior behavior, Boolean async, CancellationToken cancellationToken)
+   at Npgsql.NpgsqlCommand.ExecuteDbDataReaderAsync(CommandBehavior behavior, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+  Exception data:
+    Severity: ERROR
+    SqlState: 22001
+    MessageText: value too long for type character varying(1)
+    File: varchar.c
+    Line: 638
+    Routine: varchar
+   --- End of inner exception stack trace ---
+   at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(IList`1 entriesToSave, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(StateManager stateManager, Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+   at Npgsql.EntityFrameworkCore.PostgreSQL.Storage.Internal.NpgsqlExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+   at Volo.Abp.EntityFrameworkCore.AbpDbContext`1.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+   at Volo.Abp.Uow.UnitOfWork.SaveChangesAsync(CancellationToken cancellationToken)
+   at Volo.Abp.Uow.UnitOfWork.CompleteAsync(CancellationToken cancellationToken)
+   at Volo.Abp.Uow.UnitOfWorkInterceptor.InterceptAsync(IAbpMethodInvocation invocation)
+   at Volo.Abp.Castle.DynamicProxy.CastleAsyncAbpInterceptorAdapter`1.InterceptAsync(IInvocation invocation, IInvocationProceedInfo proceedInfo, Func`3 proceed)
+   at ERS.Job.Jobs.DataSyncJobs.Uber_ERSSignJob.Run() in F:\Smart-ERS2.0\ers2.0\web\api\src\ERS.Job\Jobs\DataSyncJobs\Uber_ERSSignJob.cs:line 21
+   at System.Runtime.CompilerServices.TaskAwaiter.GetResult()

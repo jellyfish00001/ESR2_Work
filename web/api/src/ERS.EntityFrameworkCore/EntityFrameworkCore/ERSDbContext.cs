@@ -148,6 +148,7 @@ public class ERSDbContext : AbpDbContext<ERSDbContext>
 
     public DbSet<BDExpense> BDExpense { get; set; }
 
+    public DbSet<OutArSapMessage> OutArSapMessage { get; set; }
     public DbSet<OutSapMessage> OutSapMessage { get; set; }
     public DbSet<InsapErsSaPost> InsapErsSaPost { get; set; }
     public DbSet<ErrorLog> ErrorLog { get; set; }

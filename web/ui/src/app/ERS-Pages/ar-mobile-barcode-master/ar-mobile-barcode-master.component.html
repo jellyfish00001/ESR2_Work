@@ -2,21 +2,21 @@
   <form nz-form [formGroup]="mainForm" style="padding:2% 1%">
 
     <!-- 第一行：申請人工號 + 申請人姓名 -->
-    <div class="formInline">
-      <nz-form-item class="formItem">
+    <div class="formInline" style="display: flex; flex-wrap: nowrap; align-items: flex-end; gap: 16px;">
+      <nz-form-item class="formItem" style="flex: 0 0 auto;">
         <nz-form-label>{{ 'applicant-emplid' | translate }}</nz-form-label>
         <nz-form-control>
           <input formControlName="applicantEmplid" nz-input [disabled]="true" />
         </nz-form-control>
       </nz-form-item>
-      <nz-form-item class="formItem">
+      <nz-form-item class="formItem" style="flex: 0 0 auto;">
         <nz-form-label>{{ 'applicant-name' | translate }}</nz-form-label>
         <nz-form-control>
           <input formControlName="applicantName" nz-input [disabled]="true" />
         </nz-form-control>
       </nz-form-item>
       <!-- 大量上傳按鈕（AR_Barcode 角色） -->
-      <nz-form-item *ngIf="canBatchUpload" style="padding-left: 12px;">
+      <nz-form-item class="formItem" *ngIf="canBatchUpload" style="flex: 0 0 auto; padding-left: 0;">
         <nz-form-control>
           <button type="button" nz-button nzType="primary" [nzLoading]="addloading" class="default-button"
             (click)="UploadFile()">{{ 'batch-upload' | translate }}</button>

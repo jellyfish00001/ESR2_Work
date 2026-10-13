@@ -11,10 +11,8 @@
       [status]="status"
       [editable]="editable"
       [hasDetails]="hasDetails"
-      (companyChange)="onCompanyChange()"
-      (paymentTypeChange)="onPaymentTypeChange()"
-      (paymentItemChange)="onPaymentItemChange()"
-      (payeeTypeChange)="onPayeeTypeChange()"
+      (companyChange)="clearDetailsByHeaderChange()"
+      (paymentTypeChange)="clearDetailsByHeaderChange()"
     >
     </app-payment-slip-head>
 
@@ -52,6 +50,7 @@
       [hasDetails]="hasDetails"
       [fileList]="files"
       [rno]="rno"
+      [paymentSubjectModule]="currentPaymentSubjectModule"
       [canUploadAttachment]="editable"
       [isSignMember]="true"
       (saveDraft)="saveDraft()"
@@ -59,6 +58,14 @@
       (fileListChange)="files = $event"
     >
     </app-payment-slip-footer>
+
+    <!-- ===== 入賬明細：繳款管理角色＋本單簽核人＋已到會計一才顯示；會計一待簽人可編輯／重產（後端 canView／canEdit／canRegenerate） ===== -->
+    <app-ar-payment-carry-detail
+      *ngIf="!editable && rno"
+      [rno]="rno"
+      [refreshKey]="signRefreshKey"
+    >
+    </app-ar-payment-carry-detail>
 
     <!-- ===== 簽核區：唯讀（審核中／已簽等）才顯示；同意／駁回／返回 ===== -->
     <app-ar-payment-sign-off

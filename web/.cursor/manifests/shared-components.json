@@ -1,140 +1,140 @@
-﻿{
-    "meta":  {
-                 "webRoot":  "web",
-                 "generatedAt":  "2026-09-17T11:58:13"
-             },
-    "components":  [
-                       {
-                           "name":  "fuzzy-searc-name",
-                           "path":  "ui/src/app/shared/components/common/fuzzy-searc-name/fuzzy-searc-name.component.ts",
-                           "layer":  "common",
-                           "lines":  72
-                       },
-                       {
-                           "name":  "Invoice-edit",
-                           "path":  "ui/src/app/shared/components/common/Invoice-edit/Invoice-edit.component.ts",
-                           "layer":  "common",
-                           "lines":  220
-                       },
-                       {
-                           "name":  "CashCarrytable",
-                           "path":  "ui/src/app/shared/components/common/CashCarrytable/CashCarrytable.component.ts",
-                           "layer":  "common",
-                           "lines":  1983
-                       },
-                       {
-                           "name":  "button-invoic",
-                           "path":  "ui/src/app/shared/components/common/button-invoic/button-invoic.component.ts",
-                           "layer":  "common",
-                           "lines":  41
-                       },
-                       {
-                           "name":  "cash-head-employeeinfo",
-                           "path":  "ui/src/app/shared/components/common/cash-head-employeeinfo/cash-head-employeeinfo.component.ts",
-                           "layer":  "common",
-                           "lines":  23
-                       },
-                       {
-                           "name":  "number-input",
-                           "path":  "ui/src/app/shared/components/common/UIUX/number-input/number-input.component.ts",
-                           "layer":  "common",
-                           "lines":  139
-                       },
-                       {
-                           "name":  "select-title",
-                           "path":  "ui/src/app/shared/components/molecules/select-title/select-title.component.ts",
-                           "layer":  "molecules",
-                           "lines":  18
-                       },
-                       {
-                           "name":  "non-prd-env-notice",
-                           "path":  "ui/src/app/shared/components/non-prd-env-notice/non-prd-env-notice.component.ts",
-                           "layer":  "common",
-                           "lines":  26
-                       },
-                       {
-                           "name":  "input-title",
-                           "path":  "ui/src/app/shared/components/molecules/input-title/input-title.component.ts",
-                           "layer":  "molecules",
-                           "lines":  19
-                       },
-                       {
-                           "name":  "upload",
-                           "path":  "ui/src/app/shared/components/common/UIUX/upload/upload.component.ts",
-                           "layer":  "common",
-                           "lines":  180
-                       },
-                       {
-                           "name":  "date-picker-range-title",
-                           "path":  "ui/src/app/shared/components/molecules/date-picker-range-title/date-picker-range-title.component.ts",
-                           "layer":  "molecules",
-                           "lines":  18
-                       },
-                       {
-                           "name":  "date-picker-range",
-                           "path":  "ui/src/app/shared/components/atoms/date-picker-range/date-picker-range.component.ts",
-                           "layer":  "atoms",
-                           "lines":  45
-                       },
-                       {
-                           "name":  "drop-down",
-                           "path":  "ui/src/app/shared/components/atoms/drop-down/drop-down.component.ts",
-                           "layer":  "atoms",
-                           "lines":  22
-                       },
-                       {
-                           "name":  "checkbox-table",
-                           "path":  "ui/src/app/shared/components/atoms/checkbox-table/checkbox-table.component.ts",
-                           "layer":  "atoms",
-                           "lines":  127
-                       },
-                       {
-                           "name":  "button",
-                           "path":  "ui/src/app/shared/components/atoms/button/button.component.ts",
-                           "layer":  "atoms",
-                           "lines":  16
-                       },
-                       {
-                           "name":  "chart",
-                           "path":  "ui/src/app/shared/components/atoms/chart/chart.component.ts",
-                           "layer":  "atoms",
-                           "lines":  20
-                       },
-                       {
-                           "name":  "input",
-                           "path":  "ui/src/app/shared/components/atoms/input/input.component.ts",
-                           "layer":  "atoms",
-                           "lines":  17
-                       },
-                       {
-                           "name":  "title",
-                           "path":  "ui/src/app/shared/components/atoms/title/title.component.ts",
-                           "layer":  "atoms",
-                           "lines":  13
-                       },
-                       {
-                           "name":  "button-default-file",
-                           "path":  "ui/src/app/shared/components/common/button-default-file/button-default-file.component.ts",
-                           "layer":  "common",
-                           "lines":  34
-                       },
-                       {
-                           "name":  "table",
-                           "path":  "ui/src/app/shared/components/atoms/table/table.component.ts",
-                           "layer":  "atoms",
-                           "lines":  68
-                       },
-                       {
-                           "name":  "label",
-                           "path":  "ui/src/app/shared/components/atoms/label/label.component.ts",
-                           "layer":  "atoms",
-                           "lines":  13
-                       },
-                       {
-                           "name":  "select",
-                           "path":  "ui/src/app/shared/components/atoms/select/select.component.ts",
-                           "layer":  "atoms",
-                           "lines":  22
-                       }
-                   ]
+{
+  "meta": {
+    "webRoot": "web",
+    "generatedAt": "2026-10-13T11:12:51"
+  },
+  "components": [
+    {
+      "name": "button",
+      "path": "ui/src/app/shared/components/atoms/button/button.component.ts",
+      "layer": "atoms",
+      "lines": 16
+    },
+    {
+      "name": "input-title",
+      "path": "ui/src/app/shared/components/molecules/input-title/input-title.component.ts",
+      "layer": "molecules",
+      "lines": 19
+    },
+    {
+      "name": "date-picker-range-title",
+      "path": "ui/src/app/shared/components/molecules/date-picker-range-title/date-picker-range-title.component.ts",
+      "layer": "molecules",
+      "lines": 18
+    },
+    {
+      "name": "upload",
+      "path": "ui/src/app/shared/components/common/UIUX/upload/upload.component.ts",
+      "layer": "common",
+      "lines": 180
+    },
+    {
+      "name": "number-input",
+      "path": "ui/src/app/shared/components/common/UIUX/number-input/number-input.component.ts",
+      "layer": "common",
+      "lines": 139
+    },
+    {
+      "name": "Invoice-edit",
+      "path": "ui/src/app/shared/components/common/Invoice-edit/Invoice-edit.component.ts",
+      "layer": "common",
+      "lines": 220
+    },
+    {
+      "name": "fuzzy-searc-name",
+      "path": "ui/src/app/shared/components/common/fuzzy-searc-name/fuzzy-searc-name.component.ts",
+      "layer": "common",
+      "lines": 72
+    },
+    {
+      "name": "CashCarrytable",
+      "path": "ui/src/app/shared/components/common/CashCarrytable/CashCarrytable.component.ts",
+      "layer": "common",
+      "lines": 1983
+    },
+    {
+      "name": "cash-head-employeeinfo",
+      "path": "ui/src/app/shared/components/common/cash-head-employeeinfo/cash-head-employeeinfo.component.ts",
+      "layer": "common",
+      "lines": 23
+    },
+    {
+      "name": "button-invoic",
+      "path": "ui/src/app/shared/components/common/button-invoic/button-invoic.component.ts",
+      "layer": "common",
+      "lines": 41
+    },
+    {
+      "name": "button-default-file",
+      "path": "ui/src/app/shared/components/common/button-default-file/button-default-file.component.ts",
+      "layer": "common",
+      "lines": 34
+    },
+    {
+      "name": "title",
+      "path": "ui/src/app/shared/components/atoms/title/title.component.ts",
+      "layer": "atoms",
+      "lines": 13
+    },
+    {
+      "name": "table",
+      "path": "ui/src/app/shared/components/atoms/table/table.component.ts",
+      "layer": "atoms",
+      "lines": 68
+    },
+    {
+      "name": "select",
+      "path": "ui/src/app/shared/components/atoms/select/select.component.ts",
+      "layer": "atoms",
+      "lines": 22
+    },
+    {
+      "name": "label",
+      "path": "ui/src/app/shared/components/atoms/label/label.component.ts",
+      "layer": "atoms",
+      "lines": 13
+    },
+    {
+      "name": "input",
+      "path": "ui/src/app/shared/components/atoms/input/input.component.ts",
+      "layer": "atoms",
+      "lines": 17
+    },
+    {
+      "name": "drop-down",
+      "path": "ui/src/app/shared/components/atoms/drop-down/drop-down.component.ts",
+      "layer": "atoms",
+      "lines": 22
+    },
+    {
+      "name": "date-picker-range",
+      "path": "ui/src/app/shared/components/atoms/date-picker-range/date-picker-range.component.ts",
+      "layer": "atoms",
+      "lines": 45
+    },
+    {
+      "name": "checkbox-table",
+      "path": "ui/src/app/shared/components/atoms/checkbox-table/checkbox-table.component.ts",
+      "layer": "atoms",
+      "lines": 127
+    },
+    {
+      "name": "chart",
+      "path": "ui/src/app/shared/components/atoms/chart/chart.component.ts",
+      "layer": "atoms",
+      "lines": 20
+    },
+    {
+      "name": "select-title",
+      "path": "ui/src/app/shared/components/molecules/select-title/select-title.component.ts",
+      "layer": "molecules",
+      "lines": 18
+    },
+    {
+      "name": "non-prd-env-notice",
+      "path": "ui/src/app/shared/components/non-prd-env-notice/non-prd-env-notice.component.ts",
+      "layer": "common",
+      "lines": 26
+    }
+  ]
 }

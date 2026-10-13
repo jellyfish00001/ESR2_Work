@@ -111,5 +111,15 @@ namespace ERS.DTO.ArApprovalFlow
         /// 排序
         /// </summary>
         public decimal order { get; set; }
+
+        /// <summary>
+        /// 邀簽人工號（同意時可帶）
+        /// </summary>
+        public string inviteEmplid { get; set; }
+
+        /// <summary>
+        /// 邀簽方式（-1 之前／1 之後）
+        /// </summary>
+        public int? inviteMethod { get; set; }
     }
 }

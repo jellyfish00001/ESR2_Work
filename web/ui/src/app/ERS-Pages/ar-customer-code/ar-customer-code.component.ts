@@ -32,6 +32,8 @@ export class ArCustomerCodeComponent extends BaseComponent implements OnInit {
   listTableData: detailInfo[] = [];
   /** 表格欄位定義 */
   listTableColumn = arCustomerCodeTableColumn;
+  /** 公司別下拉（客戶主檔 company_code 取唯一） */
+  companyList: string[] = [];
 
   constructor(protected injector: Injector) {
     super(injector);
@@ -40,7 +42,20 @@ export class ArCustomerCodeComponent extends BaseComponent implements OnInit {
   ngOnInit(): void {
     this.infoForm = this.fb.group({
       customer_code: [null],
-      customer_name: [null]
+      customer_name: [null],
+      company_code: [null]
+    });
+    this.loadCompanyList();
+  }
+
+  /**
+   * 載入公司別下拉選項
+   */
+  loadCompanyList(): void {
+    this.service.doGet(URLConst.GetArSysVcfCustomerCompanies, null).subscribe((res) => {
+      if (res && res.status === 200 && res.body?.status === 1) {
+        this.companyList = res.body.data || [];
+      }
     });
   }
 
@@ -76,7 +91,8 @@ export class ArCustomerCodeComponent extends BaseComponent implements OnInit {
       pageSize: this.pageSize,
       data: {
         customer_code: paramValue.customer_code,
-        customer_name: paramValue.customer_name
+        customer_name: paramValue.customer_name,
+        company_code: paramValue.company_code
       }
     };
     this.service.Post(URLConst.QueryArSysVcfCustomerList, this.queryParam).subscribe((res) => {
@@ -84,11 +100,8 @@ export class ArCustomerCodeComponent extends BaseComponent implements OnInit {
         this.total = res.body.total;
         const result: detailInfo[] = [];
         if (!!res.body.data) {
-          res.body.data.map((o) => {
-            result.push({
-              customer_code: o.customer_code,
-              customer_name: o.customer_name
-            });
+          res.body.data.forEach((o: detailInfo) => {
+            result.push({ ...o });
           });
         }
         this.listTableData = result;
@@ -123,9 +136,4 @@ export class ArCustomerCodeComponent extends BaseComponent implements OnInit {
     const title = this.translate.instant('menu.ar-customer-code');
     return title.replace(/[\\/:*?"<>|]/g, '') + '.xlsx';
   }
-
-  /**
-   * 將後端 Excel blob 觸發瀏覽器下載
-   */
-
 }

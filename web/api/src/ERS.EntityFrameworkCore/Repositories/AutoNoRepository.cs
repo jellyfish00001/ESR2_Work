@@ -52,6 +52,21 @@ namespace ERS.Repositories
 
         public async Task<string> CreateArRno() => await CreatePaymentSlipNo();
 
+        /// <summary>
+        /// 繳款入賬編號（payment_slip_seq 左補 0 至 7 碼）
+        /// </summary>
+        public async Task<string> CreateArCarryNo()
+        {
+            var dapper = _DapperFactory.CreateConnection();
+            long seqNo = (await dapper.QueryAsync<long>("SELECT nextval('payment_slip_seq')")).FirstOrDefault();
+            if (seqNo <= 0)
+            {
+                throw new Exception("Generate ar carry no failed.");
+            }
+
+            return seqNo.ToString("D" + ERSConsts.ArCashCarry.CarryNoLength, CultureInfo.InvariantCulture);
+        }
+
         async Task<EAutono> GetData(string form_code)
         {
             string today = DateTime.Now.ToString("yyyyMMdd");

@@ -47,9 +47,15 @@ namespace ERS.DomainServices
 
                 string codeKeyword = request.data.customer_code?.Trim();
                 string nameKeyword = request.data.customer_name?.Trim();
+                string companyCode = request.data.company_code?.Trim();
 
                 IQueryable<ArSysSdCustomer> query = (await _vcfCustomerRepository.WithDetailsAsync())
                     .Where(w => w.isdeleted == false);
+
+                if (!string.IsNullOrWhiteSpace(companyCode))
+                {
+                    query = query.Where(w => w.company_code == companyCode);
+                }
 
                 if (!string.IsNullOrWhiteSpace(codeKeyword))
                 {
@@ -95,7 +101,9 @@ namespace ERS.DomainServices
             {
                 L["ArSysVcfCustomer-CustomerCode"],
                 L["ArSysVcfCustomer-CustomerName"],
-                "Account Group"
+                L["ArSysVcfCustomer-AccountGroup"],
+                L["ArSysVcfCustomer-CompanyCode"],
+                L["ArSysVcfCustomer-VatNo"]
             };
             List<object[]> rows = new List<object[]>();
             foreach (ArSysSdCustomerDto item in source)
@@ -104,11 +112,35 @@ namespace ERS.DomainServices
                 {
                     item.customer_code ?? "",
                     item.customer_name ?? "",
-                    item.account_group ?? ""
+                    item.account_group ?? "",
+                    item.company_code ?? "",
+                    item.vat_no ?? ""
                 });
             }
 
             return NPOIHelper.CreateExcelBytes(headers, rows, "sheet");
+        }
+
+        /// <summary>
+        /// 公司別下拉：客戶主檔 company_code 取唯一
+        /// </summary>
+        public async Task<Result<List<string>>> GetCompanyCodes()
+        {
+            Result<List<string>> result = new Result<List<string>>();
+            try
+            {
+                List<string> companies = (await _vcfCustomerRepository.WithDetailsAsync())
+                    .Where(w => w.isdeleted == false && w.company_code != null && w.company_code != "")
+                    .Select(w => w.company_code)
+                    .Distinct()
+                    .OrderBy(w => w)
+                    .ToList();
+                return ResultHelper.Success(companies, "Success", companies.Count);
+            }
+            catch (Exception ex)
+            {
+                return ResultHelper.SystemError(result, ex.Message);
+            }
         }
     }
 }

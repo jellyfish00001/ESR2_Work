@@ -6,16 +6,16 @@ function Resolve-McpNodeDir {
   }
   if ($env:NVM_HOME) {
     $found = Get-ChildItem $env:NVM_HOME -Directory -ErrorAction SilentlyContinue |
-      Where-Object { $_.Name -match '^v(2[0-9]|[3-9]\d)' } |
-      Sort-Object {
-        if ($_.Name -match '^v(\d+)\.(\d+)\.(\d+)$') {
-          [version]"$($Matches[1]).$($Matches[2]).$($Matches[3])"
-        }
-        else {
-          [version]'0.0.0'
-        }
-      } -Descending |
-      Select-Object -First 1
+    Where-Object { $_.Name -match '^v(2[0-9]|[3-9]\d)' } |
+    Sort-Object {
+      if ($_.Name -match '^v(\d+)\.(\d+)\.(\d+)$') {
+        [version]"$($Matches[1]).$($Matches[2]).$($Matches[3])"
+      }
+      else {
+        [version]'0.0.0'
+      }
+    } -Descending |
+    Select-Object -First 1
     if ($found -and (Test-Path (Join-Path $found.FullName 'node.exe'))) {
       return $found.FullName
     }
@@ -75,21 +75,33 @@ function Get-AppsettingsReadOnlyUrl([string]$SslQuery) {
     throw "Host appsettings not found: $appsettings"
   }
   $target = if ($env:ERS_DB_READONLY_TARGET) { $env:ERS_DB_READONLY_TARGET.Trim().ToLowerInvariant() } else { 'qas' }
-  if ($target -ne 'qas' -and $target -ne 'prd') {
-    throw "ERS_DB_READONLY_TARGET must be qas or prd (got: $target)"
+  if ($target -ne 'qas' -and $target -ne 'prd' -and $target -ne 'dev') {
+    throw "ERS_DB_READONLY_TARGET must be qas, prd, or dev (got: $target)"
   }
-  $userSuffix = if ($target -eq 'prd') { 'prd_read' } else { 'qas_read' }
   $lines = Get-Content -LiteralPath $appsettings
   $matchLine = $null
-  foreach ($line in $lines) {
-    if ($line -match '^\s*//\s*"Default"\s*:\s*"(host=[^"]+_read[^"]*)"') {
-      $conn = $Matches[1]
-      if ($conn -match [regex]::Escape($userSuffix)) {
-        $matchLine = $conn
+
+  if ($target -eq 'dev') {
+    foreach ($line in $lines) {
+      if ($line -match '^\s*(//\s*)?"Default"\s*:\s*"(host=[^"]*erswwdev[^"]*)"') {
+        $matchLine = $Matches[2]
         break
       }
     }
   }
+  else {
+    $userSuffix = if ($target -eq 'prd') { 'prd_read' } else { 'qas_read' }
+    foreach ($line in $lines) {
+      if ($line -match '^\s*//\s*"Default"\s*:\s*"(host=[^"]+_read[^"]*)"') {
+        $conn = $Matches[1]
+        if ($conn -match [regex]::Escape($userSuffix)) {
+          $matchLine = $conn
+          break
+        }
+      }
+    }
+  }
+
   if (-not $matchLine) {
     throw "No commented Default *_read connection for target=$target in Host appsettings."
   }

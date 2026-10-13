@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel.DataAnnotations;
 
 namespace ERS.DTO.ArPayment
 {
@@ -128,6 +129,12 @@ namespace ERS.DTO.ArPayment
         public string product_name { get; set; }
 
         /// <summary>
+        /// 薪資歸屬年月
+        /// </summary>
+        [StringLength(6)]
+        public string payroll_month { get; set; }
+
+        /// <summary>
         /// 開立收據
         /// </summary>
         public string issue_receipt { get; set; }
@@ -186,5 +193,10 @@ namespace ERS.DTO.ArPayment
         /// 修改人
         /// </summary>
         public string muser { get; set; }
+
+        /// <summary>
+        /// 實際繳款金額
+        /// </summary>
+        public string actual_amount { get; set; }
     }
 }

@@ -1,0 +1,1559 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>ERS.HttpApi</name>
+    </assembly>
+    <members>
+        <member name="M:ERS.Controllers.AccountController.QueryBanksByCompany(System.String)">
+            <summary>
+            根据company获取全部银行api
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.AccountController.QueryAccountReceipts(ERS.DTO.Request{ERS.DTO.Account.QueryFormParamDto})">
+            <summary>
+            入账清单单据信息查询
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.AccountController.GenerateAccountList(ERS.DTO.Account.QueryFormDto)">
+            <summary>
+            (舊版) 入账清单生成
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.AccountController.UpdateAccountList(ERS.DTO.Account.QueryFormDto)">
+            <summary>
+            (新版) 修改入賬清單
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.AccountController.QueryPageAccountList(ERS.DTO.Request{ERS.DTO.Account.GenerateFormParamDto})">
+            <summary>
+            入账清单维护（查询）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.AccountController.BatchDeleteAccountlist(System.Collections.Generic.List{System.String})">
+            <summary>
+            批量删除入账清单
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.AccountController.DownloadAccountList(ERS.DTO.Request{ERS.DTO.Payment.QueryPaymentDto},System.String)">
+            <summary>
+            下載入賬明細 excel
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.AccountController.GetCarryDetailExcelData(System.String)">
+            <summary>
+            导出生成Excel所需数据
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.AccountController.SaveAccountInfo(System.String,System.String)">
+            <summary>
+            补入账清单 cash_detail_pst
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.AccountController.HeadReport(ERS.DTO.Request{ERS.DTO.Payment.QueryPaymentDto})">
+            <summary>
+            入账清单签核报表-Head
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.AccountController.DetailReport(ERS.DTO.Account.AccountQueryDto)">
+            <summary>
+            入账清单签核报表-Detail
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.AccountController.DownloadDetailReport(ERS.DTO.Account.AccountQueryDto)">
+            <summary>
+            下載入帳明細 Excel
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.AccountController.Approve(ERS.DTO.Account.EntrySignParamDto)">
+            <summary>
+            同意
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.AccountController.Reject(ERS.DTO.Account.EntrySignParamDto)">
+            <summary>
+            驳回
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.AccountController.HeadReportAll(ERS.DTO.Request{ERS.DTO.Payment.QueryPaymentDto})">
+            <summary>
+            入張清單報表-Head
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.AccountController.UpdateCashCarryStatus(ERS.DTO.Request{ERS.DTO.CashCarryDetail.CashCarryStatusDto})">
+            <summary>
+            更改狀態
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.AppConfigController.GetValueBycompany(System.String,System.String)">
+            <summary>
+            Appconfig 特殊公司別判斷邏輯
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ApprovalFlowController.GetFinApprover(System.String,System.String,System.String,System.String)">
+            <summary>
+            取得签核人
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ApprovalFlowController.GetUnSignedList(ERS.DTO.Request{ERS.DTO.Approval.ToBeSignedDto})">
+            <summary>
+            获取待签核列表
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ApprovalFlowController.checkAreaAndHoliday(System.String)">
+            <summary>
+            判断当前单据区域是否是台湾且费用发生日期是节假日
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArAccountReportController.Query(ERS.DTO.Request{ERS.DTO.ArAccountReport.ArAccountReportQueryDto})">
+            <summary>
+            入賬清單列表
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArAccountReportController.GetCompanies">
+            <summary>
+            有權限公司別
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArAccountReportController.GetTypes">
+            <summary>
+            繳款類別下拉
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArAccountReportController.QueryDetail(System.String,System.String)">
+            <summary>
+            入賬明細
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArAccountReportController.Download(ERS.DTO.Request{ERS.DTO.ArAccountReport.ArAccountReportQueryDto},System.String)">
+            <summary>
+            下載入賬清單 Excel（allPage=Y 下載全部）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArAccountReportController.Reverse(System.String,ERS.DTO.Request{System.String})">
+            <summary>
+            發起 Reverse
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArAccountReportController.UpdateReverseDocNo(System.String,ERS.DTO.Request{System.String})">
+            <summary>
+            更新 Reverse 傳票號
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArBankStmtController.Query(ERS.DTO.Request{ERS.DTO.ArBankStmt.ArBankStmtQueryParamDto})">
+            <summary>
+            查詢銀行對賬單分頁
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArBankStmtController.UpdateStatus(ERS.DTO.ArBankStmt.ArBankStmtUpdateStatusParamDto)">
+            <summary>
+            更新對賬單狀態（無須開單）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArBankStmtController.Upload(ERS.DTO.ArBankStmt.ArBankStmtUploadParamDto)">
+            <summary>
+            上傳銀行對賬單
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArBankStmtController.Download(ERS.DTO.Request{ERS.DTO.ArBankStmt.ArBankStmtQueryParamDto})">
+            <summary>
+            下載銀行對賬單 Excel
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArBankStmtController.GetExcelData(ERS.DTO.Request{ERS.DTO.ArBankStmt.ArBankStmtQueryParamDto})">
+            <summary>
+            取得對賬單 Excel 匯入數據
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArBankStmtController.QueryPaidDocuments(ERS.DTO.ArBankStmt.ArBankStmtPaidDocumentsQueryDto)">
+            <summary>
+            查詢已支付銀行單據（用於支付單據編輯）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArCashCarryController.GetDetail(System.String)">
+            <summary>
+            取回單張繳款單的入賬主檔、明細與目前使用者的操作權限
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArCashCarryController.Regenerate(System.String)">
+            <summary>
+            重產入賬明細（限具繳款管理角色的 Finance1 待簽人）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArCashCarryController.UpdateDetail(System.String,System.Collections.Generic.List{ERS.DTO.ArCashCarryDetail.ArCashCarrydetailEditDto})">
+            <summary>
+            會計編輯入賬明細白名單欄位
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArCashCarryController.Validate(System.String)">
+            <summary>
+            Finance1 同意前檢核
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArPaymentApprovalController.Stage2(System.String)">
+            <summary>
+            產生第二階段簽核流程（供未來 Job 呼叫）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArPaymentApprovalController.Approve(ERS.DTO.ArApprovalFlow.ArApprovalFlowDto)">
+            <summary>
+            同意
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArPaymentApprovalController.Reject(ERS.DTO.ArApprovalFlow.ArApprovalFlowDto)">
+            <summary>
+            駁回
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArPaymentApprovalController.Return(ERS.DTO.ArApprovalFlow.ArApprovalFlowDto)">
+            <summary>
+            返回申請人（可再編輯送出；非報銷加簽鏈）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArPaymentApprovalController.Flows(System.String)">
+            <summary>
+            查詢簽核流程
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArPaymentApprovalController.SeedHead(ERS.DTO.ArPayment.ArPaymentHeadDto,System.String,System.String,System.String)">
+            <summary>
+            【暫存手測・串接後刪】建立最小 head（body＝ArPaymentHeadDto；承辦／會計可選 query）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArPaymentApprovalController.UpdateCheckStatus(System.String,System.String)">
+            <summary>
+            【暫存手測・串接後刪】更新 check_status
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArPaymentApprovedController.Query(ERS.DTO.Request{ERS.DTO.ArPayment.ArPaymentApprovedQueryDto})">
+            <summary>
+            已簽核列表
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArPaymentApprovedController.GetTypes">
+            <summary>
+            繳款類別下拉
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArPaymentApprovedController.Download(ERS.DTO.Request{ERS.DTO.ArPayment.ArPaymentApprovedQueryDto})">
+            <summary>
+            下載已簽核列表 Excel
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArPaymentPendingController.Query(ERS.DTO.Request{ERS.DTO.ArPayment.ArPaymentPendingQueryDto})">
+            <summary>
+            待簽核列表
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArPaymentPendingController.GetCompanies">
+            <summary>
+            公司別下拉
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArPaymentPendingController.GetTypes">
+            <summary>
+            繳款類別下拉
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArPaymentPendingController.DownloadAllocate(ERS.DTO.ArPayment.ArPaymentAllocateDownloadDto)">
+            <summary>
+            下載分攤 Excel
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArPaymentPendingController.UploadAllocate(Microsoft.AspNetCore.Http.IFormFile)">
+            <summary>
+            上傳分攤 Excel
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArPaymentSlipController.GetFubonQrPreview(System.Decimal,System.String)">
+            <summary>
+            開立頁富邦 QR 預覽；虛擬帳號由簽核寫入，此 API 不產號
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArPaymentSlipController.GetTypes">
+            <summary>
+            繳款類別下拉
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArPaymentSubmittedController.#ctor(ERS.IDomainServices.IArPaymentSubmittedDomainService)">
+            <summary>
+            建構繳款已申請查詢 Controller
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArPaymentSubmittedController.Query(ERS.DTO.Request{ERS.DTO.ArPayment.ArPaymentSubmittedQueryDto})">
+            <summary>
+            已申請列表
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArPaymentSubmittedController.GetTypes">
+            <summary>
+            繳款類別下拉
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArPaymentSubmittedController.Download(ERS.DTO.Request{ERS.DTO.ArPayment.ArPaymentSubmittedQueryDto})">
+            <summary>
+            下載已申請列表 Excel
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArPaymentSubmittedController.Cancel(System.String)">
+            <summary>
+            取消繳款單（temporary／pending_approval）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArReportController.ReverseQuery(ERS.DTO.Request{ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountQueryDto})">
+            <summary>
+            待簽核入賬列表 Reverse (查詢)
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArReportController.PostReviewQuery(ERS.DTO.Request{ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountQueryDto})">
+            <summary>
+            待簽核入賬列表 (查詢)
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArReportController.Approve(System.Collections.Generic.List{System.String},System.String)">
+            <summary>
+            待簽核入賬列表 (批次同意)
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArReportController.Reject(System.Collections.Generic.List{System.String},System.String)">
+            <summary>
+            待簽核入賬列表 (批次駁回)
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArReportController.ReverseApprove(System.Collections.Generic.List{System.String},System.String)">
+            <summary>
+            待簽核 Reverse 列表 (批次同意)
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArReportController.ReverseReject(System.Collections.Generic.List{System.String},System.String)">
+            <summary>
+            待簽核 Reverse 列表 (批次駁回)
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArReportController.QueryDetail(System.String)">
+            <summary>
+            入賬明細
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArSysAccountController.GetPageArSysAccount(ERS.DTO.Request{ERS.DTO.ArSysAccount.ArSysAccountParamDto})">
+            <summary>
+            AR系統科目分頁查詢
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArSysAccountController.AddArSysAccount(ERS.DTO.ArSysAccount.ArSysAccountParamDto)">
+            <summary>
+            AR系統科目新增
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArSysAccountController.EditArSysAccount(ERS.DTO.ArSysAccount.ArSysAccountParamDto)">
+            <summary>
+            AR系統科目編輯
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArSysAccountController.DeleteArSysAccount(ERS.DTO.ArSysAccount.ArSysAccountParamDto)">
+            <summary>
+            AR系統科目刪除
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArSysAccountController.DownloadArSysAccount(ERS.DTO.Request{ERS.DTO.ArSysAccount.ArSysAccountParamDto})">
+            <summary>
+            下載AR系統科目
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArSysAccountController.GetArSysAccountExcelData(ERS.DTO.Request{ERS.DTO.ArSysAccount.ArSysAccountParamDto})">
+            <summary>
+            AR系統科目Excel導入數據
+            </summary>
+        </member>
+        <member name="T:ERS.Controllers.ArSysBarcodeController">
+            <summary>
+            手機條碼主檔 API
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArSysBarcodeController.GetMine">
+            <summary>
+            查詢登入者手機條碼
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArSysBarcodeController.GetByEmplid(System.String)">
+            <summary>
+            根據工號查詢手機條碼列表
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArSysBarcodeController.GetCharities">
+            <summary>
+            愛心碼下拉
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArSysBarcodeController.Save(ERS.DTO.ArSysBarcode.ArSysBarcodeSaveDto)">
+            <summary>
+            儲存登入者手機條碼
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArSysBarcodeController.Upload(Microsoft.AspNetCore.Http.IFormFile)">
+            <summary>
+            大量上傳
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArSysPaymentItemController.GetPageArSysPaymentItem(ERS.DTO.Request{ERS.DTO.ArSysPaymentItem.ArSysPaymentItemDto})">
+            <summary>
+            繳款事項分頁查詢
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArSysPaymentItemController.GetPaymentTypes(System.String,System.String)">
+            <summary>
+            繳款類別下拉
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArSysPaymentItemController.GetPaymentSubjects(System.String,System.String,System.String)">
+            <summary>
+            繳款事項下拉
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArSysPaymentItemController.GetCostCenters(System.String,System.String)">
+            <summary>
+            成本中心下拉
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArSysPaymentItemController.GetProfitCenters(System.String,System.String)">
+            <summary>
+            利潤中心下拉
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArSysPaymentItemController.GetAccountCodes(System.String,System.String)">
+            <summary>
+            會計科目下拉
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArSysPaymentItemController.GetCustomers(System.String,System.String)">
+            <summary>
+            客戶代碼下拉
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArSysPaymentItemController.GetPaymentSubjectModules">
+            <summary>
+            維護事項客製模組下拉
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArSysPaymentItemController.AddArSysPaymentItem(ERS.DTO.ArSysPaymentItem.ArSysPaymentItemDto)">
+            <summary>
+            繳款事項新增
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArSysPaymentItemController.EditArSysPaymentItem(ERS.DTO.ArSysPaymentItem.ArSysPaymentItemDto)">
+            <summary>
+            繳款事項編輯
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArSysPaymentItemController.UploadArSysPaymentItemSop(System.Guid,Microsoft.AspNetCore.Http.IFormFile)">
+            <summary>
+            上傳繳款事項 SOP
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArSysPaymentItemController.GetArSysPaymentItemSopUrl(System.Guid)">
+            <summary>
+            取得繳款事項 SOP 檔案連結
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArSysPaymentItemController.DeleteArSysPaymentItem(ERS.DTO.ArSysPaymentItem.ArSysPaymentItemDto)">
+            <summary>
+            繳款事項刪除
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArSysPaymentItemController.DownloadArSysPaymentItem(ERS.DTO.Request{ERS.DTO.ArSysPaymentItem.ArSysPaymentItemDto})">
+            <summary>
+            下載繳款事項
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArSysPaymentItemController.BatchUploadArSysPaymentItem(Microsoft.AspNetCore.Http.IFormFile)">
+            <summary>
+            大量上傳繳款事項
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArSysVcfCustomerController.GetPageArSysVcfCustomer(ERS.DTO.Request{ERS.DTO.ArSysSdCustomer.ArSysSdCustomerDto})">
+            <summary>
+            客戶代碼主檔分頁查詢
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArSysVcfCustomerController.DownloadArSysVcfCustomer(ERS.DTO.Request{ERS.DTO.ArSysSdCustomer.ArSysSdCustomerDto})">
+            <summary>
+            下載客戶代碼主檔（依查詢條件全量）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArSysVcfCustomerController.GetCompanyCodes">
+            <summary>
+            公司別下拉（客戶主檔 company_code 取唯一）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.AuditorController.GetPageAuditors(ERS.DTO.Request{ERS.DTO.Auditor.AuditorParamsDto})">
+            <summary>
+            簽核主管Auditor維護（BD04）查询
+            查询参数：只传单据类型代码、工号、公司别
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.AuditorController.AddAuditor(ERS.DTO.Auditor.AuditorParamsDto)">
+            <summary>
+            簽核主管Auditor維護（BD04）添加
+            无需传递Id
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.AuditorController.EditAuditor(ERS.DTO.Auditor.AuditorParamsDto)">
+            <summary>
+            簽核主管Auditor維護（BD04）修改
+            Id必传
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.AuditorController.DeleteAuditor(System.Collections.Generic.List{System.Nullable{System.Guid}})">
+            <summary>
+            簽核主管Auditor維護（BD04）删除
+            Id必传
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.AuditorController.GetEFormCodeName">
+            <summary>
+            簽核主管Auditor維護（BD04）
+            获取所有单据类型代码与名称
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.AuditorController.GetCashDataLanguage">
+            <summary>
+            根據標頭語系給予對應單據類型名稱
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.AuthController.GetUserRoleManageableCompanys">
+            <summary>
+            角色權限管理彈窗可選公司：Admin / FinanceAdmin / AR_FinanceAdmin 對應公司
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.AuthController.GetRoles(System.String)">
+            <summary>
+            取得登入者可指派角色；有 company 時先驗證可管理該公司
+            </summary>
+        </member>
+        <member name="T:ERS.Controllers.BaseController">
+            <summary>
+            登入時由 AzureADAuthenticationHandler 將代理人清單寫入多個 Claim（型別 proxyIdList、每筆一個工號）；
+            前端另可從 GetEmployeeInfo 的 proxylist 取得。
+            </summary>
+        </member>
+        <member name="F:ERS.Controllers.BaseController.ExcelMimeType">
+            <summary>
+            Excel .xlsx MIME
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BaseController.ExcelFile(NPOI.SS.UserModel.IWorkbook,System.String)">
+            <summary>
+            以 workbook 回傳 Excel 下載
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BaseController.ExcelFile(System.Byte[],System.String)">
+            <summary>
+            以 byte[] 回傳 Excel 下載
+            </summary>
+        </member>
+        <member name="P:ERS.Controllers.BaseController.proxyIdList">
+            <summary>
+            當前登入使用者所代理的工號清單
+            </summary>
+        </member>
+        <member name="P:ERS.Controllers.BaseController.ALLuserId">
+            <summary>
+            登入者 Id 與代理清單 Id 合併
+            </summary>
+        </member>
+        <member name="P:ERS.Controllers.BaseController.timeZone">
+            <summary>
+            获取前端请求头部里的时区
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDAccountController.GetPageBDAcct(ERS.DTO.Request{ERS.DTO.BDAccount.BDAccountParamDto})">
+            <summary>
+            会计科目分页条件查询
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDAccountController.AddBDAccount(ERS.DTO.BDAccount.BDAccountParamDto)">
+            <summary>
+            会计科目添加
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDAccountController.EditBDAccount(ERS.DTO.BDAccount.BDAccountParamDto)">
+            <summary>
+            會計科目編輯
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDAccountController.DeleteBDAccount(ERS.DTO.BDAccount.BDAccountParamDto)">
+            <summary>
+            會計科目刪除
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDAccountController.BatchUploadBDAccount(Microsoft.AspNetCore.Http.IFormFile)">
+            <summary>
+            大量上传会计科目
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDAllowedDepartmentController.GetBDAllowedDepartments(ERS.DTO.Request{ERS.DTO.BDAllowedDepartments.QueryBDAllowedDepartmentsDto})">
+            <summary>
+            限定部門
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDAllowedDepartmentController.AddBDAllowedDepartment(ERS.DTO.BDAllowedDepartments.QueryBDAllowedDepartmentsDto)">
+            <summary>
+            限定部門添加
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDAllowedDepartmentController.EditBDAllowedDepartment(ERS.DTO.BDAllowedDepartments.QueryBDAllowedDepartmentsDto)">
+            <summary>
+            限定部門編輯
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDAllowedDepartmentController.DeleteBDAllowedDepartment(System.Collections.Generic.List{System.Nullable{System.Guid}})">
+            <summary>
+            限定部門刪除
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDContactWindowController.GetProxyList(ERS.DTO.Request{ERS.DTO.BDContactWindow.ContactWindowDto})">
+            <summary>
+            IT 聯絡窗口清單
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDCustomerNicknameController.GetNicknames(System.String)">
+            <summary>
+            获取全部客户昵称
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDCustomerNicknameController.Get(ERS.DTO.Request{ERS.DTO.NickNameCommonDto})">
+            <summary>
+            BaseData 查询
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDCustomerNicknameController.Add(ERS.DTO.NickNameCommonDto)">
+            <summary>
+            BaseData 新增
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDCustomerNicknameController.Update(ERS.DTO.NickNameCommonDto)">
+            <summary>
+            BaseData 编辑
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDCustomerNicknameController.Delete(System.Collections.Generic.List{System.Nullable{System.Guid}})">
+            <summary>
+            BaseData 删除
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDCustomerNicknameController.BatchUploadNickName(Microsoft.AspNetCore.Http.IFormFile)">
+            <summary>
+            BaseData 批量上傳
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDExpenseDeptController.AddBDExpenseDept(ERS.DTO.BDExpenseDept.QueryBDExpenseDeptDto)">
+            歸屬部門添加
+        </member>
+        <member name="M:ERS.Controllers.BDExpenseDeptController.EditBDExpenseDept(ERS.DTO.BDExpenseDept.QueryBDExpenseDeptDto)">
+            歸屬部門編輯
+        </member>
+        <member name="M:ERS.Controllers.BDExpenseSenarioController.GetAccountantSubject(System.String)">
+            <summary>
+            按公司別查詢會計科目
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDExpenseSenarioController.GetAuditLevelCode(System.String)">
+            <summary>
+            获取核決權限代碼
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDExpenseSenarioController.GetPageExpenseCategory(ERS.DTO.Request{ERS.DTO.BDExp.BDExpParamDto})">
+            <summary>
+            費用類別維護分页条件查询
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDExpenseSenarioController.AddExpenseCategory(ERS.DTO.BDExp.AddBDExpDto)">
+            <summary>
+            費用類別維護(添加)
+            无需传递Id
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDExpenseSenarioController.EditExpenseCategory(ERS.DTO.BDExp.EditBDExpDto)">
+            <summary>
+            費用類別維護(編輯)
+            Id必传
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDExpenseSenarioController.DeleteExpenseCategory(System.Guid)">
+            <summary>
+            費用類別維護(删除)
+            Id必传
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDExpenseSenarioController.DownloadExpCategory(ERS.DTO.BDExp.BDExpParamDto)">
+            <summary>
+            费用类别维护（Excel导出）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDExpenseSenarioController.BatchUploadBDExp(Microsoft.AspNetCore.Http.IFormFile)">
+            <summary>
+            批量上传报销情景
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDExpenseSenarioController.GetExpenseCodes">
+            <summary>
+            獲取費用類別清單
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDExpenseSenarioController.GetSenarioByID(System.Guid)">
+            <summary>
+            按ID查詢報銷情景
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDExpenseSenarioController.SearchSenarioOptionsByKeyword(ERS.DTO.BDExpenseSenario.BDSenarioOptionFilterDto)">
+            <summary>
+            按關鍵字查詢報銷情景選項清單
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDExpenseSenarioController.GetSenarioByExpenseCode(ERS.DTO.BDExpenseSenario.BDSenariCodeDto)">
+            <summary>
+            查詢報銷情景選項清單
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDInvoiceFolderController.GetPageInvInfo(ERS.DTO.Request{ERS.DTO.BDInvoiceFolder.QueryBDInvoiceFolderDto})">
+            <summary>
+            分页查询发票信息
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDInvoiceFolderController.GetInvPayTypes">
+            <summary>
+            获取发票请款状态
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDInvoiceFolderController.DeleteInvInfo(System.Guid)">
+            <summary>
+            刪除發票信息
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDInvoiceFolderController.EditInvInfo(ERS.DTO.Application.InvoiceDto)">
+            <summary>
+            编辑发票信息
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDInvoiceFolderController.UpdateInvInfo(System.Collections.Generic.List{ERS.DTO.Application.InvoiceDto})">
+            <summary>
+            编辑发票信息(只修改阿票號碼,統編,發票日期)
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDInvoiceFolderController.GetUnpaidInvInfoBySelf(System.String)">
+            <summary>
+            獲取個人未請款的發票信息
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDInvoiceFolderController.GetUnpaidInvInfoByUser(System.String,System.String)">
+            <summary>
+            獲取某人未請款的發票信息
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDInvoiceRailController.GetPageTicketRails(ERS.DTO.Request{ERS.DTO.BDInvoiceRail.QueryBDInvoiceRailDto})">
+            <summary>
+            发票字轨維護（查詢）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDInvoiceRailController.DeleteTicketRails(System.Collections.Generic.List{System.Guid})">
+            <summary>
+            发票字轨維護（刪除）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDInvoiceRailController.BatchUploadBDInvoiceRail(Microsoft.AspNetCore.Http.IFormFile)">
+            <summary>
+            批量上传发票字轨
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDInvoiceRailController.CheckInvoiceRail(System.String,System.String,System.Decimal,System.Decimal)">
+            <summary>
+            檢查发票字轨
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDInvoiceTypeController.GetPageInvTypes(ERS.DTO.Request{ERS.DTO.BDInvoiceType.QueryBDInvTypeDto})">
+            <summary>
+            發票類型維護（查詢）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDInvoiceTypeController.AddInvTypes(ERS.DTO.BDInvoiceType.AddBDInvTypeDto)">
+            <summary>
+            發票類型維護（添加）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDInvoiceTypeController.EditInvTypes(ERS.DTO.BDInvoiceType.EditBDInvTypeDto)">
+            <summary>
+            發票類型維護（修改）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDInvoiceTypeController.DeleteInvTypes(System.Collections.Generic.List{System.Guid})">
+            <summary>
+            發票類型維護（刪除）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDInvoiceTypeController.GetInvTypeByUserId(System.String)">
+            <summary>
+            根據當前登錄人的公司別獲取發票類型
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDInvoiceTypeController.GetAllInvTypes(System.String)">
+            <summary>
+            獲取發票類型下拉選項清單
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDInvoiceTypeController.GetAllInvTypesByCompany(System.Collections.Generic.List{System.String})">
+            <summary>
+            獲取發票類型下拉選項清單
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDMealAreaController.BatchUploadBDMealArea(Microsoft.AspNetCore.Http.IFormFile)">
+            <summary>
+            批量上传公出城市
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDPaperSignController.GetPageBDPaperSign(ERS.DTO.Request{ERS.DTO.BDPaperSign.QueryPaperSignDto})">
+            <summary>
+            纸本单签核人维护（查询）查询条件：company、plant、emplid
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDPaperSignController.AddBDPaperSign(ERS.DTO.BDPaperSign.AddPaperSignDto)">
+            <summary>
+            纸本单签核人维护（新增）company、plant、emplid、company_code必填
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDPaperSignController.EditBDPaperSign(ERS.DTO.BDPaperSign.EditPaperSignDto)">
+            <summary>
+            纸本单签核人维护（修改）Id必传、company、plant、emplid、company_code不能为空
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDPaperSignController.DeleteBDPaperSigns(System.Collections.Generic.List{System.Nullable{System.Guid}})">
+            <summary>
+            纸本单签核人维护（删除）仅传Id（多个）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDSignlevelController.AddBDSignlevel(ERS.DTO.BDSignlevel.BDSignlevelParamDto)">
+            核決權限添加
+        </member>
+        <member name="M:ERS.Controllers.BDSignlevelController.EditBDSignlevel(ERS.DTO.BDSignlevel.BDSignlevelParamDto)">
+            核決權限編輯
+        </member>
+        <member name="M:ERS.Controllers.BDTicketRailController.AddTicketRails(ERS.DTO.BDTicketRail.AddBDTicketRailDto)">
+            <summary>
+            车票字轨維護（添加）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDTicketRailController.EditTicketRails(ERS.DTO.BDTicketRail.EditBDTicketRailDto)">
+            <summary>
+            车票字轨維護（修改）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDTicketRailController.DeleteTicketRails(System.Collections.Generic.List{System.Guid})">
+            <summary>
+            车票字轨維護（刪除）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDVirtualDepartmentController.AddBDVirtualDepartment(ERS.DTO.BDVirtualDepartments.QueryBDVirtualDepartmentsDto)">
+            虛擬部門添加
+        </member>
+        <member name="M:ERS.Controllers.BDVirtualDepartmentController.EditBDVirtualDepartment(ERS.DTO.BDVirtualDepartments.QueryBDVirtualDepartmentsDto)">
+            虛擬部門編輯
+        </member>
+        <member name="M:ERS.Controllers.Cash1Controller.GetMealExpense(ERS.DTO.TravelDto)">
+            <summary>
+            获取公出误餐费用
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.Cash1Controller.GetBDCarByCompany(System.String)">
+            <summary>
+            根据公司别查询BDCar
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.Cash1Controller.GetSelfDriveCostListFromExcel(Microsoft.AspNetCore.Http.IFormFile,System.String)">
+            <summary>
+            读取Excel获取自驾油费大量上传数据
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.Cash1Controller.GetOvertimeMealCostListFromExcel(Microsoft.AspNetCore.Http.IFormFile,System.String)">
+            <summary>
+            读取Excel获取误餐费大量上传数据
+            </summary>
+            /// <returns></returns>
+        </member>
+        <member name="M:ERS.Controllers.Cash1Controller.GetCityByCompany(System.String)">
+            <summary>
+            根据公司别获取公出城市
+            </summary>
+        </member>
+        <member name="T:ERS.Controllers.Cash3AController">
+            <summary>
+            预支延期
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.Cash3AController.Keep(Microsoft.AspNetCore.Http.IFormCollection)">
+            <summary>
+            暂存
+            </summary>
+            <param name="formCollection"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ERS.Controllers.Cash3AController.submit(Microsoft.AspNetCore.Http.IFormCollection)">
+            <summary>
+            提交
+            </summary>
+            <param name="formCollection"></param>
+            <returns></returns>
+        </member>
+        <member name="M:ERS.Controllers.Cash3AController.DeferredQueryBySelf">
+            <summary>
+            个人未冲账预支
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:ERS.Controllers.Cash3AController.DeferredQueryByUser(System.String,System.String,System.String)">
+            <summary>
+            个人未冲账预支
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:ERS.Controllers.Cash3Controller.OverdueBySelf">
+            <summary>
+            获取未冲账明细
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.Cash3Controller.OverdueByUser(System.String)">
+            <summary>
+            获取未冲账明细
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.Cash3Controller.SearchAdvanceScene(System.String,System.String)">
+            <summary>
+            模糊查询预支场景（申请）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.Cash3Controller.SearchAllAdvanceScene(System.String)">
+            <summary>
+            查询预支场景（全部）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.Cash3Controller.ChangePayeeTips(System.Decimal,System.String)">
+            <summary>
+            根据预支金额是否超额，返回不同提示
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.Cash4Controller.GetReimbursementListFromExcel(Microsoft.AspNetCore.Http.IFormFile,System.String)">
+            <summary>
+            报销清单批量上传excel文件读取数据
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.Cash4Controller.GetOvertimeMealCostListFromExcel(Microsoft.AspNetCore.Http.IFormFile,System.String)">
+            <summary>
+            誤餐費批量報銷上傳excel文件讀取數據
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.Cash4Controller.GetSelfDriveCostListFromExcel(Microsoft.AspNetCore.Http.IFormFile,System.String)">
+            <summary>
+            自駕油費批量報銷讀取Excel獲取數據
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.Cash4Controller.GetPayeeInfo(System.String,System.String)">
+            <summary>
+            获取收款人信息
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.Cash6Controller.Keep(Microsoft.AspNetCore.Http.IFormCollection)">
+            <summary>
+            返台會議申請暫存
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.Cash6Controller.Submit(Microsoft.AspNetCore.Http.IFormCollection)">
+            <summary>
+            返台會議申請提交
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.Cash6Controller.GetReturnTaiwanExp(System.String)">
+            <summary>
+            返台會議申请费用类别查询
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CashCarrydetailController.SaveCashCarryHeadAndDetail(System.String)">
+            <summary>
+            重構 SaveCashCarryDetail 方法使用
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CashCarrydetailController.ProcessSingleRnoAsync(System.String)">
+            <summary>
+            只拋送一筆單據(簽核完畢 Unposted)
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CashCarrydetailController.HandleSapData">
+            <summary>
+            Job測試用
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CashCarrydetailController.SendToSap">
+            <summary>
+            Job測試用
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CashCarrydetailController.UpdateReverseDocno(ERS.DTO.Request{ERS.DTO.CashCarryDetail.CashCarryStatusDto})">
+            <summary>
+            入账明细报表页面--回转更新传票号docno
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CashCarrydetailController.CashCarryByFile(ERS.DTO.Request{ERS.DTO.CashFile.UpdateFileRequestDto})">
+            <summary>
+            依據附件產出入帳明細
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CashController.Approval(ERS.DTO.SignDto)">
+            <summary>
+            签核
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CashController.Reject(ERS.DTO.SignDto)">
+            <summary>
+            驳回
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CashController.GetSignLogs(System.String)">
+            <summary>
+            获取签核流程及签核记录
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CashController.GetHistoricalSignRecordsByRno(System.String)">
+            <summary>
+            根据单号获取签核历史数据（e_form_signlog）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CashController.GetSignedDataByRno(System.String)">
+            <summary>
+            根据单号获取签核数据（e_form_alist）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CashController.UpdateCashAmount(ERS.DTO.Application.CashAmountDto)">
+            <summary>
+            更新單據實際金額
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CashController.CheckIsDuplicateFormInfo(Microsoft.AspNetCore.Http.IFormCollection)">
+            <summary>
+            是否有類似單據申請過
+            </summary>
+        </member>
+        <member name="T:ERS.Controllers.CashXController">
+            <summary>
+            薪资请款
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CashXController.GetBanksBySite(System.String)">
+            <summary>
+            根据Site获取银行别
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CashXController.GetBanksWithCode(System.String)">
+            <summary>
+            根據公司取得銀行清單（含 code、name），供 MY 地區以 VCF account_number 對應銀行名稱
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CashXController.GenerateSummary(ERS.DTO.Application.CashX.SummaryInfoDto)">
+            <summary>
+            根据单据信息生成摘要text
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CashXController.IsApplicant(System.String)">
+            <summary>
+            判断当前登录人是否为申请人簽核 1表示当前登录人是申请人
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CashXController.GetApplyInfoFromExcel(Microsoft.AspNetCore.Http.IFormFile,System.Collections.Generic.List{ERS.DTO.Application.CashX.XZCompanyDto})">
+            <summary>
+            大量上传获取请款信息
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CashXController.Submit(Microsoft.AspNetCore.Http.IFormCollection)">
+            <summary>
+            提交
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CashXController.Keep(Microsoft.AspNetCore.Http.IFormCollection)">
+            <summary>
+            暂存
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CashXController.Approval(Microsoft.AspNetCore.Http.IFormCollection)">
+            <summary>
+            薪資請款簽核
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CashXController.CashApplyCopy(System.Collections.Generic.List{System.String})">
+            <summary>
+            複製多筆歷史單據為一筆單據
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CashXController.UpdateDetailAmounts(Microsoft.AspNetCore.Http.IFormCollection)">
+            <summary>
+            更新明細金額（CN地區申請人簽核時，刪除原始數據後重新新增）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CashXController.UpdateHeadFile(Microsoft.AspNetCore.Http.IFormCollection)">
+            <summary>
+            僅更新表頭附件（CN 地區申請人簽核時保存附件用）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CashXController.GetCashXTemplateList">
+            <summary>
+            取得登入者建立的薪資請款模板清單
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CashXController.DeleteCashXTemplate(ERS.DTO.Application.CashX.CashXTemplateDeleteRequestDto)">
+            <summary>
+            刪除登入者建立的薪資請款暫存模板（表頭、明細及關聯附檔／金額彙總）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CompanyController.GetComapnyByArea">
+            <summary>
+            根据地区获取公司别
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CompanyController.GetAllComapnyAsync">
+            <summary>
+            获取全部公司别(申请使用)
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CompanyController.GetPermissionComapnyAsync">
+            <summary>
+            根据权限获取对应公司别（basedata用）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CompanyController.GetComsInfoByCompany(ERS.DTO.Request{System.Collections.Generic.List{System.String}})">
+            <summary>
+            公司别维护（查询）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CompanyController.AddNewCompanyInfo(ERS.DTO.Company.ComInfoDto)">
+            <summary>
+            公司别维护（新增）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CompanyController.EditCompanyInfo(ERS.DTO.BDCompanyCategory.BDCompanyCategoryParamDto)">
+            <summary>
+            公司别维护（编辑）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CompanyController.DeleteCompanyInfo(System.Collections.Generic.List{ERS.DTO.BDCompanyCategory.BDCompanyCategoryParamDto})">
+            <summary>
+            公司别维护（删除）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.CompanyController.QueryCompanyCodeByCompany(System.String)">
+            <summary>
+            根據公司別獲取對應的companycode
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.DemoController.TestSendPaymentEmail(System.String,System.String,System.String)">
+            <summary>
+            【測試用】呼叫 SendMailToUserForPayment，參數取自 cash_payment_detail（payeeid / sysno / rno）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.FinReviewController.IsAccountantOrNot">
+            <summary>
+            判断当前登录人是否为会计
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.FinReviewController.QueryPageFinApprover(ERS.DTO.Request{ERS.DTO.FinApprover.FinApproverParamsDto})">
+            <summary>
+            財務簽核人員維護（查詢）
+            查詢條件：公司別、公司別代碼、廠別
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.FinReviewController.AddFinApprover(ERS.DTO.FinApprover.AddFinApproverDto)">
+            <summary>
+            財務簽核人員維護（新增）
+            公司別、公司別代碼、廠別、會計初審1必填
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.FinReviewController.EditFinApprover(ERS.DTO.FinApprover.FinApproverDto)">
+            <summary>
+            財務簽核人員維護（编辑）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.FinReviewController.DeleteFinApprover(System.Collections.Generic.List{System.Nullable{System.Guid}})">
+            <summary>
+            財務簽核人員維護（刪除）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.MobileSignController.CallbackAsync">
+            <summary>
+            MCP 手機簽核回傳XML解析
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.MobileSignController.MCPTTest(System.String)">
+            <summary>
+            送出一單到手機(要是簽核中的)
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.MobileSignController.RecalllFormAllByRnos(System.String)">
+            <summary>
+            批量抽單：依逗號分隔的單號(rno)將各單號下所有未抽回的 MCP 拋送單據抽回
+            </summary>
+            <param name="rnos">單號，多筆以逗號分隔，例如 "C25120803134,P202510310016"</param>
+        </member>
+        <member name="M:ERS.Controllers.MobileSignController.MinioConnectionTest">
+            <summary>
+            Minio 連線測試：查詢 PendingApproval 單據並逐筆嘗試 Minio 連線，不需透過 Job 即可獨立呼叫 API 測試。
+            </summary>
+            <returns>測試結果摘要（筆數、成功/失敗/略過、錯誤明細）</returns>
+        </member>
+        <member name="M:ERS.Controllers.PaymentListController.GeneratePaymentList(Microsoft.AspNetCore.Http.IFormCollection)">
+            <summary>
+            付款清單生成
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.PaymentListController.GetPageTemporaryList(ERS.DTO.Request{System.String})">
+            <summary>
+            暂存付款清单查询
+            </summary>
+            <param name="request">筛选参数</param>
+        </member>
+        <member name="M:ERS.Controllers.PaymentListController.SubmitPaymentList(System.Collections.Generic.List{System.String})">
+            <summary>
+            保存付款清單
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.PaymentListController.DeletePaymentList(System.Collections.Generic.List{System.String})">
+            <summary>
+            刪除付款清單
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.PaymentListController.GetPageCurrentApproverPaymentList(ERS.DTO.Request{System.String})">
+            <summary>
+            获取当前登录人待签核的付款清单列表
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.PaymentListController.GetPagePayList(ERS.DTO.Request{ERS.DTO.Payment.PayParamsDto})">
+            <summary>
+            已付款清单查询
+            </summary>
+            <param name="request">筛选参数</param>
+        </member>
+        <member name="M:ERS.Controllers.PaymentListController.GetPageUnpaidList(ERS.DTO.Request{System.String})">
+            <summary>
+            未付款清单查询
+            </summary>
+            <param name="request">筛选参数</param>
+        </member>
+        <member name="M:ERS.Controllers.PaymentListController.HeadList(ERS.DTO.Request{ERS.DTO.Payment.QueryPaymentDto},System.String)">
+            <summary>
+            付款清单签核报表查询-Head
+            </summary>
+            <param name="request">筛选参数</param>
+        </member>
+        <member name="M:ERS.Controllers.PaymentListController.DetailList(System.String)">
+            <summary>
+            付款清单签核报表查询-Detail
+            </summary>
+            <param name="headSysno">筛选参数</param>
+        </member>
+        <member name="M:ERS.Controllers.PaymentListController.GetPaylistBySysNo(System.String,System.String)">
+            <summary>
+            按流水单号、银行别查询付款清单
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.PaymentListController.DownloadRemittanceExcel(ERS.DTO.Payment.RemittanceDto)">
+            <summary>
+            点击download按钮下载付款明细
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.PaymentListController.DownloadPettyListExcel(ERS.DTO.Payment.UpdatePaymentDto)">
+            <summary>
+            点击sysno按钮根据sysno与bank下载零用金付款清单api
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.PaymentListController.PrintPettyListHtml(ERS.DTO.Payment.UpdatePaymentDto)">
+            <summary>
+            列印：開新視窗顯示列印 HTML（前端呼叫後直接 window.print）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.PaymentListController.UpdatePaymentStatus(System.Collections.Generic.List{ERS.DTO.Payment.UpdatePaymentDto})">
+            <summary>
+            变更付款状态（点击OK）
+            </summary>
+        </member>
+        <!-- Badly formed XML comment ignored for member "M:ERS.Controllers.PaymentListController.Approve(ERS.DTO.Payment.SignParamsDto)" -->
+        <!-- Badly formed XML comment ignored for member "M:ERS.Controllers.PaymentListController.Reject(ERS.DTO.Payment.SignParamsDto)" -->
+        <!-- Badly formed XML comment ignored for member "M:ERS.Controllers.PaymentListController.canReverse(System.String)" -->
+        <member name="M:ERS.Controllers.PermissionController.Roles">
+            <summary>
+            获取角色
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.PermissionController.Add(ERS.DTO.SelectParams)">
+            <summary>
+            新增权限
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.PermissionController.Query(ERS.DTO.SelectParams)">
+            <summary>
+            查询权限
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.PermissionController.Delete(ERS.DTO.RoleResult)">
+            <summary>
+            删除权限
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.PermissionController.Permissions">
+            <summary>
+            获取个人权限
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ProxyCashController.AddProxyCash(ERS.DTO.Proxy.AddProxyCashDto)">
+            <summary>
+            添加報銷人員可代填寫的人員資料
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ProxyCashController.QueryProxyCash(ERS.DTO.Request{ERS.DTO.Proxy.QueryProxyCashDto})">
+            <summary>
+            查询報銷人員可代填寫的人員資料
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ProxyCashController.DeleteProxyCash(System.Collections.Generic.List{System.Nullable{System.Guid}})">
+            <summary>
+            刪除報銷人員可代填寫的人員資料
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ProxyCashController.EditProxyCash(ERS.DTO.Proxy.EditProxyCashDto)">
+            <summary>
+            編輯報銷人員可代填寫的人員資料
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ProxyController.GetProxyList">
+            <summary>
+            查詢代理人清單
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ProxyController.DeleteProxy(System.Collections.Generic.List{System.Nullable{System.Guid}})">
+            <summary>
+            刪除代理人設定
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ProxyController.AddProxy(ERS.DTO.ApprovalProxy.AddProxyDto)">
+            <summary>
+            添加報銷人員可代填寫的人員資料
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ProxyController.GetProxyPeopleList(System.String)">
+            <summary>
+            可代理人清單
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ProxyController.EditIsProxy(ERS.DTO.Proxy.EditIsProxyDto)">
+            <summary>
+            更改代理啟用狀態
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ReportController.GetQueryPageReport(ERS.DTO.Request{ERS.DTO.Report.ReportQueryDto})">
+            <summary>
+            已申请表單查詢
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ReportController.GetQueryPageReport4HomePage(ERS.DTO.Request{ERS.DTO.Report.ReportQueryDto})">
+            <summary>
+            已申请表單查詢
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ReportController.GetQueryPageReportDetail(ERS.DTO.Request{ERS.DTO.Report.ReportQueryDto})">
+            <summary>
+            已申请表單明细查詢
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ReportController.QueryOverspendDetail(ERS.DTO.Report.GetOverSpendExcelDto)">
+            <summary>
+            交際費扣減部門年度績效獎金預算報表數據查詢
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ReportController.QuerySignedReport(ERS.DTO.Request{ERS.DTO.Report.QuerySignedReportDto})">
+            <summary>
+            已簽核表單查詢
+            </summary>
+        </member>
+        <member name="T:ERS.Controllers.StringEncryptController">
+            <summary>
+            設定檔字串加密（僅 DEBUG；產出密文寫入 appsettings）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.StringEncryptController.Encrypt(ERS.DTO.StringEncrypt.StringEncryptDto)">
+            <summary>
+            將明文加密為密文
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.UberController.GetUberMonthAgo(ERS.DTO.Request{ERS.DTO.Application.CashHeadDto},System.Boolean)">
+            <summary>
+            Uber 車資單據過去一個月
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.UberController.ExcelTransformation(Microsoft.AspNetCore.Http.IFormFile,System.String,System.String)">
+            <summary>
+            月結Excel上傳
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.UberController.CheckTravelDay(System.String)">
+            <summary>
+            依據單據搭乘日期顯示員工打卡紀錄
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.UberController.GetUberdayQueryByRno(System.String)">
+            <summary>
+            日結資料查詢 Adjustment
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.UberController.GetUberMonthQuery(ERS.DTO.Request{ERS.DTO.UberFare.UberMonthlyDto})">
+            <summary>
+            月結資料查詢
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.UberController.GetUberMonthQueryDetil(ERS.DTO.Request{ERS.DTO.UberFare.UberMonthlyDto})">
+            <summary>
+            月結資料查詢 (比對結果)
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.UberController.UberMonthTransformation(System.String,System.String)">
+            <summary>
+            月結資料轉廠商報銷
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.UberController.DeleteUberMonth(System.String)">
+            <summary>
+            月結資料刪除
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.UberController.ReloadUberMonth(System.String)">
+            <summary>
+            月結資料重整
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.UberController.UberDetailDownload(ERS.DTO.Request{ERS.DTO.UberFare.UberMonthlyDto})">
+            <summary>
+            月結明細下載
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.UberController.GetGroupCompany">
+            <summary>
+            Uber group company 查詢
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.UberController.RenewStatus(System.String)">
+            <summary>
+            月結資料狀態變更以確認
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.UberController.GetApplicationCompany">
+            <summary>
+            application company 查詢
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.UberController.newApprovalFlow(System.String)">
+            <summary>
+            WIH 分攤部門重新生成簽核流程
+            MCP 當前沒有分攤部門，暫時開API修正
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.VCFCodeController.VcfCodeIsExit(System.String,System.String)">
+            <summary>
+            判断从vcfcode抓取的公司別是否有vcfcode
+            </summary>
+        </member>
+        <member name="M:ERS.HttpApi.Controllers.EmporgController.QueryVagues(System.String,System.String)">
+            <summary>
+            费用归属部门查询
+            </summary>
+        </member>
+        <member name="M:ERS.HttpApi.Controllers.EmporgController.QueryVaguesByDeptid(System.String)">
+            <summary>
+            薪資請款申請-费用归属部门查询
+            </summary>
+        </member>
+        <member name="M:ERS.HttpApi.Controllers.EmporgController.GetPartDeptidList">
+            <summary>
+            获取部分费用归属部门
+            </summary>
+        </member>
+        <member name="M:ERS.HttpApi.Controllers.InvoiceController.ReadInvoiceByFile(Microsoft.AspNetCore.Http.IFormCollection)">
+             <summary>
+             读取档案获取发票信息(APP会使用到)
+             </summary>
+             <returns>
+            
+             </returns>
+        </member>
+        <member name="M:ERS.HttpApi.Controllers.InvoiceController.UploadInvoices(Microsoft.AspNetCore.Http.IFormCollection)">
+            <summary>
+            根据发票号码查询全电发票信息，废弃
+            </summary>
+            <summary>
+            發票上傳--wait to remove
+            </summary>
+        </member>
+        <member name="M:ERS.HttpApi.Controllers.InvoiceController.UrlCheck(ERS.DTO.Invoice.ReadInvFileDto)">
+            <summary>
+            url检查
+            </summary>
+        </member>
+        <member name="M:ERS.HttpApi.Controllers.InvoiceController.GetInvFileFromUrl(ERS.DTO.Invoice.ReadInvFileDto)">
+            <summary>
+            根据url获取发票文件
+            </summary>
+        </member>
+        <member name="M:ERS.HttpApi.Controllers.InvoiceController.ShareInvoice(ERS.DTO.Invoice.ShareInvoiceDto)">
+            <summary>
+            發票分享
+            </summary>
+        </member>
+        <member name="M:ERS.HttpApi.Controllers.InvoiceController.DownloadInvListExcel(System.String)">
+            <summary>
+            下載發票清單
+            </summary>
+        </member>
+        <member name="M:ERS.HttpApi.Controllers.InvoiceController.QueryInvoiceByNo(System.String,System.String,System.String)">
+            <summary>
+            根据发票号码/代码获取发票信息
+            </summary>
+        </member>
+        <member name="M:ERS.HttpApi.Controllers.InvoiceController.RecognizeInvoice(Microsoft.AspNetCore.Http.IFormCollection)">
+             <summary>
+             辨析档案获取发票信息(ERS2.0重构发票管理)
+             </summary>
+             <returns>
+            
+             </returns>
+        </member>
+        <member name="M:ERS.HttpApi.Controllers.InvoiceController.AddInvoices(Microsoft.AspNetCore.Http.IFormCollection)">
+            <summary>
+            添加發票
+            </summary>
+        </member>
+        <member name="M:ERS.HttpApi.Controllers.InvoiceController.getOcrResult(System.String)">
+            <summary>
+            获取OCR辨析结果记录
+            </summary>
+        </member>
+        <member name="M:ERS.HttpApi.Controllers.InvoiceController.GetInvoiceNumber">
+            <summary>
+            取的流水號
+            </summary>
+        </member>
+        <member name="M:ERS.HttpApi.Controllers.InvoiceController.BatchRecognizeInvoice(System.String,System.String)">
+            <summary>
+            根据本地指定目录批量进行OCR识别，并把结果写到ocr_results
+            </summary>
+        </member>
+        <member name="M:ERS.HttpApi.Controllers.InvoiceController.BatchProcessOCR(Microsoft.AspNetCore.Http.IFormCollection)">
+            <summary>
+            根据本地指定目录批量进行OCR识别，并把结果写到ocr_results
+            </summary>
+        </member>
+        <member name="M:ERS.HttpApi.Controllers.InvoiceController.BatchAddInvoice(Microsoft.AspNetCore.Http.IFormCollection)">
+            <summary>
+            批量添加发票到个人票夹
+            </summary>
+        </member>
+    </members>
+</doc>

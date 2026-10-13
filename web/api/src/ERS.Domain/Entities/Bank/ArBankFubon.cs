@@ -14,9 +14,7 @@ namespace ERS.Entities.Bank
     public class ArBankFubon : SuperBaseEntity
     {
         [Required]
-        [StringLength(256)]
-        [Comment("FTP檔名")]
-        public string file_name { get; set; }
+        public string line_content { get; set; }
 
         [Required]
         [Comment("交易時間")]

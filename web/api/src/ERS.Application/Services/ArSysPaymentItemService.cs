@@ -111,6 +111,14 @@ namespace ERS.Services
         }
 
         /// <summary>
+        /// 取得繳款事項 SOP 檔案連結
+        /// </summary>
+        public async Task<Result<string>> GetArSysPaymentItemSopUrl(Guid id)
+        {
+            return await _ArSysPaymentItemDomainService.GetArSysPaymentItemSopUrl(id);
+        }
+
+        /// <summary>
         /// 繳款事項刪除
         /// </summary>
         public async Task<Result<string>> DeleteArSysPaymentItem(ArSysPaymentItemDto request)

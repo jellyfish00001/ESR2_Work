@@ -23,6 +23,8 @@ namespace ERS.IDomainServices
         /// </summary>
         /// <param name="matchedLogs">未抽回之 SendMobileLog 清單</param>
         Task<Result<string>> RecalllFormAll(IList<SendMobileLog> matchedLogs);
+        Task<Result<string>> RecalllForm(string rno);
+        Task<Result<string>> RecalllFormAll();
 
         /// <summary>
         /// Minio 連線測試：查詢 PendingApproval 單據，依 cdate 排序取最新資料，逐筆嘗試 Minio 連線。可經由 API 或 Job 呼叫。
@@ -33,10 +35,11 @@ namespace ERS.IDomainServices
         /// MCP 對賬
         /// </summary>
         Task MobileReconciliation();
-   
+
         Task<Result<string>> RecalllFormByMessageIds(List<string> messageIds);
 
         Task<Result<string>> SendMobileSignXMLData(string rno);
+        Task<string> GetTokenAsync();
     }
 }
 

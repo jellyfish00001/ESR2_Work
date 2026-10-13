@@ -24,10 +24,10 @@ namespace ERS.Services
         /// <summary>
         /// 產生第一階段簽核（body＝開立頁 ArPaymentHeadDto）
         /// </summary>
-        public async Task<Result<List<ArApprovalFlowDto>>> GenerateStage1(ArPaymentHeadDto request, string userId)
-        {
-            return await _ArPaymentApprovalDomainService.GenerateStage1(request, userId);
-        }
+        //public async Task<Result<List<ArApprovalFlowDto>>> GenerateStage1(ArPaymentHeadDto request, string userId)
+        //{
+        //    return await _ArPaymentApprovalDomainService.GenerateStage1(request, userId);
+        //}
 
         /// <summary>
         /// 產生第二階段簽核

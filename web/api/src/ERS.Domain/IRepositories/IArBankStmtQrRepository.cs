@@ -32,8 +32,13 @@ namespace ERS.IRepositories
         Task UpdateStatusAsync(List<Guid> ids, string newStatus, string userid);
 
         /// <summary>
-        /// 查詢已支付銀行單據（按日期和公司查詢）
+        /// 查詢已支付銀行單據（按日期和公司查詢，只取 unposted 狀態 ）
         /// </summary>
         Task<List<ArBankStmtQr>> QueryPaidDocumentsAsync(DateTime paymentDate, string slipCode);
+
+        /// <summary>
+        /// 依據 ID 查詢
+        /// </summary>
+        Task<ArBankStmtQr> GetByidAsync(Guid id);
     }
 }

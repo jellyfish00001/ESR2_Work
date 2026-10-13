@@ -12,5 +12,6 @@ namespace ERS.IRepositories
 
         Task<List<string>> GetUserRoleCompanys(string userId,List<string> roles);
         Task<List<string>> GetUserRoles();
+        Task<List<AuthUserRole>> GetByCompanyAndRole(string company, string role);
     }
 }

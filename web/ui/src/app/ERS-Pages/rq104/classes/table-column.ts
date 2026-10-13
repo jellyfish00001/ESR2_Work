@@ -371,6 +371,20 @@ export const UberCashHeadDtoColumn: TableColumnModel[] = [
     align: 'center',
     sortFn: null,
   },
+    {
+      title: 'departure',  // 对应 "Departure"
+      columnKey: 'origin',
+      columnWidth: '150px',
+      align: 'center',
+      sortFn: (a: UberCashHeadDto, b: UberCashHeadDto) => a.origin.localeCompare(b.origin),
+    },
+    {
+      title: 'destination',  // 对应 "Destination"
+      columnKey: 'destination',
+      columnWidth: '150px',
+      align: 'center',
+      sortFn: (a: UberCashHeadDto, b: UberCashHeadDto) => a.destination.localeCompare(b.destination),
+    },
   {
     title: ('payee-emplid'),
     columnKey: 'payeeId',

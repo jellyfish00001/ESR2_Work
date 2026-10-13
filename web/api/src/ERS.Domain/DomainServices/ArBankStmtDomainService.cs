@@ -1,11 +1,14 @@
 ﻿using ERS.DTO;
 using ERS.DTO.ArBankStmt;
+using ERS.DTO.ArPayment;
 using ERS.DTO.ArSysAccount;
 using ERS.Entities;
 using ERS.Entities.Bank;
 using ERS.IDomainServices;
 using ERS.IRepositories;
+using MathNet.Numerics.LinearAlgebra.Factorization;
 using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
@@ -16,6 +19,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
+using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Domain.Services;
 using Volo.Abp.ObjectMapping;
 
@@ -32,7 +36,9 @@ namespace ERS.DomainServices
         private readonly IArBankStmtIcbcRepository _icbcRepository;
         private readonly IArBankStmtCcbRepository _ccbRepository;
         private readonly IArBankStmtUnifiedRepository _unifiedRepository;
+        private readonly IRepository<ArBankFubon, Guid> _bankFubonRepository;
         private readonly IObjectMapper _objectMapper;
+        private readonly IFubonDomainService _fubonDomainService;
 
         public ArBankStmtDomainService(
             ILogger<ArBankStmtDomainService> logger,
@@ -40,14 +46,18 @@ namespace ERS.DomainServices
             IArBankStmtIcbcRepository icbcRepository,
             IArBankStmtCcbRepository ccbRepository,
             IArBankStmtUnifiedRepository unifiedRepository,
-            IObjectMapper objectMapper)
+            IRepository<ArBankFubon, Guid> bankFubonRepository,
+            IObjectMapper objectMapper,
+            IFubonDomainService fubonDomainService)
         {
             _logger = logger;
             _qrRepository = qrRepository;
             _icbcRepository = icbcRepository;
             _ccbRepository = ccbRepository;
             _unifiedRepository = unifiedRepository;
+            _bankFubonRepository = bankFubonRepository;
             _objectMapper = objectMapper;
+            _fubonDomainService = fubonDomainService;
         }
 
         /// <summary>
@@ -138,6 +148,12 @@ namespace ERS.DomainServices
                     return ResultHelper.Error(result, L["NoData"]);
                 }
 
+                List<string> currentStatuses = await QueryCurrentStatuses(input.stmtType, input.ids);
+                if (!IsExemptAllowed(input.newStatus, input.ids, currentStatuses))
+                {
+                    return ResultHelper.Error(result, L["ArBankStmt-OnlyUnpostedExempt"]);
+                }
+
                 switch (input.stmtType)
                 {
                     case nameof(ERSConsts.ArBankStmtTypeList.qr):
@@ -168,6 +184,50 @@ namespace ERS.DomainServices
             {
                 return ResultHelper.SystemError(result, ex.Message);
             }
+        }
+
+        /// <summary>
+        /// 依帳單類型查詢指定列目前的狀態（排除已刪除）
+        /// </summary>
+        private async Task<List<string>> QueryCurrentStatuses(string stmtType, List<Guid> ids)
+        {
+            List<Guid> idList = ids ?? new List<Guid>();
+            switch (stmtType)
+            {
+                case nameof(ERSConsts.ArBankStmtTypeList.qr):
+                    return (await _qrRepository.GetListAsync(x => idList.Contains(x.Id) && !x.isdeleted))
+                        .Select(x => x.status).ToList();
+                case nameof(ERSConsts.ArBankStmtTypeList.icbc):
+                    return (await _icbcRepository.GetListAsync(x => idList.Contains(x.Id) && !x.isdeleted))
+                        .Select(x => x.status).ToList();
+                case nameof(ERSConsts.ArBankStmtTypeList.ccb):
+                    return (await _ccbRepository.GetListAsync(x => idList.Contains(x.Id) && !x.isdeleted))
+                        .Select(x => x.status).ToList();
+                case nameof(ERSConsts.ArBankStmtTypeList.unified):
+                    return (await _unifiedRepository.GetListAsync(x => idList.Contains(x.Id) && !x.isdeleted))
+                        .Select(x => x.status).ToList();
+                default:
+                    return new List<string>();
+            }
+        }
+
+        /// <summary>
+        /// 無需開單只允許全部指定列皆存在且為未開單
+        /// </summary>
+        private static bool IsExemptAllowed(string newStatus, List<Guid> ids, List<string> currentStatuses)
+        {
+            string exempt = ERSConsts.ArPaymentBankStmtStatus.exempt.ToString();
+            if (newStatus != exempt)
+            {
+                return true;
+            }
+            int requestedCount = ids?.Distinct().Count() ?? 0;
+            if (requestedCount == 0 || currentStatuses.Count != requestedCount)
+            {
+                return false;
+            }
+            string unposted = ERSConsts.ArPaymentBankStmtStatus.unposted.ToString();
+            return currentStatuses.All(status => status == unposted);
         }
 
         /// <summary>
@@ -459,13 +519,13 @@ namespace ERS.DomainServices
                     "Pay Method", "Merchant Extra", "Payer Bank", "DC Flag", "Card No",
                     "Merchant Custom Data", "Total Amount", "Paid Amount", "Fee Amount",
                     "Installment Fee", "Credit Amount", "Bonus Income", "Bonus Expense",
-                    "Coupon Amount","Currency","RNO", "Status", "Company"
+                    "Coupon Amount","RNO", "Status", "Company"
                 },
                 nameof(ERSConsts.ArBankStmtTypeList.icbc) => new[]
                 {
                     "#", "Voucher No", "Our Account", "Counter Account", "TXN Time",
                     "DC Flag", "Debit Amount", "Credit Amount", "Counter Bank No",
-                    "Summary", "Purpose", "Counter Name", "Balance", "Extra Info","Currency",
+                    "Summary", "Purpose", "Counter Name", "Balance", "Extra Info",
                     "RNO", "Status", "Company"
                 },
                 nameof(ERSConsts.ArBankStmtTypeList.ccb) => new[]
@@ -508,7 +568,7 @@ namespace ERS.DomainServices
                                 item.payerBank, item.dcFlag, item.cardNo, item.merchantCustomData,
                                 item.totalAmount, item.paidAmount, item.feeAmount,
                                 item.installmentFee, item.creditAmount, item.bonusIncome,
-                                item.bonusExpense, item.couponAmount, item.currency, item.rno, item.status, item.company
+                                item.bonusExpense, item.couponAmount, item.rno, item.status, item.company
                             });
                         }
                     }
@@ -524,7 +584,7 @@ namespace ERS.DomainServices
                                 ++index, item.voucherNo, item.ourAccount, item.counterAccount,
                                 item.txnTime, item.dcFlag, item.debitAmount, item.creditAmount,
                                 item.counterBankNo, item.summary, item.purpose, item.counterName,
-                                item.balance, item.extraInfo,item.currency,item.rno, item.status, item.company
+                                item.balance, item.extraInfo,item.rno, item.status, item.company
                             });
                         }
                     }
@@ -659,7 +719,9 @@ namespace ERS.DomainServices
             bool isExcel,
             Action<ArBankStmtDto, List<TDto>> setter)
         {
-            if (isExcel)
+            int total = data.Count;
+            // 下載需含查詢條件下全部資料，只有畫面查詢分頁
+            if (!isExcel)
             {
                 data = data
                     .Skip((pageIndex - 1) * pageSize)
@@ -669,14 +731,14 @@ namespace ERS.DomainServices
 
             if (!data.Any())
             {
-                return ResultHelper.Success(result.data);
+                return ResultHelper.Success(result.data, "Success", total);
             }
 
             var dtoList = _objectMapper.Map<List<TEntity>, List<TDto>>(data);
 
             setter(result.data, dtoList);
 
-            return ResultHelper.Success(result.data,"Success", data.Count);
+            return ResultHelper.Success(result.data,"Success", total);
         }
 
         /// <summary>
@@ -771,25 +833,37 @@ namespace ERS.DomainServices
             ArBankStmtQr qr = await _qrRepository.FindAsync(stmtId);
             if (qr != null)
             {
-                return await BindPaymentSlipRnoInternal(qr.rno, rno, value => { qr.rno = value; }, () => _qrRepository.UpdateAsync(qr, true), result);
+                return await BindPaymentSlipRnoInternal(
+                    rno, 
+                    value => { qr.rno = value; qr.status = ERSConsts.ArPaymentBankStmtStatus.posted.ToString(); }, 
+                    () => _qrRepository.UpdateAsync(qr, true), result);
             }
 
             ArBankStmtIcbc icbc = await _icbcRepository.FindAsync(stmtId);
             if (icbc != null)
             {
-                return await BindPaymentSlipRnoInternal(icbc.rno, rno, value => { icbc.rno = value; }, () => _icbcRepository.UpdateAsync(icbc, true), result);
+                return await BindPaymentSlipRnoInternal(
+                    rno, 
+                    value => { icbc.rno = value; icbc.status = ERSConsts.ArPaymentBankStmtStatus.posted.ToString(); }, 
+                    () => _icbcRepository.UpdateAsync(icbc, true), result);
             }
 
             ArBankStmtCcb ccb = await _ccbRepository.FindAsync(stmtId);
             if (ccb != null)
             {
-                return await BindPaymentSlipRnoInternal(ccb.rno, rno, value => { ccb.rno = value; }, () => _ccbRepository.UpdateAsync(ccb, true), result);
+                return await BindPaymentSlipRnoInternal(
+                    rno, 
+                    value => { ccb.rno = value; ccb.status = ERSConsts.ArPaymentBankStmtStatus.posted.ToString(); }, 
+                    () => _ccbRepository.UpdateAsync(ccb, true), result);
             }
 
             ArBankStmtUnified unified = await _unifiedRepository.FindAsync(stmtId);
             if (unified != null)
             {
-                return await BindPaymentSlipRnoInternal(unified.rno, rno, value => { unified.rno = value; }, () => _unifiedRepository.UpdateAsync(unified, true), result);
+                return await BindPaymentSlipRnoInternal(
+                    rno, 
+                    value => { unified.rno = value; unified.status = ERSConsts.ArPaymentBankStmtStatus.posted.ToString(); }, 
+                    () => _unifiedRepository.UpdateAsync(unified, true), result);
             }
 
             return ResultHelper.Error(result, "Bank statement not found");
@@ -799,23 +873,11 @@ namespace ERS.DomainServices
         /// 對帳單 rno 已有且不同則拒絕，避免一筆銀行明細綁兩張繳款單
         /// </summary>
         private async Task<Result<string>> BindPaymentSlipRnoInternal(
-            string existingRno,
             string rno,
             Action<string> assignRno,
             Func<Task> updateAsync,
             Result<string> result)
         {
-            if (!string.IsNullOrWhiteSpace(existingRno)
-                && !string.Equals(existingRno, rno, StringComparison.OrdinalIgnoreCase))
-            {
-                return ResultHelper.Error(result, $"Bank statement already bound to {existingRno}");
-            }
-
-            if (string.Equals(existingRno, rno, StringComparison.OrdinalIgnoreCase))
-            {
-                return ResultHelper.Success(result.data, result.message = rno);
-            }
-
             assignRno(rno);
             await updateAsync();
             return ResultHelper.Success(result.data, result.message = rno);
@@ -833,41 +895,86 @@ namespace ERS.DomainServices
             }
 
             string paymentRno = rno.Trim();
+            // 一張單可綁多筆同類對帳單；狀態需回 unposted，選取已繳款單據只列 unposted
+            string unposted = ERSConsts.ArPaymentBankStmtStatus.unposted.ToString();
             int cleared = 0;
 
-            ArBankStmtQr qr = await _qrRepository.GetByRnoAsync(paymentRno);
-            if (qr != null)
+            List<ArBankStmtQr> qrs = await _qrRepository.GetListAsync(x => x.rno == paymentRno && !x.isdeleted);
+            foreach (ArBankStmtQr qr in qrs)
             {
                 qr.rno = null;
+                qr.status = unposted;
                 await _qrRepository.UpdateAsync(qr, true);
                 cleared++;
             }
 
-            ArBankStmtIcbc icbc = await _icbcRepository.GetByRnoAsync(paymentRno);
-            if (icbc != null)
+            List<ArBankStmtIcbc> icbcs = await _icbcRepository.GetListAsync(x => x.rno == paymentRno && !x.isdeleted);
+            foreach (ArBankStmtIcbc icbc in icbcs)
             {
                 icbc.rno = null;
+                icbc.status = unposted;
                 await _icbcRepository.UpdateAsync(icbc, true);
                 cleared++;
             }
 
-            ArBankStmtCcb ccb = await _ccbRepository.GetByRnoAsync(paymentRno);
-            if (ccb != null)
+            List<ArBankStmtCcb> ccbs = await _ccbRepository.GetListAsync(x => x.rno == paymentRno && !x.isdeleted);
+            foreach (ArBankStmtCcb ccb in ccbs)
             {
                 ccb.rno = null;
+                ccb.status = unposted;
                 await _ccbRepository.UpdateAsync(ccb, true);
                 cleared++;
             }
 
-            ArBankStmtUnified unified = await _unifiedRepository.GetByRnoAsync(paymentRno);
-            if (unified != null)
+            List<ArBankStmtUnified> unifieds = await _unifiedRepository.GetListAsync(
+                x => x.rno == paymentRno && !x.isdeleted);
+            foreach (ArBankStmtUnified unified in unifieds)
             {
                 unified.rno = null;
+                unified.status = unposted;
                 await _unifiedRepository.UpdateAsync(unified, true);
                 cleared++;
             }
 
             return ResultHelper.Success(result.data, result.message = cleared.ToString());
+        }
+
+        /// <summary>
+        /// 查詢對帳單實際繳款金額
+        /// </summary>
+        public async Task<Result<string>> GetActialAmount(ArPaymentDetailDto detailDto)
+        {
+            Result<string> result = new Result<string> { data = string.Empty };
+            if (detailDto is null)
+            {
+                return ResultHelper.Error(result, "No data found");
+            }
+
+            // 先查詢 stmt_id
+            if (detailDto.stmt_id is Guid stmtId)
+            {
+                var qr = await _qrRepository.GetByidAsync(stmtId);
+
+                return ResultHelper.Success(qr?.totalAmount?.ToString() ?? string.Empty);
+            }
+
+            // 在查詢 bank_account
+            if (!string.IsNullOrWhiteSpace(detailDto.bank_account))
+            {
+                List<string> accountList = _fubonDomainService.ParseBankAccounts(detailDto.bank_account).ToList();
+
+                List<string> fubon = await (await _bankFubonRepository.GetQueryableAsync())
+                    .AsNoTracking()
+                    .Where(x => accountList.Contains(x.bank_account))
+                    .Select(x => x.amount.ToString())
+                    .ToListAsync();
+
+                var actualAmount = string.Join(",", fubon);
+
+                return ResultHelper.Success(actualAmount ?? string.Empty);
+            }
+            
+            return ResultHelper.Success(result.data);
         }
     }
 }

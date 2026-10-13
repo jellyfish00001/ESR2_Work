@@ -104,6 +104,23 @@ namespace ERS.DomainServices
             }
         }
 
+        public async Task HandleArSapDataJob_SA()
+        {
+            try
+            {
+                // 1. 获取并预处理数据
+                var allMessages = await _InsapErsSaPostRepository.GetAllList();
+                if (!allMessages.Any()) return;
+
+                // 2. 处理消息
+                await ProcessMessages(allMessages);
+
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"1: {ex.Message}");
+            }
+        }
         private async Task ProcessMessages(List<InsapErsSaPost> AllList)
         {
             //1.获取所有rno

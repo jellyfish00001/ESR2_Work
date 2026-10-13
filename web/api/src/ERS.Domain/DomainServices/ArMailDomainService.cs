@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -11,6 +12,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Newtonsoft.Json;
 using Volo.Abp.Domain.Repositories;
+using Volo.Abp.Localization;
 using static ERS.ERSConsts;
 
 namespace ERS.DomainServices
@@ -99,7 +101,7 @@ namespace ERS.DomainServices
                 return;
             }
 
-            string formName = ResolveFormName(await _bdFormRepository.GetEnNameByFormcode(formcode), template.language, formcode);
+            string formName = ResolvePaymentFormDisplayName(template.language);
             string subject = string.Format(template.subject, formName, head.rno);
 
             if (mailParam.finishToSign)
@@ -183,7 +185,7 @@ namespace ERS.DomainServices
                 approval = await _employeeInfoRepository.QueryByEmplid(mailParam.signUser);
             }
 
-            string formName = ResolveFormName(await _bdFormRepository.GetEnNameByFormcode(formcode), template.language, formcode);
+            string formName = ResolvePaymentFormDisplayName(template.language);
             string subject = string.Format(template.subject, formName, head.rno);
             string url = await TryGetSignLink(formcode, head.rno);
             string replaceMail = await QueryReplaceMail(head.company);
@@ -235,7 +237,8 @@ namespace ERS.DomainServices
                 template.mailmsg,
                 applicant.name_a,
                 head.rno,
-                mailParam.remark ?? string.Empty);
+                mailParam.remark ?? string.Empty,
+                _configuration.GetSection("SignFormPage").Value);
 
             string replaceMail = await QueryReplaceMail(head.company);
             List<(Stream File, string FileName)> files = new List<(Stream File, string FileName)>();
@@ -304,42 +307,36 @@ namespace ERS.DomainServices
         }
 
         /// <summary>
-        /// 依範本語系取表單顯示名
+        /// 繳款信件單據類型：固定多語「繳款單」（不依 formcode／bd_form）
         /// </summary>
-        private static string ResolveFormName(BDForm formdata, string language, string fallback)
+        private string ResolvePaymentFormDisplayName(string language)
         {
-            if (formdata == null)
-            {
-                return fallback ?? string.Empty;
-            }
-
-            string defaultName = formdata.FormName ?? fallback ?? string.Empty;
+            string cultureName = "zh-CN";
             if (string.Equals(language, "tw", StringComparison.OrdinalIgnoreCase))
             {
-                return formdata.FormName ?? defaultName;
+                cultureName = "zh-TW";
             }
-
-            if (string.Equals(language, "vn", StringComparison.OrdinalIgnoreCase))
+            else if (string.Equals(language, "vn", StringComparison.OrdinalIgnoreCase))
             {
-                return formdata.FormNameVN ?? defaultName;
+                cultureName = "vi-VN";
             }
-
-            if (string.Equals(language, "mx", StringComparison.OrdinalIgnoreCase))
+            else if (string.Equals(language, "mx", StringComparison.OrdinalIgnoreCase))
             {
-                return formdata.FormNameES ?? defaultName;
+                cultureName = "es-MX";
             }
-
-            if (string.Equals(language, "en", StringComparison.OrdinalIgnoreCase))
+            else if (string.Equals(language, "en", StringComparison.OrdinalIgnoreCase))
             {
-                return formdata.FormNameEN ?? defaultName;
+                cultureName = "en";
             }
-
-            if (string.Equals(language, "cn", StringComparison.OrdinalIgnoreCase))
+            else if (string.Equals(language, "cn", StringComparison.OrdinalIgnoreCase))
             {
-                return formdata.FormNameCN ?? defaultName;
+                cultureName = "zh-CN";
             }
 
-            return formdata.FormNameCN ?? defaultName;
+            using (CultureHelper.Use(new CultureInfo(cultureName)))
+            {
+                return L["ar-account-report.form-type-payment"];
+            }
         }
 
         /// <summary>

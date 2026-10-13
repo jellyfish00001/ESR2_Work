@@ -273,21 +273,6 @@ namespace ERS.Entities
         [Comment("會計人員")]
         public string Acctant { get; set; }
 
-        [StringLength(50)]
-        [Column("bank")]
-        [Comment("銀行")]
-        public string Bank { get; set; }
-
-        [StringLength(50)]
-        [Column("unifycode")]
-        [Comment("統一編號")]
-        public string UnifyCode { get; set; }
-
-        [StringLength(50)]
-        [Column("certificate")]
-        [Comment("憑證號")]
-        public string Certificate { get; set; }
-
         [Column("docno")]
         [Comment("憑證編號")]
         public string DocNo { get; set; }

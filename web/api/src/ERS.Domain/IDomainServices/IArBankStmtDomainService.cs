@@ -1,5 +1,6 @@
 ﻿using ERS.DTO;
 using ERS.DTO.ArBankStmt;
+using ERS.DTO.ArPayment;
 using System;
 using System.Threading.Tasks;
 
@@ -50,5 +51,7 @@ namespace ERS.IDomainServices
         /// 繳款單取消時釋放對帳單 rno（依繳款單號清除綁定）
         /// </summary>
         Task<Result<string>> UnbindPaymentSlipRnoAsync(string rno);
+        
+        Task<Result<string>> GetActialAmount(ArPaymentDetailDto detailDto);
     }
 }

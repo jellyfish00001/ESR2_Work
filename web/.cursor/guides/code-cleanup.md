@@ -114,7 +114,7 @@ powershell -ExecutionPolicy Bypass -File .cursor/scripts/code-cleanup/build-unus
 ```powershell
 # 在 web/ 根目錄
 powershell -ExecutionPolicy Bypass -File .cursor/scripts/code-cleanup/export-inventory.ps1
-powershell -ExecutionPolicy Bypass -File .cursor/scripts/cursor-scan/scan.ps1
+pwsh -NoProfile -ExecutionPolicy Bypass -File .cursor/scripts/cursor-scan/scan.ps1
 ```
 
 API 變更後重啟：[scripts/local-dev/start-api.ps1](../scripts/local-dev/start-api.ps1)

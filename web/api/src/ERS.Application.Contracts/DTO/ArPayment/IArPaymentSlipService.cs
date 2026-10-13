@@ -13,5 +13,6 @@ namespace ERS.DTO.ArPayment
         Task<Result<string>> Save(ArPaymentSlipDto request, string userId);
         Task<Result<string>> Submit(ArPaymentSlipDto request, string userId);
         Task<Result<List<FubonQrPreviewItemDto>>> GetFubonQrPreview(decimal amount, string bank_account);
+        Task<Result<List<ArPaymentPendingOptionDto>>> GetPaymentTypes();
     }
 }

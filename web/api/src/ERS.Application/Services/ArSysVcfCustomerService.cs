@@ -35,5 +35,13 @@ namespace ERS.Services
         {
             return await _arSysVcfCustomerDomainService.GetArSysVcfCustomerExcel(request);
         }
+
+        /// <summary>
+        /// 公司別下拉選項
+        /// </summary>
+        public async Task<Result<List<string>>> GetCompanyCodes()
+        {
+            return await _arSysVcfCustomerDomainService.GetCompanyCodes();
+        }
     }
 }

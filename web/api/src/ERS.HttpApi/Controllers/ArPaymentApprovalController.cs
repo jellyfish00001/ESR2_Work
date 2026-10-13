@@ -28,11 +28,11 @@ namespace ERS.Controllers
         /// <summary>
         /// 產生第一階段簽核流程（body＝開立頁 head；勿只傳 rno 再查庫）
         /// </summary>
-        [HttpPost("stage1")]
-        public async Task<Result<List<ArApprovalFlowDto>>> Stage1([FromBody] ArPaymentHeadDto request)
-        {
-            return await _arPaymentApprovalService.GenerateStage1(request, this.userId);
-        }
+        //[HttpPost("stage1")]
+        //public async Task<Result<List<ArApprovalFlowDto>>> Stage1([FromBody] ArPaymentHeadDto request)
+        //{
+        //    return await _arPaymentApprovalService.GenerateStage1(request, this.userId);
+        //}
 
         /// <summary>
         /// 產生第二階段簽核流程（供未來 Job 呼叫）

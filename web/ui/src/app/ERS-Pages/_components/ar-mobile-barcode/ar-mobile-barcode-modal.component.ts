@@ -13,6 +13,10 @@ export class ArMobileBarcodeModalComponent {
   @Input() visible = false;
   /** 彈窗顯示／隱藏狀態變更 */
   @Output() visibleChange = new EventEmitter<boolean>();
+  /** 表單儲存成功並傳出資料 */
+  @Output() formSaved = new EventEmitter<any>();
+
+  screenWidth = window.innerWidth < 900 ? window.innerWidth * 0.9 + 'px' : '900px';
 
   /**
    * 關閉彈窗
@@ -22,9 +26,10 @@ export class ArMobileBarcodeModalComponent {
   }
 
   /**
-   * 表單儲存成功後關閉彈窗
+   * 表單儲存成功後關閉彈窗 並傳出資料
    */
-  onFormSaved(): void {
+  onFormSaved(formData: any): void {
+    this.formSaved.emit(formData);
     this.visibleChange.emit(false);
   }
 }

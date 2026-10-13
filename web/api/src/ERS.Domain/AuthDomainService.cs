@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -15,6 +15,13 @@ namespace ERS.DomainServices
 {
     public class AuthDomainService : CommonDomainService, IAuthDomainService
     {
+        private static readonly List<string> ArManageRoles = new List<string>
+        {
+            ERSConsts.UserRole.Admin.ToString(),
+            ERSConsts.UserRole.AR_Finance.ToString(),
+            ERSConsts.UserRole.AR_FinanceAdmin.ToString()
+        };
+
         private IConfiguration _configuration;
         private IHttpClientFactory _HttpClient;
         private IAuthMenuRepository _authMenuRepository;
@@ -81,6 +88,14 @@ namespace ERS.DomainServices
                 ERSConsts.UserRole.AR_FinanceAdmin.ToString()
             };
             return _authUserRoleRepository.GetUserRoleCompanys(userId, roles);
+        }
+
+        /// <summary>
+        /// 是否具繳款管理角色（Admin / AR_Finance / AR_FinanceAdmin）
+        /// </summary>
+        public async Task<bool> IsArManageRole(string userId)
+        {
+            return await IsAuthRole(userId, ArManageRoles);
         }
 
         public Task<List<string>> GetAllCompanys()

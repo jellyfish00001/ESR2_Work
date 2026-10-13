@@ -29,14 +29,6 @@ export const ArBankStmtQrTableColumn: TableColumnModel[] = [
       (a.status || '').localeCompare(b.status || ''),
   },
   {
-    title: 'currency',
-    columnKey: 'currency',
-    columnWidth: '80px',
-    align: 'center',
-    sortFn: (a: ArBankStmtQrDetail, b: ArBankStmtQrDetail) =>
-      (a.currency || '').localeCompare(b.currency || ''),
-  },
-  {
     title: 'stmtDate',
     columnKey: 'stmtDate',
     columnWidth: '180px',
@@ -241,14 +233,6 @@ export const ArBankStmtIcbcTableColumn: TableColumnModel[] = [
     align: 'center',
     sortFn: (a: ArBankStmtIcbcDetail, b: ArBankStmtIcbcDetail) =>
       (a.status || '').localeCompare(b.status || ''),
-  },
-  {
-    title: 'currency',
-    columnKey: 'currency',
-    columnWidth: '80px',
-    align: 'center',
-    sortFn: (a: ArBankStmtIcbcDetail, b: ArBankStmtIcbcDetail) =>
-      (a.currency || '').localeCompare(b.currency || ''),
   },
   {
     title: 'voucherNo',

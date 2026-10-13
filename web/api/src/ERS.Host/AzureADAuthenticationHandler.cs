@@ -1,4 +1,11 @@
-﻿﻿using ERS.Entities;
+﻿using System;
+using System.Collections.Generic;
+using System.IdentityModel.Tokens.Jwt;
+using System.Linq;
+using System.Security.Claims;
+using System.Text.Encodings.Web;
+using System.Threading.Tasks;
+using ERS.Entities;
 using ERS.IRepositories;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -7,13 +14,6 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.Net.Http.Headers;
-using System;
-using System.Collections.Generic;
-using System.IdentityModel.Tokens.Jwt;
-using System.Linq;
-using System.Security.Claims;
-using System.Text.Encodings.Web;
-using System.Threading.Tasks;
 
 namespace ERS
 {
@@ -81,8 +81,14 @@ namespace ERS
                 return AuthenticateResult.Fail(errorMsg);
             }
 
-            var loginUserEmail = jwtToken.Claims.First(x => x.Type == UserIDClaimType).Value;
-
+            var appId = jwtToken.Claims.FirstOrDefault(x => x.Type == "appid")?.Value;
+            Console.WriteLine("appId: " + appId);
+            // 放行特定 appid，直接返回登入成功
+            if ("073d409e-aaa3-4cdc-b3ef-b9ada344a9ac".Equals(appId))
+            {
+                return AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(new ClaimsIdentity(Scheme.Name)), Scheme.Name));
+            }
+            var loginUserEmail = jwtToken.Claims.FirstOrDefault(x => x.Type == UserIDClaimType)?.Value;
             if (string.IsNullOrEmpty(loginUserEmail))
             {
                 var errorMsg = "Invalid token. Get user email failed.";
@@ -110,7 +116,8 @@ namespace ERS
                 {
                      new Claim(ClaimTypes.Name, emplid),
                      new Claim("email", loginUserEmail),
-                     new Claim("userName", employeeEntity?.name_a ?? "")
+                     new Claim("userName", employeeEntity?.name_a ?? ""),
+                     new Claim("appid", appId ?? "")
                 };
             }
             if (string.IsNullOrEmpty(emplid))
@@ -119,6 +126,7 @@ namespace ERS
                 Logger.LogWarning(errorMsg);
                 return AuthenticateResult.Fail(errorMsg);
             }
+
             var claimsIdentity = new ClaimsIdentity(claims, Scheme.Name);
             var claimsPrincipal = new ClaimsPrincipal(claimsIdentity);
 

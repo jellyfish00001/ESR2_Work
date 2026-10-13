@@ -15,5 +15,6 @@ namespace ERS.IRepositories
 
         Task<List<BDCompanyCategory>> QueryTimeZoneByCompany(string company);
         Task<List<string>> QueryCompanyByArea(string area);
+        Task<List<string>> getCompaniesByArea(string area);
     }
 }

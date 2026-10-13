@@ -37,6 +37,7 @@ namespace ERS.Services.MobileSign
         private readonly ILogger<MobileSignService> _logger;
         private readonly Common.EmailHelper _EmailHelper;
         private IMailDomainService _MailDomainService;
+        private readonly IMobileSignSyncDomainService _mobileSignSyncDomainService;
         public MobileSignService(
             IMailDomainService mailDomainService,
             IAppConfigRepository appConfigRepository,
@@ -49,7 +50,8 @@ namespace ERS.Services.MobileSign
             IApplicationDomainService applicationDomainService,
             IBPMDomainService BPMDomainService,
             IMinioRepository minioRepository,
-            Common.EmailHelper emailHelper)
+            Common.EmailHelper emailHelper,
+            IMobileSignSyncDomainService mobileSignSyncDomainService)
         {
             _MailDomainService = mailDomainService;
             _sendMobileLogRepository = sendMobileLogRepository;
@@ -64,94 +66,29 @@ namespace ERS.Services.MobileSign
             _appConfigRepository = appConfigRepository;
             _minioRepository = minioRepository;
             _EmailHelper = emailHelper;
+            _mobileSignSyncDomainService = mobileSignSyncDomainService;
         }
         /**
          * 抽单
          */
-        public async Task<DTO.Result<string>> recalllForm(string rno)
+        public Task<DTO.Result<string>> recalllForm(string rno)
         {
-            //抽回所有此单据没抽回的单据
-            DTO.Result<string> result = new();
-            IList<SendMobileLog> sendMobileFLogs = await _sendMobileLogRepository.GetDataByRecallStatusAndRno("N", rno);
-            if (sendMobileFLogs.Count > 0)
-            {
-                sendMobileFLogs.ForEach(async sendMobileLog =>
-                {
-                    if (!string.IsNullOrEmpty(sendMobileLog.messageid))
-                    {
-                        MobileCancelFormRequset mobileCancelFormRequset = new MobileCancelFormRequset
-                        {
-                            serviceID = _configuration.GetSection("MCP:ServiceID").Value,
-                            authCode = _configuration.GetSection("MCP:AuthCode").Value,
-                            messageID = sendMobileLog.messageid
-                        };
-                        string datas = JsonConvert.SerializeObject(mobileCancelFormRequset);
-                        HttpClient httpClient = _HttpClient.CreateClient();
-                        MobileCancelFormRespose response = await httpClient.PostHelperAsync<MobileCancelFormRespose>(_configuration.GetSection("MCP:SendMobileUrl").Value + "CancelApprovalForm", datas);
-                        _logger.LogError("Mcp抽单结果: {Response} 参数: {Datas}", response.ToString(), datas);
-                        if (response.rtnCode == 1)//抽单成功
-                        {
-                            sendMobileLog.recallcode = response.rtnCode.ToString();
-                            sendMobileLog.recallmessage = "抽单成功";
-                            sendMobileLog.recallstatus = "Y";
-                            result.message = "抽单成功";
-                        }
-                        else
-                        {
-                            result.status = -1;
-                            result.message = "抽单失败";
-                        }
-                    }
-                });
-                await _sendMobileLogRepository.UpdateManyAsync(sendMobileFLogs);
-            }
-            return result;
+            return _mobileSignSyncDomainService.RecalllForm(rno);
         }
         /**
        * 抽单
        */
-        public async Task<DTO.Result<string>> recalllFormAll()
+        public Task<DTO.Result<string>> recalllFormAll()
         {
-            //抽回所有此单据没抽回的单据
-            DTO.Result<string> result = new();
-            IList<SendMobileLog> sendMobileFLogs = await _sendMobileLogRepository.GetDataByRecallStatus("N");
-            if (sendMobileFLogs.Count > 0)
-            {
-                sendMobileFLogs.ForEach(async sendMobileLog =>
-                {
-                    if (!string.IsNullOrEmpty(sendMobileLog.messageid))
-                    {
-                        MobileCancelFormRequset mobileCancelFormRequset = new MobileCancelFormRequset
-                        {
-                            serviceID = _configuration.GetSection("MCP:ServiceID").Value,
-                            authCode = _configuration.GetSection("MCP:AuthCode").Value,
-                            messageID = sendMobileLog.messageid
-                        };
-                        string datas = JsonConvert.SerializeObject(mobileCancelFormRequset);
-                        _logger.LogError("MCP:抽单参数 {Datas}", datas.ToString());
-                        HttpClient httpClient = _HttpClient.CreateClient();
-                        MobileCancelFormRespose response = await httpClient.PostHelperAsync<MobileCancelFormRespose>(_configuration.GetSection("MCP:SendMobileUrl").Value + "CancelApprovalForm", datas);
-                        _logger.LogError("MCP:抽单返回 单号: {Rno}, {MessageId}, {Response}", sendMobileLog.rno, sendMobileLog.messageid, response);
-                        if (response.rtnCode == 1)//抽单成功
-                        {
-                            sendMobileLog.recallcode = response.rtnCode.ToString();
-                            sendMobileLog.recallmessage = response.rtnMsg;
-                            sendMobileLog.recallstatus = "Y";
-                            result.message = "抽单成功";
-                        }
-                        else
-                        {
-                            result.status = -1;
-                            result.message = "抽单失败";
-                        }
-                    }
-                });
-                await _sendMobileLogRepository.UpdateManyAsync(sendMobileFLogs);
-            }
-            return result;
+            return _mobileSignSyncDomainService.RecalllFormAll();
         }
         //根据单号抛送手机签核
-        public async Task<Result<string>> SendMobileSignXMLData(string rno)
+        public Task<Result<string>> SendMobileSignXMLData(string rno)
+        {
+            return _mobileSignSyncDomainService.SendMobileSignXMLData(rno);
+        }
+
+        private async Task<Result<string>> SendMobileSignXMLDataLegacy(string rno)
         {
             DTO.Result<string> res = new();
             AppConfig sendMobileSignSwitch = await _appConfigRepository.GetValue("sendMobileSignSwitch");
@@ -407,7 +344,6 @@ namespace ERS.Services.MobileSign
             // 创建HEADER节点
             XElement headerNode = new XElement("HEADER",
                 new XElement("SERVICEID", _configuration.GetSection("MCP:ServiceID").Value),
-                new XElement("AUTHORIZATIONCODE", _configuration.GetSection("MCP:AuthCode").Value),
                   new XElement("WEBENABLE", "true"),
                 new XElement("DATACREATEDTIME", GetNowDateToString()));
             rootNode.Add(headerNode);
@@ -1361,7 +1297,7 @@ namespace ERS.Services.MobileSign
                 //表单明细
                 XElement rowNode = new XElement("Row",
                                 new XElement("col", new XAttribute("title", "公司别"), head.company),
-                                new XElement("col", new XAttribute("title", "報銷情景"), detailList[0].senarioname),
+                                new XElement("col", new XAttribute("title", "報銷項目"), detailList[0].senarioname),
                                 new XElement("col", new XAttribute("title", "工號"), head.cuser),
                                 new XElement("col", new XAttribute("title", "部門代碼"), head.deptid),
                                 new XElement("col", new XAttribute("title", "姓名"), head.cname),
@@ -1718,7 +1654,7 @@ namespace ERS.Services.MobileSign
                     //detail明细
                     XElement rowNode = new XElement("Row",
                                     new XElement("col", new XAttribute("title", "公司"), detail.companycode),
-                                    new XElement("col", new XAttribute("title", "報銷情景"), detail.senarioname),
+                                    new XElement("col", new XAttribute("title", "報銷項目"), detail.senarioname),
                                     new XElement("col", new XAttribute("title", "需款日期"), detail.rdate?.ToString("yyyy/MM/dd")),
                                     new XElement("col", new XAttribute("title", "薪資所屬期"), detail.summary),
                                     new XElement("col", new XAttribute("title", "銀行"), detail.bank),
@@ -1787,10 +1723,9 @@ namespace ERS.Services.MobileSign
             FileInfo fileInfo = new FileInfo(tempFilePath);
             return fileInfo;
         }
-        public async Task<string> test(string rno)
+        public Task<string> test(string rno)
         {
-            await SendMobileSignXMLData(rno);
-            return "";
+            return _mobileSignSyncDomainService.MCPTest(rno);
         }
 
         public void testMail(int no)
@@ -1859,8 +1794,6 @@ namespace ERS.Services.MobileSign
 
         public async Task<Result<string>> recalllByMessageId()
         {
-            Result<string> result = new Result<string>();
-
             List<string> meaasgeIds = new List<string>()
             {
                 "76328863",
@@ -1879,31 +1812,7 @@ namespace ERS.Services.MobileSign
                 "76396783",
                 "76407940"
             };
-
-            meaasgeIds.ForEach(async messageId =>
-            {
-                MobileCancelFormRequset mobileCancelFormRequset = new MobileCancelFormRequset
-                {
-                    serviceID = _configuration.GetSection("MCP:ServiceID").Value,
-                    authCode = _configuration.GetSection("MCP:AuthCode").Value,
-                    messageID = messageId
-                };
-                string datas = JsonConvert.SerializeObject(mobileCancelFormRequset);
-                _logger.LogError("MCP:抽单参数 {Datas}", datas.ToString());
-                HttpClient httpClient = _HttpClient.CreateClient();
-                MobileCancelFormRespose response = await httpClient.PostHelperAsync<MobileCancelFormRespose>(_configuration.GetSection("MCP:SendMobileUrl").Value + "CancelApprovalForm", datas);
-                _logger.LogError("MCP:抽单返回, {MessageId}, {Response}", messageId, response);
-                if (response.rtnCode == 1)//抽单成功
-                {
-                    result.message = "抽单成功";
-                }
-                else
-                {
-                    result.status = -1;
-                    result.message = "抽单失败";
-                }
-            });
-            return result;
+            return await _mobileSignSyncDomainService.RecalllFormByMessageIds(meaasgeIds);
         }
     }
 }

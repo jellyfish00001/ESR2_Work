@@ -39,6 +39,8 @@ export class ArPaymentItemComponent extends BaseComponent implements OnInit {
   sopFileList: NzUploadFile[] = [];
   pendingSopFile: File | null = null;
   clearSop = false;
+  /** 既有 SOP 的 MinIO 簽名網址（編輯開窗時取得） */
+  sopUrl = '';
   uploadIcons: NzShowUploadList = {
     showPreviewIcon: true,
     showRemoveIcon: true,
@@ -558,6 +560,7 @@ export class ArPaymentItemComponent extends BaseComponent implements OnInit {
     this.clearSop = false;
     this.pendingSopFile = null;
     this.sopFileList = [];
+    this.sopUrl = '';
     this.customerCodeList = [];
     this.editForm.reset({ isenable: 'Y', payment_subject_module: this.defaultPaymentSubjectModule });
     this.resetAssignSteps();
@@ -608,12 +611,34 @@ export class ArPaymentItemComponent extends BaseComponent implements OnInit {
     this.editForm.controls.company.disable();
     this.editForm.controls.payment_type_code.disable();
     this.editForm.controls.payment_subject.disable();
+    this.sopUrl = '';
     const sopName = data.sop_filename || data.sopFilename;
     if (sopName) {
       this.sopFileList = [{ uid: 'exist', name: sopName, status: 'done' } as NzUploadFile];
+      this.loadSopUrl(data.id || data.Id);
     }
     this.updateInvoiceNameValidators(data.company);
     this.showModal = true;
+  }
+
+  /**
+   * 取得既有 SOP 的檔案連結
+   */
+  private loadSopUrl(id: string): void {
+    if (!id) {
+      return;
+    }
+    this.service.doGet(URLConst.GetArSysPaymentItemSopUrl, { id }).subscribe({
+      next: (res) => {
+        const url = res?.body?.status == 1 ? res.body.data : '';
+        if (url && !this.pendingSopFile && !this.clearSop) {
+          this.sopUrl = this.commonSrv.changeDomain(url);
+        }
+      },
+      error: () => {
+        this.sopUrl = '';
+      }
+    });
   }
 
   /**
@@ -913,6 +938,7 @@ export class ArPaymentItemComponent extends BaseComponent implements OnInit {
     const fileName = raw?.name || file.name || '';
     this.pendingSopFile = raw;
     this.clearSop = false;
+    this.sopUrl = '';
     this.sopFileList = [{
       uid: file.uid || fileName,
       name: fileName,
@@ -923,6 +949,17 @@ export class ArPaymentItemComponent extends BaseComponent implements OnInit {
   };
 
   /**
+   * 下載尚未存檔的 SOP（直接用本機檔案）
+   */
+  downloadPendingSop(event?: Event): void {
+    event?.preventDefault();
+    const first = this.sopFileList[0];
+    if (first) {
+      this.handlePreview(first);
+    }
+  }
+
+  /**
    * 清除 SOP（編輯時標記 clear_sop）
    */
   removeSop(event?: Event): void {
@@ -931,6 +968,7 @@ export class ArPaymentItemComponent extends BaseComponent implements OnInit {
     this.pendingSopFile = null;
     this.clearSop = true;
     this.sopFileList = [];
+    this.sopUrl = '';
   }
 
   /**

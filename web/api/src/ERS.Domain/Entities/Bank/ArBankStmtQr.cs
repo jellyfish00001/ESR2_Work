@@ -15,6 +15,7 @@ namespace ERS.Entities.Bank
         /// <summary>
         /// 對賬單日期
         /// </summary>
+        [Required]
         [Column("stmt_date")]
         [Comment("對賬單日期")]
         public DateTime? stmtDate { get; set; }
@@ -194,13 +195,5 @@ namespace ERS.Entities.Bank
         [Column("status")]
         [Comment("狀態")]
         public string status { get; set; }
-
-        /// <summary>
-        /// 幣種
-        /// </summary>
-        [StringLength(10)]
-        [Column("currency")]
-        [Comment("幣種")]
-        public string currency { get; set; }
     }
 }

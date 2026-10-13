@@ -6,4 +6,8 @@ export interface detailInfo {
   customer_name: string;
   /** account group */
   account_group?: string;
+  /** 公司代碼 */
+  company_code?: string;
+  /** 增值稅登記號碼 */
+  vat_no?: string;
 }

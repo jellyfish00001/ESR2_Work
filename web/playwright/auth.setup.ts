@@ -28,7 +28,13 @@ setup('手動登入並儲存 session', async ({ page }) => {
     }
   }
 
-  await page.goto('/');
+  try {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+  } catch (error) {
+    if (!String(error).includes('ERR_ABORTED')) {
+      throw error;
+    }
+  }
   // 人工完成 SSO／MFA；須離開 Microsoft 登入頁
   await expect
     .poll(() => page.url(), { timeout: 5 * 60_000 })

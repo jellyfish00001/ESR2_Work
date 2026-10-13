@@ -1,12 +1,16 @@
+using ERS.Entities.Bank;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Volo.Abp.Domain.Repositories;
-using ERS.Entities;
-using ERS.DTO.Employee;
 
 namespace ERS.IRepositories
 {
-    public interface IARBankFubonRepository : IRepository<ARBankFubon, Guid>
+    public interface IARBankFubonRepository : IRepository<ArBankFubon, Guid>
     {
+        Task<List<string>> GetTodayLineContents();
+
+        Task<List<string>> GetByAccountList(List<string> accountList);
+        Task<ArBankFubon> GetByBankAccount(string bankAccount);
     }
 }

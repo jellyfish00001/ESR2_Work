@@ -1,0 +1,159 @@
+<div *ngIf="canView" class="ar-carry-section">
+  <nz-spin [nzSpinning]="isLoading || isRegenerating">
+    <div class="ar-carry-toolbar">
+      <nz-form-label>{{ 'ar-carry-detail.title' | translate }}</nz-form-label>
+      <div class="ar-carry-actions">
+        <button
+          *ngIf="canEdit"
+          type="button"
+          nz-button
+          nzType="primary"
+          class="default-button"
+          (click)="openEditModal()"
+        >
+          {{ 'button.edit' | translate }}
+        </button>
+        <button
+          *ngIf="canRegenerate"
+          type="button"
+          nz-button
+          nzType="primary"
+          class="default-button"
+          nz-popconfirm
+          [nzPopconfirmTitle]="'ar-carry-detail.regenerate-confirm' | translate"
+          (nzOnConfirm)="regenerate()"
+          [nzLoading]="isRegenerating"
+        >
+          {{ 'button.regeneratedCarryDetail' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <nz-empty
+      *ngIf="loaded && heads.length === 0"
+      nzNotFoundImage="simple"
+      [nzNotFoundContent]="'ar-carry-detail.not-generated' | translate"
+    ></nz-empty>
+
+    <div *ngFor="let head of heads" class="ar-carry-head">
+      <nz-table
+        #carryTable
+        nzBordered
+        nzSize="small"
+        [nzData]="head.carryDetails"
+        [nzFrontPagination]="false"
+        [nzShowPagination]="false"
+        [nzScroll]="{ x: '2400px' }"
+      >
+        <thead>
+          <tr>
+            <th nzAlign="center" *ngFor="let col of columns" [nzWidth]="col.columnWidth">
+              {{ col.title | translate }}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of carryTable.data">
+            <td
+              *ngFor="let col of columns"
+              [nzAlign]="col.align"
+              [class.ar-carry-missing]="isPartnerMissing(row, col.columnKey)"
+            >
+              <ng-container *ngIf="isAmountColumn(col.columnKey); else textCell">
+                {{ row[col.columnKey] | number: '1.0-4' }}
+              </ng-container>
+              <ng-template #textCell>{{ row[col.columnKey] }}</ng-template>
+            </td>
+          </tr>
+        </tbody>
+      </nz-table>
+
+      <div *ngIf="isDebitHead(head)" class="ar-carry-totals">
+        <ng-container *ngIf="totalsOf(head) as totals">
+          <span>
+            <b>{{ 'ar-carry-detail.debit-total' | translate }}：</b>
+            {{ totals.debit1 | number: '1.0-4' }} / {{ totals.debit2 | number: '1.0-4' }}
+          </span>
+          <span>
+            <b>{{ 'ar-carry-detail.credit-total' | translate }}：</b>
+            {{ totals.credit1 | number: '1.0-4' }} / {{ totals.credit2 | number: '1.0-4' }}
+          </span>
+          <span class="ar-carry-hint">{{ 'ar-carry-detail.totals-hint' | translate }}</span>
+        </ng-container>
+      </div>
+    </div>
+  </nz-spin>
+</div>
+
+<!-- 入賬明細編輯彈窗（與請款 CashCarrytable 一致：複本編輯，取消即丟棄） -->
+<nz-modal
+  [(nzVisible)]="showEditModal"
+  nzMaskClosable="false"
+  nzWrapClassName="app-draggable-modal app-resizable-modal app-modal-size-lg"
+  [nzTitle]="'ar-carry-detail.edit-title' | translate"
+  [nzFooter]="editModalFooter"
+  [nzWidth]="'90vw'"
+  [nzStyle]="{ top: '20px' }"
+  (nzOnCancel)="cancelEdit()"
+>
+  <ng-container *nzModalContent>
+    <div class="ar-carry-hint ar-carry-modal-hint">{{ 'ar-carry-detail.partner-hint' | translate }}</div>
+    <nz-table
+      #editTable
+      nzBordered
+      nzSize="small"
+      [nzData]="editRows"
+      [nzFrontPagination]="false"
+      [nzShowPagination]="false"
+      [nzScroll]="{ x: '2400px', y: '60vh' }"
+    >
+      <thead>
+        <tr>
+          <th nzAlign="center" *ngFor="let col of columns" [nzWidth]="col.columnWidth">
+            {{ col.title | translate }}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of editTable.data">
+          <td *ngFor="let col of columns" [nzAlign]="col.align">
+            <ng-container *ngIf="isEditableColumn(col.columnKey); else readonlyCell">
+              <input
+                nz-input
+                nzSize="small"
+                [(ngModel)]="row[col.columnKey]"
+                [ngModelOptions]="{ standalone: true }"
+                [attr.maxlength]="maxLengthOf(col.columnKey)"
+                [class.highlight-input]="isPartnerMissing(row, col.columnKey)"
+              />
+            </ng-container>
+            <ng-template #readonlyCell>
+              <span class="ar-carry-readonly">
+                <ng-container *ngIf="isAmountColumn(col.columnKey); else textCell">
+                  {{ row[col.columnKey] | number: '1.0-4' }}
+                </ng-container>
+                <ng-template #textCell>{{ row[col.columnKey] }}</ng-template>
+              </span>
+            </ng-template>
+          </td>
+        </tr>
+      </tbody>
+    </nz-table>
+  </ng-container>
+  <ng-template #editModalFooter>
+    <button type="button" nz-button nzType="default" class="default-button" (click)="cancelEdit()" [disabled]="isSaving">
+      {{ 'cancel' | translate }}
+    </button>
+    <button
+      type="button"
+      nz-button
+      nzType="primary"
+      class="default-button"
+      (click)="save()"
+      [nzLoading]="isSaving"
+      [disabled]="isSaving"
+    >
+      {{ 'button.ok' | translate }}
+    </button>
+  </ng-template>
+</nz-modal>

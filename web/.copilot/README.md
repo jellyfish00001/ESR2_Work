@@ -15,6 +15,8 @@
 - `image/`：任務／規格參考圖
 - `rules/`：Cursor 規則鏡像（`.mdc`）；VS Code 自動套用以 `.github/instructions` 為準
 - `scripts/mcp/`：VS Code MCP wrapper（由 `.vscode/mcp.json` 指向）
+- `scripts/` 來源子目錄：同步掃描、文件、清理與本機啟動工具
+- `skills/`：來源技能副本；自動探索版本同步至 `.github/skills/`
 - `scripts/sync-cursor-to-copilot.ps1`：從 `.cursor` 同步到 `.copilot` + `.github/instructions`
 - `temp/`：執行產物暫存（不屬規範來源）
 
@@ -35,12 +37,15 @@ powershell -ExecutionPolicy Bypass -File .copilot/scripts/sync-cursor-to-copilot
 ```
 
 3. 腳本會：
-   - 鏡像 `rules` / `guides` / `manifests` / `records` / `tasks` / `image` 與入口 md
+   - 更新 `rules` / `guides` / `manifests` / `records` / `tasks` / `image` / `skills`、來源腳本與入口 md
    - 將副本內 `.cursor/` 路徑改寫為 `.copilot/`
-   - 重生 `.github/instructions/*.instructions.md`
-   - 由 `.cursorignore` 重建 `.copilotignore`（略過 `.copilot/` 自身）
+   - 重生來源對應的 `.github/instructions/*.instructions.md`，保留原始 globs；無 globs 的非全域規則依描述按需載入
+   - 移除來源已刪除且仍有 rules 副本的舊規則；保留 Copilot 補充規則
+   - 同步技能至 `.github/skills/`
+   - 由 `.cursorignore` 重建 `.copilotignore`（略過 `.copilot/` 自身，加入 `.cursor/`）
+   - 不複製來源 `temp`、不覆寫 MCP 設定；不清除其他知識資產的本機額外檔案
 4. **勿**在 `.github/instructions` 或 `.copilot/rules` 手改正文（下次同步會被覆寫）
-5. 同步期間可暫時從 `.cursorignore` 移除 `.copilot/` 以便檢視；完成後請加回，避免 Cursor 重複索引
+5. 同步不修改 `.cursor/` 或 `.cursorignore`；VS Code 用語對應見 `.github/copilot-instructions.md`
 
 ## 與舊腳本
 

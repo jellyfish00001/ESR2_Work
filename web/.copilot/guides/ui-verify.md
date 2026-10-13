@@ -2,7 +2,7 @@
 
 目標：在**使用者同意**下，以 **Browser 快操作 + Playwright 快診斷 + 關鍵截圖** 驗證本機前端。不是完整 E2E 套件。
 
-走通後若流程需**重複／階段回歸**（尤其線上繳款）：依 [playwright-scripts.md](./playwright-scripts.md) 將段落落成 `web/playwright/` 的細粒度中文腳本，再以專案 npm scripts 重跑。
+走通後若流程需**重複／階段回歸**（尤其線上繳款）：依 [playwright-scripts.md](./playwright-scripts.md) 先把案例寫進 `web/playwright/plans/` 群組計畫（審核通過再）落成細粒度腳本，再以專案 npm scripts 重跑。
 
 有 **Scenario ID** 時：先讀 [test-context/](./test-context/) 對應 Scenario（AR 已申請：[ar-submitted-scenarios.md](./test-context/ar-submitted-scenarios.md) → personas／test-data），再依本檔工具流程執行。
 
@@ -33,7 +33,7 @@ Screenshot checkpoints → verify-log → API／DB 摘要 → `COMPLETE`｜`INCO
 | **2. 卡住／異常** | **`ers-playwright`** | `browser_network_requests`、`browser_console_messages`、`browser_wait_for`（短 timeout） | 取代 Browser 做一般點擊（除非 Browser 不可用） |
 | **3. 深層狀態** | Browser **`browser_cdp`** | `Runtime.evaluate`、DOM query（spinner、disabled、錯誤文案） | 用 CDP 做 click／type（改用專用 browser_* 工具） |
 | **4. 視覺驗收** | Browser **`browser_take_screenshot`** | 劇本**開始前／結束後**各 1 張（必要時中間 1 張） | 每個欄位、每次點擊都截圖 |
-| **5. SSO 持久化** | Playwright profile | `.cursor/temp/pw-profile` 重用登入 | 把帳密寫進 repo |
+| **5. SSO 持久化** | Playwright profile | `.copilot/temp/pw-profile` 重用登入 | 把帳密寫進 repo |
 
 **原則**：Browser 負責**快與順**；Playwright 負責**錯誤訊號**（network／console）；截圖只在**驗收節點**。
 
@@ -71,7 +71,7 @@ Invoke-WebRequest http://localhost:5000/swagger/index.html -UseBasicParsing -Tim
 | 結果 | 動作 |
 |------|------|
 | 任一失敗 | **停止**；回報 `error_class: preflight`／`api_down`／`ui_down`；建議重啟 `start-api.ps1`／`start-ui.ps1`；**不進瀏覽器空等** |
-| 本次改動含 `api/**` | 確認 Host 已重啟（`ers-agent-dev-cycle`）後再測 |
+| 本次改動含 `api/**` | 確認 Host 已重啟（見 `AGENTS.md` 工作流）後再測 |
 | 有 `rno`／單據狀態爭議 | **先** `ers-db-readonly` 查庫，再開 UI |
 
 ---
@@ -124,7 +124,7 @@ Invoke-WebRequest http://localhost:5000/swagger/index.html -UseBasicParsing -Tim
 - **前端檢核** → 記錄畫面錯誤文案，對照程式
 - **auth** → 停等使用者登入
 
-Console log 可存 `.cursor/temp/screenshots/console-*.log`。
+Console log 可存 `.copilot/temp/screenshots/console-*.log`。
 
 ---
 
@@ -144,11 +144,11 @@ Console log 可存 `.cursor/temp/screenshots/console-*.log`。
 |------|------|------|
 | `ERS_UI_BASE_URL` | 本機 UI base | `http://localhost:4200` |
 | `ERS_PLAYWRIGHT_HEADED` | `1` = 有頭（首次 SSO） | headless |
-| `ERS_PLAYWRIGHT_PROFILE_DIR` | SSO profile | `.cursor/temp/pw-profile` |
-| `ERS_PLAYWRIGHT_OUTPUT_DIR` | 截圖／log | `.cursor/temp/screenshots` |
+| `ERS_PLAYWRIGHT_PROFILE_DIR` | SSO profile | `.copilot/temp/pw-profile` |
+| `ERS_PLAYWRIGHT_OUTPUT_DIR` | 截圖／log | `.copilot/temp/screenshots` |
 | `ERS_PLAYWRIGHT_BROWSER` | `chrome`｜`msedge`｜`chromium` | `chrome` |
 
-Wrapper：`.cursor/scripts/cursor-mcp/run-playwright.ps1`  
+Wrapper：`.copilot/scripts/cursor-mcp/run-playwright.ps1`  
 環境分界：[environment-parameters.md](./environment-parameters.md)
 
 首次 SSO：`ERS_PLAYWRIGHT_HEADED=1` → 有頭瀏覽器手動登入 → 之後 headless 重用 profile。profile **不進 git**。
@@ -173,7 +173,7 @@ Wrapper：`.cursor/scripts/cursor-mcp/run-playwright.ps1`
 - **必做**開測前 health check；**必用** Browser snapshot 操作、Playwright 診斷異常
 - **禁止**假裝已測；無工具結果（含截圖／network／console）不可宣稱通過
 - 無 MCP：輸出「人工點測清單」
-- 驗證後於 [`.cursor/temp/verify-log.md`](../temp/verify-log.md) **附加**一筆：
+- 驗證後於 [`.copilot/temp/verify-log.md`](../temp/verify-log.md) **附加**一筆：
 
 ```md
 - kind: ui
@@ -190,4 +190,4 @@ Wrapper：`.cursor/scripts/cursor-mcp/run-playwright.ps1`
 - note: 含失敗 API URL／status（若有）；無帳密
 ```
 
-截圖／console log → `.cursor/temp/screenshots/`。**禁止**寫入帳密。
+截圖／console log → `.copilot/temp/screenshots/`。**禁止**寫入帳密。

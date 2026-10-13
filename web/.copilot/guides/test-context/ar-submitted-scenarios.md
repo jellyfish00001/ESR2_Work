@@ -26,7 +26,7 @@
 
 ## Evidence 命名
 
-目錄：`.cursor/temp/screenshots/`  
+目錄：`.copilot/temp/screenshots/`  
 `run_id`＝`yyyyMMdd-HHmmss`（本地或 UTC，寫入 verify-log）
 
 - `{SCENARIO_ID}_{run_id}_final.png`
@@ -49,7 +49,7 @@
 
 ## Personal Run 接點
 
-若 `.cursor/temp/agent-runs/current-run.md` 存在：於 **Verification** 摘要 `Scenario`／`Persona`／`Fixture`／`Result`（functional）／`Evidence`（status＋paths）。**不**改 template。無檔則只寫 verify-log。
+若 `.copilot/temp/agent-runs/current-run.md` 存在：於 **Verification** 摘要 `Scenario`／`Persona`／`Fixture`／`Result`（functional）／`Evidence`（status＋paths）。**不**改 template。無檔則只寫 verify-log。
 
 ---
 

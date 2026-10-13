@@ -18,11 +18,6 @@ namespace ERS.IDomainServices
             Request<ArPaymentApprovedQueryDto> request, string userId);
 
         /// <summary>
-        /// 有權限公司別（可填單 ∪ 管理角色公司）
-        /// </summary>
-        Task<Result<List<string>>> GetAuthorizedCompanies(string userId);
-
-        /// <summary>
         /// 繳款類別下拉
         /// </summary>
         Task<Result<List<ArPaymentPendingOptionDto>>> GetPaymentTypes();

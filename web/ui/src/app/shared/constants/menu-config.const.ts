@@ -553,19 +553,19 @@ export const navigationImage: any[] = [
        authID: 'repot', //''
        children: [
          {
-           title: 'menu.ar-payment-report-approved', //ar-payment-report-approved
-           url: 'ers/ar-payment-report-approved',
-           open: false,
-           selected: false,
-           authID: 'ar-payment-report-approved', //ar-payment-report-approved
-           openPermission: false,
-         },
-         {
            title: 'menu.ar-payment-report-submitted', //ar-payment-report-submitted
            url: 'ers/ar-payment-report-submitted',
            open: false,
            selected: false,
            authID: 'ar-payment-report-submitted', //ar-payment-report-submitted
+           openPermission: false,
+         },
+         {
+           title: 'menu.ar-payment-report-approved', //ar-payment-report-approved
+           url: 'ers/ar-payment-report-approved',
+           open: false,
+           selected: false,
+           authID: 'ar-payment-report-approved', //ar-payment-report-approved
            openPermission: false,
          },
          {

@@ -1,11 +1,12 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using ERS.Entities.Approval;
 using ERS.EntityFrameworkCore;
 using ERS.IRepositories;
 using Microsoft.EntityFrameworkCore;
+using SharpCifs.Util.Sharpen;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using Volo.Abp.Domain.Repositories.EntityFrameworkCore;
 using Volo.Abp.EntityFrameworkCore;
 
@@ -21,7 +22,7 @@ namespace ERS.Repositories
         }
 
         /// <summary>
-        /// 依單號取得全部流程（依 count／order）
+        /// 依單號取得全部流程（對齊請款：count／order／step／nextflowid）
         /// </summary>
         public async Task<List<ArApprovalFlow>> GetByRno(string rno)
         {
@@ -29,7 +30,26 @@ namespace ERS.Repositories
                 .Where(w => w.rno == rno)
                 .OrderBy(w => w.count)
                 .ThenBy(w => w.order)
+                .ThenBy(w => w.step)
+                .ThenByDescending(w => w.nextflowid != Guid.Empty)
+                .ThenByDescending(w => w.assigneddeptid)
+                .ThenBy(w => w.cdate)
                 .ToListAsync();
+        }
+
+        /// <summary>
+        /// 依單號取得最新一輪（最大 count）流程，排序同 GetByRno
+        /// </summary>
+        public async Task<List<ArApprovalFlow>> GetCurrentCountByRno(string rno)
+        {
+            List<ArApprovalFlow> all = await GetByRno(rno);
+            if (all.Count == 0)
+            {
+                return all;
+            }
+
+            decimal maxCount = all.Max(w => w.count);
+            return all.Where(w => w.count == maxCount).ToList();
         }
 
         /// <summary>
@@ -41,6 +61,10 @@ namespace ERS.Repositories
                 .Where(w => w.rno == rno && w.status == status)
                 .OrderBy(w => w.count)
                 .ThenBy(w => w.order)
+                .ThenBy(w => w.step)
+                .ThenByDescending(w => w.nextflowid != Guid.Empty)
+                .ThenByDescending(w => w.assigneddeptid)
+                .ThenBy(w => w.cdate)
                 .ToListAsync();
         }
 
@@ -59,5 +83,43 @@ namespace ERS.Repositories
 
             return list.Max(w => w.count);
         }
+
+        /// <summary>
+        /// 登入者待簽的指定關卡流程；簽核人多人以分號併存，rno 不分大小寫模糊比對
+        /// </summary>
+        public async Task<List<ArApprovalFlow>> GetFlowByStepNameAndStepCount(string status, string stepname, string aassignedemplid, string rno)
+        {
+            string rnoKey = rno?.Trim().ToUpperInvariant();
+            string assigneeToken = ";" + (aassignedemplid ?? string.Empty).Trim() + ";";
+
+            return await (await GetDbSetAsync())
+                .Where(w => w.status == status
+                         && w.stepname == stepname
+                         && w.aassignedemplid != null
+                         && (";" + w.aassignedemplid.Replace(" ", "") + ";").Contains(assigneeToken))
+                // ToUpperInvariant 無法轉成 SQL，DB 端只能用 ToUpper
+                .WhereIf(!string.IsNullOrWhiteSpace(rnoKey),
+                    c => c.rno != null &&
+                         c.rno.ToUpper().Contains(rnoKey))
+                .ToListAsync();
+        }
+
+        /// <summary>
+        /// 登入者在指定單號的待簽關卡；簽核人多人以分號併存，與列表查詢同規則
+        /// </summary>
+        public async Task<List<ArApprovalFlow>> GetFlowRnoListCount(string status, string stepname, string aassignedemplid, List<string> rnoList)
+        {
+            string assigneeToken = ";" + (aassignedemplid ?? string.Empty).Trim() + ";";
+
+            return await (await GetDbSetAsync())
+                .Where(w => w.status == status
+                         && w.stepname == stepname
+                         && w.aassignedemplid != null
+                         && (";" + w.aassignedemplid.Replace(" ", "") + ";").Contains(assigneeToken))
+                .WhereIf(rnoList.Any(),
+                         w => rnoList.Contains(w.rno))
+                .ToListAsync();
+        }
+
     }
 }

@@ -1375,6 +1375,12 @@ export class RQ104Component implements OnInit {
               ...head,
               travelDate: item.detail && item.detail.length > 0
                 ? formatDateTimeOnly(item.detail[0].rdate)
+                : null,
+              origin: item.detail && item.detail.length > 0
+                ? item.detail[0].origin
+                : null,
+              destination: item.detail && item.detail.length > 0
+                ? item.detail[0].destination
                 : null
             };
           });

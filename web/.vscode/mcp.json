@@ -1,58 +1,63 @@
 {
-  "mcpServers": {
-    "github": {
-      "url": "https://api.githubcopilot.com/mcp/",
-      "headers": {
-        "Authorization": "${env:GITHUB_TOKEN}"
-      }
-    },
-    "angular-cli": {
-      "command": "powershell",
-      "args": [
-        "-NoProfile",
-        "-ExecutionPolicy",
-        "Bypass",
-        "-File",
-        ".copilot\\scripts\\mcp\\run-angular-mcp.ps1"
-      ]
-    },
-    "context7": {
-      "command": "powershell",
-      "args": [
-        "-NoProfile",
-        "-ExecutionPolicy",
-        "Bypass",
-        "-File",
-        ".copilot\\scripts\\mcp\\run-npx-node22.ps1",
-        "-y",
-        "@upstash/context7-mcp"
-      ],
-      "env": {
-        "CONTEXT7_API_KEY": "${env:CONTEXT7_API_KEY}"
-      }
-    },
-    "ers-db-readonly": {
-      "command": "powershell",
-      "args": [
-        "-NoProfile",
-        "-ExecutionPolicy",
-        "Bypass",
-        "-File",
-        ".copilot\\scripts\\mcp\\run-db-readonly.ps1"
-      ]
-    },
-    "ers-playwright": {
-      "command": "powershell",
-      "args": [
-        "-NoProfile",
-        "-ExecutionPolicy",
-        "Bypass",
-        "-File",
-        ".copilot\\scripts\\mcp\\run-playwright.ps1"
-      ],
-      "env": {
-        "ERS_PLAYWRIGHT_HEADED": "1"
-      }
+    "servers": {
+        "github": {
+            "type": "http",
+            "url": "https://api.githubcopilot.com/mcp/",
+            "headers": {
+                "Authorization": "Bearer ${env:GITHUB_PERSONAL_ACCESS_TOKEN}"
+            }
+        },
+        "angular-cli": {
+            "type": "stdio",
+            "command": "powershell",
+            "args": [
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                ".copilot/scripts/mcp/run-angular-mcp.ps1"
+            ]
+        },
+        "context7": {
+            "type": "stdio",
+            "command": "powershell",
+            "args": [
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                ".copilot/scripts/mcp/run-npx-node22.ps1",
+                "-y",
+                "@upstash/context7-mcp"
+            ],
+            "env": {
+                "CONTEXT7_API_KEY": "${env:CONTEXT7_API_KEY}"
+            }
+        },
+        "ers-db-readonly": {
+            "type": "stdio",
+            "command": "powershell",
+            "args": [
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                ".copilot/scripts/mcp/run-db-readonly.ps1"
+            ]
+        },
+        "ers-playwright": {
+            "type": "stdio",
+            "command": "powershell",
+            "args": [
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                ".copilot/scripts/mcp/run-playwright.ps1"
+            ],
+            "env": {
+                "ERS_PLAYWRIGHT_HEADED": "1"
+            }
+        }
     }
-  }
 }

@@ -3,16 +3,16 @@
 # -----------------------------------------------------------------------------
 # 用途：
 #   掃描 web 工作區的 ERS-Pages、HttpApi Controllers、共用元件與大檔案，
-#   重產 .cursor/manifests/*.json 與 .cursor/scan-report.md，供 Agent／人導航
+#   重產 .copilot/manifests/*.json 與 .copilot/scan-report.md，供 Agent／人導航
 # 執行（在 web/ 根目錄）：
-#   powershell -ExecutionPolicy Bypass -File .cursor/scripts/cursor-scan/scan.ps1
+#   pwsh -NoProfile -ExecutionPolicy Bypass -File .copilot/scripts/cursor-scan/scan.ps1
 # 產物：
 #   manifests/ui-pages.json、crosswalk.json、api-routes.json、
 #   god-files.json、shared-components.json、scan-report.md
 # 注意：
 #   crosswalk 內簽核／命名例外（rq104、cashcarry 等）含腳本內 manual override，
 #   改邏輯時勿整段刪除；本腳本不覆寫 MAP.md / AGENTS.md
-# 相關：.cursor/MAP.md、scripts/cursor-scan/README.md
+# 相關：.copilot/MAP.md、scripts/cursor-scan/README.md
 # =============================================================================
 
 $ErrorActionPreference = 'Stop'
@@ -379,7 +379,7 @@ $sb = New-Object System.Text.StringBuilder
 [void]$sb.AppendLine('| Need | MCP id | Guide |')
 [void]$sb.AppendLine('|------|--------|-------|')
 [void]$sb.AppendLine('| DB / rno check | `ers-db-readonly` | [guides/db-readonly.md](guides/db-readonly.md) |')
-[void]$sb.AppendLine('| UI click-test / screenshot | `ers-playwright` | [guides/ui-verify.md](guides/ui-verify.md) |')
+[void]$sb.AppendLine('| UI screenshot / verify | health check → `cursor-ide-browser` + `ers-playwright` | [guides/ui-verify.md](guides/ui-verify.md) |')
 [void]$sb.AppendLine('| Angular CLI docs | `angular-cli` | scripts/cursor-mcp |')
 [void]$sb.AppendLine('| Library docs | `context7` | - |')
 [void]$sb.AppendLine('')
@@ -424,7 +424,7 @@ $sb = New-Object System.Text.StringBuilder
 [void]$sb.AppendLine('## Regenerate')
 [void]$sb.AppendLine('')
 [void]$sb.AppendLine('```powershell')
-[void]$sb.AppendLine('powershell -ExecutionPolicy Bypass -File .cursor/scripts/cursor-scan/scan.ps1')
+[void]$sb.AppendLine('pwsh -NoProfile -ExecutionPolicy Bypass -File .copilot/scripts/cursor-scan/scan.ps1')
 [void]$sb.AppendLine('```')
 [void]$sb.AppendLine('')
 

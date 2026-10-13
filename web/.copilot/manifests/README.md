@@ -29,3 +29,4 @@ value：`ui`, `lines?`, `controller`, `domain`, `urls[]`, 可選 `note`
 - `crosswalk` 含 **手動 override**（簽核頁、rq501/rq801 命名例外等）；改 scan.ps1 時勿抹除。
 - 新增頁／Controller 後請重跑 scan，並人工核對 crosswalk 是否要補 manual 區。
 - JSON 內 `meta.generatedAt` = 掃描時間。
+- `guides/*.md` 為手寫做法說明，**不手抄**本目錄的頁面／Controller／god-file 清單，一律改寫成指向對應 JSON。

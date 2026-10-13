@@ -116,6 +116,7 @@
     <!-- ====== 數據表格 ====== -->
     <div *ngIf="showTable" style="padding: 1% 0% 1% 0%">
       <nz-table
+        #listTable
         nzBordered
         nzShowSizeChanger
         [nzData]="listTableData"
@@ -139,7 +140,8 @@
                 (ngModelChange)="onSelectionChange($event)">
               </label>
             </th>
-            <th nzAlign="center" *ngFor="let col of listTableColumn" [nzWidth]="col.columnWidth">
+            <th nzAlign="center" *ngFor="let col of listTableColumn" 
+              [nzWidth]="col.columnWidth" [nzSortFn]="col.sortFn">
               {{ col.title | translate }}
             </th>
             <th [nzRight]="!this.userInfo?.isMobile" nzAlign="center" nzWidth="120px">
@@ -148,11 +150,11 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let data of listTableData">
+          <tr *ngFor="let data of listTable.data">
             <td nzAlign="center">
               <label
                 nz-checkbox
-                [nzDisabled]="data.status === 'exempt'"
+                [nzDisabled]="!isExemptable(data)"
                 [ngModel]="selectedRows.has(data.id)"
                 (ngModelChange)="onSelectionChange($event, data.id)">
               </label>
@@ -183,9 +185,9 @@
                 nz-popconfirm
                 nzPopconfirmTitle="{{ 'sure_exempt' | translate }}"
                 (nzOnConfirm)="onExempt(data.id)"
-                [style.pointer-events]="data.status === 'exempt' ? 'none' : 'auto'"
-                [style.color]="data.status === 'exempt' ? '#999' : null"
-                [style.cursor]="data.status === 'exempt' ? 'not-allowed' : 'pointer'">
+                [style.pointer-events]="isExemptable(data) ? 'auto' : 'none'"
+                [style.color]="isExemptable(data) ? null : '#999'"
+                [style.cursor]="isExemptable(data) ? 'pointer' : 'not-allowed'">
                 {{ 'ar_exempt' | translate }}
               </a>
             </td>
@@ -241,8 +243,8 @@
           </nz-form-item>
 
           <!-- 幣別 -->
-          <nz-form-item>
-            <nz-form-label nzRequired>{{ 'currency' | translate }}</nz-form-label>
+          <nz-form-item *ngIf="uploadForm.get('stmtType')?.value !== 'qr' && uploadForm.get('stmtType')?.value !== 'icbc'">
+            <nz-form-label [nzRequired]="uploadForm.get('stmtType')?.value !== 'qr' && uploadForm.get('stmtType')?.value !== 'icbc'">{{ 'currency' | translate }}</nz-form-label>
             <nz-form-control [nzErrorTip]="'Please select currency'">
               <nz-select
                 formControlName="currency"
@@ -263,20 +265,15 @@
                 {{ 'upload-file' | translate }} :
               </label>
 
-              <input
-                #fileInput
-                type="file"
-                accept=".xlsx,.xls"
-                style="display:none"
-                (change)="onFileSelected($event)">
-
-              <button
-                nz-button
-                type="button"
-                (click)="fileInput.click()">
-                <i nz-icon nzType="upload"></i>
-                {{ 'selectFile' | translate }}
-              </button>
+              <nz-upload
+                nzAction="#"
+                [nzShowUploadList]="false"
+                (nzChange)="onUploadChange($event)">
+                <button nz-button type="button">
+                  <i nz-icon nzType="upload"></i>
+                  {{ 'selectFile' | translate }}
+                </button>
+              </nz-upload>
 
               <a
                 [href]="templateFilePath"
@@ -287,7 +284,10 @@
             </nz-space>
 
             <div *ngIf="uploadFile" style="margin-top:8px;">
-              {{ uploadFile.name }}
+              <a href="javascript:void(0)" (click)="onOpenFile()" style="margin-right: 12px;">
+                {{ uploadFile.name }}
+              </a>
+              <i nz-icon nzType="delete" (click)="onDeleteFile()"></i>
             </div>
 
           </div>

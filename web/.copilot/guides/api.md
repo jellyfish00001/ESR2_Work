@@ -20,24 +20,15 @@ Controller (ERS.HttpApi)
 | `ERS.Application.Contracts/DTO/` | 請求/回應 DTO |
 | `ERS.Domain/Entities/` | EF 實體 |
 
-## Cash 領域對照
+## 頁面 ↔ Controller ↔ Domain 對照
 
-| 前端頁面 | Controller | DomainService |
-|----------|------------|---------------|
-| rq101 | Cash1Controller | Cash1DomainService |
-| rq201 / rq201a | Cash2 / Cash2A | Cash2 / Cash2ADomainService |
-| rq401 / rq401a | Cash3 / Cash3A | Cash3 / Cash3ADomainService |
-| rq501 | Cash4Controller | Cash4DomainService |
-| rq801 | Cash5Controller | Cash5DomainService |
-| rq601 | Cash6Controller | Cash6DomainService |
-| rq701 | CashXController | CashXDomainService |
+由 `scan.ps1` 產生，**不在此手抄**：
 
-完整對照：`manifests/crosswalk.json`
+- 單據主線（rq*／簽核／cashcarry）：`manifests/crosswalk.json`
+- 全部 Controller 與 endpoints：`manifests/api-routes.json`
+- 人看表格版：`scan-report.md`
 
-## CashCarry
-
-- Controller：`CashCarrydetailController`
-- Domain：`CashCarryDetailDomainService`、`CashCarryHeadDetailDomainService`
+命名慣例：Cash 報銷單為 `CashN` 系列（`Cash1Controller` → `Cash1DomainService`，A 版為 `Cash2a`／`Cash3a`），頁碼與 N 不一定相同，以 crosswalk 為準。CashCarry 流程見 `guides/flow-cashcarry-sign.md`
 
 ## BD 基礎資料
 
@@ -45,5 +36,6 @@ Controller 前綴 `BD*`（如 `BDExpenseSenarioController`、`BDAccountControlle
 
 ## 修改注意
 
-- God-file：`ApprovalFlowDomainService.cs`、`CashCarryHeadDetailDomainService.cs` — 局部修改
+- God-file：清單見 `manifests/god-files.json`（≥1500 行），只 grep＋局部修改
 - Namespace：`ERS.*`
+- 請求入參 **≤3 欄** 勿建薄殼 Request DTO（`.copilot/rules/ers-api-dotnet.mdc` §7）；回應／列表 DTO 可建

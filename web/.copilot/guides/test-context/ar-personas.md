@@ -12,7 +12,7 @@
 | Environment | DEV（本機 UI／API + DB target `dev` 優先） |
 | Authentication | `SSO_REQUIRED`（既有 Browser／`pw-profile` session） |
 | Role switching | `HUMAN_REQUIRED`（`/ers/auth-user-role` 換身或 SSO；見 login 停等） |
-| Browser profile | `pw-profile`（`.cursor/temp/pw-profile`；可無） |
+| Browser profile | `pw-profile`（`.copilot/temp/pw-profile`；可無） |
 | If unavailable | `WAITING_FOR_HUMAN`（`error_class: auth`）；**不**自行填帳密 |
 
 ---

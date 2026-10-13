@@ -1,0 +1,146 @@
+    Worker count: 20
+    Listening queues: 'default'
+    Shutdown timeout: 00:00:15
+    Schedule polling interval: 00:00:15
+2025-11-25 08:22:38.797 +08:00 [INF] Server tpe-tp2507031:31980:08d2205d successfully announced in 253.8392 ms
+2025-11-25 08:22:38.811 +08:00 [INF] Server tpe-tp2507031:31980:08d2205d is starting the registered dispatchers: ServerWatchdog, ServerJobCancellationWatcher, ExpirationManager, CountersAggregator, Worker, DelayedJobScheduler, RecurringJobScheduler...
+2025-11-25 08:22:38.909 +08:00 [INF] Server tpe-tp2507031:31980:08d2205d all the dispatchers started
+2025-11-25 08:22:48.870 +08:00 [INF] Initialized all ABP modules.
+2025-11-25 08:22:50.681 +08:00 [WRN] Failed to determine the https port for redirect.
+2025-11-25 08:24:06.985 +08:00 [ERR] MCP:抽单参数 {"serviceID":"ERS2.0-QAS","authCode":"OOOj1cbP","messageID":"63826818"}
+2025-11-25 08:24:07.113 +08:00 [ERR] MCP:抽单返回 单号: XZ25092600778,Log訊息: 63826818 回應: ERS.Model.MobileSign.MobileCancelFormRespose
+2025-11-25 08:24:07.116 +08:00 [ERR] MCP:抽单参数 {"serviceID":"ERS2.0-QAS","authCode":"OOOj1cbP","messageID":"63826824"}
+2025-11-25 08:24:07.131 +08:00 [ERR] MCP:抽单返回 单号: C25092600781,Log訊息: 63826824 回應: ERS.Model.MobileSign.MobileCancelFormRespose
+2025-11-25 08:24:07.462 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25052700001
+2025-11-25 08:24:07.464 +08:00 [ERR] MCP:抛送手机端失败。单号: C25052700001, 错误信息: MCP:获取表单信息失败！
+2025-11-25 08:24:07.480 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400005
+2025-11-25 08:24:07.482 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400005, 错误信息: MCP:获取表单信息失败！
+2025-11-25 08:24:07.492 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-25 08:24:07.493 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-25 08:24:07.508 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-25 08:24:07.510 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-25 08:24:07.519 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-25 08:24:07.521 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-25 08:24:07.529 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-25 08:24:07.531 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-25 08:24:07.540 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-25 08:24:07.542 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-25 08:24:07.552 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-25 08:24:07.554 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-25 08:24:07.585 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-25 08:24:07.587 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-25 08:24:07.602 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-25 08:24:07.603 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-25 08:24:07.615 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-25 08:24:07.617 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-25 08:24:07.629 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-25 08:24:07.630 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-25 08:24:07.640 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-25 08:24:07.642 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-25 08:24:07.675 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400005
+2025-11-25 08:24:07.677 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400005, 错误信息: MCP:获取表单信息失败！
+2025-11-25 08:24:07.687 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400006
+2025-11-25 08:24:07.688 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400006, 错误信息: MCP:获取表单信息失败！
+2025-11-25 08:24:07.698 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400006
+2025-11-25 08:24:07.700 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400006, 错误信息: MCP:获取表单信息失败！
+2025-11-25 08:24:07.710 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400008
+2025-11-25 08:24:07.712 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400008, 错误信息: MCP:获取表单信息失败！
+2025-11-25 08:24:08.493 +08:00 [ERR] MCP:拋送請求失敗。單號: E25073100255
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+    Worker count: 20
+    Listening queues: 'default'
+    Shutdown timeout: 00:00:15
+    Schedule polling interval: 00:00:15
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+    Worker count: 20
+    Listening queues: 'default'
+    Shutdown timeout: 00:00:15
+    Schedule polling interval: 00:00:15
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258

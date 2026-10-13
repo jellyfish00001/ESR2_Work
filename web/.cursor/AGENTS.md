@@ -16,8 +16,8 @@
 
 | 能力 | MCP | 狀態與啟用 | 指南 |
 |------|-----|------------|------|
-| **唯讀查 DB** | `ers-db-readonly` | 優先 `ERS_DB_READONLY=postgresql://...`；未設則 Host `appsettings` 註解 `*_read`（`ERS_DB_READONLY_TARGET=qas|prd`，預設 qas）。**先 QAS，0 列／查無再切 PRD 並重啟 MCP**。SSL 預設 `ERS_DB_SSLMODE=no-verify`。Node ≥ 20。連不上 → **unavailable**，改 Entity／API 或請使用者貼結果 | [guides/db-readonly.md](guides/db-readonly.md) |
-| **前端操作／畫面** | `cursor-ide-browser` + `ers-playwright` | **混合**：開測前 health check → Browser snapshot 走流程 → Playwright 診斷 network／console → 關鍵截圖驗收。Fail-fast（≤2 次重試、卡住 >15s 改診斷）。UI `http://localhost:4200`；**先問**再測。可重跑流程落成中文腳本 | [guides/ui-verify.md](guides/ui-verify.md)、[guides/playwright-scripts.md](guides/playwright-scripts.md) |
+| **唯讀查 DB** | `ers-db-readonly` | 唯讀 SELECT；QAS→PRD 順序、環境變數與降級見指南 | [guides/db-readonly.md](guides/db-readonly.md) |
+| **前端操作／畫面** | `cursor-ide-browser` + `ers-playwright` | 先問再測；流程、分工、fail-fast、截圖見指南 | [guides/ui-verify.md](guides/ui-verify.md)、[guides/playwright-scripts.md](guides/playwright-scripts.md) |
 | git／讀碼／lint | Shell、GitLens、ReadLints | commit／push 僅使用者要求時 | — |
 | angular-cli / context7 / github | 見 `mcp.json` | angular：`run-angular-mcp.ps1`；token／npx 被擋則略過 | [scripts/cursor-mcp/README.md](scripts/cursor-mcp/README.md) |
 
@@ -26,9 +26,7 @@
 
 ### 查證決策（速查）
 
-1. 有 rno／狀態／金額／入帳爭議 → **DB 先**（QAS→PRD）  
-2. 版面／流程／按鈕異常 → 改碼 → **問是否驗證**（health check → Browser + Playwright 診斷）  
-3. 兩者都要時：庫結果對齊畫面，verify-log 各寫一筆  
+單據／狀態／金額爭議 → 查庫；版面／流程異常 → 改碼後問是否驗證；兩者都要時庫結果對齊畫面。細節以上列指南為準。
 
 產物：`temp/verify-log.md`、`temp/screenshots/`（無密碼）
 
@@ -57,7 +55,7 @@
 | 總覽／迷路 | [MAP.md](MAP.md) |
 | 查庫／核對資料 | `guides/db-readonly.md` → MCP `ers-db-readonly` |
 | UI 驗證／點測 | `guides/ui-verify.md` → health check → Browser + Playwright |
-| 可重用 E2E 腳本 | `guides/playwright-scripts.md` → `playwright/steps`＋`specs`（中文、細粒度） |
+| 可重用 E2E 腳本 | `guides/playwright-scripts.md` → `playwright/plans/`（先審計畫 MD，approved 才寫 `steps`＋`specs`） |
 | Test Context（Persona／Fixture／Scenario） | `guides/test-context/`（AR：`ar-submitted-scenarios` → `ar-personas`／`ar-test-data`；需時才讀） |
 | 新頁／新 API | `guides/scaffold-new-feature.md` |
 | 修改 rq/form | `manifests/crosswalk.json` → 對應 `.component.ts` |
@@ -68,7 +66,7 @@
 | API URL | `ui/src/app/shared/const/url.const.ts` |
 | C# 擴充 Trial／編輯器 | `temp/dotnet-editor-plan.md` |
 | 死碼清理／移除註解程式 | `guides/code-cleanup.md` → `records/code-cleanup/`（決策／復原）+ `temp/code-cleanup/`（腳本產物） |
-
+| Word／Excel／PPT／PDF 讀轉驗 | `scripts/document/README.md`（`doc.ps1 read／convert／render／validate`）；編輯見 `guides/office-docs-edit.md` |
 領域：`guides/ui.md`、`api.md`、`domain-glossary.md`
 
 ---
@@ -90,9 +88,9 @@
 ## Agent 工作流
 
 1. 讀 [MAP.md](MAP.md) 或本檔 + 相關 `manifests/*.json`  
-2. 若存在 `.cursor/temp/agent-runs/current-run.md`：依 `rules/ers-agent-dev-cycle.mdc`「Personal Agent Run」處理（否則略過）  
+2. 若存在 `.cursor/temp/agent-runs/current-run.md`：依 `guides/personal-agent-run.md` 處理（否則略過）  
 3. 資料／畫面證據走手眼 MCP，否則降級；單據先庫；畫面完工先問驗證（health check → Browser + Playwright）  
-4. Plan 完成或改 `api/**`：重啟本機後端（`rules/ers-agent-dev-cycle.mdc`）  
+4. Plan 完成或改 `api/**`：若本機 API 應在跑（`http://localhost:5000`），用 `scripts/local-dev/start-api.ps1` 重啟（兩邊 `start-all.ps1`；純 `ui/**` 不必）；失敗如實回報；啟動腳本只放該目錄，勿放 `web/scripts/`；詳見 `guides/environment-parameters.md`  
 5. Entity 變更：同步 DTO／前端 model  
 6. `@` 目標路徑，避免廣泛 Codebase  
 7. God-file 只讀方法區段  
@@ -103,7 +101,7 @@
 ## 維護
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .cursor/scripts/cursor-scan/scan.ps1
+pwsh -NoProfile -ExecutionPolicy Bypass -File .cursor/scripts/cursor-scan/scan.ps1
 ```
 
 - 報表：`scan-report.md`  

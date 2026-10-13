@@ -1,6 +1,6 @@
 # 待簽核Reverse清單
 
-> 來源：`ERS 2.0 線上繳款需求規格書.docx` · Word 章節：`待簽核Reverse清單` · 同步：`2026-09-16`
+> 來源：`ERS 2.0 線上繳款需求規格書.docx` · Word 章節：`待簽核Reverse清單` · 同步：`2026-10-13`
 > 欄位總表旁證：[`DB Table 規格文件.md`](./DB%20Table%20規格文件.md)
 
 ### 一、介面呈現
@@ -28,6 +28,7 @@
 - 將這些記錄對應的 ar_cash_carryhead.company 值去重後作為公司別下拉選項
 - 選項動態生成，不同登錄人看到的選項可能不同
 - 若登錄人無任何 Reverse Review 待簽核記錄，則公司別無可選選項，表格為空
+
 #### 2.3 入賬會計搜尋框
 
 - 輸入框右側顯示搜尋圖示（🔍）
@@ -37,6 +38,7 @@
 - 再次點擊輸入框（focus），下拉列表顯示所有員工，格式為「工號 + 英文名」
 - 未選中員工時（僅輸入文字未點擊下拉），selectedEmployee 為空，不篩選該欄位
 - 下拉列表 z-index = 9999，確保不被下方元素遮擋
+
 #### 2.4 篩選規則
 
 - 所有篩選條件為 AND 關係，需同時滿足
@@ -47,6 +49,7 @@
 - 入賬日期(迄) = 默認空，不預設
 - 其他條件（申請單號 / 公司別 / 入賬會計 / 繳款類別 / 繳款事項）不預設填值
 - 查詢後重置已選行（selectedIds）、展開行（expandedRows），並重設至第 1 頁
+
 ### 三、操作-簽核
 
 #### 3.1 簽核按鈕
@@ -71,6 +74,7 @@
 - 簽核意見為必填，未填時提示「駁回時必須填寫簽核意見」並聚焦到輸入框
 - 點擊後彈出二次確認「確認駁回已選的 N 筆入賬資料？\n簽核意見：{意見}」
 - 確認後執行駁回，入賬狀態修改為Posted‌， 清空已選行與簽核意見，重新查詢
+
 ### 四、資料表顯示規則
 
 #### 4.1 欄位定義（共 16 欄）
@@ -118,20 +122,27 @@
 - **Reverse 原因**：Word 寫 `ar_cash_carryhead.reverse_reason`；**DB／Entity 無此欄**；顯示來源 = 發起 Reverse 時寫入的 **`ar_approval_flow.comment`**（對齊舊報銷 `reverseReason`）；不新增 DB 欄位
 - **傳票號**：取 **`ar_cash_carryhead.reverse_doc_no`**（Entity `ReverseDocNo`）
 - **展開子表欄位**：規格 §4.3 未列；對齊入賬待簽 `AccountDetailTableColumn`／Detail DTO
-- **簽核副作用**：同意 → carry `PostStatus=ApprovedReversed` + flow Approved；並取消同 rno 待簽 Post Review、`ar_payment_head.status=ConfirmedPostedRejected`；駁回 → carry `Posted` + flow Rejected（不改 head 為 ConfirmedPostedRejected）
-- **申請單號連結**：暫 placeholder「詳情尚未開放」（同入賬待簽）
+- **簽核副作用**：同意 → carry `PostStatus=ApprovedReversed` + flow Approved；並取消同 rno 待簽 Post Review；駁回 → carry `Posted` + flow Rejected；兩者皆不改 `ar_payment_head.status`
+- **2026-10-12 校正**：原實作同意時寫 `ar_payment_head.status=confirmed_posted_rejected`（25 字），但欄位為 `varchar(20)`，同意一律 DB 例外；先移除該寫入。若仍要單據狀態變更，需另開 migration 放寬欄位（待確認）
+- **申請單號連結**：**已導** `ar-payment-slip`（含 `preUrl`）
+- **簽核 API（2026-10-06 補）**：原與入賬待簽共用 `financePending/approve|reject`（寫死 Post Review，Reverse 頁按同意會失敗）；改走專用 `POST /api/ArReport/financePending/reverse/approve`、`reverse/reject`（body `rnoList`、query `approveRemark`），前端 base component `submitSign` 依 `pageMode` 選 URL
+- **簽核人比對**：Reverse Review 多人以 `;` 併存於 `aassignedemplid`，簽核時逐一比對工號
+- 真資料依入賬報表發起 Reverse
 
-### 待補測（暫緩）
+### 本階段邊界（主單據鏈規格補齊｜本次）
 
-> **暫不補測**端到端；等發起 Reverse／SAP／詳情頁就緒後再測。
+- **做**：列表結構、同意／駁回 UI、導 `ar-payment-slip`（含 `preUrl`）
+- **不做／暫不補**：真 Reverse Review 端到端、SAP 傳票回寫（依 #16 發起＋入賬鏈另開）
+- Home 待辦仍指舊頁：另案；不在本次規格補齊範圍
+
+### 待補測（入賬明細鏈）
 
 | 項目 | 說明 | 觸發條件 |
 | --- | --- | --- |
-| 真實 Reverse Review 待簽 | 需 `ar_approval_flow`（step=`Reverse Review`）+ carry `Reversing` | 入賬清單明細報表「發起 Reverse」可產生關卡後 |
-| SAP／Reverse 傳票號顯示 | `reverse_doc_no` 回寫後列表欄位 | SAP／報表填傳票號路徑定稿後 |
-| 申請單號詳情連結 | 目前 placeholder | 繳款單詳情頁開放後改導頁 |
-| Home 待辦／`ReverseListApprovePage` | 仍指舊 `finance-pending-reverse-list` | AR 串接另案 |
-| DEV seed 簽核 UX | 可另補 seed SQL | 需手測簽核 UX 或發起路徑就緒時 |
+| 真實 Reverse Review | flow step=`Reverse Review`＋carry `Reversing` | 報表發起 Reverse 後 |
+| SAP／Reverse 傳票號 | `reverse_doc_no` 回寫 | SAP／報表路徑定稿 |
+| Home 待辦指舊頁 | 仍指 `finance-pending-reverse-list` | AR 另案 |
+| DEV seed UX | 可另補 seed | 手測時 |
 
 ---
 
@@ -141,6 +152,7 @@
 
 | 項目 | 內容 |
 | --- | --- |
-| 狀態 | `Plan初版` |
-| 判定依據 | 已開實作 Plan；API `/api/ArFinancePendingReverse`＋頁面 `ar-finance-pending-reverse-list` |
-| 後續建議 | **簽核／真資料補測暫緩**（見上方「待補測」）；發起 Reverse 依賴入賬清單明細報表另案 |
+| 狀態 | `部分初版` |
+| 判定依據（約 2026-09-23） | 列表／簽核／導開立已接；本階段不做入賬／Reverse 產製端到端 |
+| 2026-10-13 規格補齊 | 只列入賬 `post_status = Reversing`；繳款事項改不分大小寫模糊比對（`GetByRnoWithPaymentFiltersAsync` 加 `fuzzySubject`）；金額只加貸方；多簽核人比對同 #12 |
+| 後續建議 | 與 #16 發起 Reverse 一併另開入賬鏈；回歸 `carry-reverse`；主單據鏈不擋 |

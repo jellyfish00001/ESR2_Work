@@ -1,8 +1,9 @@
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using ERS.DTO;
 using ERS.DTO.ArApprovalFlow;
 using ERS.DTO.ArPayment;
+using ERS.Entities;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace ERS.IDomainServices
 {
@@ -14,7 +15,7 @@ namespace ERS.IDomainServices
         /// <summary>
         /// 產生第一階段簽核流程（帶入開立頁 head，對齊 ApplyApprovalFlow(CashHead)）
         /// </summary>
-        Task<Result<List<ArApprovalFlowDto>>> GenerateStage1(ArPaymentHeadDto request, string userId);
+        Task<Result<List<ArApprovalFlowDto>>> GenerateStage1(ArPaymentHead request, string userId);
 
         /// <summary>
         /// 產生第二階段簽核流程（Job／狀態變更後呼叫）

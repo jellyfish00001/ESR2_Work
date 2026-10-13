@@ -19,5 +19,9 @@ namespace ERS.IRepositories
         Task<string> CreateCash1RNo();
         Task<string> CreateCashUberRNo();
         Task<string> CreateArRno();
+        /// <summary>
+        /// 繳款入賬編號（payment_slip_seq 左補 0 至 7 碼）
+        /// </summary>
+        Task<string> CreateArCarryNo();
     }
 }

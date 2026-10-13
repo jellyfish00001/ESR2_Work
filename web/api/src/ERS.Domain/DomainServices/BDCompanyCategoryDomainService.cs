@@ -4,6 +4,7 @@ using ERS.Entities;
 using ERS.Entities.Company;
 using ERS.IDomainServices;
 using ERS.IRepositories;
+using Microsoft.AspNetCore.Mvc.Filters;
 using NPOI.OpenXmlFormats.Dml;
 using System;
 using System.Collections.Generic;
@@ -27,6 +28,7 @@ namespace ERS.DomainServices
         private IBDVenderDomainService _bDVenderDomainService;
         private IBDVenderRepository _iBDVenderRepository;
         private IAuthUserRoleRepository _authuserRoleRepository;
+        private IAppConfigRepository _appConfigRepository;
 
         public BDCompanyCategoryDomainService(
             IBDCompanyCategoryRepository bDCompanyCategoryRepository,
@@ -38,6 +40,7 @@ namespace ERS.DomainServices
             IVCFCodeRepository vCFCodeRepository,
             IBDVenderDomainService bDVenderDomainService,
             IBDVenderRepository bDVenderRepository,
+            IAppConfigRepository appConfigRepository,
             IAuthUserRoleRepository authUserRoleRepository)
         {
             _bDCompanyCategoryRepository = bDCompanyCategoryRepository;
@@ -50,6 +53,7 @@ namespace ERS.DomainServices
             _bDVenderDomainService = bDVenderDomainService;
             _iBDVenderRepository = bDVenderRepository;
             _authuserRoleRepository = authUserRoleRepository;
+            _appConfigRepository = appConfigRepository;
         }
 
         public async Task<Result<List<BDCompanyCategoryParamDto>>> Search(Request<BDCompanyCategoryParamDto> request)
@@ -568,10 +572,70 @@ namespace ERS.DomainServices
             return result;
         }
 
+        public async Task<Result<List<string>>> GetArCategoryListByUserId(string userid)
+        {
+            Result<List<string>> result = new Result<List<string>>();
+
+            try
+            {
+                HashSet<string> companies = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+                Result<List<BDCompanyCategoryParamDto>> fillable = await GetCategoryListByUserId(userid);
+                if (fillable?.data != null)
+                {
+                    foreach (BDCompanyCategoryParamDto item in fillable.data)
+                    {
+                        string code = !string.IsNullOrWhiteSpace(item.CompanyCategory)
+                            ? item.CompanyCategory
+                            : item.Company;
+                        if (!string.IsNullOrWhiteSpace(code))
+                        {
+                            companies.Add(code.Trim());
+                        }
+                    }
+                }
+
+                // 角色權限
+                var roleList = await _authuserRoleRepository.GetUserRole(userid);
+                bool isManage = roleList?.Any(role => ManageRoles.Contains(role)) ?? false;
+
+                if (isManage)
+                {
+                    List<string> roleCompanies =
+                        await _authuserRoleRepository.GetUserRoleCompanys(userid, ManageRoles);
+                    if (roleCompanies != null)
+                    {
+                        foreach (string code in roleCompanies)
+                        {
+                            if (!string.IsNullOrWhiteSpace(code))
+                            {
+                                companies.Add(code.Trim());
+                            }
+                        }
+                    }
+                }
+
+                var companyList = (await _appConfigRepository.GetValue("ar_companys")).value
+                    .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                    .Select(x => x.Trim())
+                    .ToList();
+
+                result.data = companies
+                    .Where(x => companyList.Contains(x))
+                    .OrderBy(x => x).ToList();
+
+                return ResultHelper.Success(result.data, L["RequestSuccess"], companies.Count);
+            }
+            catch (Exception ex)
+            {
+                return ResultHelper.SystemError(result, ex.Message);
+            }
+        }
+
         /// <summary>
         /// 子公司
         /// </summary>
-        public async Task<List<string>> GetMatchingCompanyCodesAsync(List<BDCompanySite> companylist)
+        private async Task<List<string>> GetMatchingCompanyCodesAsync(List<BDCompanySite> companylist)
         {
             // CN 地區子公司對應
             var regionEnumMapping = new Dictionary<string, Type>
@@ -611,5 +675,12 @@ namespace ERS.DomainServices
 
             return matchingCodes;
         }
+
+        private static readonly List<string> ManageRoles = new List<string>
+        {
+            ERSConsts.UserRole.Admin.ToString(),
+            ERSConsts.UserRole.AR_Finance.ToString(),
+            ERSConsts.UserRole.AR_FinanceAdmin.ToString()
+        };
     }
 }

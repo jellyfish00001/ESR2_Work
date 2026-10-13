@@ -22,7 +22,7 @@ description: "ERS 後端（api）— C# / ABP 命名、XML 註解與結構慣例
 ## 3. 類別（`$class`）
 
 - **XML 文件註解**（`///`），公開與複雜邏輯寫 **`summary` 即可**；不要寫 `param`、`returns`。
-- 基底類型依 ABP／專案慣例（例如 Controller 繼承 `ControllerBase`、Application 層 `ApplicationService` 等），**新增類別時對齊同層既有寫法**。
+- 基底類型依 ABP／專案慣例（例如 Controller 繼承 `BaseController`、Application 層 `ApplicationService` 等），**新增類別時對齊同層既有寫法**。
 
 ## 4. 方法（`$method`）
 
@@ -54,16 +54,22 @@ description: "ERS 後端（api）— C# / ABP 命名、XML 註解與結構慣例
 1. **Entity**（`ERS.Domain`／EF 對應）
 2. **DTO**（`ERS.Application.Contracts/DTO/` 及實際被 API／Domain 使用的 Input／Output）
 3. **映射與組裝**（Application／DomainService 內 DTO↔Entity、投影、欄位賦值）
-4. 若契約變更會影響前端：同步有使用的 **TS model／interface／表單欄位**（勿只改後端）
+4. 若契約變更會影響前端：同步有使用的 **TS model／interface／表單欄位**（勿只改後端）；字串長度變更時一併核對 UI `maxlength`／`Validators.maxLength`（見 `ers-ui-angular` §6.1）
 
 禁止只改表／Entity 而留下過期 DTO／前端 model（靜默缺欄、序列化名不符等）。無對應 DTO 時在回覆中簡短註明「已搜尋、無契約檔」。
 
 ## 8. 格式（`$formatting`）
 
 - **縮排**：C# 專案常見 **4 spaces**；與本 repo 既有 `.cs` 一致即可。
-- **大括號風格**：舊 JSON 曾描述 Allman；若目前程式多為開放行尾括號（K&R 風格），**新程式跟隨同檔／同資料夾慣例**，不要混用兩種風格。
+- **大括號風格**：新程式跟隨同檔／同資料夾慣例，不要混用兩種風格。
 
-## 9. 與共用規則的關係
+## 9. DomainService 與分層
+
+- 路徑 `api/src/ERS.Domain/DomainServices/`，命名 `{領域}DomainService.cs`，介面於 `IDomainServices/`
+- Application Service 委派 DomainService；資料存取經 Repository
+- 超大檔只做局部修改，清單見 `manifests/god-files.json`；Cash 對照見 `manifests/crosswalk.json`
+
+## 10. 與共用規則的關係
 
 - **非業務邏輯避免巢狀／連續三元** 等說明見 `ers-project-standards.mdc`。
 - 前後端邊界：`api` 內不硬編前端路由或機密設定值。

@@ -1,5 +1,5 @@
 import { Component, Injector, OnInit } from '@angular/core';
-import { UntypedFormControl, UntypedFormGroup } from '@angular/forms';
+import { UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
 import { BehaviorSubject, of } from 'rxjs';
 import { catchError, debounceTime, filter, map, switchMap } from 'rxjs/operators';
 import lodashIsEmpty from 'lodash-es/isEmpty';
@@ -10,7 +10,8 @@ import { URLConst } from 'src/app/shared/const/url.const';
 import { CashCarry_TAG_COLORS, RNO_STATUS_TAG_COLORS } from 'src/app/shared/classes/status-Tag';
 import { cashcarryStatus } from 'src/app/shared/constants/formData.constans';
 import { BaseComponent } from '../base.component';
-import { AccountReportDetailItem, AccountReportListItem } from './classes/data-item';
+import { AccountReportListItem } from './classes/data-item';
+import { toDetailItem, toFormStatusLabel } from './classes/detail-mapper';
 import { AccountReportDetailTableColumn, AccountReportHeadTableColumn } from './classes/table-column';
 
 /**
@@ -38,6 +39,8 @@ export class ArAccountReportComponent extends BaseComponent implements OnInit {
   listTableData: AccountReportListItem[] = [];
   listTableColumn = AccountReportHeadTableColumn;
   detailTableColumn = AccountReportDetailTableColumn;
+  detailScrollX = `${AccountReportDetailTableColumn
+    .reduce((sum, column) => sum + parseInt(column.columnWidth, 10), 0)}px`;
   companyList: string[] = [];
   paymentTypeList: Array<{ code: string; name: string }> = [];
   acctantOptions: Approver[] = [];
@@ -50,9 +53,10 @@ export class ArAccountReportComponent extends BaseComponent implements OnInit {
   reverseModalVisible = false;
   updateDocnoModalVisible = false;
   reverseRow: AccountReportListItem = null;
+  readonly reverseDocnoMaxLength = 20;
   reverseForm = new UntypedFormGroup({
     reverseReason: new UntypedFormControl(''),
-    reverseDocno: new UntypedFormControl('')
+    reverseDocno: new UntypedFormControl('', [Validators.maxLength(this.reverseDocnoMaxLength)])
   });
 
   constructor(protected injector: Injector) {
@@ -148,15 +152,15 @@ export class ArAccountReportComponent extends BaseComponent implements OnInit {
    */
   onExpandChange(row: AccountReportListItem, expanded: boolean): void {
     row.expand = expanded;
-    // 收起或已載過明細不重打 API
-    if (!expanded || (row.detailRows && row.detailRows.length > 0)) {
+    // 收起或已載過明細（含 0 筆）不重打 API
+    if (!expanded || row.detailLoaded || row.detailLoading) {
       return;
     }
     this.loadDetail(row);
   }
 
   /**
-   * 入賬報表單號連結開立頁，取代原 stub toast
+   * 申請單號以新分頁開啟原始繳款單
    */
   openDetailPlaceholder(rno?: string): void {
     if (!rno) {
@@ -164,7 +168,10 @@ export class ArAccountReportComponent extends BaseComponent implements OnInit {
       return;
     }
     const data = { rno: this.crypto.encrypt(rno) };
-    this.router.navigate(['/ers/ar-payment-slip'], { queryParams: { data: JSON.stringify(data) } });
+    const url = this.router.serializeUrl(
+      this.router.createUrlTree(['/ers/ar-payment-slip'], { queryParams: { data: JSON.stringify(data) } })
+    );
+    window.open(url, '_blank', 'noopener');
   }
 
   /**
@@ -334,6 +341,7 @@ export class ArAccountReportComponent extends BaseComponent implements OnInit {
       docNo: o.docNo,
       postStatus: o.postStatus,
       formStatus: o.formStatus,
+      formStatusLabel: toFormStatusLabel(o.formStatus, (key) => this.translate.instant(key)),
       acctant: o.acctant,
       signTime,
       company: o.company,
@@ -343,6 +351,7 @@ export class ArAccountReportComponent extends BaseComponent implements OnInit {
       canUpdateDocNo: !!o.canUpdateDocNo,
       expand: false,
       detailLoading: false,
+      detailLoaded: false,
       detailRows: []
     };
   }
@@ -357,7 +366,8 @@ export class ArAccountReportComponent extends BaseComponent implements OnInit {
       row.detailLoading = false;
       if (res && res.status === 200 && res.body?.status === 1) {
         const rows = res.body.data ?? [];
-        row.detailRows = rows.map((d: any) => this.mapDetailRow(d));
+        row.detailRows = rows.map((d: any) => toDetailItem(d));
+        row.detailLoaded = true;
       } else {
         this.message.error(res?.body?.message || this.translate.instant('server-error'));
       }
@@ -365,50 +375,6 @@ export class ArAccountReportComponent extends BaseComponent implements OnInit {
       row.detailLoading = false;
       this.message.error(this.translate.instant('server-error'));
     });
-  }
-
-  /**
-   * 映射明細列
-   */
-  private mapDetailRow(d: any): AccountReportDetailItem {
-    return {
-      rNo: d.rNo,
-      docNo: d.docNo,
-      documentDate: d.documentDate ? format(new Date(d.documentDate), 'yyyy-MM-dd') : '',
-      postingDate: d.postingDate ? format(new Date(d.postingDate), 'yyyy-MM-dd') : '',
-      companyCode: d.companyCode,
-      currencyKey: d.currencyKey,
-      exchangeRate: d.exchangeRate,
-      reference: d.reference,
-      documentHeaderText: d.documentHeaderText,
-      documentType: d.documentType,
-      postingKey: d.postingKey,
-      accountNumber: d.accountNumber,
-      specialGLIndicator: d.specialGLIndicator,
-      amountInDocCurrency: d.amountInDocCurrency,
-      amountInLocalCurrency: d.amountInLocalCurrency,
-      paymentTerm: d.paymentTerm,
-      paymentMethod: d.paymentMethod,
-      baselineDate: d.baselineDate ? format(new Date(d.baselineDate), 'yyyy-MM-dd') : '',
-      taxCode: d.taxCode,
-      taxBaseAmount: d.taxBaseAmount,
-      lcTaxBaseAmount: d.lcTaxBaseAmount,
-      withholdingTaxType: d.withholdingTaxType,
-      withholdingTaxCode: d.withholdingTaxCode,
-      withholdingTaxBaseAmount: d.withholdingTaxBaseAmount,
-      withholdingTaxAmount: d.withholdingTaxAmount,
-      costCenter: d.costCenter,
-      order: d.order,
-      lineText: d.lineText,
-      assignmentNumber: d.assignmentNumber,
-      profitCenter: d.profitCenter,
-      partnerProfitCenter: d.partnerProfitCenter,
-      customerCode: d.customerCode,
-      plant: d.plant,
-      businessType: d.businessType,
-      endCustomer: d.endCustomer,
-      carryNo: d.carryNo
-    };
   }
 
   /**
@@ -421,7 +387,7 @@ export class ArAccountReportComponent extends BaseComponent implements OnInit {
     this.isReverseLoading = true;
     this.isSpinning = true;
     const url = `${URLConst.ReverseArAccountReport}?carryNo=${encodeURIComponent(row.carryNo)}`;
-    this.service.Post(url, reason).subscribe({
+    this.service.Post(url, { data: reason }).subscribe({
       next: (res) => {
         this.isReverseLoading = false;
         this.isSpinning = false;
@@ -452,7 +418,7 @@ export class ArAccountReportComponent extends BaseComponent implements OnInit {
     this.isReverseLoading = true;
     this.isSpinning = true;
     const url = `${URLConst.UpdateArAccountReportDocNo}?carryNo=${encodeURIComponent(row.carryNo)}`;
-    this.service.Post(url, docNo).subscribe({
+    this.service.Post(url, { data: docNo }).subscribe({
       next: (res) => {
         this.isReverseLoading = false;
         this.isSpinning = false;

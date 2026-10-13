@@ -101,17 +101,17 @@ function Get-AppsettingsReadOnlyUrl([string]$SslQuery) {
   $matchLine = $null
 
   if ($target -eq 'dev') {
-    # Dev 目前無 *_read 註解列；改取註解中的 erswwdev Default（MCP 仍唯讀 SELECT）
+    # Dev 無 *_read 帳號；取 erswwdev Default（啟用中或註解皆可，MCP 仍唯讀 SELECT）
     foreach ($line in $lines) {
-      if ($line -match '^\s*//\s*"Default"\s*:\s*"(host=[^"]*erswwdev[^"]*)"') {
-        $matchLine = $Matches[1]
+      if ($line -match '^\s*(//\s*)?"Default"\s*:\s*"(host=[^"]*erswwdev[^"]*)"') {
+        $matchLine = $Matches[2]
         break
       }
     }
     if (-not $matchLine) {
-      throw 'No commented Default erswwdev connection for target=dev in Host appsettings.'
+      throw 'No erswwdev Default connection (active or commented) for target=dev in Host appsettings.'
     }
-    [Console]::Error.WriteLine('ERS DB MCP: target=dev (commented erswwdev Default; MCP still SELECT-only)')
+    [Console]::Error.WriteLine('ERS DB MCP: target=dev (erswwdev Default; MCP still SELECT-only)')
   }
   else {
     $userSuffix = if ($target -eq 'prd') { 'prd_read' } else { 'qas_read' }

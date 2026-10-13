@@ -1,6 +1,6 @@
 # DB Table 規格文件（繳款／AR）
 
-> 來源：`DB Table 規格文件.xlsx`（目錄＋各 Sheet 欄位定義）
+> 來源：`DB Table 規格文件.xlsx`（目錄＋各 Sheet 欄位定義；欄位數以各 Sheet 實際欄位為準）
 >
 > **專案標記說明**
 > - ✅ **已建立**：`api/src/ERS.Domain/Entities` 已有對應 `[Table("...")]` Entity
@@ -17,28 +17,27 @@
 | 5 | 載具條碼 | [`ar_sys_barcode`](#ar_sys_barcode) | 基礎資料 | 12 | ✅ 已建立 |
 | 6 | 愛心捐贈碼 | [`ar_sys_charity`](#ar_sys_charity) | 基礎資料 | 10 | ✅ 已建立 |
 | 7 | 會計科目 | [`ar_sys_account`](#ar_sys_account) | 基礎資料 | 11 | ✅ 已建立 |
-| 8 | 客戶主檔 | [`ar_sys_sd_customer`](#ar_sys_sd_customer) | 基礎資料 | 9 | ✅ 已建立 |
+| 8 | 客戶主檔 | [`ar_sys_sd_customer`](#ar_sys_sd_customer) | 基礎資料 | 14 | ✅ 已建立 |
 | 9 | 簽核人員維護 | [`ar_approver`](#ar_approver) | 基礎資料 | 13 | ✅ 已建立 |
-| 10 | 繳款單_Header | [`ar_payment_head`](#ar_payment_head) | 填單 | 22 | ✅ 已建立 |
-| 11 | 繳款單_Detail | [`ar_payment_detail`](#ar_payment_detail) | 填單 | 37 | ✅ 已建立 |
+| 10 | 繳款單_Header | [`ar_payment_head`](#ar_payment_head) | 填單 | 23 | ✅ 已建立 |
+| 11 | 繳款單_Detail | [`ar_payment_detail`](#ar_payment_detail) | 填單 | 38 | ✅ 已建立 |
 | 12 | 繳款單_附件 | [`ar_payment_file`](#ar_payment_file) | 填單 | 17 | ✅ 已建立 |
 | 13 | 繳款單_專案分攤 | [`ar_payment_project`](#ar_payment_project) | 填單 | 14 | ✅ 已建立 |
-| 14 | 繳款單_收據 | [`ar_payment_receipt`](#ar_payment_receipt) | 填單 | 12 | ✅ 已建立 |
-| 15 | 簽核流程主檔 | [`ar_approval_flow`](#ar_approval_flow) | 簽核 | 22 | ✅ 已建立 |
-| 16 | 入賬主檔 | [`ar_cash_carryhead`](#ar_cash_carryhead) | 入賬 | 26 | ✅ 已建立 |
-| 17 | 入賬明細 | [`ar_cash_carrydetail`](#ar_cash_carrydetail) | 入賬 | 63 | ✅ 已建立 |
-| 18 | 二維碼對賬單 | [`ar_bank_stmt_qr`](#ar_bank_stmt_qr) | 對賬單 | 31 | ✅ 已建立 |
-| 19 | 工行對賬單 | [`ar_bank_stmt_icbc`](#ar_bank_stmt_icbc) | 對賬單 | 22 | ✅ 已建立 |
-| 20 | 建行對賬單 | [`ar_bank_stmt_ccb`](#ar_bank_stmt_ccb) | 對賬單 | 25 | ✅ 已建立 |
-| 21 | 統一對賬單格式 | [`ar_bank_stmt_unified`](#ar_bank_stmt_unified) | 對賬單 | 20 | ✅ 已建立 |
-| 22 | 富邦FTP明細 | [`ar_bank_fubon`](#ar_bank_fubon) | 對賬單 | 11 | ✅ 已建立 |
-| 23 | 客戶主檔 | [`sub_sd_customer`](#sub_sd_customer) | DSP訂閱拋送 | 3 | ✅ 已建立 |
-| 24 | 載具條碼拋送Air flow | [`pub_airflow_barcode`](#pub_airflow_barcode) | DSP訂閱拋送 | 8 | ✅ 已建立 |
+| 14 | 簽核流程主檔 | [`ar_approval_flow`](#ar_approval_flow) | 簽核 | 22 | ✅ 已建立 |
+| 15 | 入賬主檔 | [`ar_cash_carryhead`](#ar_cash_carryhead) | 入賬 | 23 | ✅ 已建立 |
+| 16 | 入賬明細 | [`ar_cash_carrydetail`](#ar_cash_carrydetail) | 入賬 | 60 | ✅ 已建立 |
+| 17 | 二維碼對賬單 | [`ar_bank_stmt_qr`](#ar_bank_stmt_qr) | 對賬單 | 31 | ✅ 已建立 |
+| 18 | 工行對賬單 | [`ar_bank_stmt_icbc`](#ar_bank_stmt_icbc) | 對賬單 | 22 | ✅ 已建立 |
+| 19 | 建行對賬單 | [`ar_bank_stmt_ccb`](#ar_bank_stmt_ccb) | 對賬單 | 25 | ✅ 已建立 |
+| 20 | 統一對賬單格式 | [`ar_bank_stmt_unified`](#ar_bank_stmt_unified) | 對賬單 | 20 | ✅ 已建立 |
+| 21 | 客戶主檔 | [`sub_sd_customer`](#sub_sd_customer) | DSP訂閱拋送 | 8 | ✅ 已建立 |
+| 22 | 載具條碼拋送Air flow | [`pub_airflow_barcode`](#pub_airflow_barcode) | DSP訂閱拋送 | 8 | ✅ 已建立 |
+| 23 | 繳款單_收據 | [`ar_payment_receipt`](#ar_payment_receipt) | 填單 | 12 | ✅ 已建立 |
 
 ### 統計
 
-- 規格資料表：**24**
-- ✅ 專案已建立：**24**
+- 規格資料表：**23**
+- ✅ 專案已建立：**23**
 - ❌ 專案未建立：**0**
 
 ---
@@ -52,6 +51,7 @@
 - Sheet：`基礎資料`
 - 規格欄位數：14
 - Entity：`api/src/ERS.Domain/Entities/ArSysPaymentType.cs`
+- Dto：`api/src/ERS.Application.Contracts/DTO/ArSysPaymentType/ArSysPaymentTypeDto.cs`
 
 [↑ 回目錄](#目錄跳轉)
 
@@ -81,6 +81,7 @@
 - Sheet：`基礎資料`
 - 規格欄位數：25
 - Entity：`api/src/ERS.Domain/Entities/ArSysPaymentItem.cs`
+- Dto：`api/src/ERS.Application.Contracts/DTO/ArSysPaymentItem/ArSysPaymentItemDto.cs`
 
 [↑ 回目錄](#目錄跳轉)
 
@@ -121,6 +122,7 @@
 - Sheet：`基礎資料`
 - 規格欄位數：12
 - Entity：`api/src/ERS.Domain/Entities/ArSysPaymentApprovalStep.cs`
+- Dto：`api/src/ERS.Application.Contracts/DTO/ArSysPaymentApprovalStep/ArSysPaymentApprovalStepDto.cs`
 
 [↑ 回目錄](#目錄跳轉)
 
@@ -148,6 +150,7 @@
 - Sheet：`基礎資料`
 - 規格欄位數：9
 - Entity：`api/src/ERS.Domain/Entities/ArSysPaymentMethod.cs`
+- Dto：`api/src/ERS.Application.Contracts/DTO/ArSysPaymentMethod/ArSysPaymentMethodDto.cs`
 
 [↑ 回目錄](#目錄跳轉)
 
@@ -172,6 +175,7 @@
 - Sheet：`基礎資料`
 - 規格欄位數：12
 - Entity：`api/src/ERS.Domain/Entities/ArSysBarcode.cs`
+- Dto：`api/src/ERS.Application.Contracts/DTO/ArSysBarcode/ArSysBarcodeDto.cs`
 
 [↑ 回目錄](#目錄跳轉)
 
@@ -199,6 +203,7 @@
 - Sheet：`基礎資料`
 - 規格欄位數：10
 - Entity：`api/src/ERS.Domain/Entities/ArSysCharity.cs`
+- Dto：`api/src/ERS.Application.Contracts/DTO/ArSysCharity/ArSysCharityDto.cs`
 
 [↑ 回目錄](#目錄跳轉)
 
@@ -248,8 +253,9 @@
 ### `ar_sys_sd_customer` — 客戶主檔 · ✅ 已建立
 
 - Sheet：`基礎資料`
-- 規格欄位數：9
+- 規格欄位數：14
 - Entity：`api/src/ERS.Domain/Entities/ArSysSdCustomer.cs`
+- Dto：`api/src/ERS.Application.Contracts/DTO/ArSysSdCustomer/ArSysSdCustomerDto.cs`
 
 [↑ 回目錄](#目錄跳轉)
 
@@ -258,12 +264,17 @@
 | 1 | Id | 主鍵 | uuid | 是 | 主鍵，自動生成 |
 | 2 | customer_code | 客戶代碼 | varchar(10) | 是 | 唯一識別客戶的代碼 |
 | 3 | customer_name | 客戶名稱 | varchar(40) | 否 | 客戶正式登記的主要名稱 |
-| 4 | account_group | account_group | varchar(10) | 否 | 分類客戶帳戶，例如根據地區、類型分組 |
-| 5 | cdate | 創建時間 | timestamp | 否 | 審計欄位 |
-| 6 | cuser | 創建人 | varchar(20) | 否 | 審計欄位 |
-| 7 | mdate | 修改時間 | timestamp | 否 | 審計欄位 |
-| 8 | muser | 修改人 | varchar(20) | 否 | 審計欄位 |
-| 9 | isdeleted | 是否刪除 | bool | 是 | 軟刪除標記 |
+| 4 | account_group | 會科群組 | varchar(10) | 否 | 分類客戶帳戶，例如根據地區、類型分組 |
+| 5 | company_code | 公司代碼 | varchar(4) | 否 |  |
+| 6 | created_date | 建立日期 | timestamp | 否 | Date on which the Record Was Created |
+| 7 | IS_block | 是否停用 | varchar(1) | 否 | Deletion Flag for Master Record (Company Code Level) |
+| 8 | country_key | 國家代碼 | varchar(3) | 否 |  |
+| 9 | vat_no | 增值稅登記號碼 | varchar(20) | 否 |  |
+| 10 | cdate | 創建時間 | timestamp | 否 | 審計欄位 |
+| 11 | cuser | 創建人 | varchar(20) | 否 | 審計欄位 |
+| 12 | mdate | 修改時間 | timestamp | 否 | 審計欄位 |
+| 13 | muser | 修改人 | varchar(20) | 否 | 審計欄位 |
+| 14 | isdeleted | 是否刪除 | bool | 是 | 軟刪除標記 |
 
 ---
 
@@ -274,6 +285,7 @@
 - Sheet：`基礎資料`
 - 規格欄位數：13
 - Entity：`api/src/ERS.Domain/Entities/ArApprover.cs`
+- Dto：`api/src/ERS.Application.Contracts/DTO/ArApprover/ArApproverDto.cs`
 
 [↑ 回目錄](#目錄跳轉)
 
@@ -295,8 +307,6 @@
 
 ---
 
----
-
 ## Sheet：填單
 
 <a id="ar_payment_head"></a>
@@ -304,8 +314,9 @@
 ### `ar_payment_head` — 繳款單_Header · ✅ 已建立
 
 - Sheet：`填單`
-- 規格欄位數：22
+- 規格欄位數：23
 - Entity：`api/src/ERS.Domain/Entities/ArPaymentHead.cs`
+- Dto：`api/src/ERS.Application.Contracts/DTO/ArPayment/ArPaymentHeadDto.cs`
 
 [↑ 回目錄](#目錄跳轉)
 
@@ -317,22 +328,23 @@
 | 4 | company | 公司 | varchar(20) | 是 | 默认空字符串 |
 | 5 | payment_method | 缴款方式 | varchar(10) | 是 | FK -> ar_sys_payment_method |
 | 6 | payment_type | 缴款类别 | varchar(10) | 是 | FK -> ar_sys_payment_type |
-| 7 | payment_subject | 缴款事项 | varchar(100) | 是 | FK -> ar_sys_payment_item.payment_subject |
+| 7 | payment_subject | 缴款事项 | varchar(100) | 是 | FK -> ar_sys_payment_subject |
 | 8 | category | 缴款对象 | varchar(10) | 否 | 员工/厂商(英文)，TW公司默认员工不可编辑 |
 | 9 | customer_code | 客户代码 | varchar(20) | 否 | 员工时自动带入，厂商时必填搜索 |
 | 10 | applicant_dept | 申请部门 | varchar(20) | 否 | 系统自动带入 |
 | 11 | applicant_name | 申请人姓名 | varchar(50) | 否 | 系统自动带入 |
 | 12 | mobile_barcode | 手机条码 | varchar(20) | 否 | TW only，来源为手机条码主档 |
 | 13 | donate_invoice | 捐赠发票 | varchar(5) | 否 | TW only，N/Y，默认null |
-| 14 | print_invoice | 是否打印发票 | varchar(5) | 否 | TW only，N/Y，默认null |
-| 15 | total_amount | 缴款总金额 | numeric(15,2) | 否 | detail金额汇总 |
-| 16 | status | 状态 | varchar(20) | 是 | 待签核/签核中/已签核/作废 |
-| 17 | check_status | 繳款状态 | varchar(20) | 否 | Unpaid/IncorrectAmount/Paid |
-| 18 | cdate | 创建时间 | timestamp | 否 | 审计字段，即申请日期 |
-| 19 | cuser | 创建人 | varchar(20) | 否 | 审计字段，即申请人工号 |
-| 20 | mdate | 修改时间 | timestamp | 否 | 审计字段 |
-| 21 | muser | 修改人 | varchar(20) | 否 | 审计字段 |
-| 22 | isdeleted | 是否删除 | bool | 是 | 软删除标记 |
+| 14 | print_invoice | 是否列印發票 | varchar(5) | 否 | TW only，N/Y，默认null |
+| 15 | charity_id | 愛心碼 | varchar(10) | 否 | TW only，如果勾選是，將設定的charity_id放入，默认null |
+| 16 | total_amount | 缴款总金额 | numeric(15,2) | 否 | detail金额汇总 |
+| 17 | status | 状态 | varchar(50) | 是 | 待签核/签核中/已签核/作废 |
+| 18 | check_status | 繳款状态 | varchar(20) | 否 | Unpaid/IncorrectAmount/Paid |
+| 19 | cdate | 创建时间 | timestamp | 否 | 审计字段，即申请日期 |
+| 20 | cuser | 创建人 | varchar(20) | 否 | 审计字段，即申请人工号 |
+| 21 | mdate | 修改时间 | timestamp | 否 | 审计字段 |
+| 22 | muser | 修改人 | varchar(20) | 否 | 审计字段 |
+| 23 | isdeleted | 是否删除 | bool | 是 | 软删除标记 |
 
 ---
 
@@ -341,8 +353,9 @@
 ### `ar_payment_detail` — 繳款單_Detail · ✅ 已建立
 
 - Sheet：`填單`
-- 規格欄位數：37
+- 規格欄位數：38
 - Entity：`api/src/ERS.Domain/Entities/ArPaymentDetail.cs`
+- Dto：`api/src/ERS.Application.Contracts/DTO/ArPayment/ArPaymentDetailDto.cs`
 
 [↑ 回目錄](#目錄跳轉)
 
@@ -372,19 +385,20 @@
 | 22 | subsidy_item | 补助事项 | varchar(200) | 否 | 缴款事项=政府补助 |
 | 23 | order_no | 订单编号 | varchar(15) | 否 | 缴款类别=内部销售 |
 | 24 | product_name | 产品名称 | varchar(200) | 否 | 缴款类别=内部销售 |
-| 25 | issue_receipt | 开立收据 | varchar(5) | 否 | WZS，是/否 |
-| 26 | payment_date | 缴款日期 | timestamp | 否 | 签核后回写 |
-| 27 | check_status | 繳款状态 | varchar(20) | 否 | Unpaid/IncorrectAmount/Paid |
-| 28 | currency | 币别 | varchar(10) | 是 | 依据公司别默认币别 |
-| 29 | bank_name | 银行名称 | varchar(100) | 否 | 對賬單帶出 |
-| 30 | bank_account | 虚拟账号 | varchar(170) | 否 | TW生成虛擬賬號時填入,其他Site的收款賬號 |
-| 31 | project_code | 项目代码 | varchar(20) | 否 | 签核用，default=DEPT |
-| 32 | description | 备注说明 | varchar(500) | 否 |  |
-| 33 | cdate | 创建时间 | timestamp | 否 | 审计字段 |
-| 34 | cuser | 创建人 | varchar(20) | 否 | 审计字段 |
-| 35 | mdate | 修改时间 | timestamp | 否 | 审计字段 |
-| 36 | muser | 修改人 | varchar(20) | 否 | 审计字段 |
-| 37 | isdeleted | 是否删除 | bool | 是 | 软删除标记 |
+| 25 | payroll_month | 薪資歸屬年月 | varchar(6) | 否 | 繳款類別=薪資繳回以SA分錄入帳 |
+| 26 | issue_receipt | 开立收据 | varchar(5) | 否 | WZS，是/否 |
+| 27 | payment_date | 缴款日期 | timestamp | 否 | 签核后回写 |
+| 28 | check_status | 繳款状态 | varchar(20) | 否 | Unpaid/IncorrectAmount/Paid |
+| 29 | currency | 币别 | varchar(10) | 是 | 依据公司别默认币别 |
+| 30 | bank_name | 银行名称 | varchar(100) | 否 | 對賬單帶出 |
+| 31 | bank_account | 虚拟账号 | varchar(170) | 否 | TW生成虛擬賬號時填入,其他Site的收款賬號 |
+| 32 | project_code | 项目代码 | varchar(20) | 否 | 签核用，default=DEPT |
+| 33 | description | 备注说明 | varchar(500) | 否 |  |
+| 34 | cdate | 创建时间 | timestamp | 否 | 审计字段 |
+| 35 | cuser | 创建人 | varchar(20) | 否 | 审计字段 |
+| 36 | mdate | 修改时间 | timestamp | 否 | 审计字段 |
+| 37 | muser | 修改人 | varchar(20) | 否 | 审计字段 |
+| 38 | isdeleted | 是否删除 | bool | 是 | 软删除标记 |
 
 ---
 
@@ -395,6 +409,7 @@
 - Sheet：`填單`
 - 規格欄位數：17
 - Entity：`api/src/ERS.Domain/Entities/ArPaymentFile.cs`
+- Dto：`api/src/ERS.Application.Contracts/DTO/ArPayment/ArPaymentFileDto.cs`
 
 [↑ 回目錄](#目錄跳轉)
 
@@ -427,6 +442,7 @@
 - Sheet：`填單`
 - 規格欄位數：14
 - Entity：`api/src/ERS.Domain/Entities/ArPaymentProject.cs`
+- Dto：`api/src/ERS.Application.Contracts/DTO/ArPayment/ArPaymentProjectDto.cs`
 
 [↑ 回目錄](#目錄跳轉)
 
@@ -456,6 +472,7 @@
 - Sheet：`填單`
 - 規格欄位數：12
 - Entity：`api/src/ERS.Domain/Entities/ArPaymentReceipt.cs`
+- Dto：`api/src/ERS.Application.Contracts/DTO/ArPayment/ArPaymentReceiptDto.cs`
 
 [↑ 回目錄](#目錄跳轉)
 
@@ -476,8 +493,6 @@
 
 ---
 
----
-
 ## Sheet：簽核
 
 <a id="ar_approval_flow"></a>
@@ -487,6 +502,7 @@
 - Sheet：`簽核`
 - 規格欄位數：22
 - Entity：`api/src/ERS.Domain/Entities/Approval/ArApprovalFlow.cs`
+- Dto：`api/src/ERS.Application.Contracts/DTO/ArApprovalFlow/ArApprovalFlowDto.cs`
 
 [↑ 回目錄](#目錄跳轉)
 
@@ -517,8 +533,6 @@
 
 ---
 
----
-
 ## Sheet：入賬
 
 <a id="ar_cash_carryhead"></a>
@@ -526,8 +540,9 @@
 ### `ar_cash_carryhead` — 入賬主檔 · ✅ 已建立
 
 - Sheet：`入賬`
-- 規格欄位數：26
+- 規格欄位數：23
 - Entity：`api/src/ERS.Domain/Entities/ArCashCarryhead.cs`
+- Dto：`api/src/ERS.Application.Contracts/DTO/ArCashCarryDetail/ArCashCarryheadDto.cs`
 
 [↑ 回目錄](#目錄跳轉)
 
@@ -538,27 +553,24 @@
 | 3 | postdate | 入账日期 | timestamp | 否 |  |
 | 4 | acctant | 会计人员 | varchar(20) | 否 |  |
 | 5 | company_code | 公司代码 | varchar(20) | 是 |  |
-| 6 | bank | 银行 | varchar(50) | 否 |  |
-| 7 | stat | 状态 | varchar(1) | 是 | Y=有效 / N=无效 |
-| 8 | company | 公司 | varchar(20) | 是 | 默认空字符串 |
-| 9 | basecurr | 基准币别 | varchar(20) | 否 |  |
-| 10 | company_sap | SAP公司代码 | varchar(20) | 否 |  |
-| 11 | docdate | 凭证日期 | timestamp | 否 |  |
-| 12 | doctyp | 凭证类型 | varchar(20) | 否 |  |
-| 13 | rate | 汇率 | numeric(10,5) | 否 |  |
-| 14 | reference | 参考号 | varchar(50) | 否 |  |
-| 15 | rno | 关联单号 | varchar(20) | 否 | 关联缴款单号，FK → ar_payment_head.rno |
-| 16 | doc_no | 凭证编号 | varchar(20) | 否 | SAP回写 |
-| 17 | post_status | 过账状态 | varchar(20) | 否 | 參考ERS請款 |
-| 18 | seq | 序号 | int4 | 是 | 默认0 |
-| 19 | zmesgid | SAP消息ID | varchar(24) | 否 | SAP回写 |
-| 20 | reverse_doc_no | 冲销凭证号 | varchar(20) | 否 |  |
-| 21 | sysno | 系统编号 | varchar(20) | 否 |  |
-| 22 | cdate | 创建时间 | timestamp | 否 | 审计字段 |
-| 23 | cuser | 创建人 | varchar(20) | 否 | 审计字段 |
-| 24 | mdate | 修改时间 | timestamp | 否 | 审计字段 |
-| 25 | muser | 修改人 | varchar(20) | 否 | 审计字段 |
-| 26 | isdeleted | 是否删除 | bool | 是 | 软删除标记 |
+| 6 | company | 公司 | varchar(20) | 是 | 默认空字符串 |
+| 7 | basecurr | 基准币别 | varchar(20) | 否 |  |
+| 8 | company_sap | SAP公司代码 | varchar(20) | 否 |  |
+| 9 | docdate | 凭证日期 | timestamp | 否 |  |
+| 10 | doctyp | 凭证类型 | varchar(20) | 否 |  |
+| 11 | rate | 汇率 | numeric(10,5) | 否 |  |
+| 12 | reference | 参考号 | varchar(50) | 否 |  |
+| 13 | rno | 关联单号 | varchar(20) | 否 | 关联缴款单号，FK → ar_payment_head.rno |
+| 14 | doc_no | 凭证编号 | varchar(20) | 否 | SAP回写 |
+| 15 | post_status | 过账状态 | varchar(20) | 否 | 參考ERS請款 |
+| 16 | seq | 序号 | int4 | 是 | 默认0 |
+| 17 | zmesgid | SAP消息ID | varchar(24) | 否 | SAP回写 |
+| 18 | reverse_doc_no | 冲销凭证号 | varchar(20) | 否 |  |
+| 19 | cdate | 创建时间 | timestamp | 否 | 审计字段 |
+| 20 | cuser | 创建人 | varchar(20) | 否 | 审计字段 |
+| 21 | mdate | 修改时间 | timestamp | 否 | 审计字段 |
+| 22 | muser | 修改人 | varchar(20) | 否 | 审计字段 |
+| 23 | isdeleted | 是否删除 | bool | 是 | 软删除标记 |
 
 ---
 
@@ -567,8 +579,9 @@
 ### `ar_cash_carrydetail` — 入賬明細 · ✅ 已建立
 
 - Sheet：`入賬`
-- 規格欄位數：63
+- 規格欄位數：60
 - Entity：`api/src/ERS.Domain/Entities/ArCashCarrydetail.cs`
+- Dto：`api/src/ERS.Application.Contracts/DTO/ArCashCarryDetail/ArCashCarrydetailDto.cs`
 
 [↑ 回目錄](#目錄跳轉)
 
@@ -625,20 +638,15 @@
 | 49 | stat | 状态 | varchar(1) | 否 |  |
 | 50 | excelline | Excel行号 | varchar(20) | 否 |  |
 | 51 | acctant | 会计人员 | varchar(20) | 否 |  |
-| 52 | bank | 银行 | varchar(50) | 否 |  |
-| 53 | unifycode | 统一编号 | varchar(50) | 否 |  |
-| 54 | certificate | 凭证号 | varchar(50) | 否 |  |
-| 55 | docno | 凭证编号 | text | 否 | SAP回写 |
-| 56 | sapmessage | SAP消息 | varchar(500) | 否 | SAP回写 |
-| 57 | company | 公司 | varchar(20) | 是 | 默认空字符串 |
-| 58 | cdate | 创建时间 | timestamp | 否 | 审计字段 |
-| 59 | cuser | 创建人 | varchar(20) | 否 | 审计字段 |
-| 60 | mdate | 修改时间 | timestamp | 否 | 审计字段 |
-| 61 | muser | 修改人 | varchar(20) | 否 | 审计字段 |
-| 62 | isdeleted | 是否删除 | bool | 是 | 软删除标记 |
-| 63 | history_update | 历史更新 | varchar(200) | 否 |  |
-
----
+| 52 | docno | 凭证编号 | text | 否 | SAP回写 |
+| 53 | sapmessage | SAP消息 | varchar(500) | 否 | SAP回写 |
+| 54 | company | 公司 | varchar(20) | 是 | 默认空字符串 |
+| 55 | cdate | 创建时间 | timestamp | 否 | 审计字段 |
+| 56 | cuser | 创建人 | varchar(20) | 否 | 审计字段 |
+| 57 | mdate | 修改时间 | timestamp | 否 | 审计字段 |
+| 58 | muser | 修改人 | varchar(20) | 否 | 审计字段 |
+| 59 | isdeleted | 是否删除 | bool | 是 | 软删除标记 |
+| 60 | history_update | 历史更新 | varchar(200) | 否 |  |
 
 ---
 
@@ -802,34 +810,6 @@
 
 ---
 
-<a id="ar_bank_fubon"></a>
-
-### `ar_bank_fubon` — 富邦FTP明細 · ✅ 已建立
-
-- Sheet：`對賬單`
-- 規格欄位數：11
-- Entity：`api/src/ERS.Domain/Entities/Bank/ArBankFubon.cs`
-
-[↑ 回目錄](#目錄跳轉)
-
-| 序號 | 欄位名 | 欄位描述 | 欄位類型 | 是否必填 | 備註 |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Id | 主键 | uuid | 是 | 主键，自动生成 |
-| 2 | file_name | FTP檔名 | varchar(256) | 是 |  |
-| 3 | txn_time | 交易时间 | timestamp | 是 |  |
-| 4 | bank_account | 虛擬帳號 | varchar(20) | 是 |  |
-| 5 | amount | 入账金额 | numeric(13,2) | 是 |  |
-| 6 | ar_payment_detail | 對應detail | uuid | 否 | 比對成功後才會壓上，初始為null |
-| 7 | cdate | 创建时间 | timestamp | 否 | 审计字段 |
-| 8 | cuser | 创建人 | varchar(20) | 否 | 审计字段 |
-| 9 | mdate | 修改时间 | timestamp | 否 | 审计字段 |
-| 10 | muser | 修改人 | varchar(20) | 否 | 审计字段 |
-| 11 | isdeleted | 是否删除 | bool | 是 | 软删除标记 |
-
----
-
----
-
 ## Sheet：DSP訂閱拋送
 
 <a id="sub_sd_customer"></a>
@@ -837,8 +817,9 @@
 ### `sub_sd_customer` — 客戶主檔 · ✅ 已建立
 
 - Sheet：`DSP訂閱拋送`
-- 規格欄位數：3
+- 規格欄位數：8
 - Entity：`api/src/ERS.Domain/Entities/SubSdCustomer.cs`
+- Dto：`api/src/ERS.Application.Contracts/DTO/SubSdCustomer/SubSdCustomerDto.cs`
 
 [↑ 回目錄](#目錄跳轉)
 
@@ -847,6 +828,11 @@
 | 1 | KUNNR | 客戶代碼 | varchar(10) | 是 | 客戶代碼 |
 | 2 | NAME1 | 客戶名稱 | varchar(40) | 否 | 客戶名稱 |
 | 3 | KTOKD | account group | varchar(10) | 否 | 分類客戶帳戶，例如根據地區、類型分組 |
+| 4 | BUKRS | Company Code | varchar(4) | 否 |  |
+| 5 | ERDAT | Created Date | timestamp | 否 | Date on which the Record Was Created |
+| 6 | LOEVM | Deletion Flag | varchar(1) | 否 | Deletion Flag for Master Record (Company Code Level) |
+| 7 | COUNTRY | Country Key | varchar(3) | 否 |  |
+| 8 | STCEG | VAT Registration Number | varchar(20) | 否 |  |
 
 ---
 
@@ -857,6 +843,7 @@
 - Sheet：`DSP訂閱拋送`
 - 規格欄位數：8
 - Entity：`api/src/ERS.Domain/Entities/PubAirflowBarcode.cs`
+- Dto：`api/src/ERS.Application.Contracts/DTO/PubAirflowBarcode/PubAirflowBarcodeDto.cs`
 
 [↑ 回目錄](#目錄跳轉)
 
@@ -870,4 +857,3 @@
 | 8 | mdate | 修改时间 | timestamp | 否 | 审计字段 |
 | 9 | muser | 修改人 | varchar(20) | 否 | 审计字段 |
 | 10 | isdeleted | 是否删除 | bool | 是 | 软删除标记 |
-

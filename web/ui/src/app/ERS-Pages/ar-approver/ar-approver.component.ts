@@ -25,6 +25,7 @@ export class ArApproverComponent extends BaseComponent implements OnInit {
   editloading = false;
   deleteloading = false;
   isSaveLoading = false;
+  showSignLevel = true;
   total = 0;
   pageIndex = 1;
   pageSize = 10;
@@ -63,7 +64,7 @@ export class ArApproverComponent extends BaseComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.authService.CheckPermissionByRoleAndRedirect(['Admin', 'FinanceAdmin']);
+    this.authService.CheckPermissionByRoleAndRedirect(['Admin', 'AR_FinanceAdmin']);
     this.isSpinning = true;
     this.screenWidth = window.innerWidth < 580 ? window.innerWidth * 0.9 + 'px' : '580px';
     this.getEmployeeInfo();
@@ -189,25 +190,32 @@ export class ArApproverComponent extends BaseComponent implements OnInit {
       this.filteredStepnameList = this.stepnameList.filter(item =>
         ['Treasure'].includes(item.value)
       );
-      // 更新表單驗證規則
-      this.editForm.get('approver_emplid')?.clearValidators();
+      this.showSignLevel = false;
+      // 如果需要，可以在这里添加特定的表单验证规则
+      this.editForm.patchValue({approver_emplid: null, signlevel: null });
+      this.editForm.get('approver_emplid')?.setValidators([Validators.required]);
       this.editForm.get('approver_emplid')?.updateValueAndValidity();
-      this.editForm.get('signlevel')?.setValidators([Validators.required]);
+      this.editForm.get('signlevel')?.clearValidators();
       this.editForm.get('signlevel')?.updateValueAndValidity();
+
     } else if (category === 'post') {
+      this.showSignLevel = true;
       // 如果类别为post，展示Post Review和Reverse Review选项
       this.filteredStepnameList = this.stepnameList.filter(item =>
         ['Post Review', 'Reverse Review'].includes(item.value)
       );
-      // 如果需要，可以在这里添加特定的表单验证规则
-      this.editForm.get('approver_emplid')?.setValidators([Validators.required]);
+      // 更新表單驗證規則
+      this.editForm.patchValue({approver_emplid: null, signlevel: null });
+      this.editForm.get('approver_emplid')?.clearValidators();
       this.editForm.get('approver_emplid')?.updateValueAndValidity();
-      this.editForm.get('signlevel')?.clearValidators();
+      this.editForm.get('signlevel')?.setValidators([Validators.required]);
       this.editForm.get('signlevel')?.updateValueAndValidity();
     }
     else {
       // 恢復完整 stepnameList
       this.filteredStepnameList = this.stepnameList;
+
+      this.showSignLevel = true;
       // 恢復原始驗證規則
       this.editForm.get('approver_emplid')?.setValidators([Validators.required]);
       this.editForm.get('approver_emplid')?.updateValueAndValidity();
@@ -251,10 +259,12 @@ export class ArApproverComponent extends BaseComponent implements OnInit {
     this.service.Post(URLConst.QueryArApproverList, this.queryParam).subscribe((res) => {
       if (res && res.status === 200 && res.body != null) {
         this.total = res.body.total;
-        this.listTableData = res.body.data.map((item: any) => {
-          item.approver = item.approver_emplid + '/' + item.approver_name;
-          return item;
-        });
+        this.listTableData = res.body.data.map((item: any) => ({
+          ...item,
+          approver: item.approver_emplid
+             ? `${item.approver_emplid}/${item.approver_name}`
+             : ''
+        }));
         this.showTable = true;
         this.isQueryLoading = false;
       }
@@ -288,8 +298,9 @@ export class ArApproverComponent extends BaseComponent implements OnInit {
     this.employeeList.push({ 
       emplid: item.approver_emplid, 
       name: item.approver_name, nameA: '', 
-      display: item.approver_emplid + '/' + item.approver_name 
+      display: item.approver_emplid + '/' + item.approver_name
     });
+    this.editForm.get('approver_emplid')?.setValue(item.approver_emplid);
     this.isSpinning = false;
     this.showModal = true;
   }

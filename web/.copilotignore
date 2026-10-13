@@ -5,3 +5,5 @@ api/**/obj/
 api/**/Migrations/
 **/*.min.js
 ui/src/**/*.spec.ts
+!ui/src/app/ERS-Pages/ar-account-report/**/*.spec.ts
+.cursor/

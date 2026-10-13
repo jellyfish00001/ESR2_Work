@@ -1,16 +1,17 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectorRef, OnChanges, SimpleChanges } from '@angular/core';
-import { UntypedFormGroup, Validators } from '@angular/forms';
+import { ArCheckStatus_TAG_COLORS } from 'src/app/shared/classes/status-Tag';
+import { UntypedFormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { TranslateService } from '@ngx-translate/core';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzModalService } from 'ng-zorro-antd/modal';
 import { ArPaymentDetailDto, FubonQrPreviewItem, PaymentSlipStatus } from '../../classes/data-item';
-import { arPaymentDetailTableColumns, ArPaymentTableColumnModel } from '../../classes/table-column';
+import { arPaymentDetailTableColumns, ArPaymentTableColumnModel, getQrColumns, getRemitColumns } from '../../classes/table-column';
 import { ArPaymentService } from '../../services/ar-payment';
-import { ArBankStmtQrTableColumn, ArBankStmtIcbcTableColumn, ArBankStmtCcbTableColumn, ArBankStmtUnifiedTableColumn } from '../../../ar-bank-stmt/classes/table-column';
 import { ArBankStmtQrDetail, ArBankStmtIcbcDetail, ArBankStmtCcbDetail, ArBankStmtUnifiedDetail } from '../../../ar-bank-stmt/classes/data-item';
 
 @Component({ standalone: false, selector: 'app-payment-slip-body', templateUrl: './payment-slip-body.component.html' })
 export class PaymentSlipBodyComponent implements OnChanges {
+   readonly checkStatusTagColors = ArCheckStatus_TAG_COLORS;
   /** Active detail rows displayed in the payment slip table. */
   @Input() details: ArPaymentDetailDto[] = [];
   /** Emits the updated detail list so the parent's reference stays in sync. */
@@ -25,7 +26,7 @@ export class PaymentSlipBodyComponent implements OnChanges {
   @Input() currList: any[] = [];
   /** Controls whether detail mutation actions are available. */
   @Input() editable = true;
-  /** Current payment subject module code (e.g., A00 ~ A08) used for dynamic columns. */
+  /** Current payment subject module code (e.g., A01 ~ A09) used for dynamic columns. */
   @Input() paymentSubjectModule = 'A01';
   /** Applicant department fallback used when the selected payment item has no cost center. */
   @Input() applicantDepartment = '';
@@ -61,6 +62,27 @@ export class PaymentSlipBodyComponent implements OnChanges {
   isFubonQrModalVisible = false;
   fubonQrItems: FubonQrPreviewItem[] = [];
   fubonQrLoading = false;
+  screenWidth = window.innerWidth < 580 ? window.innerWidth * 0.9 + 'px' : '580px';
+  /** 明細自由文字欄位上限，對齊 ArPaymentDetail Entity StringLength */
+  readonly detailMaxLength: Record<string, number> = {
+    payee_dept: 20,
+    payer_name: 100,
+    advance_agent: 50,
+    advance_item: 200,
+    advance_rno: 15,
+    social_agent: 50,
+    social_agent_dept: 20,
+    vendor_name: 100,
+    claim_person: 50,
+    claim_person_dept: 20,
+    training_dept: 20,
+    material_no: 50,
+    scrap_rno: 15,
+    gov_unit: 100,
+    subsidy_item: 200,
+    order_no: 15,
+    product_name: 200
+  };
 
   constructor(
     private arPayment: ArPaymentService,
@@ -87,6 +109,12 @@ export class PaymentSlipBodyComponent implements OnChanges {
   /** 明細列表欄；issue_receipt 僅 WZS/WTZS，module 欄依 payment_subject 過濾 */
   get visibleColumns(): ArPaymentTableColumnModel[] {
     return arPaymentDetailTableColumns.filter(col => {
+      if (col.isReadable && this.editable) {
+        return false;
+      }
+      if (col.twCompanyOnly && !this.isTwCompany) {
+        return false;
+      }
       if (col.issueReceiptOnly && !this.showIssueReceiptColumn) {
         return false;
       }
@@ -139,7 +167,7 @@ export class PaymentSlipBodyComponent implements OnChanges {
 
   /** 規格 ccurfrom=明細幣別、ccurto=公司本位幣；對齊 rq401 呼叫方向 */
   onCurrencyChange(currency: string): void {
-    const base = this.baseCurrency || 'TWD';
+    const base = this.baseCurrency || 'NTD';
     if (!currency || currency === base) {
       this.detailForm.patchValue({ exchange_rate: 1 }, { emitEvent: false });
       this.updateDerivedAmounts();
@@ -225,13 +253,21 @@ export class PaymentSlipBodyComponent implements OnChanges {
     if (!this.editable || !this.detailForm) return;
     this.editingIndex = this.details.indexOf(detail);
     // 转换日期格式
-    const formData = { ...detail };
-    if (formData.payment_date) {
-      // 从 ISO 格式提取日期部分
-      formData.payment_date = formData.payment_date.split('T')[0];
-    }
-  
-    this.detailForm.patchValue(formData);
+    const formValue = {
+      ...detail,
+      payroll_month: detail.payroll_month
+        ? new Date(
+            Number(detail.payroll_month.substring(0, 4)),
+            Number(detail.payroll_month.substring(4, 6)) - 1,
+            1
+          )
+        : null,
+      payment_date: detail.payment_date
+        ? detail.payment_date.split('T')[0]
+        : null,
+    };
+
+    this.detailForm.patchValue(formValue);
     this.syncModuleValidators();
     this.isModalVisible = true;
   }
@@ -249,10 +285,21 @@ export class PaymentSlipBodyComponent implements OnChanges {
       this.message.error(this.translate.instant('fill-in-form'));
       return;
     }
+    // Paid 金額只能由已繳款單據帶入，amount disabled 不參與 required
+    if (this.isPaidStatus && !this.detailForm.get('stmt_id')?.value) {
+      this.message.error(this.translate.instant('please-select-document'));
+      return;
+    }
     this.updateDerivedAmounts();
     const value = this.detailForm.getRawValue();
+    if (value.payroll_month) {
+      const date = new Date(value.payroll_month);
+      value.payroll_month =`${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}`;
+    }
+
     if (this.editingIndex === null) {
-      this.details = [...this.details, { ...value, line_no: String(this.details.length + 1) }];
+      this.details = [...this.details, { ...value, 
+        line_no: String(this.details.length + 1)}];
     } else {
       this.details = this.details.map((item, index) => index === this.editingIndex ? { ...item, ...value } : item);
     }
@@ -263,26 +310,17 @@ export class PaymentSlipBodyComponent implements OnChanges {
 
   /** LC／未稅 LC 僅前端 session 計算，不進 DB；重開單由父層 refreshDetailExchangeRates 重算 */
   private updateDerivedAmounts(): void {
-    const currency = this.detailForm.get('currency')?.value || this.baseCurrency || 'TWD';
-    const amount = Number(this.detailForm.get('amount')?.value || 0);
-    const exchangeRate = Number(this.detailForm.get('exchange_rate')?.value || 1);
-    const base = this.baseCurrency || 'TWD';
-
-    const amountLcRaw = amount * exchangeRate;
-    let amountLc = Number(amountLcRaw.toFixed(2));
-    // 本位幣 TWD/NTD 時 LC 取整
-    if (base === 'TWD' || base === 'NTD') {
-      amountLc = Math.round(amountLcRaw);
-    }
-
-    const amountBeforeTaxLc = this.isTwCompany
-      ? Math.round(amountLc / 1.05)
-      : 0;
-
+    const base = this.baseCurrency || 'NTD';
+    const detail: ArPaymentDetailDto = {
+      currency: this.detailForm.get('currency')?.value,
+      amount: Number(this.detailForm.get('amount')?.value || 0),
+      exchange_rate: Number(this.detailForm.get('exchange_rate')?.value || 1),
+    };
+    this.arPayment.calculateDerivedAmounts(detail, base, this.isTwCompany);
     this.detailForm.patchValue(
       {
-        amount_lc: amountLc,
-        amount_before_tax_lc: amountBeforeTaxLc
+        amount_lc: detail.amount_lc,
+        amount_before_tax_lc: detail.amount_before_tax_lc
       },
       { emitEvent: false }
     );
@@ -307,7 +345,8 @@ export class PaymentSlipBodyComponent implements OnChanges {
       A05: ['training_dept'],
       A06: ['material_no', 'scrap_rno'],
       A07: ['gov_unit', 'subsidy_item'],
-      A08: ['order_no', 'product_name']
+      A08: ['order_no', 'product_name'],
+      A09: ['payroll_month']
     };
     const requiredKeys = requiredByModule[this.paymentSubjectModule] || [];
     arPaymentDetailTableColumns
@@ -315,7 +354,15 @@ export class PaymentSlipBodyComponent implements OnChanges {
       .forEach(column => {
         const control = this.detailForm.get(column.columnKey);
         if (!control) return;
-        control.setValidators(requiredKeys.includes(column.columnKey) ? Validators.required : null);
+        const validators: ValidatorFn[] = [];
+        if (requiredKeys.includes(column.columnKey)) {
+          validators.push(Validators.required);
+        }
+        const maxLength = this.detailMaxLength[column.columnKey];
+        if (maxLength) {
+          validators.push(Validators.maxLength(maxLength));
+        }
+        control.setValidators(validators);
         control.updateValueAndValidity({ emitEvent: false });
       });
     // slip_code 無 DB 欄，僅 QR 繳款方式必填（查已繳款單據用）
@@ -425,8 +472,8 @@ export class PaymentSlipBodyComponent implements OnChanges {
       case 'REMIT':
         // Combine ICBC, CCB, and Unified
         return [
-          ...(data.arBankStmtIcbc || []) as ArBankStmtIcbcDetail[],
-          ...(data.arBankStmtCcb || []) as ArBankStmtCcbDetail[],
+          ...(data.arBankStmtIcbe || []) as ArBankStmtIcbcDetail[],
+          ...(data.arBankStmtCc || []) as ArBankStmtCcbDetail[],
           ...(data.arBankStmtUnified || []) as ArBankStmtUnifiedDetail[]
         ];
       default:
@@ -438,75 +485,14 @@ export class PaymentSlipBodyComponent implements OnChanges {
   private setTableColumns(paymentMethod: string): void {
     switch (paymentMethod) {
       case 'QR':
-        this.paidDocumentColumns = this.getQrColumns();
+        this.paidDocumentColumns = getQrColumns;
         break;
       case 'REMIT':
-        this.paidDocumentColumns = this.getRemitColumns();
+        this.paidDocumentColumns = getRemitColumns;
         break;
       default:
         this.paidDocumentColumns = [];
     }
-  }
-
-  /** Gets QR-specific columns for display. */
-  private getQrColumns(): any[] {
-    return [
-      {
-        title: 'ar-payment-date',
-        columnKey: 'txnTime',
-        columnWidth: '150px',
-        align: 'center',
-        formatter: (val: any) => val ? new Date(val).toLocaleDateString() : ''
-      },
-      {
-        title: 'icbcOrderNo',
-        columnKey: 'icbcOrderNo',
-        columnWidth: '150px',
-        align: 'center'
-      },
-      {
-        title: 'amount',
-        columnKey: 'totalAmount',
-        columnWidth: '120px',
-        align: 'center'
-      }
-    ];
-  }
-
-  /** REMIT 已繳款列表：三表合併，欄位名不一致用 formatter 對齊 */
-  private getRemitColumns(): any[] {
-    return [
-      {
-        title: 'ar-payment-date',
-        columnKey: 'txnTime',
-        columnWidth: '150px',
-        align: 'center',
-        formatter: (val: any) => val ? new Date(val).toLocaleDateString() : ''
-      },
-      {
-        // 規格要求 REMIT modal 顯示公司別
-        title: 'company',
-        columnKey: 'company',
-        columnWidth: '100px',
-        align: 'center'
-      },
-      {
-        title: 'payer-name',
-        columnKey: 'payerName',
-        columnWidth: '150px',
-        align: 'center',
-        // ICBC/CCB 用 counterName，Unified 用 payerName
-        formatter: (_val: any, row?: any) => row?.counterName || row?.payerName || ''
-      },
-      {
-        title: 'amount',
-        columnKey: 'creditAmount',
-        columnWidth: '120px',
-        align: 'center',
-        // Unified 用 amount，其餘用 creditAmount
-        formatter: (_val: any, row?: any) => row?.creditAmount ?? row?.amount ?? ''
-      }
-    ];
   }
 
   /** Called when user selects a paid document from the table. */
@@ -549,7 +535,9 @@ export class PaymentSlipBodyComponent implements OnChanges {
     this.message.success(this.translate.instant('operate-successfully'));
   }
 
-  /** 開立頁只預覽 QR；bank_account 由簽核 TryIssueTwVirtualAccounts 寫入 */
+  /**
+   * 開立頁只預覽 QR；bank_account 由簽核 TryIssueTwVirtualAccounts 寫入
+   */
   openFubonQrModal(detail: ArPaymentDetailDto): void {
     if (!detail.bank_account || !detail.amount) {
       return;
@@ -562,7 +550,8 @@ export class PaymentSlipBodyComponent implements OnChanges {
         this.isFubonQrModalVisible = true;
         this.fubonQrLoading = false;
       },
-      error: () => {
+      error: (err) => {
+        console.error('getFubonQrPreview 錯誤:', err);
         this.fubonQrLoading = false;
         this.message.error(this.translate.instant('query-failed'));
       }
@@ -572,25 +561,5 @@ export class PaymentSlipBodyComponent implements OnChanges {
   closeFubonQrModal(): void {
     this.isFubonQrModalVisible = false;
     this.fubonQrItems = [];
-  }
-
-  /** 重算列表明細的 LC 欄（載入後） */
-  recalculateDetailAmounts(detail: ArPaymentDetailDto): void {
-    const base = this.baseCurrency || 'TWD';
-    const currency = detail.currency || base;
-    const amount = Number(detail.amount || 0);
-    if (currency === base) {
-      detail.exchange_rate = 1;
-    }
-    const rate = Number(detail.exchange_rate || 1);
-    const amountLcRaw = amount * rate;
-    if (base === 'TWD' || base === 'NTD') {
-      detail.amount_lc = Math.round(amountLcRaw);
-    } else {
-      detail.amount_lc = Number(amountLcRaw.toFixed(2));
-    }
-    detail.amount_before_tax_lc = this.isTwCompany
-      ? Math.round((detail.amount_lc || 0) / 1.05)
-      : 0;
   }
 }

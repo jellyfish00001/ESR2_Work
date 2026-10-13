@@ -8,183 +8,263 @@ namespace ERS.DTO.ArFinancePendingAccount
     public class ArFinancePendingAccountDetailDto
     {
         /// <summary>
+        /// 序號
+        /// </summary>
+        public int? Seq { get; set; }
+
+        /// <summary>
+        /// 項目序號
+        /// </summary>
+        public int? Item { get; set; }
+
+        /// <summary>
         /// 申請單號
         /// </summary>
-        public string rNo { get; set; }
+        public string Rno { get; set; }
 
         /// <summary>
         /// 憑證編號
         /// </summary>
-        public string docNo { get; set; }
+        public string DocNo { get; set; }
 
         /// <summary>
         /// 憑證日期
         /// </summary>
-        public DateTime? documentDate { get; set; }
+        public DateTime? DocDate { get; set; }
 
         /// <summary>
         /// 過賬日期
         /// </summary>
-        public DateTime? postingDate { get; set; }
+        public DateTime? PostDate { get; set; }
 
         /// <summary>
         /// SAP 公司代碼
         /// </summary>
-        public string companyCode { get; set; }
+        public string CompanySap { get; set; }
 
         /// <summary>
         /// 幣別
         /// </summary>
-        public string currencyKey { get; set; }
+        public string BaseCurr { get; set; }
 
         /// <summary>
         /// 匯率
         /// </summary>
-        public string exchangeRate { get; set; }
+        public decimal? Rate { get; set; }
 
         /// <summary>
         /// 參考號
         /// </summary>
-        public string reference { get; set; }
+        public string Ref { get; set; }
 
         /// <summary>
         /// 憑證抬頭
         /// </summary>
-        public string documentHeaderText { get; set; }
+        public string DocHead { get; set; }
 
         /// <summary>
         /// 憑證類型
         /// </summary>
-        public string documentType { get; set; }
+        public string DocTyp { get; set; }
 
         /// <summary>
         /// 過賬碼
         /// </summary>
-        public string postingKey { get; set; }
+        public string PostKey { get; set; }
 
         /// <summary>
         /// 會計科目
         /// </summary>
-        public string accountNumber { get; set; }
+        public string AcctCode { get; set; }
 
         /// <summary>
         /// 特別總賬標識
         /// </summary>
-        public string specialGLIndicator { get; set; }
+        public string SpecGl { get; set; }
 
         /// <summary>
         /// 外幣金額
         /// </summary>
-        public string amountInDocCurrency { get; set; }
+        public string Actamt2 { get; set; }
 
         /// <summary>
         /// 本幣金額
         /// </summary>
-        public string amountInLocalCurrency { get; set; }
+        public string Actamt1 { get; set; }
 
         /// <summary>
         /// 付款條件
         /// </summary>
-        public string paymentTerm { get; set; }
+        public string PayTerm { get; set; }
 
         /// <summary>
         /// 付款方式
         /// </summary>
-        public string paymentMethod { get; set; }
+        public string PayTyp { get; set; }
 
         /// <summary>
         /// 基準日期
         /// </summary>
-        public DateTime? baselineDate { get; set; }
+        public DateTime? BasLinDate { get; set; }
 
         /// <summary>
         /// 稅碼
         /// </summary>
-        public string taxCode { get; set; }
+        public string TxtCode { get; set; }
 
         /// <summary>
         /// 外幣稅基
         /// </summary>
-        public string taxBaseAmount { get; set; }
+        public string TaxAmt2 { get; set; }
 
         /// <summary>
         /// 本幣稅基
         /// </summary>
-        public string lcTaxBaseAmount { get; set; }
+        public string TaxAmt1 { get; set; }
 
         /// <summary>
         /// 預扣稅類型
         /// </summary>
-        public string withholdingTaxType { get; set; }
+        public string WTaxTyp { get; set; }
 
         /// <summary>
         /// 預扣稅代碼
         /// </summary>
-        public string withholdingTaxCode { get; set; }
+        public string WTaxCode { get; set; }
 
         /// <summary>
         /// 預扣稅基（外幣）
         /// </summary>
-        public string withholdingTaxBaseAmount { get; set; }
+        public string WTaxAmt2 { get; set; }
 
         /// <summary>
         /// 預扣稅額（本幣）
         /// </summary>
-        public string withholdingTaxAmount { get; set; }
+        public string WTaxAmt1 { get; set; }
 
         /// <summary>
         /// 成本中心
         /// </summary>
-        public string costCenter { get; set; }
+        public string CostCenter { get; set; }
 
         /// <summary>
         /// 訂單號
         /// </summary>
-        public string order { get; set; }
+        public string OrderNo { get; set; }
 
         /// <summary>
         /// 行文本
         /// </summary>
-        public string lineText { get; set; }
+        public string LineText { get; set; }
 
         /// <summary>
         /// 資產分配
         /// </summary>
-        public string assignmentNumber { get; set; }
+        public string Asinmnt { get; set; }
 
         /// <summary>
         /// 利潤中心
         /// </summary>
-        public string profitCenter { get; set; }
+        public string ProfiCenter1 { get; set; }
 
         /// <summary>
         /// 夥伴利潤中心
         /// </summary>
-        public string partnerProfitCenter { get; set; }
+        public string ProfiCenter2 { get; set; }
 
         /// <summary>
         /// 客戶代碼
         /// </summary>
-        public string customerCode { get; set; }
+        public string CusterCode { get; set; }
 
         /// <summary>
         /// 工廠
         /// </summary>
-        public string plant { get; set; }
+        public string Plant { get; set; }
 
         /// <summary>
         /// 業務類型
         /// </summary>
-        public string businessType { get; set; }
+        public string BusiTyp { get; set; }
 
         /// <summary>
         /// 終端客戶
         /// </summary>
-        public string endCustomer { get; set; }
+        public string ECuster { get; set; }
 
         /// <summary>
         /// 入賬編號
         /// </summary>
-        public string carryNo { get; set; }
+        public string CarryNo { get; set; }
+
+        /// <summary>
+        /// Sap 訊息
+        /// </summary>
+        public string SapMessage { get; set; }
+
+        /// <summary>
+        /// 入賬項次
+        /// </summary>
+        public int? CarryItem { get; set; }
+
+        /// <summary>
+        /// 過賬項次
+        /// </summary>
+        public int? PstItem { get; set; }
+
+        /// <summary>
+        /// 參考號 1
+        /// </summary>
+        public string Ref1 { get; set; }
+
+        /// <summary>
+        /// 參考號 2
+        /// </summary>
+        public string Ref2 { get; set; }
+
+        /// <summary>
+        /// 參考號 3
+        /// </summary>
+        public string Ref3 { get; set; }
+
+        /// <summary>
+        /// 物料部門
+        /// </summary>
+        public string MtrlDiv { get; set; }
+
+        /// <summary>
+        /// 銷售部門
+        /// </summary>
+        public string SalsDiv { get; set; }
+
+        /// <summary>
+        /// 交易夥伴
+        /// </summary>
+        public string TradingPartner { get; set; }
+
+        /// <summary>
+        /// 表單代碼
+        /// </summary>
+        public string FormCode { get; set; }
+
+        /// <summary>
+        /// 狀態
+        /// </summary>
+        public string Stat { get; set; }
+
+        /// <summary>
+        /// Excel 行號
+        /// </summary>
+        public string ExcelLine { get; set; }
+
+        /// <summary>
+        /// 入賬會計
+        /// </summary>
+        public string Acctant { get; set; }
+
+        /// <summary>
+        /// 公司別
+        /// </summary>
+        public string Company { get; set; }
     }
 }

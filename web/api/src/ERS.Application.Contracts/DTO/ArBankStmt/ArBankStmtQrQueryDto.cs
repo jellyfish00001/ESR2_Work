@@ -1,10 +1,12 @@
 using System;
+using System.ComponentModel.DataAnnotations;
 
 namespace ERS.DTO.ArBankStmt
 {
     public class ArBankStmtQrQueryDto
     {
         public Guid id { get; set; }
+        [Required]
         public DateTime? stmtDate { get; set; }
         public DateTime? txnTime { get; set; }
         public string terminalId { get; set; }
@@ -29,7 +31,6 @@ namespace ERS.DTO.ArBankStmt
         public decimal? couponAmount { get; set; }
         public string rno { get; set; }
         public string status { get; set; }
-        public string currency { get; set; }
         public string company { get; set; }
         public bool isdeleted { get; set; }
     }

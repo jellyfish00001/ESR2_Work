@@ -39,15 +39,6 @@ namespace ERS.Controllers
         }
 
         /// <summary>
-        /// 有權限公司別
-        /// </summary>
-        [HttpGet("companies")]
-        public async Task<Result<List<string>>> GetCompanies()
-        {
-            return await _arPaymentSubmittedDomainService.GetAuthorizedCompanies(this.userId);
-        }
-
-        /// <summary>
         /// 繳款類別下拉
         /// </summary>
         [HttpGet("types")]

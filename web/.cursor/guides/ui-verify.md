@@ -2,7 +2,7 @@
 
 目標：在**使用者同意**下，以 **Browser 快操作 + Playwright 快診斷 + 關鍵截圖** 驗證本機前端。不是完整 E2E 套件。
 
-走通後若流程需**重複／階段回歸**（尤其線上繳款）：依 [playwright-scripts.md](./playwright-scripts.md) 將段落落成 `web/playwright/` 的細粒度中文腳本，再以專案 npm scripts 重跑。
+走通後若流程需**重複／階段回歸**（尤其線上繳款）：依 [playwright-scripts.md](./playwright-scripts.md) 先把案例寫進 `web/playwright/plans/` 群組計畫（審核通過再）落成細粒度腳本，再以專案 npm scripts 重跑。
 
 有 **Scenario ID** 時：先讀 [test-context/](./test-context/) 對應 Scenario（AR 已申請：[ar-submitted-scenarios.md](./test-context/ar-submitted-scenarios.md) → personas／test-data），再依本檔工具流程執行。
 
@@ -71,7 +71,7 @@ Invoke-WebRequest http://localhost:5000/swagger/index.html -UseBasicParsing -Tim
 | 結果 | 動作 |
 |------|------|
 | 任一失敗 | **停止**；回報 `error_class: preflight`／`api_down`／`ui_down`；建議重啟 `start-api.ps1`／`start-ui.ps1`；**不進瀏覽器空等** |
-| 本次改動含 `api/**` | 確認 Host 已重啟（`ers-agent-dev-cycle`）後再測 |
+| 本次改動含 `api/**` | 確認 Host 已重啟（見 `AGENTS.md` 工作流）後再測 |
 | 有 `rno`／單據狀態爭議 | **先** `ers-db-readonly` 查庫，再開 UI |
 
 ---

@@ -55,12 +55,10 @@ namespace ERS.Entities
         [Comment("財務1工號")]
         public string finance1_pic { get; set; }
 
-        [Required]
         [StringLength(500)]
         [Comment("財務2工號")]
         public string finance2_pic { get; set; }
 
-        [Required]
         [StringLength(500)]
         [Comment("承辦人工號")]
         public string person_in_charge { get; set; }

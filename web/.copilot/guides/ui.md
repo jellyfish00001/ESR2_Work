@@ -9,6 +9,8 @@
 
 路由定義：`ui/src/app/ERS-Pages/ERSPages-routing.module.ts`
 
+頁面清單（route、行數、分類、是否繼承 BaseComponent）：`manifests/ui-pages.json`（由 `scan.ps1` 產生，不在此手抄）
+
 ## 基底與服務
 
 | 檔案 | 用途 |
@@ -25,7 +27,7 @@
 
 ## 共用元件分層
 
-`shared/components/atoms/` → `molecules/` → `common/`
+`shared/components/atoms/` → `molecules/` → `common/`（完整清單見 `manifests/shared-components.json`）
 
 重點：`common/CashCarrytable/`（多頁嵌入的入帳表格）
 

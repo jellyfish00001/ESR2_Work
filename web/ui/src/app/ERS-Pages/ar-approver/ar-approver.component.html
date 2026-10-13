@@ -80,8 +80,8 @@
       </tbody>
     </nz-table>
 
-    <ng-template #totalTemplate>
-      <span>{{ 'total' | translate }} {{ total }} {{ 'itemData' | translate }}</span>
+    <ng-template #totalTemplate><span style="color: #555757;">
+      {{'total'|translate}} {{ total}} {{'itemData'|translate}}</span>
     </ng-template>
   </div>
 
@@ -140,8 +140,10 @@
       <input nz-input formControlName="approver_name" style="display: none;" />
 
       <!-- <nz-form-item *ngIf="this.editForm.controls.category.value==='payment'"> -->
-      <nz-form-item>
-        <nz-form-label [nzRequired]="hasRequiredValidator('signlevel')">{{ 'approval-level' | translate }}</nz-form-label>
+      <nz-form-item *ngIf="showSignLevel">
+        <nz-form-label [nzRequired]="hasRequiredValidator('signlevel')">{{ 'approval-level' | translate }}
+           <i nz-icon nzType="question-circle" nzTheme="twotone" nz-tooltip nzTooltipTitle="{{'signlevelLabelExplanation'|translate}}"></i>
+        </nz-form-label>
         <nz-form-control>
           <nz-select formControlName="signlevel" style="width: 100%;">
             <nz-option *ngFor="let item of signlevelSelection" [nzValue]="item.value" [nzLabel]="item.label"></nz-option>

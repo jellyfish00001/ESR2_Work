@@ -74,11 +74,4 @@ export const ArSignFlowTableColumn: TableColumnModel[] = [
     align: 'center',
     sortFn: (a: ArSignFlowRow, b: ArSignFlowRow) => a.status.localeCompare(b.status),
   },
-  {
-    title: 'company',
-    columnKey: 'company',
-    columnWidth: '80px',
-    align: 'left',
-    sortFn: (a: ArSignFlowRow, b: ArSignFlowRow) => a.company.localeCompare(b.company),
-  },
 ];

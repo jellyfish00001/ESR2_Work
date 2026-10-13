@@ -21,7 +21,7 @@ export function formItemByI18nKey(page: Page, i18nKey: string): Locator {
 export async function selectNzOption(
   page: Page,
   labelText: string | RegExp,
-  optionText?: string,
+  optionText?: string | RegExp,
 ): Promise<string> {
   const item = formItemByLabel(page, labelText);
   const select = item.locator('nz-select').first();
@@ -50,6 +50,7 @@ export async function selectNzOption(
   let chosen: Locator;
   if (optionText) {
     chosen = options.filter({ hasText: optionText }).first();
+    await scrollVirtualListUntilVisible(dropdown, chosen);
     await expect(chosen).toBeVisible({ timeout: 10_000 });
   } else {
     chosen = options.first();
@@ -58,6 +59,30 @@ export async function selectNzOption(
   const text = (await chosen.innerText()).trim();
   await chosen.click();
   return text;
+}
+
+/**
+ * nz-select 選項多時用虛擬捲動，只渲染可視範圍；逐頁捲動直到目標選項出現或到底
+ */
+async function scrollVirtualListUntilVisible(dropdown: Locator, target: Locator): Promise<void> {
+  const viewport = dropdown.locator('cdk-virtual-scroll-viewport').first();
+  if (!(await viewport.count())) {
+    return;
+  }
+  for (let i = 0; i < 30; i += 1) {
+    if (await target.isVisible().catch(() => false)) {
+      return;
+    }
+    const atEnd = await viewport.evaluate((el) => {
+      const before = el.scrollTop;
+      el.scrollTop = before + el.clientHeight;
+      return el.scrollTop === before;
+    });
+    await dropdown.page().waitForTimeout(150);
+    if (atEnd) {
+      return;
+    }
+  }
 }
 
 /**
@@ -116,6 +141,7 @@ export async function selectInModalNzOption(
   let chosen: Locator;
   if (optionText) {
     chosen = options.filter({ hasText: optionText }).first();
+    await scrollVirtualListUntilVisible(dropdown, chosen);
     await expect(chosen).toBeVisible({ timeout: 10_000 });
   } else {
     chosen = options.first();

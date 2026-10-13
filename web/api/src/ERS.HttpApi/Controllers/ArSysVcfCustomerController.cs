@@ -45,5 +45,14 @@ namespace ERS.Controllers
             string fileName = L["ArSysVcfCustomer-Title"] + ".xlsx";
             return ExcelFile(data, fileName);
         }
+
+        /// <summary>
+        /// 公司別下拉（客戶主檔 company_code 取唯一）
+        /// </summary>
+        [HttpGet("companies")]
+        public async Task<Result<List<string>>> GetCompanyCodes()
+        {
+            return await _arSysVcfCustomerService.GetCompanyCodes();
+        }
     }
 }

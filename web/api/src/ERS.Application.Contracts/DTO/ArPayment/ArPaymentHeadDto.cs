@@ -75,9 +75,15 @@ namespace ERS.DTO.ArPayment
         public string donate_invoice { get; set; }
 
         /// <summary>
-        /// 是否打印發票
+        /// 是否列印發票
         /// </summary>
         public string print_invoice { get; set; }
+
+        /// <summary>
+        /// 愛心碼（TW）
+        /// </summary>
+        [StringLength(10)]
+        public string charity_id { get; set; }
 
         /// <summary>
         /// 繳款總金額

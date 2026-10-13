@@ -1,10 +1,11 @@
 import { Component, Injector, OnInit } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { format } from 'date-fns';
+import { NzTableSortOrder } from 'ng-zorro-antd/table';
 import lodashTrim from 'lodash-es/trim';
 import { AuthService } from 'src/app/shared/service/auth.service';
 import { URLConst } from 'src/app/shared/const/url.const';
-import { RNO_STATUS_TAG_COLORS } from 'src/app/shared/classes/status-Tag';
+import { RNO_STATUS_TAG_COLORS,ArCheckStatus_TAG_COLORS } from 'src/app/shared/classes/status-Tag';
 import { BaseComponent } from '../base.component';
 import { SubmittedListItem } from './classes/data-item';
 import { SubmittedTableColumn } from './classes/table-column';
@@ -21,11 +22,7 @@ import { SubmittedTableColumn } from './classes/table-column';
 export class ArPaymentReportSubmittedComponent extends BaseComponent implements OnInit {
   readonly tagColors = RNO_STATUS_TAG_COLORS;
   readonly manageRoles = ['Admin', 'AR_Finance', 'AR_FinanceAdmin'];
-  readonly checkStatusTagColors: Record<string, string> = {
-    Unpaid: 'default',
-    Paid: 'green',
-    IncorrectAmount: 'orange'
-  };
+  readonly checkStatusTagColors = ArCheckStatus_TAG_COLORS;
 
   isSpinning = false;
   isQueryLoading = false;
@@ -37,6 +34,8 @@ export class ArPaymentReportSubmittedComponent extends BaseComponent implements 
   pageSize = 10;
   sortField = 'applyDate';
   sortOrder = 'desc';
+  activeSortKey: string | null = null;
+  activeSortOrder: NzTableSortOrder = null;
   queryParam: any;
   listTableData: SubmittedListItem[] = [];
   listTableColumn = SubmittedTableColumn;
@@ -95,6 +94,8 @@ export class ArPaymentReportSubmittedComponent extends BaseComponent implements 
   reset(): void {
     this.sortField = 'applyDate';
     this.sortOrder = 'desc';
+    this.activeSortKey = null;
+    this.activeSortOrder = null;
     this.applyDefaultValues();
     this.queryResultWithParam(true);
   }
@@ -106,11 +107,38 @@ export class ArPaymentReportSubmittedComponent extends BaseComponent implements 
     if (!sortOrder) {
       this.sortField = 'applyDate';
       this.sortOrder = 'desc';
+      this.activeSortKey = null;
+      this.activeSortOrder = null;
     } else {
       this.sortField = sortField;
       this.sortOrder = sortOrder === 'ascend' ? 'asc' : 'desc';
+      this.activeSortKey = sortField;
+      this.activeSortOrder = sortOrder as NzTableSortOrder;
     }
     this.queryResultWithParam(true);
+  }
+
+  /**
+   * 表頭排序箭頭狀態（重設後清除）
+   */
+  getColumnSortOrder(columnKey: string): NzTableSortOrder {
+    if (columnKey !== this.activeSortKey) {
+      return null;
+    }
+    return this.activeSortOrder;
+  }
+
+  /**
+   * 繳款對象顯示（員工／廠商）
+   */
+  getCategoryLabel(category: string): string {
+    if (category === 'Vendor') {
+      return this.translate.instant('vendor');
+    }
+    if (category === 'Employee') {
+      return this.translate.instant('Employee');
+    }
+    return category || '';
   }
 
   /**
@@ -181,9 +209,9 @@ export class ArPaymentReportSubmittedComponent extends BaseComponent implements 
     }
     const data = {
       rno: this.crypto.encrypt(rno),
+      preUrl: this.crypto.encrypt('ar-payment-report-submitted')
     };
-    const url = `ers/ar-payment-slip?data=${encodeURIComponent(JSON.stringify(data))}&preUrl=form104`;
-    window.open(url, '_blank', 'noopener');
+    this.router.navigate(['/ers/ar-payment-slip'], { queryParams: { data: JSON.stringify(data) } });
   }
 
   /**
@@ -401,9 +429,11 @@ export class ArPaymentReportSubmittedComponent extends BaseComponent implements 
       this.isManageUser = !!hasPermission;
       if (this.isManageUser) {
         this.queryForm.get('applicantEmplid')?.enable({ emitEvent: false });
+        this.queryForm.get('approverEmplid')?.updateValueAndValidity();
       } else {
         this.queryForm.get('applicantEmplid')?.disable({ emitEvent: false });
         this.queryForm.get('applicantEmplid')?.setValue(this.userInfo?.emplid || null, { emitEvent: false });
+        this.queryForm.get('approverEmplid')?.updateValueAndValidity();
       }
       this.queryResultWithParam(true);
     });
@@ -418,7 +448,6 @@ export class ArPaymentReportSubmittedComponent extends BaseComponent implements 
       { label: this.translate.instant('signing'), value: 'pending_approval' },
       { label: this.translate.instant('approved'), value: 'approved' },
       { label: this.translate.instant('reject'), value: 'rejected' },
-      { label: this.translate.instant('ar-payment-submitted.returned'), value: 'returned' },
       { label: this.translate.instant('cancel'), value: 'canceled' },
       { label: this.translate.instant('posted'), value: 'posted' },
       { label: this.translate.instant('confirmed_posted_approved'), value: 'confirmed_posted_approved' },
@@ -436,7 +465,7 @@ export class ArPaymentReportSubmittedComponent extends BaseComponent implements 
    * 載入公司別
    */
   private loadCompanies(): void {
-    this.service.doGet(URLConst.GetArPaymentSubmittedCompanies, null).subscribe((res) => {
+    this.service.doGet(URLConst.GetArCategoryListByUserId, null).subscribe((res) => {
       if (res && res.status === 200 && res.body?.data) {
         this.companyList = (res.body.data as string[]).map((c) => ({ label: c, value: c }));
       }

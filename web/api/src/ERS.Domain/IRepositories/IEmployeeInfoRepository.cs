@@ -34,6 +34,9 @@ namespace ERS.IRepositories
 
         Task<bool> IsApproverResigned(string emplid);
 
+        // 根據CompantSap獲取上個月入職人員
+        Task<List<EmployeeInfo>> GetLastMonthNewEmpByCompanySap(string companySap);
+
         Task SyncEmployee();
         Task SyncEmpOrg();
         Task SyncCostCenter();
@@ -46,6 +49,8 @@ namespace ERS.IRepositories
         Task SyncHoliday();
         Task SyncVCFCode();
         Task SyncBusLine();
+
+        Task<List<EmployeeInfo>> QueryByEmplidLs(List<string> emplidLs);
 
     }
 }

@@ -1,6 +1,6 @@
 # 待簽核Reverse清單
 
-> 來源：`ERS 2.0 線上繳款需求規格書.docx` · Word 章節：`待簽核Reverse清單` · 同步：`2026-09-23`
+> 來源：`ERS 2.0 線上繳款需求規格書.docx` · Word 章節：`待簽核Reverse清單` · 同步：`2026-10-13`
 > 欄位總表旁證：[`DB Table 規格文件.md`](./DB%20Table%20規格文件.md)
 
 ### 一、介面呈現
@@ -122,9 +122,12 @@
 - **Reverse 原因**：Word 寫 `ar_cash_carryhead.reverse_reason`；**DB／Entity 無此欄**；顯示來源 = 發起 Reverse 時寫入的 **`ar_approval_flow.comment`**（對齊舊報銷 `reverseReason`）；不新增 DB 欄位
 - **傳票號**：取 **`ar_cash_carryhead.reverse_doc_no`**（Entity `ReverseDocNo`）
 - **展開子表欄位**：規格 §4.3 未列；對齊入賬待簽 `AccountDetailTableColumn`／Detail DTO
-- **簽核副作用**：同意 → carry `PostStatus=ApprovedReversed` + flow Approved；並取消同 rno 待簽 Post Review、`ar_payment_head.status=ConfirmedPostedRejected`；駁回 → carry `Posted` + flow Rejected（不改 head 為 ConfirmedPostedRejected）
+- **簽核副作用**：同意 → carry `PostStatus=ApprovedReversed` + flow Approved；並取消同 rno 待簽 Post Review；駁回 → carry `Posted` + flow Rejected；兩者皆不改 `ar_payment_head.status`
+- **2026-10-12 校正**：原實作同意時寫 `ar_payment_head.status=confirmed_posted_rejected`（25 字），但欄位為 `varchar(20)`，同意一律 DB 例外；先移除該寫入。若仍要單據狀態變更，需另開 migration 放寬欄位（待確認）
 - **申請單號連結**：**已導** `ar-payment-slip`（含 `preUrl`）
-- 列表同意／駁回已有；真資料依入賬報表發起 Reverse
+- **簽核 API（2026-10-06 補）**：原與入賬待簽共用 `financePending/approve|reject`（寫死 Post Review，Reverse 頁按同意會失敗）；改走專用 `POST /api/ArReport/financePending/reverse/approve`、`reverse/reject`（body `rnoList`、query `approveRemark`），前端 base component `submitSign` 依 `pageMode` 選 URL
+- **簽核人比對**：Reverse Review 多人以 `;` 併存於 `aassignedemplid`，簽核時逐一比對工號
+- 真資料依入賬報表發起 Reverse
 
 ### 本階段邊界（主單據鏈規格補齊｜本次）
 
@@ -151,4 +154,5 @@
 | --- | --- |
 | 狀態 | `部分初版` |
 | 判定依據（約 2026-09-23） | 列表／簽核／導開立已接；本階段不做入賬／Reverse 產製端到端 |
-| 後續建議 | 與 #16 發起 Reverse 一併另開入賬鏈；主單據鏈不擋 |
+| 2026-10-13 規格補齊 | 只列入賬 `post_status = Reversing`；繳款事項改不分大小寫模糊比對（`GetByRnoWithPaymentFiltersAsync` 加 `fuzzySubject`）；金額只加貸方；多簽核人比對同 #12 |
+| 後續建議 | 與 #16 發起 Reverse 一併另開入賬鏈；回歸 `carry-reverse`；主單據鏈不擋 |

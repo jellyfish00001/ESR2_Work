@@ -21,10 +21,14 @@ namespace ERS.Controllers
     public class ArAccountReportController : BaseController
     {
         private readonly IArAccountReportDomainService _domainService;
+        private readonly IBDCompanyCategoryDomainService _companyCategoryService;
 
-        public ArAccountReportController(IArAccountReportDomainService domainService)
+        public ArAccountReportController(
+            IArAccountReportDomainService domainService,
+            IBDCompanyCategoryDomainService companyCategoryService)
         {
             _domainService = domainService;
+            _companyCategoryService = companyCategoryService;
         }
 
         /// <summary>
@@ -43,7 +47,7 @@ namespace ERS.Controllers
         [HttpGet("companies")]
         public async Task<Result<List<string>>> GetCompanies()
         {
-            return await _domainService.GetAuthorizedCompanies(this.userId);
+            return await _companyCategoryService.GetArCategoryListByUserId(this.userId);
         }
 
         /// <summary>
@@ -81,9 +85,9 @@ namespace ERS.Controllers
         /// </summary>
         [HttpPost("reverse")]
         public async Task<Result<string>> Reverse(
-            [FromQuery] string carryNo, [FromBody] string reverseReason)
+            [FromQuery] string carryNo, [FromBody] Request<string> request)
         {
-            return await _domainService.Reverse(carryNo, reverseReason, this.userId);
+            return await _domainService.Reverse(carryNo, request?.data, this.userId);
         }
 
         /// <summary>
@@ -91,9 +95,9 @@ namespace ERS.Controllers
         /// </summary>
         [HttpPost("update-docno")]
         public async Task<Result<string>> UpdateReverseDocNo(
-            [FromQuery] string carryNo, [FromBody] string docNo)
+            [FromQuery] string carryNo, [FromBody] Request<string> request)
         {
-            return await _domainService.UpdateReverseDocNo(carryNo, docNo, this.userId);
+            return await _domainService.UpdateReverseDocNo(carryNo, request?.data, this.userId);
         }
     }
 }

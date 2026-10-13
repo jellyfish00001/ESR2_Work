@@ -401,7 +401,13 @@ namespace azure_ocr_api.src.Analysis_Document.Services.Impl
                 analysisResult.confidence = result.Documents[0].Confidence;
                 analysisResult.ocr_content = result.Content;
                 ModelFields modelFields = await _dbHandle.GetModelFieldsAsync(analysisResult.com_model_id, result.Documents[0].DocumentType);
-                analysisResult.model_id = modelFields.model_id;
+                if (modelFields == null )
+                {
+                    if(invoiceRequestInfo.invoiceRegion == "TW") //台灣發票若無法辨識則先判斷為快遞費收據
+                      analysisResult.model_id = "INV023_tw_delivery_001";
+                }
+                else
+                  analysisResult.model_id = modelFields.model_id;
                 analysisResult.file_id = requestRecord.file_id; //DateTime.Now.ToString("yyyyMMddHHmmssfff") + "_" + RandomString(8);
                 requestRecord.model_id = analysisResult.model_id;
                 requestRecord.step = "get model_fields completed";

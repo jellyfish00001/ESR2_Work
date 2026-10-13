@@ -40,7 +40,8 @@ namespace ERS.DomainServices
             {
                 List<ArSysAccount> query = (await _ArSysAccountRepository.WithDetailsAsync())
                     .WhereIf(!string.IsNullOrEmpty(request.data.acctcode), w => w.acctcode == request.data.acctcode.Trim())
-                    .WhereIf(!string.IsNullOrEmpty(request.data.acctname), w => w.acctname == request.data.acctname.Trim())
+                    .WhereIf(!string.IsNullOrWhiteSpace(request.data.acctname), w => w.acctname != null &&
+                        w.acctname.ToUpper().Contains(request.data.acctname.Trim().ToUpper()))
                     .WhereIf(!request.data.companyList.IsNullOrEmpty(), w => request.data.companyList.Contains(w.company))
                     .OrderBy(w => w.seq)
                     .ThenBy(w => w.acctcode)
@@ -207,7 +208,6 @@ namespace ERS.DomainServices
                 List<QueryArSysAccountDto> Araccounts = query.data;
                 List<string> headers = new List<string>
                 {
-                    "#",
                     L["AccountCode1"],
                     L["AccountName1"],
                     L["Cuser"],
@@ -221,7 +221,6 @@ namespace ERS.DomainServices
                 {
                     rows.Add(new object[]
                     {
-                        i,
                         Araccounts[i].acctcode,
                         Araccounts[i].acctname,
                         Araccounts[i].cuser,

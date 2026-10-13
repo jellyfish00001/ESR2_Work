@@ -7,9 +7,11 @@
       }
     },
     "angular-cli": {
-      "command": "powershell",
+      "command": "pwsh",
       "args": [
+        "-NoLogo",
         "-NoProfile",
+        "-NonInteractive",
         "-ExecutionPolicy",
         "Bypass",
         "-File",
@@ -17,9 +19,11 @@
       ]
     },
     "context7": {
-      "command": "powershell",
+      "command": "pwsh",
       "args": [
+        "-NoLogo",
         "-NoProfile",
+        "-NonInteractive",
         "-ExecutionPolicy",
         "Bypass",
         "-File",
@@ -32,9 +36,11 @@
       }
     },
     "ers-db-readonly": {
-      "command": "powershell",
+      "command": "pwsh",
       "args": [
+        "-NoLogo",
         "-NoProfile",
+        "-NonInteractive",
         "-ExecutionPolicy",
         "Bypass",
         "-File",
@@ -42,9 +48,11 @@
       ]
     },
     "ers-playwright": {
-      "command": "powershell",
+      "command": "pwsh",
       "args": [
+        "-NoLogo",
         "-NoProfile",
+        "-NonInteractive",
         "-ExecutionPolicy",
         "Bypass",
         "-File",

@@ -60,7 +60,7 @@ export function loadLocale(locale: UiLocale): Dict {
     catalogs[locale] = {};
     return catalogs[locale]!;
   }
-  const raw = JSON.parse(fs.readFileSync(file, 'utf8')) as Dict;
+  const raw = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '')) as Dict;
   catalogs[locale] = raw;
   return raw;
 }
@@ -117,6 +117,14 @@ export function tAll(key: string, locales: UiLocale[] = ['zh_TW', 'zh_CN', 'en',
 export function tRegex(key: string, flags = 'i'): RegExp {
   const parts = tAll(key).map(escapeRegExp);
   return new RegExp(parts.join('|'), flags);
+}
+
+/**
+ * 建 RegExp：整段文字等於任一語系文案（避免「社保代扣人」誤中「社保代扣人部門」）
+ */
+export function tExactRegex(key: string, flags = 'i'): RegExp {
+  const parts = tAll(key).map(escapeRegExp);
+  return new RegExp(`^\\s*(?:${parts.join('|')})\\s*$`, flags);
 }
 
 /**

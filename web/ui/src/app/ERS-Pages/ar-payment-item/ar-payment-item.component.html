@@ -43,11 +43,15 @@
         </nz-form-control>
       </nz-form-item>
 
-      <!-- 查詢按鈕 -->
-      <div class="operation-button">
-        <button type="button" nz-button nzType="primary" class="default-button" [nzLoading]="isQueryLoading"
-          (click)="search()"><i nz-icon nzType="search"></i>{{ 'query' | translate }}</button>
-      </div>
+      <!-- 查詢按鈕：包成 formItem，與旁邊欄位同列置中對齊 -->
+      <nz-form-item class="formItem">
+        <nz-form-control>
+          <div class="operation-button">
+            <button type="button" nz-button nzType="primary" class="default-button" [nzLoading]="isQueryLoading"
+              (click)="search()"><i nz-icon nzType="search"></i>{{ 'query' | translate }}</button>
+          </div>
+        </nz-form-control>
+      </nz-form-item>
     </div>
   </form>
 
@@ -315,7 +319,12 @@
             <button type="button" nz-button><i nz-icon nzType="upload"></i>{{ 'upload' | translate }}</button>
           </nz-upload>
           <div class="sop-file-name" *ngIf="sopDisplayName">
-            <span>{{ sopDisplayName }}</span>
+            <i nz-icon nzType="paper-clip"></i>
+            <a *ngIf="sopUrl; else sopLocalLink" [href]="sopUrl" target="_blank" rel="noopener">{{ sopDisplayName }}</a>
+            <ng-template #sopLocalLink>
+              <a *ngIf="pendingSopFile; else sopNameOnly" (click)="downloadPendingSop($event)">{{ sopDisplayName }}</a>
+            </ng-template>
+            <ng-template #sopNameOnly><span>{{ sopDisplayName }}</span></ng-template>
             <a (click)="removeSop($event)" style="margin-left: 8px;">{{ 'button.delete' | translate }}</a>
           </div>
         </nz-form-control>

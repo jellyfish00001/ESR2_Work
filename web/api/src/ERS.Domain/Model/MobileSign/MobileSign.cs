@@ -45,7 +45,6 @@ namespace ERS.Model.MobileSign
     public class MobileCancelFormRequset
     {
         public string serviceID { get; set; }
-        public string authCode { get; set; }
         public string messageID { get; set; }
     }
     public class MobileReconciliationRequset

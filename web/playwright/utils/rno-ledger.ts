@@ -157,7 +157,12 @@ export function releaseRnoClaim(rno: string, note?: string): void {
     e.claimedBy = undefined;
     e.claimedAt = undefined;
     if (note) {
-      e.notes = note;
+      const previousNote = (e.notes || '').trim();
+      if (!previousNote) {
+        e.notes = note;
+      } else if (!previousNote.includes(note)) {
+        e.notes = `${previousNote}\n${note}`;
+      }
     }
   });
 }
@@ -235,6 +240,9 @@ function matchesPick(e: RnoLedgerEntry, options: PickRnoOptions): boolean {
   if (e.lifecycle !== 'available') {
     return false;
   }
+  if (options.rno && e.rno !== options.rno) {
+    return false;
+  }
   if (options.expectedStatus && e.expectedStatus !== options.expectedStatus) {
     return false;
   }
@@ -242,6 +250,9 @@ function matchesPick(e: RnoLedgerEntry, options: PickRnoOptions): boolean {
     return false;
   }
   if (options.cuser && e.cuser && e.cuser.toLowerCase() !== options.cuser.toLowerCase()) {
+    return false;
+  }
+  if (options.sources && options.sources.length > 0 && !options.sources.includes(e.source)) {
     return false;
   }
   if (options.nextStage && options.nextStage !== 'any') {

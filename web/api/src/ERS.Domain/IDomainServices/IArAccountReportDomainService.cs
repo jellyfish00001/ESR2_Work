@@ -20,11 +20,6 @@ namespace ERS.IDomainServices
             Request<ArAccountReportQueryDto> request, string userId);
 
         /// <summary>
-        /// 登入者有權限公司別
-        /// </summary>
-        Task<Result<List<string>>> GetAuthorizedCompanies(string userId);
-
-        /// <summary>
         /// 繳款類別下拉
         /// </summary>
         Task<Result<List<ArPaymentPendingOptionDto>>> GetPaymentTypes();

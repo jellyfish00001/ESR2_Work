@@ -17,6 +17,11 @@ namespace ERS.IRepositories
         Task<List<ArApprovalFlow>> GetByRno(string rno);
 
         /// <summary>
+        /// 依單號取得最新一輪（最大 count）流程，排序同 GetByRno
+        /// </summary>
+        Task<List<ArApprovalFlow>> GetCurrentCountByRno(string rno);
+
+        /// <summary>
         /// 依單號與狀態取得流程
         /// </summary>
         Task<List<ArApprovalFlow>> GetByRnoAndStatus(string rno, string status);
@@ -25,5 +30,15 @@ namespace ERS.IRepositories
         /// 取得單號目前最大 count
         /// </summary>
         Task<decimal> GetMaxCount(string rno);
+
+        /// <summary>
+        /// 根據 步驟 & 簽核狀態 & 簽核人員查詢
+        /// </summary>
+        Task<List<ArApprovalFlow>> GetFlowByStepNameAndStepCount(string status, string stepname, string aassignedemplid, string rno);
+
+        /// <summary>
+        /// 根據 rnolist 並過濾步驟
+        /// </summary>
+        Task<List<ArApprovalFlow>> GetFlowRnoListCount(string status, string stepname, string aassignedemplid, List<string> rno);
     }
 }

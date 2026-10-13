@@ -68,9 +68,9 @@ Generated: 2026-09-07
 ## 腳本
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .cursor/scripts/code-cleanup/build-unused-ui-page-inventory.ps1
-powershell -ExecutionPolicy Bypass -File .cursor/scripts/code-cleanup/build-unused-url-const-inventory.ps1
-powershell -ExecutionPolicy Bypass -File .cursor/scripts/code-cleanup/build-unused-ui-service-inventory.ps1
+powershell -ExecutionPolicy Bypass -File .copilot/scripts/code-cleanup/build-unused-ui-page-inventory.ps1
+powershell -ExecutionPolicy Bypass -File .copilot/scripts/code-cleanup/build-unused-url-const-inventory.ps1
+powershell -ExecutionPolicy Bypass -File .copilot/scripts/code-cleanup/build-unused-ui-service-inventory.ps1
 ```
 
 盤點腳本若仍輸出 12 個月 EligibleAge，**刪除決策改以 6 個月為準**。

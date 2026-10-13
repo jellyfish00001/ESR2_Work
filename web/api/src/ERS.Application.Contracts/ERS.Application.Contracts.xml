@@ -2066,6 +2066,16 @@
             排序
             </summary>
         </member>
+        <member name="P:ERS.DTO.ArApprovalFlow.ArApprovalFlowDto.inviteEmplid">
+            <summary>
+            邀簽人工號（同意時可帶）
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArApprovalFlow.ArApprovalFlowDto.inviteMethod">
+            <summary>
+            邀簽方式（-1 之前／1 之後）
+            </summary>
+        </member>
         <member name="T:ERS.DTO.ArApprover.ArApproverDto">
             <summary>
             簽核人員維護 Dto
@@ -2573,21 +2583,6 @@
             會計人員
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailDto.Bank">
-            <summary>
-            銀行
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailDto.UnifyCode">
-            <summary>
-            統一編號
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailDto.Certificate">
-            <summary>
-            憑證號
-            </summary>
-        </member>
         <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailDto.DocNo">
             <summary>
             憑證編號
@@ -2628,6 +2623,51 @@
             歷史更新
             </summary>
         </member>
+        <member name="T:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailEditDto">
+            <summary>
+            會計編輯入賬明細（僅白名單欄位，null 表示不變更）
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailEditDto.Id">
+            <summary>
+            入賬明細 Id
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailEditDto.CusterCode">
+            <summary>
+            客戶代碼
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailEditDto.TradingPartner">
+            <summary>
+            交易夥伴
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailEditDto.LineText">
+            <summary>
+            行項目文字
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailEditDto.Asinmnt">
+            <summary>
+            指派
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailEditDto.CostCenter">
+            <summary>
+            成本中心
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailEditDto.OrderNo">
+            <summary>
+            內部訂單
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailEditDto.ProfiCenter1">
+            <summary>
+            利潤中心
+            </summary>
+        </member>
         <member name="T:ERS.DTO.ArCashCarryDetail.ArCashCarryheadDto">
             <summary>
             繳款入賬主檔 Dto
@@ -2656,16 +2696,6 @@
         <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarryheadDto.CompanyCode">
             <summary>
             公司代碼
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarryheadDto.Bank">
-            <summary>
-            銀行
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarryheadDto.Stat">
-            <summary>
-            狀態 A=有效 / I=無效
             </summary>
         </member>
         <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarryheadDto.company">
@@ -2733,11 +2763,6 @@
             沖銷憑證號
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarryheadDto.SysNo">
-            <summary>
-            系統編號
-            </summary>
-        </member>
         <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarryheadDto.cdate">
             <summary>
             建立時間
@@ -2758,194 +2783,309 @@
             修改人
             </summary>
         </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarryheadDto.CarryDetails">
+            <summary>
+            入賬明細
+            </summary>
+        </member>
+        <member name="T:ERS.DTO.ArCashCarryDetail.ArCashCarryViewDto">
+            <summary>
+            繳款單檢視頁入賬明細區域（主檔明細與操作權限）
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarryViewDto.Heads">
+            <summary>
+            入賬主檔（含明細，依 seq 排序）
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarryViewDto.CanView">
+            <summary>
+            是否可檢視入賬明細區域
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarryViewDto.CanEdit">
+            <summary>
+            是否可編輯白名單欄位
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarryViewDto.CanRegenerate">
+            <summary>
+            是否可重產入賬明細
+            </summary>
+        </member>
         <member name="T:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto">
             <summary>
             入賬明細列（對齊報銷 Detail 欄位語意）
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.rNo">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.Seq">
+            <summary>
+            序號
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.Item">
+            <summary>
+            項目序號
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.Rno">
             <summary>
             申請單號
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.docNo">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.DocNo">
             <summary>
             憑證編號
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.documentDate">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.DocDate">
             <summary>
             憑證日期
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.postingDate">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.PostDate">
             <summary>
             過賬日期
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.companyCode">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.CompanySap">
             <summary>
             SAP 公司代碼
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.currencyKey">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.BaseCurr">
             <summary>
             幣別
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.exchangeRate">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.Rate">
             <summary>
             匯率
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.reference">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.Ref">
             <summary>
             參考號
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.documentHeaderText">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.DocHead">
             <summary>
             憑證抬頭
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.documentType">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.DocTyp">
             <summary>
             憑證類型
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.postingKey">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.PostKey">
             <summary>
             過賬碼
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.accountNumber">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.AcctCode">
             <summary>
             會計科目
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.specialGLIndicator">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.SpecGl">
             <summary>
             特別總賬標識
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.amountInDocCurrency">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.Actamt2">
             <summary>
             外幣金額
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.amountInLocalCurrency">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.Actamt1">
             <summary>
             本幣金額
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.paymentTerm">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.PayTerm">
             <summary>
             付款條件
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.paymentMethod">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.PayTyp">
             <summary>
             付款方式
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.baselineDate">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.BasLinDate">
             <summary>
             基準日期
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.taxCode">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.TxtCode">
             <summary>
             稅碼
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.taxBaseAmount">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.TaxAmt2">
             <summary>
             外幣稅基
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.lcTaxBaseAmount">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.TaxAmt1">
             <summary>
             本幣稅基
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.withholdingTaxType">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.WTaxTyp">
             <summary>
             預扣稅類型
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.withholdingTaxCode">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.WTaxCode">
             <summary>
             預扣稅代碼
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.withholdingTaxBaseAmount">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.WTaxAmt2">
             <summary>
             預扣稅基（外幣）
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.withholdingTaxAmount">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.WTaxAmt1">
             <summary>
             預扣稅額（本幣）
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.costCenter">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.CostCenter">
             <summary>
             成本中心
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.order">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.OrderNo">
             <summary>
             訂單號
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.lineText">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.LineText">
             <summary>
             行文本
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.assignmentNumber">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.Asinmnt">
             <summary>
             資產分配
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.profitCenter">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.ProfiCenter1">
             <summary>
             利潤中心
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.partnerProfitCenter">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.ProfiCenter2">
             <summary>
             夥伴利潤中心
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.customerCode">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.CusterCode">
             <summary>
             客戶代碼
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.plant">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.Plant">
             <summary>
             工廠
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.businessType">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.BusiTyp">
             <summary>
             業務類型
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.endCustomer">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.ECuster">
             <summary>
             終端客戶
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.carryNo">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.CarryNo">
             <summary>
             入賬編號
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.SapMessage">
+            <summary>
+            Sap 訊息
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.CarryItem">
+            <summary>
+            入賬項次
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.PstItem">
+            <summary>
+            過賬項次
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.Ref1">
+            <summary>
+            參考號 1
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.Ref2">
+            <summary>
+            參考號 2
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.Ref3">
+            <summary>
+            參考號 3
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.MtrlDiv">
+            <summary>
+            物料部門
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.SalsDiv">
+            <summary>
+            銷售部門
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.TradingPartner">
+            <summary>
+            交易夥伴
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.FormCode">
+            <summary>
+            表單代碼
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.Stat">
+            <summary>
+            狀態
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.ExcelLine">
+            <summary>
+            Excel 行號
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.Acctant">
+            <summary>
+            入賬會計
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.Company">
+            <summary>
+            公司別
             </summary>
         </member>
         <member name="T:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountListDto">
             <summary>
             待簽核入賬清單主表列
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountListDto.carryHeadId">
+            <summary>
+            ID
             </summary>
         </member>
         <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountListDto.carryNo">
@@ -3018,6 +3158,16 @@
             入賬會計
             </summary>
         </member>
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountListDto.reverseDocNo">
+            <summary>
+            待簽核 Reverse 傳票號
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountListDto.reverseReason">
+            <summary>
+            待簽核 Reverse 原因（ar_approval_flow.comment）
+            </summary>
+        </member>
         <member name="T:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountQueryDto">
             <summary>
             待簽核入賬清單查詢條件
@@ -3058,324 +3208,9 @@
             繳款事項（精確）
             </summary>
         </member>
-        <member name="T:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto">
-            <summary>
-            Reverse 入賬明細列（對齊入賬待簽 Detail 欄位語意）
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.rNo">
-            <summary>
-            申請單號
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.docNo">
-            <summary>
-            憑證編號
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.documentDate">
-            <summary>
-            憑證日期
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.postingDate">
-            <summary>
-            過賬日期
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.companyCode">
-            <summary>
-            SAP 公司代碼
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.currencyKey">
-            <summary>
-            幣別
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.exchangeRate">
-            <summary>
-            匯率
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.reference">
-            <summary>
-            參考號
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.documentHeaderText">
-            <summary>
-            憑證抬頭
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.documentType">
-            <summary>
-            憑證類型
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.postingKey">
-            <summary>
-            過賬碼
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.accountNumber">
-            <summary>
-            會計科目
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.specialGLIndicator">
-            <summary>
-            特別總賬標識
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.amountInDocCurrency">
-            <summary>
-            外幣金額
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.amountInLocalCurrency">
-            <summary>
-            本幣金額
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.paymentTerm">
-            <summary>
-            付款條件
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.paymentMethod">
-            <summary>
-            付款方式
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.baselineDate">
-            <summary>
-            基準日期
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.taxCode">
-            <summary>
-            稅碼
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.taxBaseAmount">
-            <summary>
-            外幣稅基
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.lcTaxBaseAmount">
-            <summary>
-            本幣稅基
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.withholdingTaxType">
-            <summary>
-            預扣稅類型
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.withholdingTaxCode">
-            <summary>
-            預扣稅代碼
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.withholdingTaxBaseAmount">
-            <summary>
-            預扣稅基（外幣）
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.withholdingTaxAmount">
-            <summary>
-            預扣稅額（本幣）
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.costCenter">
-            <summary>
-            成本中心
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.order">
-            <summary>
-            訂單號
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.lineText">
-            <summary>
-            行文本
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.assignmentNumber">
-            <summary>
-            資產分配
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.profitCenter">
-            <summary>
-            利潤中心
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.partnerProfitCenter">
-            <summary>
-            夥伴利潤中心
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.customerCode">
-            <summary>
-            客戶代碼
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.plant">
-            <summary>
-            工廠
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.businessType">
-            <summary>
-            業務類型
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.endCustomer">
-            <summary>
-            終端客戶
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseDetailDto.carryNo">
-            <summary>
-            入賬編號
-            </summary>
-        </member>
-        <member name="T:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseListDto">
-            <summary>
-            待簽核 Reverse 清單主表列
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseListDto.carryNo">
-            <summary>
-            入賬編號
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseListDto.company">
-            <summary>
-            公司別
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseListDto.rno">
-            <summary>
-            申請單號
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseListDto.postDate">
-            <summary>
-            入賬日期
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseListDto.postStatus">
-            <summary>
-            入賬狀態（head.post_status）
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseListDto.formType">
-            <summary>
-            表單類別（固定繳款單）
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseListDto.paymentType">
-            <summary>
-            繳款類別
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseListDto.paymentSubject">
-            <summary>
-            繳款事項
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseListDto.baseCurr">
-            <summary>
-            基準幣別
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseListDto.amount">
-            <summary>
-            金額（detail actamt1 合計）
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseListDto.applicantEmplid">
-            <summary>
-            申請人工號
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseListDto.applicantName">
-            <summary>
-            申請人姓名
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseListDto.applicantDept">
-            <summary>
-            申請人部門
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseListDto.acctant">
-            <summary>
-            入賬會計
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseListDto.reverseDocNo">
-            <summary>
-            Reverse 傳票號
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseListDto.reverseReason">
-            <summary>
-            Reverse 原因（ar_approval_flow.comment）
-            </summary>
-        </member>
-        <member name="T:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseQueryDto">
-            <summary>
-            待簽核 Reverse 清單查詢條件
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseQueryDto.rno">
-            <summary>
-            申請單號（模糊）
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseQueryDto.company">
-            <summary>
-            公司別
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseQueryDto.acctant">
-            <summary>
-            入賬會計工號（ar_cash_carryhead.acctant）
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseQueryDto.startDate">
-            <summary>
-            入賬日期起
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseQueryDto.endDate">
-            <summary>
-            入賬日期迄
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseQueryDto.paymentType">
-            <summary>
-            繳款類別
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingReverse.ArFinancePendingReverseQueryDto.paymentSubject">
-            <summary>
-            繳款事項（模糊）
-            </summary>
-        </member>
         <member name="T:ERS.DTO.ArPaymentApproval.IArPaymentApprovalService">
             <summary>
             繳款簽核應用服務
-            </summary>
-        </member>
-        <member name="M:ERS.DTO.ArPaymentApproval.IArPaymentApprovalService.GenerateStage1(ERS.DTO.ArPayment.ArPaymentHeadDto,System.String)">
-            <summary>
-            產生第一階段簽核（body＝開立頁 ArPaymentHeadDto）
             </summary>
         </member>
         <member name="M:ERS.DTO.ArPaymentApproval.IArPaymentApprovalService.GenerateStage2(System.String,System.String)">
@@ -3688,6 +3523,11 @@
             產品名稱
             </summary>
         </member>
+        <member name="P:ERS.DTO.ArPayment.ArPaymentDetailDto.payroll_month">
+            <summary>
+            薪資歸屬年月
+            </summary>
+        </member>
         <member name="P:ERS.DTO.ArPayment.ArPaymentDetailDto.issue_receipt">
             <summary>
             開立收據
@@ -3746,6 +3586,11 @@
         <member name="P:ERS.DTO.ArPayment.ArPaymentDetailDto.muser">
             <summary>
             修改人
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArPayment.ArPaymentDetailDto.actual_amount">
+            <summary>
+            實際繳款金額
             </summary>
         </member>
         <member name="T:ERS.DTO.ArPayment.ArPaymentFileDto">
@@ -3910,7 +3755,12 @@
         </member>
         <member name="P:ERS.DTO.ArPayment.ArPaymentHeadDto.print_invoice">
             <summary>
-            是否打印發票
+            是否列印發票
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArPayment.ArPaymentHeadDto.charity_id">
+            <summary>
+            愛心碼（TW）
             </summary>
         </member>
         <member name="P:ERS.DTO.ArPayment.ArPaymentHeadDto.total_amount">
@@ -4966,6 +4816,31 @@
         <member name="P:ERS.DTO.ArSysSdCustomer.ArSysSdCustomerDto.account_group">
             <summary>
             account group
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArSysSdCustomer.ArSysSdCustomerDto.company_code">
+            <summary>
+            公司代碼（查詢時為公司別精確篩選）
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArSysSdCustomer.ArSysSdCustomerDto.created_date">
+            <summary>
+            客戶建立日
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArSysSdCustomer.ArSysSdCustomerDto.is_block">
+            <summary>
+            凍結註記（X 為凍結）
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArSysSdCustomer.ArSysSdCustomerDto.country_key">
+            <summary>
+            國別
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArSysSdCustomer.ArSysSdCustomerDto.vat_no">
+            <summary>
+            增值稅登記號碼
             </summary>
         </member>
         <member name="P:ERS.DTO.ArSysSdCustomer.ArSysSdCustomerDto.cdate">
@@ -6771,6 +6646,31 @@
         <member name="P:ERS.DTO.SubSdCustomer.SubSdCustomerDto.KTOKD">
             <summary>
             account group
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.SubSdCustomer.SubSdCustomerDto.BUKRS">
+            <summary>
+            公司代碼
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.SubSdCustomer.SubSdCustomerDto.ERDAT">
+            <summary>
+            客戶建立日
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.SubSdCustomer.SubSdCustomerDto.LOEVM">
+            <summary>
+            凍結註記（X 為凍結）
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.SubSdCustomer.SubSdCustomerDto.COUNTRY">
+            <summary>
+            國別
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.SubSdCustomer.SubSdCustomerDto.STCEG">
+            <summary>
+            增值稅登記號碼
             </summary>
         </member>
         <member name="P:ERS.DTO.UberFare.UberExcelDTO.expense_memo">

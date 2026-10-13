@@ -14,7 +14,7 @@ namespace ERS.DTO.ArPaymentApproval
         /// <summary>
         /// 產生第一階段簽核（body＝開立頁 ArPaymentHeadDto）
         /// </summary>
-        Task<Result<List<ArApprovalFlowDto>>> GenerateStage1(ArPaymentHeadDto request, string userId);
+        //Task<Result<List<ArApprovalFlowDto>>> GenerateStage1(ArPaymentHeadDto request, string userId);
 
         /// <summary>
         /// 產生第二階段簽核

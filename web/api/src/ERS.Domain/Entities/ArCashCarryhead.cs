@@ -43,17 +43,6 @@ namespace ERS.Entities
         [StringLength(20)]
         public string CompanyCode { get; set; }
 
-        [Column("bank")]
-        [Comment("銀行")]
-        [StringLength(50)]
-        public string Bank { get; set; }
-
-        [Required]
-        [Column("stat")]
-        [StringLength(1)]
-        [Comment("狀態 Y=有效 / N=無效")]
-        public string Stat { get; set; }
-
         [Column("basecurr")]
         [Comment("基準幣別")]
         [StringLength(20)]
@@ -111,10 +100,5 @@ namespace ERS.Entities
         [Comment("沖銷憑證號")]
         [StringLength(20)]
         public string ReverseDocNo { get; set; }
-
-        [StringLength(20)]
-        [Column("sysno")]
-        [Comment("系統編號")]
-        public string SysNo { get; set; }
     }
 }

@@ -21,7 +21,6 @@ namespace ERS.DTO.ArBankStmt
         public string rno { get; set; }
         public string status { get; set; }
         public string company { get; set; }
-        public string currency { get; set; }
         public bool isdeleted { get; set; }
     }
 }

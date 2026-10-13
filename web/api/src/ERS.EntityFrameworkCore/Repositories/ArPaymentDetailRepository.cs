@@ -28,5 +28,14 @@ namespace ERS.Repositories
                 .OrderBy(x => x.line_no)
                 .ToListAsync();
         }
+
+        public async Task<List<ArPaymentDetail>> GetByRnosAsync(List<string> rnos)
+        {
+            var dbContext = await GetDbContextAsync();
+            return await dbContext.Set<ArPaymentDetail>()
+                .Where(x => rnos.Contains(x.rno))
+                .OrderBy(x => x.line_no)
+                .ToListAsync();
+        }
     }
 }

@@ -19,6 +19,17 @@
 
 Controller：`CashCarrydetailController`。
 
+## Cash1–6／CashX（報銷單）
+
+| 層 | 入口（概） |
+|----|------------|
+| 申請頁 | `rq101`、`rq501` 等（頁↔API 對照見 `manifests/crosswalk.json`） |
+| URL 常數 | `url.const.ts` 的 `SaveRq*`、`CashCarry*` |
+| Controller | `Cash1Controller` … `CashXController` |
+| Domain | `Cash1DomainService` … `CashXDomainService` |
+
+修改前先讀 `manifests/crosswalk.json` 對應頁面條目。
+
 ## 簽核交界
 
 - `rq104`：Sign／Reject／GetFormData；Domain 含 `ApprovalFlowDomainService`、`ApplicationDomainService`，並可能碰 CashCarry

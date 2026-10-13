@@ -25,7 +25,9 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO erswwqas_rea
 ```
 
 授權後**不必**重啟 MCP 即可再查；若仍舊，再 Settings → MCP refresh。  
-本機可跑 `.copilot/temp/grant_ar_select_to_read.py`（讀 Host appsettings 註解 owner，對 QAS/PRD 的 `ar_%` 授權；勿提交含密碼輸出）。
+授權需 owner 帳號，請 DBA 或持有 owner 者執行上方 SQL（原本機授權腳本已移除；勿把 owner 密碼寫進 repo 或 temp）。
+
+MCP 未載入時可降級用 `node .copilot/temp/db-query/db-query.mjs <sql 檔>`（同樣只做 SELECT；目標依 `ERS_DB_READONLY_TARGET`，僅在當次 shell 設定）。
 
 3. 可選：`ERS_MCP_NODE_DIR` = Node **≥ 20** 目錄（wrapper 會選 nvm 最新 ≥20；或自行指定）。
 4. 可選：`ERS_DB_SSLMODE` = `no-verify`（預設，公司 CA）| `require`（附 `uselibpqcompat=true`）| `verify-ca` | `verify-full` | `disable`。  
@@ -76,3 +78,13 @@ MCP 連線在**啟動時**決定目標庫（見下方 `ERS_DB_READONLY_TARGET`�
 `@fauzitech/mcp-postgres`（read-only by default）via [`.copilot/scripts/cursor-mcp/run-db-readonly.ps1`](../scripts/cursor-mcp/run-db-readonly.ps1)。
 
 參數來源對照（與後端 runtime／前端驗證分開）：[environment-parameters.md](./environment-parameters.md)。
+
+## DEV 測資寫入（與唯讀 MCP 分開）
+
+`ers-db-readonly` 永遠只做 SELECT。DEV（`erswwdev`）缺測試資料時，改用專用寫入工具，**不要**放寬唯讀 MCP：
+
+- 工具：`node .copilot/temp/db-write/db-write.mjs <sql 檔> [--apply]`（預設 dry-run 後 ROLLBACK）
+- 護欄：僅接受 `.copilot/temp/test-data/sql/` 內的檔案、連上後必須是 `erswwdev`、禁止 DDL／權限／交易控制語句、執行紀錄寫入 `.copilot/temp/test-data/apply-log.md`
+- 規則、命名（`AGENT-TEST` 前綴）、cleanup 與目前清單見 [`.copilot/temp/test-data/README.md`](../temp/test-data/README.md)；Playwright 測資需求與授權範圍見 `web/playwright/plans/BUILD-PLAN.md` §7.1
+- 範圍：只寫基本資料／設定，或 UI 與 API 流程取得不到的內容；**不可憑空造出簽核狀態的單據**（一律從建立 → 送出 → 簽核走起）
+- 順序：先用唯讀 MCP 確認資料真的缺 → 寫 SQL（cleanup 可選，DEV 測後不必還原，但 SQL 檔要保留）→ dry-run 看列數 → `--apply`；PRD 一律不得使用

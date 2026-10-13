@@ -11,15 +11,22 @@
   .formInline {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
+    // 標籤有 padding 時 form-item 高於下拉；用 center 讓查詢鈕與控制項視覺置中對齊
+    align-items: center;
     gap: 8px;
     margin-bottom: 16px;
   }
 
-  .operation-button {
+  .formItem {
+    margin-bottom: 0;
+  }
+
+  // 蓋掉 shared custom-styles.scss 的 margin-bottom，避免查詢鈕下沉
+  .formInline .operation-button {
     display: flex;
     gap: 8px;
-    margin-bottom: 16px;
+    align-items: center;
+    margin-bottom: 0 !important;
   }
 
   .sop-file-name {

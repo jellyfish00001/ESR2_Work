@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace ERS.DTO.ArCashCarryDetail
 {
@@ -31,16 +32,6 @@ namespace ERS.DTO.ArCashCarryDetail
         /// 公司代碼
         /// </summary>
         public string CompanyCode { get; set; }
-
-        /// <summary>
-        /// 銀行
-        /// </summary>
-        public string Bank { get; set; }
-
-        /// <summary>
-        /// 狀態 A=有效 / I=無效
-        /// </summary>
-        public string Stat { get; set; }
 
         /// <summary>
         /// 公司
@@ -108,11 +99,6 @@ namespace ERS.DTO.ArCashCarryDetail
         public string ReverseDocNo { get; set; }
 
         /// <summary>
-        /// 系統編號
-        /// </summary>
-        public string SysNo { get; set; }
-
-        /// <summary>
         /// 建立時間
         /// </summary>
         public DateTime? cdate { get; set; }
@@ -131,5 +117,10 @@ namespace ERS.DTO.ArCashCarryDetail
         /// 修改人
         /// </summary>
         public string muser { get; set; }
+
+        /// <summary>
+        /// 入賬明細
+        /// </summary>
+        public List<ArCashCarrydetailDto> CarryDetails { get; set; } = new List<ArCashCarrydetailDto>();
     }
 }

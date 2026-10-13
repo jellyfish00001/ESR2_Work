@@ -64,10 +64,13 @@ export interface RecordRnoInput {
 }
 
 export interface PickRnoOptions {
+  rno?: string;
   nextStage?: RnoNextStage;
   expectedStatus?: string;
   company?: string;
   cuser?: string;
+  /** 只取這些來源寫入的單號；避免拿到其他劇本保留的測資（如帶對帳單／入帳的單） */
+  sources?: string[];
   claimBy?: string;
   /** claimed 超過此毫秒未更新則視為 abandoned（預設 4h） */
   claimTtlMs?: number;

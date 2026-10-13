@@ -32,5 +32,6 @@ namespace ERS.DTO.ArPayment
         public string module { get; set; }
         public string customerCode { get; set; }
         public string costCenter { get; set; }
+        public string sop_path_url { get; set; }
     }
 }

@@ -59,3 +59,9 @@ export const ArBankStmt_TAG_COLORS: Record<string, string> = {
   posted: presetColors[5],          // 已開單
   exempt: presetColors[4],             // 無須開單
 };
+
+export const ArCheckStatus_TAG_COLORS: Record<string, string> = {
+  Unpaid: 'default',          // 未繳款
+  Paid: presetColors[5],          // 已繳款
+  IncorrectAmount: presetColors[3],   // 金額不正確
+};

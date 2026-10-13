@@ -4,12 +4,12 @@
   nzWrapClassName="app-draggable-modal"
   [nzMaskClosable]="false"
   [nzFooter]="null"
-  [nzWidth]="720"
+  [nzWidth]="screenWidth"
   (nzOnCancel)="handleCancel()">
   <ng-container *nzModalContent>
     <app-ar-mobile-barcode-master
       *ngIf="visible"
-      (saved)="onFormSaved()">
+      (saved)="onFormSaved($event)">
     </app-ar-mobile-barcode-master>
   </ng-container>
 </nz-modal>

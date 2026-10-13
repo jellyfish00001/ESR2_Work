@@ -1,9 +1,11 @@
 import { Injectable } from '@angular/core';
-import { map, Observable, shareReplay } from 'rxjs';
+import { map, Observable, shareReplay, tap } from 'rxjs';
 import { WebApiService } from 'src/app/shared/service/webapi.service';
 import { URLConst } from 'src/app/shared/const/url.const';
-import { ArPaymentOption, ArPaymentSlipOptions, ArPaymentSlipResponse, FubonQrPreviewItem } from '../classes/data-item';
+import { ArPaymentOption, ArPaymentSlipOptions, ArPaymentSlipResponse, FubonQrPreviewItem, ArPaymentDetailDto } from '../classes/data-item';
 import { TranslateService } from '@ngx-translate/core';
+import { FormatService } from 'src/app/shared/service/format.service';
+import { ArCarryDetailEdit } from '../components/ar-payment-carry-detail/classes/data-item';
 
 @Injectable({ providedIn: 'root' })
 export class ArPaymentService {
@@ -11,7 +13,8 @@ export class ArPaymentService {
 
   constructor(
     private service: WebApiService,
-    private translate: TranslateService) {}
+    private translate: TranslateService,
+    private formatService: FormatService) {}
 
   /** 載入並快取 Payment Slip 共用下拉資料，供 Header 與其他 AR Payment 頁面重用。 */
   getOptions(): Observable<ArPaymentSlipOptions> {
@@ -146,7 +149,10 @@ export class ArPaymentService {
   /** 開立頁 QR 預覽 API；入參 ≤2 用 query 綁定，不建請求 DTO */
   getFubonQrPreview(amount: number, bankAccount: string): Observable<FubonQrPreviewItem[]> {
     return this.service.doGet(URLConst.PreviewArPaymentFubonQr, { amount, bank_account: bankAccount }).pipe(
-      map((res: any) => (res?.status === 1 ? res.data || [] : [])),
+      map((res: any) => {
+        const result = res?.body?.status === 1 ? (res.body.data || []) : [];
+        return result;
+      }),
     );
   }
 
@@ -155,8 +161,14 @@ export class ArPaymentService {
     return this.service.doGet(URLConst.ArPaymentApprovalFlows, { rno });
   }
 
-  /** 同意當前關卡 */
-  approvePayment(payload: { rno: string; comment?: string; approveremplid?: string }): Observable<any> {
+  /** 同意當前關卡（可帶邀簽 inviteEmplid／inviteMethod） */
+  approvePayment(payload: {
+    rno: string;
+    comment?: string;
+    approveremplid?: string;
+    inviteEmplid?: string;
+    inviteMethod?: number;
+  }): Observable<any> {
     return this.service.doPost(URLConst.ArPaymentApprovalApprove, payload);
   }
 
@@ -168,5 +180,66 @@ export class ArPaymentService {
   /** 返回申請人 */
   returnPayment(payload: { rno: string; comment?: string; approveremplid?: string }): Observable<any> {
     return this.service.doPost(URLConst.ArPaymentApprovalReturn, payload);
+  }
+
+  /** 查詢入賬主檔／明細與權限旗標（回 HttpResponse，取 body） */
+  getCarryView(rno: string): Observable<any> {
+    return this.service.doGet(URLConst.GetArCashCarryView, { rno });
+  }
+
+  /** 會計白名單欄位編輯（僅送有異動的明細） */
+  updateCarryDetails(rno: string, edits: ArCarryDetailEdit[]): Observable<any> {
+    return this.service.Post(`${URLConst.UpdateArCashCarryDetail}?rno=${encodeURIComponent(rno)}`, edits);
+  }
+
+  /** 重產入賬資料（僅全部 Unposted 時允許） */
+  regenerateCarry(rno: string): Observable<any> {
+    return this.service.Post(`${URLConst.RegenerateArCashCarry}?rno=${encodeURIComponent(rno)}`, null);
+  }
+
+  /**
+   * 計算明細衍生金額（本幣金額、稅前本幣金額）
+   * @param detail 支付明細（會直接修改此物件）
+   * @param baseCurrency 公司本位幣（如 NTD、USD 等）
+   * @param isTwCompany 是否為台灣公司（決定稅前金額計算）
+   */
+  calculateDerivedAmounts(detail: ArPaymentDetailDto, baseCurrency: string, isTwCompany: boolean): void {
+    const amount = Number(detail.amount || 0);
+    const rate = Number(detail.exchange_rate || 1);
+    const amountLcRaw = amount * rate;
+
+    // 原幣金額依明細幣別取位，只有本幣金額依公司本位幣
+    detail.amount = this.formatService.roundMoneyByCurrency(amount, detail.currency || baseCurrency);
+
+    // 計算本幣金額（根據幣別自動選擇四捨五入規則）
+    detail.amount_lc = this.formatService.roundMoneyByCurrency(amountLcRaw, baseCurrency);
+
+    // 計算稅前本幣金額：台灣公司需反推去稅前金額（本幣金額 ÷ 1.05，取整），非台灣則無稅 0
+    detail.amount_before_tax_lc = isTwCompany
+      ? Math.round((detail.amount_lc || 0) / 1.05)
+      : 0;
+
+    // 處理 actual_amount（可能為純數值或逗號分隔的多個金額，含千分位與換行格式化）
+    // 後端會直接傳回  string 因富邦有可能會有多個金額以逗號分隔，需自行處理千分位與換行格式化
+    if (detail.actual_amount) {
+      if (typeof detail.actual_amount === 'string' && detail.actual_amount.includes(',')) {
+        // 逗號分隔的多個金額：分割、轉換、千分位格式化、用換行重組
+        detail.actual_amount = detail.actual_amount
+          .split(',')
+          .map(val => {
+            const num = Number(val.trim());
+            const rounded = this.formatService.roundMoneyByCurrency(num, baseCurrency);
+            return rounded.toLocaleString('en-US');
+          })
+          .join('\n');
+      } else if (typeof detail.actual_amount === 'string') {
+        // 純數值：套用四捨五入 + 千分位格式化
+        const num = Number(detail.actual_amount);
+        if (!isNaN(num)) {
+          const rounded = this.formatService.roundMoneyByCurrency(num, baseCurrency);
+          detail.actual_amount = rounded.toLocaleString('en-US');
+        }
+      }
+    }
   }
 }

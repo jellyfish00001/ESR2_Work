@@ -7,7 +7,6 @@ using ERS.DTO;
 using ERS.DTO.ArAccountReport;
 using ERS.DTO.ArFinancePendingAccount;
 using ERS.DTO.ArPayment;
-using ERS.DTO.BDCompanyCategory;
 using ERS.Entities;
 using ERS.Entities.Approval;
 using ERS.IDomainServices;
@@ -23,13 +22,6 @@ namespace ERS.DomainServices
     /// </summary>
     public class ArAccountReportDomainService : CommonDomainService, IArAccountReportDomainService
     {
-        private static readonly List<string> ManageRoles = new List<string>
-        {
-            ERSConsts.UserRole.Admin.ToString(),
-            ERSConsts.UserRole.AR_Finance.ToString(),
-            ERSConsts.UserRole.AR_FinanceAdmin.ToString()
-        };
-
         private readonly IArApprovalFlowRepository _arApprovalFlowRepository;
         private readonly IRepository<ArPaymentHead, Guid> _arPaymentHeadRepository;
         private readonly IRepository<ArCashCarryhead, Guid> _arCashCarryheadRepository;
@@ -37,8 +29,6 @@ namespace ERS.DomainServices
         private readonly IRepository<ArSysPaymentType, Guid> _paymentTypeRepository;
         private readonly IArApproverRepository _arApproverRepository;
         private readonly IEmployeeInfoRepository _employeeInfoRepository;
-        private readonly IAuthDomainService _authDomainService;
-        private readonly IAuthUserRoleRepository _authUserRoleRepository;
         private readonly IBDCompanyCategoryDomainService _companyCategoryService;
 
         /// <summary>
@@ -52,8 +42,6 @@ namespace ERS.DomainServices
             IRepository<ArSysPaymentType, Guid> paymentTypeRepository,
             IArApproverRepository arApproverRepository,
             IEmployeeInfoRepository employeeInfoRepository,
-            IAuthDomainService authDomainService,
-            IAuthUserRoleRepository authUserRoleRepository,
             IBDCompanyCategoryDomainService companyCategoryService)
         {
             _arApprovalFlowRepository = arApprovalFlowRepository;
@@ -63,8 +51,6 @@ namespace ERS.DomainServices
             _paymentTypeRepository = paymentTypeRepository;
             _arApproverRepository = arApproverRepository;
             _employeeInfoRepository = employeeInfoRepository;
-            _authDomainService = authDomainService;
-            _authUserRoleRepository = authUserRoleRepository;
             _companyCategoryService = companyCategoryService;
         }
 
@@ -87,23 +73,6 @@ namespace ERS.DomainServices
                     .Take(pageSize)
                     .ToList();
                 return ResultHelper.Success(page, "Success", total);
-            }
-            catch (Exception ex)
-            {
-                return ResultHelper.SystemError(result, ex.Message);
-            }
-        }
-
-        /// <summary>
-        /// 登入者有權限公司別
-        /// </summary>
-        public async Task<Result<List<string>>> GetAuthorizedCompanies(string userId)
-        {
-            Result<List<string>> result = new Result<List<string>>();
-            try
-            {
-                List<string> companies = await ResolveAuthorizedCompaniesAsync(userId);
-                return ResultHelper.Success(companies, "Success", companies.Count);
             }
             catch (Exception ex)
             {
@@ -153,7 +122,9 @@ namespace ERS.DomainServices
                 }
 
                 // 無權限公司則回空列，避免把其他公司明細帶出
-                List<string> authorized = await ResolveAuthorizedCompaniesAsync(userId);
+                Result<List<string>> authorizedResult =
+                    await _companyCategoryService.GetArCategoryListByUserId(userId);
+                List<string> authorized = authorizedResult?.data ?? new List<string>();
                 if (authorized.Count == 0)
                 {
                     return ResultHelper.Success(new List<ArFinancePendingAccountDetailDto>(), "Success", 0);
@@ -318,16 +289,12 @@ namespace ERS.DomainServices
                 }
 
                 // 僅 Posted 且入賬會計＝登入者可發起
-                if (!string.Equals(
-                    carry.PostStatus,
-                    ERSConsts.CashCarryDetailStatusEnum.Posted.ToString(),
-                    StringComparison.OrdinalIgnoreCase))
+                if (!StringHelper.EqualsEnum(carry.PostStatus, ERSConsts.CashCarryDetailStatusEnum.Posted))
                 {
                     return ResultHelper.Error(result, "Only Posted records can reverse");
                 }
 
-                string acctantEmplid = ExtractEmplid(carry.Acctant);
-                if (!string.Equals(acctantEmplid, userId, StringComparison.OrdinalIgnoreCase))
+                if (!IsAcctant(carry.Acctant, userId))
                 {
                     return ResultHelper.Error(result, "Only the posting accountant can reverse");
                 }
@@ -401,16 +368,14 @@ namespace ERS.DomainServices
                 }
 
                 // 僅 ApprovedReversed 且入賬會計＝登入者可改 Reverse 傳票號
-                if (!string.Equals(
+                if (!StringHelper.EqualsEnum(
                     carry.PostStatus,
-                    ERSConsts.CashCarryDetailStatusEnum.ApprovedReversed.ToString(),
-                    StringComparison.OrdinalIgnoreCase))
+                    ERSConsts.CashCarryDetailStatusEnum.ApprovedReversed))
                 {
                     return ResultHelper.Error(result, "Only ApprovedReversed records can update voucher no");
                 }
 
-                string acctantEmplid = ExtractEmplid(carry.Acctant);
-                if (!string.Equals(acctantEmplid, userId, StringComparison.OrdinalIgnoreCase))
+                if (!IsAcctant(carry.Acctant, userId))
                 {
                     return ResultHelper.Error(result, "Only the posting accountant can update voucher no");
                 }
@@ -437,7 +402,8 @@ namespace ERS.DomainServices
         private async Task<List<ArAccountReportListDto>> BuildListAsync(
             ArAccountReportQueryDto query, string userId)
         {
-            List<string> authorized = await ResolveAuthorizedCompaniesAsync(userId);
+            Result<List<string>> authorizedResult = await _companyCategoryService.GetArCategoryListByUserId(userId);
+            List<string> authorized = authorizedResult?.data ?? new List<string>();
             if (authorized.Count == 0)
             {
                 return new List<ArAccountReportListDto>();
@@ -479,7 +445,10 @@ namespace ERS.DomainServices
             {
                 string acctant = query.acctant.Trim();
                 carryHeads = carryHeads
-                    .Where(c => string.Equals(ExtractEmplid(c.Acctant), acctant, StringComparison.OrdinalIgnoreCase))
+                    .Where(c => string.Equals(
+ExtractEmplid(c.Acctant),
+                        acctant,
+                        StringComparison.OrdinalIgnoreCase))
                     .ToList();
             }
 
@@ -569,10 +538,10 @@ namespace ERS.DomainServices
                     g => g.Key,
                     g => g.OrderByDescending(x => x.approvedate).First().approvedate.Value);
 
-            // 金額＝該清單明細 Actamt1 加總
+            // 金額＝該清單貸方明細 Actamt1 加總
             Dictionary<string, decimal> amountByCarry = details
                 .GroupBy(d => d.CarryNo)
-                .ToDictionary(g => g.Key, g => g.Sum(x => x.Actamt1));
+                .ToDictionary(g => g.Key, g => SumCreditAmount(g));
 
             List<string> acctantIds = carryHeads
                 .Select(c => ExtractEmplid(c.Acctant))
@@ -639,7 +608,6 @@ namespace ERS.DomainServices
 
                 amountByCarry.TryGetValue(carry.CarryNo, out decimal amount);
                 string emplid = ExtractEmplid(carry.Acctant);
-                bool isAcctant = string.Equals(emplid, userId, StringComparison.OrdinalIgnoreCase);
                 // Reverse／更新傳票號僅入賬會計本人；按鈕可用條件與規格一致
                 rows.Add(new ArAccountReportListDto
                 {
@@ -658,16 +626,8 @@ namespace ERS.DomainServices
                     company = carry.company,
                     amount = amount,
                     baseCurr = carry.BaseCurr,
-                    canReverse = isAcctant
-                        && string.Equals(
-                            carry.PostStatus,
-                            ERSConsts.CashCarryDetailStatusEnum.Posted.ToString(),
-                            StringComparison.OrdinalIgnoreCase),
-                    canUpdateDocNo = isAcctant
-                        && string.Equals(
-                            carry.PostStatus,
-                            ERSConsts.CashCarryDetailStatusEnum.ApprovedReversed.ToString(),
-                            StringComparison.OrdinalIgnoreCase)
+                    canReverse = CanReverse(carry.PostStatus, carry.Acctant, userId),
+                    canUpdateDocNo = CanUpdateDocNo(carry.PostStatus, carry.Acctant, userId)
                 });
             }
 
@@ -744,55 +704,6 @@ namespace ERS.DomainServices
         }
 
         /// <summary>
-        /// 解析登入者可查公司別
-        /// </summary>
-        private async Task<List<string>> ResolveAuthorizedCompaniesAsync(string userId)
-        {
-            HashSet<string> companies = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-            // 可填單公司 ∪ 管理角色（Admin／AR_Finance／AR_FinanceAdmin）公司
-            Result<List<BDCompanyCategoryParamDto>> fillable =
-                await _companyCategoryService.GetCategoryListByUserId(userId);
-            if (fillable?.data != null)
-            {
-                foreach (BDCompanyCategoryParamDto item in fillable.data)
-                {
-                    // 優先公司類別代碼，空則退回公司代碼
-                    string code = item.CompanyCategory;
-                    if (string.IsNullOrWhiteSpace(code))
-                    {
-                        code = item.Company;
-                    }
-
-                    if (!string.IsNullOrWhiteSpace(code))
-                    {
-                        companies.Add(code.Trim());
-                    }
-                }
-            }
-
-            bool isManage = await _authDomainService.IsAuthRole(userId, ManageRoles);
-            // 管理角色再併入角色綁定公司，與可填單公司取聯集
-            if (isManage)
-            {
-                List<string> roleCompanies =
-                    await _authUserRoleRepository.GetUserRoleCompanys(userId, ManageRoles);
-                if (roleCompanies != null)
-                {
-                    foreach (string code in roleCompanies)
-                    {
-                        if (!string.IsNullOrWhiteSpace(code))
-                        {
-                            companies.Add(code.Trim());
-                        }
-                    }
-                }
-            }
-
-            return companies.OrderBy(x => x).ToList();
-        }
-
-        /// <summary>
         /// 批次載入員工中文名
         /// </summary>
         private async Task<Dictionary<string, string>> LoadEmployeeNames(List<string> emplids)
@@ -824,52 +735,6 @@ namespace ERS.DomainServices
         }
 
         /// <summary>
-        /// 入賬明細 Entity 映射為 Detail DTO
-        /// </summary>
-        private static ArFinancePendingAccountDetailDto MapDetail(ArCashCarrydetail d)
-        {
-            return new ArFinancePendingAccountDetailDto
-            {
-                rNo = d.Rno,
-                docNo = d.DocNo,
-                documentDate = d.DocDate,
-                postingDate = d.PostDate,
-                companyCode = d.CompanySap,
-                currencyKey = d.BaseCurr,
-                exchangeRate = d.Rate.ToString(CultureInfo.InvariantCulture),
-                reference = d.Ref,
-                documentHeaderText = d.DocHead,
-                documentType = d.DocTyp,
-                postingKey = d.PostKey,
-                accountNumber = d.AcctCode,
-                specialGLIndicator = d.SpecGl,
-                amountInDocCurrency = d.Actamt2.ToString("0.00", CultureInfo.InvariantCulture),
-                amountInLocalCurrency = d.Actamt1.ToString("0.00", CultureInfo.InvariantCulture),
-                paymentTerm = d.PayTerm,
-                paymentMethod = d.PayTyp,
-                baselineDate = d.BasLinDate,
-                taxCode = d.TxtCode,
-                taxBaseAmount = FormatNullableDecimal(d.TaxAmt2),
-                lcTaxBaseAmount = FormatNullableDecimal(d.TaxAmt1),
-                withholdingTaxType = d.WTaxTyp,
-                withholdingTaxCode = d.WTaxCode,
-                withholdingTaxBaseAmount = FormatNullableDecimal(d.WTaxAmt2),
-                withholdingTaxAmount = FormatNullableDecimal(d.WTaxAmt1),
-                costCenter = d.CostCenter,
-                order = d.OrderNo,
-                lineText = d.LineText,
-                assignmentNumber = d.Asinmnt,
-                profitCenter = d.ProfiCenter1,
-                partnerProfitCenter = d.ProfiCenter2,
-                customerCode = d.CusterCode,
-                plant = d.Plant,
-                businessType = d.BusiTyp,
-                endCustomer = d.ECuster,
-                carryNo = d.CarryNo
-            };
-        }
-
-        /// <summary>
         /// 繳款類別顯示名稱（優先繁中）
         /// </summary>
         private static string ResolveTypeName(ArSysPaymentType type)
@@ -893,9 +758,65 @@ namespace ERS.DomainServices
         }
 
         /// <summary>
+        /// 以分號串接並截斷至欄位長度
+        /// </summary>
+        private static string JoinLimited(IEnumerable<string> values, int maxLength)
+        {
+            string joined = string.Join(";", values.Where(x => !string.IsNullOrWhiteSpace(x)));
+            return StringHelper.Truncate(joined, maxLength);
+        }
+
+        /// <summary>
+        /// 列表金額：只加總貸方行 actamt1，避免借貸兩側重複計算
+        /// </summary>
+        internal static decimal SumCreditAmount(IEnumerable<ArCashCarrydetail> details)
+        {
+            if (details == null)
+            {
+                return 0m;
+            }
+
+            return details
+                .Where(d => d != null && !ArCashCarryHeadDetailDomainService.IsDebit(d))
+                .Sum(d => d.Actamt1);
+        }
+
+        /// <summary>
+        /// 登入者是否為此清單入賬會計
+        /// </summary>
+        internal static bool IsAcctant(string acctant, string userId)
+        {
+            string emplid = ExtractEmplid(acctant);
+            if (string.IsNullOrWhiteSpace(emplid) || string.IsNullOrWhiteSpace(userId))
+            {
+                return false;
+            }
+
+            return string.Equals(emplid, userId.Trim(), StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// Reverse 可用：Posted 且登入者為入賬會計
+        /// </summary>
+        internal static bool CanReverse(string postStatus, string acctant, string userId)
+        {
+            return IsAcctant(acctant, userId)
+                && StringHelper.EqualsEnum(postStatus, ERSConsts.CashCarryDetailStatusEnum.Posted);
+        }
+
+        /// <summary>
+        /// 更新傳票號可用：ApprovedReversed 且登入者為入賬會計
+        /// </summary>
+        internal static bool CanUpdateDocNo(string postStatus, string acctant, string userId)
+        {
+            return IsAcctant(acctant, userId)
+                && StringHelper.EqualsEnum(postStatus, ERSConsts.CashCarryDetailStatusEnum.ApprovedReversed);
+        }
+
+        /// <summary>
         /// 取 acctant 斜線前工號
         /// </summary>
-        private static string ExtractEmplid(string acctant)
+        internal static string ExtractEmplid(string acctant)
         {
             if (string.IsNullOrWhiteSpace(acctant))
             {
@@ -915,7 +836,7 @@ namespace ERS.DomainServices
         /// <summary>
         /// 顯示入賬會計為工號/姓名
         /// </summary>
-        private static string FormatAcctant(string emplid, Dictionary<string, string> nameByEmplid)
+        internal static string FormatAcctant(string emplid, IReadOnlyDictionary<string, string> nameByEmplid)
         {
             if (string.IsNullOrWhiteSpace(emplid))
             {
@@ -932,17 +853,86 @@ namespace ERS.DomainServices
         }
 
         /// <summary>
-        /// 以分號串接並截斷至欄位長度
+        /// 入賬明細 Entity 映射為 Detail DTO
         /// </summary>
-        private static string JoinLimited(IEnumerable<string> values, int maxLength)
+        internal static ArFinancePendingAccountDetailDto MapDetail(ArCashCarrydetail d)
         {
-            string joined = string.Join(";", values.Where(x => !string.IsNullOrWhiteSpace(x)));
-            if (joined.Length <= maxLength)
+            return new ArFinancePendingAccountDetailDto
             {
-                return joined;
+                Seq = d.Seq,
+                Item = d.Item,
+                Rno = d.Rno,
+                DocNo = d.DocNo,
+                DocDate = d.DocDate,
+                PostDate = d.PostDate,
+                CompanySap = d.CompanySap,
+                BaseCurr = d.BaseCurr,
+                Rate = d.Rate,
+                Ref = d.Ref,
+                DocHead = d.DocHead,
+                DocTyp = d.DocTyp,
+                PostKey = d.PostKey,
+                AcctCode = d.AcctCode,
+                SpecGl = d.SpecGl,
+                Actamt2 = FormatAmount(d.Actamt2),
+                Actamt1 = FormatAmount(d.Actamt1),
+                PayTerm = d.PayTerm,
+                PayTyp = d.PayTyp,
+                BasLinDate = d.BasLinDate,
+                TxtCode = d.TxtCode,
+                TaxAmt2 = FormatNullableAmount(d.TaxAmt2),
+                TaxAmt1 = FormatNullableAmount(d.TaxAmt1),
+                WTaxTyp = d.WTaxTyp,
+                WTaxCode = d.WTaxCode,
+                WTaxAmt2 = FormatNullableAmount(d.WTaxAmt2),
+                WTaxAmt1 = FormatNullableAmount(d.WTaxAmt1),
+                CostCenter = d.CostCenter,
+                OrderNo = d.OrderNo,
+                LineText = d.LineText,
+                Asinmnt = d.Asinmnt,
+                ProfiCenter1 = d.ProfiCenter1,
+                ProfiCenter2 = d.ProfiCenter2,
+                CusterCode = d.CusterCode,
+                Plant = d.Plant,
+                BusiTyp = d.BusiTyp,
+                ECuster = d.ECuster,
+                CarryNo = d.CarryNo,
+                SapMessage = d.SapMessage,
+                CarryItem = d.CarryItem,
+                PstItem = d.PstItem,
+                Ref1 = d.Ref1,
+                Ref2 = d.Ref2,
+                Ref3 = d.Ref3,
+                MtrlDiv = d.MtrlDiv,
+                SalsDiv = d.SalsDiv,
+                TradingPartner = d.TradingPartner,
+                FormCode = d.FormCode,
+                Stat = d.Stat,
+                ExcelLine = d.ExcelLine,
+                Acctant = d.Acctant,
+                Company = d.company
+            };
+        }
+
+        /// <summary>
+        /// 金額格式化為兩位小數
+        /// </summary>
+        private static string FormatAmount(decimal value)
+        {
+            return value.ToString("0.00", CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>
+        /// 可空金額格式化為兩位小數（null 回傳 null）
+        /// </summary>
+        private static string FormatNullableAmount(decimal? value)
+        {
+            if (value == null)
+            {
+                return null;
             }
 
-            return joined.Substring(0, maxLength);
+            return FormatAmount(value.Value);
         }
     }
 }

@@ -1,7 +1,7 @@
 # ERS Agent HITL 分層（Personal Run + Test Context）
 
 > **狀態**：2026-09-15 合併鎖定。Personal Run Level 1 **已落地**；Test Context guides **已落地**於 `guides/test-context/`（實作史見 §4.8；正式 guide 標題不標 MVP）。  
-> **用途**：人／外部 AI／本機 Agent 共用的分層說明。行為短規則仍在 `USER.md`、`ers-agent-dev-cycle.mdc`、`AGENTS.md`。  
+> **用途**：人／外部 AI／本機 Agent 共用的分層說明。行為短規則仍在 `USER.md`、`guides/personal-agent-run.md`、`AGENTS.md`。  
 > **工作區**：`web/`（git 根常 ignore 整個 `web/.cursor`）。  
 > **取代**：`cursor-control-plane-inventory.md`、`cursor-test-context-proposal.md`（已刪）。
 
@@ -100,7 +100,7 @@ Cursor **沒有**「自動建 Plan A→自批→Build→再自動建 Plan B/C」
 ### 3.2 路徑
 
 ```text
-.cursor/temp/agent-runs/
+.copilot/temp/agent-runs/
 ├─ README.md
 ├─ current-run.template.md
 └─ current-run.md          ← active；gitignore；僅本機
@@ -113,8 +113,8 @@ Cursor **沒有**「自動建 Plan A→自批→Build→再自動建 Plan B/C」
 | 檔 | 職責 |
 |----|------|
 | `USER.md` | 語意：工作記憶 ≠ Plan／規格／Jira；非 orchestration |
-| `ers-agent-dev-cycle.mdc` | 讀寫行為、Context Budget、Review Step |
-| `AGENTS.md` | Router：有 active run → 依 dev-cycle |
+| `guides/personal-agent-run.md` | 讀寫行為、Context Budget、Review Step（按需載入） |
+| `AGENTS.md` | Router：有 active run → 依 personal-run |
 | `MAP.md` | 目錄一行 |
 
 ### 3.4 單檔應含（保留 Approved Scope）
@@ -149,7 +149,7 @@ Task／**Approved Scope**（Expected + Do not change）／Plan 名／Current Sta
 - **需要時才讀**的測試知識資產：Persona × Fixture × Scenario × Verification Recipe。  
 - **提供** Cursor Agent／`/goal`／`/loop` 的 verification reference；**本身不負責**排程、loop、Plan orchestration。  
 - **不是** Rules／Control Plane／完整 Playwright CI suite／Personal Run 替代品；run 的 Verification 只引用 Scenario ID。
-- **放置**：`.cursor/guides/test-context/`（仍屬 guides，**不**改成 rules）。Persona＝**domain** scope；Scenario＝**feature／頁面** scope。
+- **放置**：`.copilot/guides/test-context/`（仍屬 guides，**不**改成 rules）。Persona＝**domain** scope；Scenario＝**feature／頁面** scope。
 
 ### 4.2 為何需要
 
@@ -170,10 +170,10 @@ Persona ≠ Fixture；禁止帳號永遠綁死單號；密碼／連線字串不�
 
 | 資產 | 路徑 |
 |------|------|
-| Personas（AR Domain） | `.cursor/guides/test-context/ar-personas.md` |
-| DB／查詢 recipe（AR） | `.cursor/guides/test-context/ar-test-data.md` |
-| Scenarios（已申請表單查詢） | `.cursor/guides/test-context/ar-submitted-scenarios.md` |
-| Fixture SQL／腳本 | `.cursor/scripts/test-fixtures/`（**DEV only**；未建） |
+| Personas（AR Domain） | `.copilot/guides/test-context/ar-personas.md` |
+| DB／查詢 recipe（AR） | `.copilot/guides/test-context/ar-test-data.md` |
+| Scenarios（已申請表單查詢） | `.copilot/guides/test-context/ar-submitted-scenarios.md` |
+| Fixture SQL／腳本 | `.copilot/scripts/test-fixtures/`（**DEV only**；未建） |
 
 不建議大量步驟進 alwaysApply。Scenario **引用**既有手眼指南，不重寫工具手冊。
 
@@ -227,7 +227,7 @@ Persona ≠ Fixture；禁止帳號永遠綁死單號；密碼／連線字串不�
 | 路徑 | 狀態 |
 |------|------|
 | `temp/agent-runs/*`（template、README、gitignore） | 已落地 |
-| `USER.md`／`ers-agent-dev-cycle.mdc`／`AGENTS.md`／`MAP.md` | Personal Run 短規則已落地 |
+| `USER.md`／`guides/personal-agent-run.md`／`AGENTS.md`／`MAP.md` | Personal Run 短規則已落地（2026-10 自 dev-cycle 拆出） |
 | `guides/test-context/`、`scripts/test-fixtures/` | Test Context guides **已落地**（MVP 首批：AR／已申請）；fixture scripts **未建** |
 | 本檔 | 合併後單一真相 |
 

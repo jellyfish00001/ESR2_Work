@@ -1,4 +1,4 @@
-﻿
+
 using ERS.DTO;
 using ERS.DTO.CashCarryDetail;
 using ERS.IDomainServices;
@@ -19,15 +19,18 @@ namespace ERS.Controllers
         private ICashCarryDetailDomainService _CashCarrydetailDomainService;
         private ICashCarryHeadDetailDomainService _CashCarryHeadDetailDomainService;
         private IOutSapMessageDomainService _OutSapMessageDomainService;
+        private IOutArSapMessageDomainService _OutArSapMessageDomainService;
         public CashCarrydetailController(
             ICashCarryDetailDomainService CashCarrydetailDomainService,
             ICashCarryHeadDetailDomainService CashCarryHeadAndDetailDomainService,
-            IOutSapMessageDomainService OutSapMessageDomainService
+            IOutSapMessageDomainService OutSapMessageDomainService,
+            IOutArSapMessageDomainService OutArSapMessageDomainService
             )
         {
             _CashCarrydetailDomainService = CashCarrydetailDomainService;
             _CashCarryHeadDetailDomainService = CashCarryHeadAndDetailDomainService;
             _OutSapMessageDomainService = OutSapMessageDomainService;
+            _OutArSapMessageDomainService = OutArSapMessageDomainService;
         }
 
         [HttpPost("UpdateCashCarrydetailData")]
@@ -73,7 +76,7 @@ namespace ERS.Controllers
         /// Job測試用
         /// </summary>
         [HttpPost("HandleSapData")]
-        public async Task HandleSapData() => await _OutSapMessageDomainService.NotifyPostingFailMail();
+        public async Task HandleSapData() => await _OutArSapMessageDomainService.HandleArSapDataJob_DR();
         /// <summary>
         /// Job測試用
         /// </summary>

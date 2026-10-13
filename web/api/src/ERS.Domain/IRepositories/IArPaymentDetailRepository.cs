@@ -12,5 +12,6 @@ namespace ERS.IRepositories
         /// 根據繳款單號查詢所有明細，按行號排序
         /// </summary>
         Task<List<ArPaymentDetail>> GetByRnoAsync(string rno);
+        Task<List<ArPaymentDetail>> GetByRnosAsync(List<string> rnos);
     }
 }

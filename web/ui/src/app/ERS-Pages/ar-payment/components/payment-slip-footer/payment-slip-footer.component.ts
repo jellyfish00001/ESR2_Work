@@ -20,6 +20,8 @@ export class PaymentSlipFooterComponent implements OnInit, OnChanges {
   @Input() canUploadAttachment = true;
   /** Whether current user is sign member */
   @Input() isSignMember = true;
+  /** Current payment subject module code (e.g., A01 ~ A09) used for dynamic columns. */
+  @Input() paymentSubjectModule = 'A01';
   
   /** Requests the parent page to persist the current draft. */
   @Output() saveDraft = new EventEmitter<void>();
@@ -59,5 +61,10 @@ export class PaymentSlipFooterComponent implements OnInit, OnChanges {
       // 可在此添加文件验证逻辑
       return of(true);
     };
+  }
+
+  /** paymentSubjectModule = A03 顯示公告 */
+  get isA03Module(): boolean {
+    return this.paymentSubjectModule === 'A03';
   }
 }

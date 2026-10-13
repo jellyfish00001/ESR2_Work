@@ -1,0 +1,732 @@
+2025-11-24 16:54:36.559 +08:00 [INF] Loaded ABP modules:
+2025-11-24 16:54:36.687 +08:00 [INF] - ERS.Job.ERSJobModule
+2025-11-24 16:54:36.690 +08:00 [INF]   - ERS.ERSDomainModule
+2025-11-24 16:54:36.691 +08:00 [INF]     - ERS.ERSDomainSharedModule
+2025-11-24 16:54:36.692 +08:00 [INF]     - Volo.Abp.AutoMapper.AbpAutoMapperModule
+2025-11-24 16:54:36.694 +08:00 [INF]       - Volo.Abp.ObjectMapping.AbpObjectMappingModule
+2025-11-24 16:54:36.695 +08:00 [INF]       - Volo.Abp.ObjectExtending.AbpObjectExtendingModule
+2025-11-24 16:54:36.696 +08:00 [INF]         - Volo.Abp.Localization.AbpLocalizationAbstractionsModule
+2025-11-24 16:54:36.697 +08:00 [INF]         - Volo.Abp.Validation.AbpValidationAbstractionsModule
+2025-11-24 16:54:36.699 +08:00 [INF]       - Volo.Abp.Auditing.AbpAuditingModule
+2025-11-24 16:54:36.700 +08:00 [INF]         - Volo.Abp.Data.AbpDataModule
+2025-11-24 16:54:36.701 +08:00 [INF]           - Volo.Abp.Uow.AbpUnitOfWorkModule
+2025-11-24 16:54:36.702 +08:00 [INF]           - Volo.Abp.EventBus.Abstractions.AbpEventBusAbstractionsModule
+2025-11-24 16:54:36.704 +08:00 [INF]         - Volo.Abp.Json.AbpJsonModule
+2025-11-24 16:54:36.705 +08:00 [INF]           - Volo.Abp.Timing.AbpTimingModule
+2025-11-24 16:54:36.707 +08:00 [INF]             - Volo.Abp.Localization.AbpLocalizationModule
+2025-11-24 16:54:36.709 +08:00 [INF]               - Volo.Abp.VirtualFileSystem.AbpVirtualFileSystemModule
+2025-11-24 16:54:36.709 +08:00 [INF]               - Volo.Abp.Settings.AbpSettingsModule
+2025-11-24 16:54:36.710 +08:00 [INF]                 - Volo.Abp.Security.AbpSecurityModule
+2025-11-24 16:54:36.711 +08:00 [INF]                 - Volo.Abp.MultiTenancy.AbpMultiTenancyModule
+2025-11-24 16:54:36.712 +08:00 [INF]         - Volo.Abp.Threading.AbpThreadingModule
+2025-11-24 16:54:36.713 +08:00 [INF]         - Volo.Abp.Auditing.AbpAuditingContractsModule
+2025-11-24 16:54:36.714 +08:00 [INF]   - ERS.EntityFrameworkCore.ERSEntityFrameworkCoreModule
+2025-11-24 16:54:36.715 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.AbpEntityFrameworkCoreModule
+2025-11-24 16:54:36.716 +08:00 [INF]       - Volo.Abp.Domain.AbpDddDomainModule
+2025-11-24 16:54:36.717 +08:00 [INF]         - Volo.Abp.EventBus.AbpEventBusModule
+2025-11-24 16:54:36.718 +08:00 [INF]           - Volo.Abp.Guids.AbpGuidsModule
+2025-11-24 16:54:36.719 +08:00 [INF]           - Volo.Abp.BackgroundWorkers.AbpBackgroundWorkersModule
+2025-11-24 16:54:36.721 +08:00 [INF]           - Volo.Abp.DistributedLocking.AbpDistributedLockingAbstractionsModule
+2025-11-24 16:54:36.722 +08:00 [INF]         - Volo.Abp.ExceptionHandling.AbpExceptionHandlingModule
+2025-11-24 16:54:36.724 +08:00 [INF]         - Volo.Abp.Specifications.AbpSpecificationsModule
+2025-11-24 16:54:36.726 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.PostgreSql.AbpEntityFrameworkCorePostgreSqlModule
+2025-11-24 16:54:36.727 +08:00 [INF]     - Volo.Abp.Caching.StackExchangeRedis.AbpCachingStackExchangeRedisModule
+2025-11-24 16:54:36.728 +08:00 [INF]       - Volo.Abp.Caching.AbpCachingModule
+2025-11-24 16:54:36.734 +08:00 [INF]         - Volo.Abp.Serialization.AbpSerializationModule
+2025-11-24 16:54:36.735 +08:00 [INF]   - ERS.ERSApplicationContractsModule
+2025-11-24 16:54:36.736 +08:00 [INF]   - Volo.Abp.Hangfire.AbpHangfireModule
+2025-11-24 16:54:36.737 +08:00 [INF]     - Volo.Abp.Authorization.AbpAuthorizationAbstractionsModule
+2025-11-24 16:54:36.738 +08:00 [INF]   - Volo.Abp.Autofac.AbpAutofacModule
+2025-11-24 16:54:36.739 +08:00 [INF]     - Volo.Abp.Castle.AbpCastleCoreModule
+2025-11-24 16:54:36.740 +08:00 [INF]   - Volo.Abp.AspNetCore.Serilog.AbpAspNetCoreSerilogModule
+2025-11-24 16:54:36.741 +08:00 [INF]     - Volo.Abp.AspNetCore.AbpAspNetCoreModule
+2025-11-24 16:54:36.742 +08:00 [INF]       - Volo.Abp.Http.AbpHttpModule
+2025-11-24 16:54:36.743 +08:00 [INF]         - Volo.Abp.Http.AbpHttpAbstractionsModule
+2025-11-24 16:54:36.744 +08:00 [INF]         - Volo.Abp.Minify.AbpMinifyModule
+2025-11-24 16:54:36.746 +08:00 [INF]       - Volo.Abp.Authorization.AbpAuthorizationModule
+2025-11-24 16:54:36.748 +08:00 [INF]       - Volo.Abp.Validation.AbpValidationModule
+2025-11-24 16:54:36.883 +08:00 [INF] Starting Hangfire Server using job storage: 'Hangfire.MemoryStorage.MemoryStorage'
+2025-11-24 16:54:36.888 +08:00 [INF] Using the following options for Hangfire Server:
+    Worker count: 20
+    Listening queues: 'default'
+    Shutdown timeout: 00:00:15
+    Schedule polling interval: 00:00:15
+2025-11-24 16:54:37.195 +08:00 [INF] Server tpe-tp2507031:26828:3fc04415 successfully announced in 249.9966 ms
+2025-11-24 16:54:37.206 +08:00 [INF] Server tpe-tp2507031:26828:3fc04415 is starting the registered dispatchers: ServerWatchdog, ServerJobCancellationWatcher, ExpirationManager, CountersAggregator, Worker, DelayedJobScheduler, RecurringJobScheduler...
+2025-11-24 16:54:37.323 +08:00 [INF] Server tpe-tp2507031:26828:3fc04415 all the dispatchers started
+2025-11-24 16:54:50.093 +08:00 [INF] Initialized all ABP modules.
+2025-11-24 16:54:51.787 +08:00 [WRN] Failed to determine the https port for redirect.
+2025-11-24 17:01:43.294 +08:00 [ERR] MCP:抽单参数 {"serviceID":"ERS2.0-QAS","authCode":"OOOj1cbP","messageID":"63826818"}
+2025-11-24 17:01:43.418 +08:00 [ERR] MCP:抽单返回 单号: XZ25092600778,Log訊息: 63826818 回應: ERS.Model.MobileSign.MobileCancelFormRespose
+2025-11-24 17:01:43.420 +08:00 [ERR] MCP:抽单参数 {"serviceID":"ERS2.0-QAS","authCode":"OOOj1cbP","messageID":"63826824"}
+2025-11-24 17:01:43.434 +08:00 [ERR] MCP:抽单返回 单号: C25092600781,Log訊息: 63826824 回應: ERS.Model.MobileSign.MobileCancelFormRespose
+2025-11-24 17:01:43.806 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25052700001
+2025-11-24 17:01:43.808 +08:00 [ERR] MCP:抛送手机端失败。单号: C25052700001, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:01:43.816 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400005
+2025-11-24 17:01:43.817 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400005, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:01:43.831 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:01:43.833 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:01:43.845 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:01:43.847 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:01:43.863 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:01:43.864 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:01:43.872 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:01:43.873 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:01:43.880 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:01:43.882 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:01:43.910 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:01:43.913 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:01:43.942 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:01:43.945 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:01:43.963 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:01:43.965 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:01:43.976 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:01:43.977 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:01:43.994 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:01:43.996 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:01:44.007 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:01:44.009 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:01:44.019 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400005
+2025-11-24 17:01:44.021 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400005, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:01:44.039 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400006
+2025-11-24 17:01:44.043 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400006, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:01:44.051 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400006
+2025-11-24 17:01:44.052 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400006, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:01:44.070 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400008
+2025-11-24 17:01:44.072 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400008, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:01:45.372 +08:00 [ERR] MCP:拋送請求失敗。單號: E25073100255
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 235
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:01:45.452 +08:00 [ERR] MCP:抛送手机端失败。单号: E25073100255, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 235
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:01:45.470 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062600058
+2025-11-24 17:01:45.472 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062600058, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:01:45.813 +08:00 [ERR] MCP:拋送請求失敗。單號: A25071263
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 226
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:01:45.819 +08:00 [ERR] MCP:抛送手机端失败。单号: A25071263, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 226
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:01:45.973 +08:00 [ERR] MCP:拋送請求失敗。單號: A25071263
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 226
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:01:45.978 +08:00 [ERR] MCP:抛送手机端失败。单号: A25071263, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 226
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:01:46.232 +08:00 [ERR] MCP:拋送請求失敗。單號: E25070900032
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 183
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:01:46.237 +08:00 [ERR] MCP:抛送手机端失败。单号: E25070900032, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 183
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:01:46.376 +08:00 [ERR] MCP:拋送請求失敗。單號: E25070900032
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 183
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:01:46.380 +08:00 [ERR] MCP:抛送手机端失败。单号: E25070900032, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 183
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:01:46.417 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062500057
+2025-11-24 17:01:46.419 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062500057, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:01:46.430 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25061800018
+2025-11-24 17:01:46.432 +08:00 [ERR] MCP:抛送手机端失败。单号: U25061800018, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:01:46.442 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25061800019
+2025-11-24 17:01:46.446 +08:00 [ERR] MCP:抛送手机端失败。单号: U25061800019, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:01:46.457 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25061800017
+2025-11-24 17:01:46.459 +08:00 [ERR] MCP:抛送手机端失败。单号: U25061800017, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:01:47.300 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062700064
+2025-11-24 17:01:47.302 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062700064, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:01:47.312 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062600059
+2025-11-24 17:01:47.314 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062600059, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:01:47.322 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062700063
+2025-11-24 17:01:47.324 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062700063, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:01:47.335 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25070200009
+2025-11-24 17:01:47.337 +08:00 [ERR] MCP:抛送手机端失败。单号: C25070200009, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:01:47.346 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062600058
+2025-11-24 17:01:47.348 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062600058, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:01:47.369 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062600058
+2025-11-24 17:01:47.371 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062600058, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:04:28.150 +08:00 [INF] Loaded ABP modules:
+2025-11-24 17:04:28.262 +08:00 [INF] - ERS.Job.ERSJobModule
+2025-11-24 17:04:28.264 +08:00 [INF]   - ERS.ERSDomainModule
+2025-11-24 17:04:28.266 +08:00 [INF]     - ERS.ERSDomainSharedModule
+2025-11-24 17:04:28.267 +08:00 [INF]     - Volo.Abp.AutoMapper.AbpAutoMapperModule
+2025-11-24 17:04:28.268 +08:00 [INF]       - Volo.Abp.ObjectMapping.AbpObjectMappingModule
+2025-11-24 17:04:28.270 +08:00 [INF]       - Volo.Abp.ObjectExtending.AbpObjectExtendingModule
+2025-11-24 17:04:28.271 +08:00 [INF]         - Volo.Abp.Localization.AbpLocalizationAbstractionsModule
+2025-11-24 17:04:28.273 +08:00 [INF]         - Volo.Abp.Validation.AbpValidationAbstractionsModule
+2025-11-24 17:04:28.274 +08:00 [INF]       - Volo.Abp.Auditing.AbpAuditingModule
+2025-11-24 17:04:28.275 +08:00 [INF]         - Volo.Abp.Data.AbpDataModule
+2025-11-24 17:04:28.276 +08:00 [INF]           - Volo.Abp.Uow.AbpUnitOfWorkModule
+2025-11-24 17:04:28.277 +08:00 [INF]           - Volo.Abp.EventBus.Abstractions.AbpEventBusAbstractionsModule
+2025-11-24 17:04:28.279 +08:00 [INF]         - Volo.Abp.Json.AbpJsonModule
+2025-11-24 17:04:28.280 +08:00 [INF]           - Volo.Abp.Timing.AbpTimingModule
+2025-11-24 17:04:28.281 +08:00 [INF]             - Volo.Abp.Localization.AbpLocalizationModule
+2025-11-24 17:04:28.283 +08:00 [INF]               - Volo.Abp.VirtualFileSystem.AbpVirtualFileSystemModule
+2025-11-24 17:04:28.284 +08:00 [INF]               - Volo.Abp.Settings.AbpSettingsModule
+2025-11-24 17:04:28.285 +08:00 [INF]                 - Volo.Abp.Security.AbpSecurityModule
+2025-11-24 17:04:28.287 +08:00 [INF]                 - Volo.Abp.MultiTenancy.AbpMultiTenancyModule
+2025-11-24 17:04:28.288 +08:00 [INF]         - Volo.Abp.Threading.AbpThreadingModule
+2025-11-24 17:04:28.289 +08:00 [INF]         - Volo.Abp.Auditing.AbpAuditingContractsModule
+2025-11-24 17:04:28.291 +08:00 [INF]   - ERS.EntityFrameworkCore.ERSEntityFrameworkCoreModule
+2025-11-24 17:04:28.293 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.AbpEntityFrameworkCoreModule
+2025-11-24 17:04:28.301 +08:00 [INF]       - Volo.Abp.Domain.AbpDddDomainModule
+2025-11-24 17:04:28.302 +08:00 [INF]         - Volo.Abp.EventBus.AbpEventBusModule
+2025-11-24 17:04:28.303 +08:00 [INF]           - Volo.Abp.Guids.AbpGuidsModule
+2025-11-24 17:04:28.304 +08:00 [INF]           - Volo.Abp.BackgroundWorkers.AbpBackgroundWorkersModule
+2025-11-24 17:04:28.305 +08:00 [INF]           - Volo.Abp.DistributedLocking.AbpDistributedLockingAbstractionsModule
+2025-11-24 17:04:28.306 +08:00 [INF]         - Volo.Abp.ExceptionHandling.AbpExceptionHandlingModule
+2025-11-24 17:04:28.307 +08:00 [INF]         - Volo.Abp.Specifications.AbpSpecificationsModule
+2025-11-24 17:04:28.309 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.PostgreSql.AbpEntityFrameworkCorePostgreSqlModule
+2025-11-24 17:04:28.310 +08:00 [INF]     - Volo.Abp.Caching.StackExchangeRedis.AbpCachingStackExchangeRedisModule
+2025-11-24 17:04:28.311 +08:00 [INF]       - Volo.Abp.Caching.AbpCachingModule
+2025-11-24 17:04:28.312 +08:00 [INF]         - Volo.Abp.Serialization.AbpSerializationModule
+2025-11-24 17:04:28.313 +08:00 [INF]   - ERS.ERSApplicationContractsModule
+2025-11-24 17:04:28.315 +08:00 [INF]   - Volo.Abp.Hangfire.AbpHangfireModule
+2025-11-24 17:04:28.316 +08:00 [INF]     - Volo.Abp.Authorization.AbpAuthorizationAbstractionsModule
+2025-11-24 17:04:28.318 +08:00 [INF]   - Volo.Abp.Autofac.AbpAutofacModule
+2025-11-24 17:04:28.319 +08:00 [INF]     - Volo.Abp.Castle.AbpCastleCoreModule
+2025-11-24 17:04:28.320 +08:00 [INF]   - Volo.Abp.AspNetCore.Serilog.AbpAspNetCoreSerilogModule
+2025-11-24 17:04:28.322 +08:00 [INF]     - Volo.Abp.AspNetCore.AbpAspNetCoreModule
+2025-11-24 17:04:28.323 +08:00 [INF]       - Volo.Abp.Http.AbpHttpModule
+2025-11-24 17:04:28.324 +08:00 [INF]         - Volo.Abp.Http.AbpHttpAbstractionsModule
+2025-11-24 17:04:28.325 +08:00 [INF]         - Volo.Abp.Minify.AbpMinifyModule
+2025-11-24 17:04:28.326 +08:00 [INF]       - Volo.Abp.Authorization.AbpAuthorizationModule
+2025-11-24 17:04:28.327 +08:00 [INF]       - Volo.Abp.Validation.AbpValidationModule
+2025-11-24 17:04:28.441 +08:00 [INF] Starting Hangfire Server using job storage: 'Hangfire.MemoryStorage.MemoryStorage'
+2025-11-24 17:04:28.446 +08:00 [INF] Using the following options for Hangfire Server:
+    Worker count: 20
+    Listening queues: 'default'
+    Shutdown timeout: 00:00:15
+    Schedule polling interval: 00:00:15
+2025-11-24 17:04:28.780 +08:00 [INF] Server tpe-tp2507031:37404:fe91484f successfully announced in 284.9661 ms
+2025-11-24 17:04:28.797 +08:00 [INF] Server tpe-tp2507031:37404:fe91484f is starting the registered dispatchers: ServerWatchdog, ServerJobCancellationWatcher, ExpirationManager, CountersAggregator, Worker, DelayedJobScheduler, RecurringJobScheduler...
+2025-11-24 17:04:28.901 +08:00 [INF] Server tpe-tp2507031:37404:fe91484f all the dispatchers started
+2025-11-24 17:04:43.414 +08:00 [INF] Initialized all ABP modules.
+2025-11-24 17:04:45.158 +08:00 [WRN] Failed to determine the https port for redirect.
+2025-11-24 17:06:14.733 +08:00 [ERR] MCP:抽单参数 {"serviceID":"ERS2.0-QAS","authCode":"OOOj1cbP","messageID":"63826818"}
+2025-11-24 17:06:14.892 +08:00 [ERR] MCP:抽单返回 单号: XZ25092600778,Log訊息: 63826818 回應: ERS.Model.MobileSign.MobileCancelFormRespose
+2025-11-24 17:06:14.895 +08:00 [ERR] MCP:抽单参数 {"serviceID":"ERS2.0-QAS","authCode":"OOOj1cbP","messageID":"63826824"}
+2025-11-24 17:06:14.919 +08:00 [ERR] MCP:抽单返回 单号: C25092600781,Log訊息: 63826824 回應: ERS.Model.MobileSign.MobileCancelFormRespose
+2025-11-24 17:06:15.106 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25052700001
+2025-11-24 17:06:15.108 +08:00 [ERR] MCP:抛送手机端失败。单号: C25052700001, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:06:15.123 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400005
+2025-11-24 17:06:15.125 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400005, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:06:15.137 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:06:15.140 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:06:15.151 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:06:15.153 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:06:15.162 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:06:15.165 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:06:15.176 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:06:15.178 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:06:15.199 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:06:15.202 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:06:15.211 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:06:15.213 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:06:15.224 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:06:15.227 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:06:15.236 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:06:15.239 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:06:15.248 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:06:15.250 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:06:15.262 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:06:15.264 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:06:15.282 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:06:15.285 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:06:15.296 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400005
+2025-11-24 17:06:15.299 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400005, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:06:15.312 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400006
+2025-11-24 17:06:15.315 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400006, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:06:15.329 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400006
+2025-11-24 17:06:15.331 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400006, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:06:15.342 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400008
+2025-11-24 17:06:15.344 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400008, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:06:16.563 +08:00 [ERR] MCP:拋送請求失敗。單號: E25073100255
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 235
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:06:16.619 +08:00 [ERR] MCP:抛送手机端失败。单号: E25073100255, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 235
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:06:16.847 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062600058
+2025-11-24 17:06:16.847 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062600058, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:06:17.236 +08:00 [ERR] MCP:拋送請求失敗。單號: A25071263
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 226
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:06:17.242 +08:00 [ERR] MCP:抛送手机端失败。单号: A25071263, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 226
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:06:17.426 +08:00 [ERR] MCP:拋送請求失敗。單號: A25071263
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 226
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:06:17.432 +08:00 [ERR] MCP:抛送手机端失败。单号: A25071263, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 226
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:06:17.709 +08:00 [ERR] MCP:拋送請求失敗。單號: E25070900032
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 183
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:06:17.715 +08:00 [ERR] MCP:抛送手机端失败。单号: E25070900032, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 183
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:06:17.890 +08:00 [ERR] MCP:拋送請求失敗。單號: E25070900032
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 183
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:06:17.895 +08:00 [ERR] MCP:抛送手机端失败。单号: E25070900032, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 183
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:06:17.906 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062500057
+2025-11-24 17:06:17.909 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062500057, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:06:17.919 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25061800018
+2025-11-24 17:06:17.921 +08:00 [ERR] MCP:抛送手机端失败。单号: U25061800018, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:06:17.932 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25061800019
+2025-11-24 17:06:17.936 +08:00 [ERR] MCP:抛送手机端失败。单号: U25061800019, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:06:17.945 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25061800017
+2025-11-24 17:06:17.947 +08:00 [ERR] MCP:抛送手机端失败。单号: U25061800017, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:06:18.854 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062700064
+2025-11-24 17:06:18.856 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062700064, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:06:18.869 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062600059
+2025-11-24 17:06:18.871 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062600059, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:06:18.880 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062700063
+2025-11-24 17:06:18.882 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062700063, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:06:18.891 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25070200009
+2025-11-24 17:06:18.892 +08:00 [ERR] MCP:抛送手机端失败。单号: C25070200009, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:06:18.901 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062600058
+2025-11-24 17:06:18.902 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062600058, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:06:18.912 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062600058
+2025-11-24 17:06:18.914 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062600058, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:07:16.571 +08:00 [INF] Loaded ABP modules:
+2025-11-24 17:07:16.650 +08:00 [INF] - ERS.Job.ERSJobModule
+2025-11-24 17:07:16.652 +08:00 [INF]   - ERS.ERSDomainModule
+2025-11-24 17:07:16.653 +08:00 [INF]     - ERS.ERSDomainSharedModule
+2025-11-24 17:07:16.654 +08:00 [INF]     - Volo.Abp.AutoMapper.AbpAutoMapperModule
+2025-11-24 17:07:16.656 +08:00 [INF]       - Volo.Abp.ObjectMapping.AbpObjectMappingModule
+2025-11-24 17:07:16.657 +08:00 [INF]       - Volo.Abp.ObjectExtending.AbpObjectExtendingModule
+2025-11-24 17:07:16.657 +08:00 [INF]         - Volo.Abp.Localization.AbpLocalizationAbstractionsModule
+2025-11-24 17:07:16.658 +08:00 [INF]         - Volo.Abp.Validation.AbpValidationAbstractionsModule
+2025-11-24 17:07:16.660 +08:00 [INF]       - Volo.Abp.Auditing.AbpAuditingModule
+2025-11-24 17:07:16.661 +08:00 [INF]         - Volo.Abp.Data.AbpDataModule
+2025-11-24 17:07:16.662 +08:00 [INF]           - Volo.Abp.Uow.AbpUnitOfWorkModule
+2025-11-24 17:07:16.664 +08:00 [INF]           - Volo.Abp.EventBus.Abstractions.AbpEventBusAbstractionsModule
+2025-11-24 17:07:16.665 +08:00 [INF]         - Volo.Abp.Json.AbpJsonModule
+2025-11-24 17:07:16.667 +08:00 [INF]           - Volo.Abp.Timing.AbpTimingModule
+2025-11-24 17:07:16.669 +08:00 [INF]             - Volo.Abp.Localization.AbpLocalizationModule
+2025-11-24 17:07:16.675 +08:00 [INF]               - Volo.Abp.VirtualFileSystem.AbpVirtualFileSystemModule
+2025-11-24 17:07:16.677 +08:00 [INF]               - Volo.Abp.Settings.AbpSettingsModule
+2025-11-24 17:07:16.678 +08:00 [INF]                 - Volo.Abp.Security.AbpSecurityModule
+2025-11-24 17:07:16.679 +08:00 [INF]                 - Volo.Abp.MultiTenancy.AbpMultiTenancyModule
+2025-11-24 17:07:16.680 +08:00 [INF]         - Volo.Abp.Threading.AbpThreadingModule
+2025-11-24 17:07:16.681 +08:00 [INF]         - Volo.Abp.Auditing.AbpAuditingContractsModule
+2025-11-24 17:07:16.682 +08:00 [INF]   - ERS.EntityFrameworkCore.ERSEntityFrameworkCoreModule
+2025-11-24 17:07:16.683 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.AbpEntityFrameworkCoreModule
+2025-11-24 17:07:16.685 +08:00 [INF]       - Volo.Abp.Domain.AbpDddDomainModule
+2025-11-24 17:07:16.686 +08:00 [INF]         - Volo.Abp.EventBus.AbpEventBusModule
+2025-11-24 17:07:16.687 +08:00 [INF]           - Volo.Abp.Guids.AbpGuidsModule
+2025-11-24 17:07:16.689 +08:00 [INF]           - Volo.Abp.BackgroundWorkers.AbpBackgroundWorkersModule
+2025-11-24 17:07:16.695 +08:00 [INF]           - Volo.Abp.DistributedLocking.AbpDistributedLockingAbstractionsModule
+2025-11-24 17:07:16.696 +08:00 [INF]         - Volo.Abp.ExceptionHandling.AbpExceptionHandlingModule
+2025-11-24 17:07:16.697 +08:00 [INF]         - Volo.Abp.Specifications.AbpSpecificationsModule
+2025-11-24 17:07:16.698 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.PostgreSql.AbpEntityFrameworkCorePostgreSqlModule
+2025-11-24 17:07:16.699 +08:00 [INF]     - Volo.Abp.Caching.StackExchangeRedis.AbpCachingStackExchangeRedisModule
+2025-11-24 17:07:16.700 +08:00 [INF]       - Volo.Abp.Caching.AbpCachingModule
+2025-11-24 17:07:16.702 +08:00 [INF]         - Volo.Abp.Serialization.AbpSerializationModule
+2025-11-24 17:07:16.703 +08:00 [INF]   - ERS.ERSApplicationContractsModule
+2025-11-24 17:07:16.704 +08:00 [INF]   - Volo.Abp.Hangfire.AbpHangfireModule
+2025-11-24 17:07:16.705 +08:00 [INF]     - Volo.Abp.Authorization.AbpAuthorizationAbstractionsModule
+2025-11-24 17:07:16.706 +08:00 [INF]   - Volo.Abp.Autofac.AbpAutofacModule
+2025-11-24 17:07:16.707 +08:00 [INF]     - Volo.Abp.Castle.AbpCastleCoreModule
+2025-11-24 17:07:16.708 +08:00 [INF]   - Volo.Abp.AspNetCore.Serilog.AbpAspNetCoreSerilogModule
+2025-11-24 17:07:16.709 +08:00 [INF]     - Volo.Abp.AspNetCore.AbpAspNetCoreModule
+2025-11-24 17:07:16.710 +08:00 [INF]       - Volo.Abp.Http.AbpHttpModule
+2025-11-24 17:07:16.711 +08:00 [INF]         - Volo.Abp.Http.AbpHttpAbstractionsModule
+2025-11-24 17:07:16.712 +08:00 [INF]         - Volo.Abp.Minify.AbpMinifyModule
+2025-11-24 17:07:16.713 +08:00 [INF]       - Volo.Abp.Authorization.AbpAuthorizationModule
+2025-11-24 17:07:16.715 +08:00 [INF]       - Volo.Abp.Validation.AbpValidationModule
+2025-11-24 17:07:16.780 +08:00 [INF] Starting Hangfire Server using job storage: 'Hangfire.MemoryStorage.MemoryStorage'
+2025-11-24 17:07:16.785 +08:00 [INF] Using the following options for Hangfire Server:
+    Worker count: 20
+    Listening queues: 'default'
+    Shutdown timeout: 00:00:15
+    Schedule polling interval: 00:00:15
+2025-11-24 17:07:16.976 +08:00 [INF] Server tpe-tp2507031:5456:4c49a7f5 successfully announced in 156.2563 ms
+2025-11-24 17:07:16.983 +08:00 [INF] Server tpe-tp2507031:5456:4c49a7f5 is starting the registered dispatchers: ServerWatchdog, ServerJobCancellationWatcher, ExpirationManager, CountersAggregator, Worker, DelayedJobScheduler, RecurringJobScheduler...
+2025-11-24 17:07:17.060 +08:00 [INF] Server tpe-tp2507031:5456:4c49a7f5 all the dispatchers started
+2025-11-24 17:07:25.585 +08:00 [INF] Initialized all ABP modules.
+2025-11-24 17:07:26.881 +08:00 [WRN] Failed to determine the https port for redirect.
+2025-11-24 17:12:04.877 +08:00 [ERR] MCP:抽单参数 {"serviceID":"ERS2.0-QAS","authCode":"OOOj1cbP","messageID":"63826818"}
+2025-11-24 17:12:04.968 +08:00 [ERR] MCP:抽单返回 单号: XZ25092600778,Log訊息: 63826818 回應: ERS.Model.MobileSign.MobileCancelFormRespose
+2025-11-24 17:12:04.970 +08:00 [ERR] MCP:抽单参数 {"serviceID":"ERS2.0-QAS","authCode":"OOOj1cbP","messageID":"63826824"}
+2025-11-24 17:12:04.982 +08:00 [ERR] MCP:抽单返回 单号: C25092600781,Log訊息: 63826824 回應: ERS.Model.MobileSign.MobileCancelFormRespose
+2025-11-24 17:12:05.100 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25052700001
+2025-11-24 17:12:05.102 +08:00 [ERR] MCP:抛送手机端失败。单号: C25052700001, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:12:05.130 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400005
+2025-11-24 17:12:05.132 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400005, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:12:05.149 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:12:05.151 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:12:05.175 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:12:05.178 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:12:05.205 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:12:05.208 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:12:05.231 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:12:05.232 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:12:05.268 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:12:05.274 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:12:05.283 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:12:05.284 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:12:05.293 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:12:05.295 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:12:05.303 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:12:05.304 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:12:05.328 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:12:05.330 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:12:05.343 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:12:05.344 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:12:05.365 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:12:05.367 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:12:05.378 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400005
+2025-11-24 17:12:05.380 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400005, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:12:05.398 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400006
+2025-11-24 17:12:05.400 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400006, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:12:05.422 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400006
+2025-11-24 17:12:05.424 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400006, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:12:05.445 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400008
+2025-11-24 17:12:05.448 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400008, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:12:06.231 +08:00 [ERR] MCP:拋送請求失敗。單號: E25073100255
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 235
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:12:06.280 +08:00 [ERR] MCP:抛送手机端失败。单号: E25073100255, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 235
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:12:06.297 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062600058
+2025-11-24 17:12:06.299 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062600058, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:12:06.633 +08:00 [ERR] MCP:拋送請求失敗。單號: A25071263
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 226
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:12:06.639 +08:00 [ERR] MCP:抛送手机端失败。单号: A25071263, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 226
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:12:07.127 +08:00 [ERR] MCP:拋送請求失敗。單號: A25071263
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 226
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:12:07.133 +08:00 [ERR] MCP:抛送手机端失败。单号: A25071263, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 226
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:12:07.487 +08:00 [ERR] MCP:拋送請求失敗。單號: E25070900032
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 183
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:12:07.491 +08:00 [ERR] MCP:抛送手机端失败。单号: E25070900032, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 183
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:12:07.743 +08:00 [ERR] MCP:拋送請求失敗。單號: E25070900032
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 183
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:12:07.747 +08:00 [ERR] MCP:抛送手机端失败。单号: E25070900032, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 183
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:12:07.763 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062500057
+2025-11-24 17:12:07.765 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062500057, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:12:07.779 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25061800018
+2025-11-24 17:12:07.780 +08:00 [ERR] MCP:抛送手机端失败。单号: U25061800018, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:12:07.808 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25061800019
+2025-11-24 17:12:07.809 +08:00 [ERR] MCP:抛送手机端失败。单号: U25061800019, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:12:07.826 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25061800017
+2025-11-24 17:12:07.827 +08:00 [ERR] MCP:抛送手机端失败。单号: U25061800017, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:12:08.570 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062700064
+2025-11-24 17:12:08.572 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062700064, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:12:08.594 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062600059
+2025-11-24 17:12:08.595 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062600059, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:12:08.607 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062700063
+2025-11-24 17:12:08.608 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062700063, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:12:08.631 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25070200009
+2025-11-24 17:12:08.633 +08:00 [ERR] MCP:抛送手机端失败。单号: C25070200009, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:12:08.662 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062600058
+2025-11-24 17:12:08.665 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062600058, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:12:08.683 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062600058
+2025-11-24 17:12:08.685 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062600058, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:12:51.905 +08:00 [INF] Loaded ABP modules:
+2025-11-24 17:12:51.985 +08:00 [INF] - ERS.Job.ERSJobModule
+2025-11-24 17:12:51.987 +08:00 [INF]   - ERS.ERSDomainModule
+2025-11-24 17:12:51.988 +08:00 [INF]     - ERS.ERSDomainSharedModule
+2025-11-24 17:12:51.990 +08:00 [INF]     - Volo.Abp.AutoMapper.AbpAutoMapperModule
+2025-11-24 17:12:51.991 +08:00 [INF]       - Volo.Abp.ObjectMapping.AbpObjectMappingModule
+2025-11-24 17:12:51.993 +08:00 [INF]       - Volo.Abp.ObjectExtending.AbpObjectExtendingModule
+2025-11-24 17:12:51.994 +08:00 [INF]         - Volo.Abp.Localization.AbpLocalizationAbstractionsModule
+2025-11-24 17:12:51.995 +08:00 [INF]         - Volo.Abp.Validation.AbpValidationAbstractionsModule
+2025-11-24 17:12:51.996 +08:00 [INF]       - Volo.Abp.Auditing.AbpAuditingModule
+2025-11-24 17:12:51.997 +08:00 [INF]         - Volo.Abp.Data.AbpDataModule
+2025-11-24 17:12:51.999 +08:00 [INF]           - Volo.Abp.Uow.AbpUnitOfWorkModule
+2025-11-24 17:12:52.000 +08:00 [INF]           - Volo.Abp.EventBus.Abstractions.AbpEventBusAbstractionsModule
+2025-11-24 17:12:52.001 +08:00 [INF]         - Volo.Abp.Json.AbpJsonModule
+2025-11-24 17:12:52.002 +08:00 [INF]           - Volo.Abp.Timing.AbpTimingModule
+2025-11-24 17:12:52.003 +08:00 [INF]             - Volo.Abp.Localization.AbpLocalizationModule
+2025-11-24 17:12:52.005 +08:00 [INF]               - Volo.Abp.VirtualFileSystem.AbpVirtualFileSystemModule
+2025-11-24 17:12:52.006 +08:00 [INF]               - Volo.Abp.Settings.AbpSettingsModule
+2025-11-24 17:12:52.012 +08:00 [INF]                 - Volo.Abp.Security.AbpSecurityModule
+2025-11-24 17:12:52.013 +08:00 [INF]                 - Volo.Abp.MultiTenancy.AbpMultiTenancyModule
+2025-11-24 17:12:52.014 +08:00 [INF]         - Volo.Abp.Threading.AbpThreadingModule
+2025-11-24 17:12:52.015 +08:00 [INF]         - Volo.Abp.Auditing.AbpAuditingContractsModule
+2025-11-24 17:12:52.016 +08:00 [INF]   - ERS.EntityFrameworkCore.ERSEntityFrameworkCoreModule
+2025-11-24 17:12:52.016 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.AbpEntityFrameworkCoreModule
+2025-11-24 17:12:52.018 +08:00 [INF]       - Volo.Abp.Domain.AbpDddDomainModule
+2025-11-24 17:12:52.019 +08:00 [INF]         - Volo.Abp.EventBus.AbpEventBusModule
+2025-11-24 17:12:52.021 +08:00 [INF]           - Volo.Abp.Guids.AbpGuidsModule
+2025-11-24 17:12:52.022 +08:00 [INF]           - Volo.Abp.BackgroundWorkers.AbpBackgroundWorkersModule
+2025-11-24 17:12:52.023 +08:00 [INF]           - Volo.Abp.DistributedLocking.AbpDistributedLockingAbstractionsModule
+2025-11-24 17:12:52.024 +08:00 [INF]         - Volo.Abp.ExceptionHandling.AbpExceptionHandlingModule
+2025-11-24 17:12:52.025 +08:00 [INF]         - Volo.Abp.Specifications.AbpSpecificationsModule
+2025-11-24 17:12:52.026 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.PostgreSql.AbpEntityFrameworkCorePostgreSqlModule
+2025-11-24 17:12:52.027 +08:00 [INF]     - Volo.Abp.Caching.StackExchangeRedis.AbpCachingStackExchangeRedisModule
+2025-11-24 17:12:52.028 +08:00 [INF]       - Volo.Abp.Caching.AbpCachingModule
+2025-11-24 17:12:52.030 +08:00 [INF]         - Volo.Abp.Serialization.AbpSerializationModule
+2025-11-24 17:12:52.036 +08:00 [INF]   - ERS.ERSApplicationContractsModule
+2025-11-24 17:12:52.037 +08:00 [INF]   - Volo.Abp.Hangfire.AbpHangfireModule
+2025-11-24 17:12:52.038 +08:00 [INF]     - Volo.Abp.Authorization.AbpAuthorizationAbstractionsModule
+2025-11-24 17:12:52.039 +08:00 [INF]   - Volo.Abp.Autofac.AbpAutofacModule
+2025-11-24 17:12:52.040 +08:00 [INF]     - Volo.Abp.Castle.AbpCastleCoreModule
+2025-11-24 17:12:52.042 +08:00 [INF]   - Volo.Abp.AspNetCore.Serilog.AbpAspNetCoreSerilogModule
+2025-11-24 17:12:52.043 +08:00 [INF]     - Volo.Abp.AspNetCore.AbpAspNetCoreModule
+2025-11-24 17:12:52.044 +08:00 [INF]       - Volo.Abp.Http.AbpHttpModule
+2025-11-24 17:12:52.045 +08:00 [INF]         - Volo.Abp.Http.AbpHttpAbstractionsModule
+2025-11-24 17:12:52.047 +08:00 [INF]         - Volo.Abp.Minify.AbpMinifyModule
+2025-11-24 17:12:52.049 +08:00 [INF]       - Volo.Abp.Authorization.AbpAuthorizationModule
+2025-11-24 17:12:52.050 +08:00 [INF]       - Volo.Abp.Validation.AbpValidationModule
+2025-11-24 17:12:52.114 +08:00 [INF] Starting Hangfire Server using job storage: 'Hangfire.MemoryStorage.MemoryStorage'
+2025-11-24 17:12:52.119 +08:00 [INF] Using the following options for Hangfire Server:
+    Worker count: 20
+    Listening queues: 'default'
+    Shutdown timeout: 00:00:15
+    Schedule polling interval: 00:00:15
+2025-11-24 17:12:52.363 +08:00 [INF] Server tpe-tp2507031:23460:4d3b662e successfully announced in 206.1453 ms
+2025-11-24 17:12:52.376 +08:00 [INF] Server tpe-tp2507031:23460:4d3b662e is starting the registered dispatchers: ServerWatchdog, ServerJobCancellationWatcher, ExpirationManager, CountersAggregator, Worker, DelayedJobScheduler, RecurringJobScheduler...
+2025-11-24 17:12:52.462 +08:00 [INF] Server tpe-tp2507031:23460:4d3b662e all the dispatchers started
+2025-11-24 17:13:01.080 +08:00 [INF] Initialized all ABP modules.
+2025-11-24 17:13:02.375 +08:00 [WRN] Failed to determine the https port for redirect.
+2025-11-24 17:18:05.932 +08:00 [ERR] MCP:抽单参数 {"serviceID":"ERS2.0-QAS","authCode":"OOOj1cbP","messageID":"63826818"}
+2025-11-24 17:18:06.480 +08:00 [ERR] MCP:抽单返回 单号: XZ25092600778,Log訊息: 63826818 回應: ERS.Model.MobileSign.MobileCancelFormRespose
+2025-11-24 17:18:06.484 +08:00 [ERR] MCP:抽单参数 {"serviceID":"ERS2.0-QAS","authCode":"OOOj1cbP","messageID":"63826824"}
+2025-11-24 17:18:06.513 +08:00 [ERR] MCP:抽单返回 单号: C25092600781,Log訊息: 63826824 回應: ERS.Model.MobileSign.MobileCancelFormRespose
+2025-11-24 17:18:06.613 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25052700001
+2025-11-24 17:18:06.616 +08:00 [ERR] MCP:抛送手机端失败。单号: C25052700001, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:18:06.625 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400005
+2025-11-24 17:18:06.626 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400005, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:18:06.635 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:18:06.638 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:18:06.653 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:18:06.655 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:18:06.669 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:18:06.672 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:18:06.699 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:18:06.701 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:18:06.718 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:18:06.720 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:18:06.744 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:18:06.747 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:18:06.757 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:18:06.759 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:18:06.791 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:18:06.794 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:18:06.813 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:18:06.816 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:18:06.826 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:18:06.833 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:18:07.058 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-24 17:18:07.060 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:18:07.067 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400005
+2025-11-24 17:18:07.079 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400005, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:18:07.088 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400006
+2025-11-24 17:18:07.089 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400006, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:18:07.118 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400006
+2025-11-24 17:18:07.119 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400006, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:18:07.149 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400008
+2025-11-24 17:18:07.151 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400008, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:18:07.977 +08:00 [ERR] MCP:拋送請求失敗。單號: E25073100255
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 235
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:18:08.036 +08:00 [ERR] MCP:抛送手机端失败。单号: E25073100255, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 235
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:18:08.060 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062600058
+2025-11-24 17:18:08.063 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062600058, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:18:08.408 +08:00 [ERR] MCP:拋送請求失敗。單號: A25071263
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 226
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:18:08.418 +08:00 [ERR] MCP:抛送手机端失败。单号: A25071263, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 226
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:18:08.733 +08:00 [ERR] MCP:拋送請求失敗。單號: A25071263
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 226
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:18:08.739 +08:00 [ERR] MCP:抛送手机端失败。单号: A25071263, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 226
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:18:09.052 +08:00 [ERR] MCP:拋送請求失敗。單號: E25070900032
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 183
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:18:09.058 +08:00 [ERR] MCP:抛送手机端失败。单号: E25070900032, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 183
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:18:09.271 +08:00 [ERR] MCP:拋送請求失敗。單號: E25070900032
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 183
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:18:09.278 +08:00 [ERR] MCP:抛送手机端失败。单号: E25070900032, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 183
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-24 17:18:09.300 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062500057
+2025-11-24 17:18:09.302 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062500057, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:18:09.310 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25061800018
+2025-11-24 17:18:09.312 +08:00 [ERR] MCP:抛送手机端失败。单号: U25061800018, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:18:09.333 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25061800019
+2025-11-24 17:18:09.335 +08:00 [ERR] MCP:抛送手机端失败。单号: U25061800019, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:18:09.343 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25061800017
+2025-11-24 17:18:09.346 +08:00 [ERR] MCP:抛送手机端失败。单号: U25061800017, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:18:10.129 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062700064
+2025-11-24 17:18:10.132 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062700064, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:18:10.140 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062600059
+2025-11-24 17:18:10.142 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062600059, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:18:10.175 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062700063
+2025-11-24 17:18:10.177 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062700063, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:18:10.186 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25070200009
+2025-11-24 17:18:10.188 +08:00 [ERR] MCP:抛送手机端失败。单号: C25070200009, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:18:10.196 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062600058
+2025-11-24 17:18:10.198 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062600058, 错误信息: MCP:获取表单信息失败！
+2025-11-24 17:18:10.205 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062600058
+2025-11-24 17:18:10.207 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062600058, 错误信息: MCP:获取表单信息失败！

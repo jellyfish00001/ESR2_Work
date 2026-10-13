@@ -1,0 +1,49 @@
+.ar-carry-section {
+  padding: 2% 0;
+}
+
+.ar-carry-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.ar-carry-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.ar-carry-head {
+  margin-bottom: 16px;
+}
+
+.ar-carry-totals {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 24px;
+  margin-top: 8px;
+}
+
+.ar-carry-hint {
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.ar-carry-modal-hint {
+  margin-bottom: 8px;
+}
+
+.ar-carry-readonly {
+  color: rgba(0, 0, 0, 0.65);
+}
+
+.ar-carry-missing {
+  background-color: #fff1f0;
+}
+
+.highlight-input {
+  border-color: #ff4d4f !important;
+}

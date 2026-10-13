@@ -1,6 +1,41 @@
 <form nz-form [formGroup]="signForm">
   <nz-spin [nzSpinning]="busy">
 
+    <!-- ===== 邀簽（對齊請款 sign-off；僅待簽人） ===== -->
+    <div *ngIf="isSignMember && isCanInvite" class="ar-invite-row">
+      <nz-form-item>
+        <nz-form-label>{{ 'invite-colleague' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-select
+            nzShowSearch
+            nzAllowClear
+            nzServerSearch
+            formControlName="inviteColleague"
+            [nzShowArrow]="false"
+            [nzFilterOption]="nzFilterOption"
+            (nzOnSearch)="getEmployeeList($event)"
+            style="width: 178px;"
+            nzPlaceHolder=""
+          >
+            <nz-option
+              *ngFor="let item of employeeList"
+              [nzValue]="item.emplid"
+              [nzLabel]="item.emplid + '/' + item.name"
+            >
+            </nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-control>
+          <nz-radio-group formControlName="inviteType">
+            <label nz-radio nzValue="-1">{{ 'before' | translate }}</label>
+            <label nz-radio nzValue="1">{{ 'after' | translate }}</label>
+          </nz-radio-group>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+
     <!-- ===== 簽核意見（僅待簽人） ===== -->
     <nz-form-item *ngIf="isSignMember">
       <nz-form-label>{{ 'sign-off-comment' | translate }}</nz-form-label>
@@ -15,7 +50,7 @@
       </nz-form-control>
     </nz-form-item>
 
-    <!-- ===== 動作鈕：同意／駁回／返回（僅待簽人） ===== -->
+    <!-- ===== 動作鈕：同意／駁回／返回（僅待簽人；返回本期 UI 隱藏） ===== -->
     <div *ngIf="isSignMember" class="ar-sign-actions">
       <!-- 同意 -->
       <button
@@ -48,8 +83,9 @@
         <i nz-icon nzType="close"></i>{{ 'audit.reject' | translate }}
       </button>
 
-      <!-- 返回申請人（必填意見＋popconfirm） -->
+      <!-- 返回申請人（邏輯保留；本期 UI 隱藏） -->
       <button
+        *ngIf="showReturnButton"
         type="button"
         nz-button
         nzType="default"

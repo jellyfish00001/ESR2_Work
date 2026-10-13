@@ -4,11 +4,9 @@ using System.Linq;
 using System.Threading.Tasks;
 using ERS.DTO;
 using ERS.DTO.ArPayment;
-using ERS.DTO.BDCompanyCategory;
 using ERS.Entities;
 using ERS.Entities.Approval;
 using ERS.IDomainServices;
-using ERS.IRepositories;
 using Microsoft.EntityFrameworkCore;
 using NPOI.XSSF.UserModel;
 using Volo.Abp.Domain.Repositories;
@@ -20,19 +18,11 @@ namespace ERS.DomainServices
     /// </summary>
     public class ArPaymentSubmittedDomainService : CommonDomainService, IArPaymentSubmittedDomainService
     {
-        private static readonly List<string> ManageRoles = new List<string>
-        {
-            ERSConsts.UserRole.Admin.ToString(),
-            ERSConsts.UserRole.AR_Finance.ToString(),
-            ERSConsts.UserRole.AR_FinanceAdmin.ToString()
-        };
-
         private readonly IRepository<ArApprovalFlow, Guid> _arApprovalFlowRepository;
         private readonly IRepository<ArPaymentHead, Guid> _arPaymentHeadRepository;
         private readonly IRepository<ArPaymentDetail, Guid> _arPaymentDetailRepository;
         private readonly IRepository<ArSysPaymentType, Guid> _paymentTypeRepository;
         private readonly IAuthDomainService _authDomainService;
-        private readonly IAuthUserRoleRepository _authUserRoleRepository;
         private readonly IBDCompanyCategoryDomainService _companyCategoryService;
         private readonly IArBankStmtDomainService _bankStmtDomainService;
 
@@ -45,7 +35,6 @@ namespace ERS.DomainServices
             IRepository<ArPaymentDetail, Guid> arPaymentDetailRepository,
             IRepository<ArSysPaymentType, Guid> paymentTypeRepository,
             IAuthDomainService authDomainService,
-            IAuthUserRoleRepository authUserRoleRepository,
             IBDCompanyCategoryDomainService companyCategoryService,
             IArBankStmtDomainService bankStmtDomainService)
         {
@@ -54,7 +43,6 @@ namespace ERS.DomainServices
             _arPaymentDetailRepository = arPaymentDetailRepository;
             _paymentTypeRepository = paymentTypeRepository;
             _authDomainService = authDomainService;
-            _authUserRoleRepository = authUserRoleRepository;
             _companyCategoryService = companyCategoryService;
             _bankStmtDomainService = bankStmtDomainService;
         }
@@ -80,23 +68,6 @@ namespace ERS.DomainServices
                     .Take(pageSize)
                     .ToList();
                 return ResultHelper.Success(page, L["RequestSuccess"], total);
-            }
-            catch (Exception ex)
-            {
-                return ResultHelper.SystemError(result, ex.Message);
-            }
-        }
-
-        /// <summary>
-        /// 有權限公司別
-        /// </summary>
-        public async Task<Result<List<string>>> GetAuthorizedCompanies(string userId)
-        {
-            Result<List<string>> result = new Result<List<string>>();
-            try
-            {
-                List<string> companies = await ResolveAuthorizedCompaniesAsync(userId);
-                return ResultHelper.Success(companies, L["RequestSuccess"], companies.Count);
             }
             catch (Exception ex)
             {
@@ -169,7 +140,7 @@ namespace ERS.DomainServices
                     item.rno ?? "",
                     item.paymentTypeName ?? item.paymentType ?? "",
                     item.paymentSubject ?? "",
-                    item.category ?? "",
+                    MapCategoryLabel(item.category),
                     item.statusDisplay ?? item.status ?? "",
                     item.checkStatusDisplay ?? MapCheckStatusLabel(item.checkStatus),
                     item.applicantDept ?? "",
@@ -182,6 +153,22 @@ namespace ERS.DomainServices
             }
 
             return NPOIHelper.CreateWorkbook(headers, rows);
+        }
+
+        /// <summary>
+        /// 繳款對象代碼轉顯示文字（員工／廠商）
+        /// </summary>
+        private string MapCategoryLabel(string category)
+        {
+            if (string.Equals(category, "Employee", StringComparison.OrdinalIgnoreCase))
+            {
+                return L["ar-payment-report.category-employee"];
+            }
+            if (string.Equals(category, "Vendor", StringComparison.OrdinalIgnoreCase))
+            {
+                return L["ar-payment-report.category-vendor"];
+            }
+            return category ?? "";
         }
 
         /// <summary>
@@ -263,13 +250,14 @@ namespace ERS.DomainServices
             ArPaymentSubmittedQueryDto query, string userId)
         {
             ArPaymentSubmittedQueryDto data = query ?? new ArPaymentSubmittedQueryDto();
-            bool isManage = await _authDomainService.IsAuthRole(userId, ManageRoles);
+            bool isManage = await _authDomainService.IsArManageRole(userId);
             if (!isManage)
             {
                 data.applicantEmplid = userId;
             }
 
-            List<string> authorized = await ResolveAuthorizedCompaniesAsync(userId);
+            Result<List<string>> authorizedResult = await _companyCategoryService.GetArCategoryListByUserId(userId);
+            List<string> authorized = authorizedResult?.data ?? new List<string>();
             if (data.company == null || data.company.Count == 0)
             {
                 data.company = authorized;
@@ -287,49 +275,6 @@ namespace ERS.DomainServices
             }
 
             return data;
-        }
-
-        /// <summary>
-        /// 解析登入者可查公司別（可填單 ∪ 管理角色公司）
-        /// </summary>
-        private async Task<List<string>> ResolveAuthorizedCompaniesAsync(string userId)
-        {
-            HashSet<string> companies = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-            Result<List<BDCompanyCategoryParamDto>> fillable =
-                await _companyCategoryService.GetCategoryListByUserId(userId);
-            if (fillable?.data != null)
-            {
-                foreach (BDCompanyCategoryParamDto item in fillable.data)
-                {
-                    string code = !string.IsNullOrWhiteSpace(item.CompanyCategory)
-                        ? item.CompanyCategory
-                        : item.Company;
-                    if (!string.IsNullOrWhiteSpace(code))
-                    {
-                        companies.Add(code.Trim());
-                    }
-                }
-            }
-
-            bool isManage = await _authDomainService.IsAuthRole(userId, ManageRoles);
-            if (isManage)
-            {
-                List<string> roleCompanies =
-                    await _authUserRoleRepository.GetUserRoleCompanys(userId, ManageRoles);
-                if (roleCompanies != null)
-                {
-                    foreach (string code in roleCompanies)
-                    {
-                        if (!string.IsNullOrWhiteSpace(code))
-                        {
-                            companies.Add(code.Trim());
-                        }
-                    }
-                }
-            }
-
-            return companies.OrderBy(x => x).ToList();
         }
 
         /// <summary>
@@ -644,6 +589,11 @@ namespace ERS.DomainServices
                     ordered = ascending
                         ? source.OrderBy(x => (x.checkStatus ?? "").ToLowerInvariant())
                         : source.OrderByDescending(x => (x.checkStatus ?? "").ToLowerInvariant());
+                    break;
+                case "checkstatusdisplay":
+                    ordered = ascending
+                        ? source.OrderBy(x => (x.checkStatusDisplay ?? x.checkStatus ?? "").ToLowerInvariant())
+                        : source.OrderByDescending(x => (x.checkStatusDisplay ?? x.checkStatus ?? "").ToLowerInvariant());
                     break;
                 case "totalamount":
                     ordered = ascending

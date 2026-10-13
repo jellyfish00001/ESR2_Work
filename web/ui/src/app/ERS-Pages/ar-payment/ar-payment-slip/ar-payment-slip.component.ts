@@ -1,4 +1,4 @@
-import { Component, OnInit, Injector } from '@angular/core';
+import { Component, OnInit, Injector, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup, Validators } from '@angular/forms';
 import { catchError, firstValueFrom, of, switchMap } from 'rxjs';
 import { BaseComponent } from '../../base.component';
@@ -14,21 +14,21 @@ import { ArPaymentDetailDto, ArPaymentHeadDto, ArPaymentOption, ArPaymentSlipRes
   styleUrls: ['./ar-payment-slip.component.scss'] 
 })
 export class ArPaymentSlipComponent extends BaseComponent implements OnInit {
-  /** Controls the page-level loading indicator during lookup and slip requests. */
+  /** 控制頁面級加載指示器，用於查詢和單據請求期間。 */
   isSpinning = false;
   /** 標記數據是否已加載完成（確保 applyResponse 執行完後才計算 editable） */
   isDataLoaded = false;
-  /** Header form containing the payment slip master data. */
+  /** 包含繳款單主資料的表頭表單。 */
   headForm!: UntypedFormGroup;
-  /** Local form used by the Detail Editor for add/edit operations. */
+  /** 詳細編輯器用於新增/編輯操作的本地表單。 */
   detailForm!: UntypedFormGroup;
-  /** Current Header data returned by the Payment Slip API. */
+  /** 繳款單 API 返回的當前表頭資料。 */
   head: ArPaymentHeadDto = {};
-  /** Active detail rows currently displayed and submitted by the page. */
+  /** 頁面當前顯示和提交的活躍詳細行。 */
   details: ArPaymentDetailDto[] = [];
-  /** Existing and pending attachment records associated with the slip. */
+  /** 與單據相關聯的現有和待處理附件記錄。 */
   files: any[] = [];
-  /** Document status used to determine edit or read-only presentation. */
+  /** 用於確定編輯或唯讀呈現的文件狀態。 */
   /** 文件狀態／簽核重載計數 */
   status: PaymentSlipStatus | string = ERSConstants.FormStatus.Temporary;
   /** 簽核區重載 key（同意後仍 pending 時強制拉 flows） */
@@ -44,16 +44,17 @@ export class ArPaymentSlipComponent extends BaseComponent implements OnInit {
   /** Payment project allocation details for AR04 payment type when count > 1 */
   paymentProjects: ArPaymentProjectDto[] = [];
 
-  /** Injects page services and the AR Payment domain service. */
+  /** 注入頁面服務和 AR 繳款域服務。 */
   constructor(
     injector: Injector, 
     private modal: NzModalService,
     private arPayment: ArPaymentService,
+    private cdr: ChangeDetectorRef,
   ) { super(injector); }
 
   paymentItemsOptions: ArPaymentOption[] = [];
 
-  /** Loads user context, company metadata, lookups, and optional existing-slip data. */
+  /** 載入用戶上下文、公司元資料、查詢和可選的現有單據資料。 */
   ngOnInit(): void {
     this.isSpinning = true;
 
@@ -93,34 +94,34 @@ export class ArPaymentSlipComponent extends BaseComponent implements OnInit {
       rno: [{ value: '', disabled: true }], 
       formcode: ['AR_1'], 
       company: ['', Validators.required], 
-      payment_method: ['', Validators.required], 
-      payment_type: ['', Validators.required], 
-      payment_subject: ['', [Validators.required, Validators.maxLength(100)]], 
-      category: ['Employee', Validators.required], 
-      customer_code: [''], 
-      applicant_emplid: [{ value: user.emplid || '', disabled: true }],
-      applicant_dept: [{ value: user.deptid || '', disabled: true }], 
-      applicant_name: [{ value: user.cname || '', disabled: true }], 
-      cdate: [{ value: new Date().toLocaleString(), disabled: true }],
-      mobile_barcode: [''], 
+      payment_method: ['', Validators.required], //繳款方式
+      payment_type: ['', Validators.required], // 繳款類別
+      payment_subject: ['', [Validators.required, Validators.maxLength(100)]], // 繳款事項
+      category: ['Employee', Validators.required],  // 款對象
+      customer_code: [{ value: '', disabled: true },Validators.required], // 客戶代碼 
+      applicant_emplid: [{ value: user.emplid || '', disabled: true }, Validators.required],
+      applicant_dept: [{ value: user.deptid || '', disabled: true },Validators.required], 
+      applicant_name: [{ value: user.cname || '', disabled: true }, Validators.required], 
+      cdate: [{ value: new Date().toISOString().slice(0, 10), disabled: true }, Validators.required],
+      mobile_barcode: [{ value: '', disabled: true }], 
       donate_invoice: ['N'], 
       print_invoice: ['N'], 
-      total_amount: [{ value: '', disabled: true }], 
-      status: [{ value: this.status, disabled: true }], 
-      check_status: ['Unpaid'],
+      charity_id: [{ value: '', disabled: true }],
+      total_amount: [{ value: '', disabled: true }, Validators.required], 
+      check_status: ['Unpaid',Validators.required],
     });
     this.detailForm = this.fb.group({ 
         line_no: [''], 
         item_desc: [''], 
         payee_dept: [{ value: user.deptid || '', disabled: true }],
         rno: [''], 
-        payment_date: [{ value: new Date().toISOString().slice(0, 10), disabled: true }], 
+        payment_date: [{ value: new Date().toISOString().slice(0, 10)}], 
         amount: [null, Validators.required], 
         exchange_rate: [{ value: 1, disabled: true }], 
         amount_lc: [{ value: 0, disabled: true }], 
         amount_before_tax_lc: [{ value: 0, disabled: true }], 
         payer_name: [''], 
-        currency: ['TWD', Validators.required],
+        currency: ['NTD', Validators.required],
         description: [''],
         slip_code: [''],
         stmt_id: [''],
@@ -141,6 +142,7 @@ export class ArPaymentSlipComponent extends BaseComponent implements OnInit {
         order_no: [''],
         product_name: [''],
         issue_receipt: ['N'],
+        payroll_month: [''],
     });
 
     const defaultCompany = user.company || this.companyOptions.find(item => item.primary)?.companyCategory;
@@ -152,12 +154,21 @@ export class ArPaymentSlipComponent extends BaseComponent implements OnInit {
   private async applyResponse(response: ArPaymentSlipResponse): Promise<void> {
     this.isDataLoaded = false;  // 開始加載，標記為未就緒
     this.createForms();
-    this.head = response.head || {};
+    this.head = {
+      ...response.head,
+      cdate: response.head?.cdate?.split('T')[0]
+    };
     this.details = response.details || [];
     this.paymentProjects = response.projects || [];
     this.status = this.head.status || ERSConstants.FormStatus.Temporary;
     this.rno = this.head.rno || this.rno;
-    this.headForm.patchValue(this.head);
+    this.headForm.patchValue({
+      ...this.head,
+      applicant_emplid: this.head.cuser || this.userInfo?.emplid,
+      customer_code: this.head.customer_code || ''
+    }, { emitEvent: false });
+
+    // 匯率 & 金額換算
     await this.refreshDetailExchangeRates();
     
     // 異步處理文件列表，確保傳給子元件時已經完整
@@ -193,32 +204,26 @@ export class ArPaymentSlipComponent extends BaseComponent implements OnInit {
     } else {
       this.files = [];
     }
-    
+
     this.isDataLoaded = true;  // 數據加載完成，標記為就緒，子元件現在才能正確使用 editable
+    this.cdr.detectChanges();  // 強制變更檢測，確保子元件立即收到更新的 hasDetails 值
     this.isSpinning = false;
   }
 
-  /** Word 第六節：暫存／駁回／取消可編輯；其餘唯讀（含審核中） */
+  /** 暫存／駁回／取消／返回 可編輯；其餘唯讀（含審核中） */
   get editable(): boolean {
     return this.status === ERSConstants.FormStatus.Temporary
       || this.status === ERSConstants.FormStatus.Rejected
       || this.status === ERSConstants.FormStatus.Canceled
       || this.status === ERSConstants.FormStatus.Returned;
   }
-  /** Enables Submit only when the document has at least one detail row. */
+  /** 僅當單據至少有一行明細時啟用提交。 */
   get hasDetails(): boolean { return this.details.length > 0; }
 
-  /** Determines if payment project allocation section should be displayed. Shows when payment_type = AR04 and project count > 1 */
+  /** 僅當繳款類別為 AR04 且繳款項目數量大於 1 時顯示 專案分攤。 */
   get shouldShowPaymentProjects(): boolean {
     const paymentType = this.headForm?.get('payment_type')?.value;
     return paymentType === 'AR04' && this.paymentProjects.length > 1;
-  }
-
-  /** TODO: Determine if current user is AR_Finance for the selected company to enable edit in approval mode. Implementation pending after API design for role check */
-  get isCurrentUserArFinance(): boolean {
-    // TODO: Add API call to check if user has AR_Finance role for current company
-    // This is required for approval mode editing capability
-    return false;
   }
 
   /** 判斷所選公司是否使用台灣抬頭規則。 */
@@ -245,7 +250,7 @@ export class ArPaymentSlipComponent extends BaseComponent implements OnInit {
 
   get currentBaseCurrency(): string {
     const company = this.headForm?.get('company')?.value;
-    return this.companyOptions.find(item => item.companyCategory === company)?.baseCurrency || 'TWD';
+    return this.companyOptions.find(item => item.companyCategory === company)?.baseCurrency || 'NTD';
   }
 
   /** 規格：issue_receipt 列表／modal 僅 WZS、WTZS 公司別顯示 */
@@ -253,34 +258,18 @@ export class ArPaymentSlipComponent extends BaseComponent implements OnInit {
     const company = this.headForm?.get('company')?.value;
     return ['WZS', 'WTZS'].includes(company);
   }
-  /** Returns unique payment types available for the selected company. */
 
-  /** Clears dependent Header and Detail values when Company changes. */
-  onCompanyChange(): void { this.clearDependentData('company'); }
-  /** Clears Payment Item and Detail values when Payment Type changes. */
-  onPaymentTypeChange(): void { this.clearDependentData('payment_type'); }
-  /** Applies the selected Payment Item customer and resets affected details. */
-  onPaymentItemChange(): void {
-    if (this.details.length) this.details = [];
-  }
-  /** Switches customer behavior between Employee and Vendor payees. */
-  onPayeeTypeChange(): void {
-    this.headForm.patchValue({ customer_code: '' });
-  }
-
-  /** Applies the confirmed upstream-field change to dependent form state. */
-  private clearDependentData(source: string): void {
+  /** 表頭變更時清除詳細行和重計總額（表頭欄位清除由子元件自己處理） */
+  clearDetailsByHeaderChange(): void {
     if (!this.editable) return;
     if (this.details.length) {
       this.details = [];
       this.headForm?.patchValue({ total_amount: 0 }, { emitEvent: false });
     }
-    if (source === 'company') this.headForm.patchValue({ payment_type: '', payment_subject: '', customer_code: '' });
-    if (source === 'payment_type') this.headForm.patchValue({ payment_subject: '', customer_code: '' });
   }
 
-  /** Loads Vendor customer candidates using the existing AR customer API. */
-  /** Resolves the company area used by TW-specific presentation rules. */
+  /** 使用現有 AR 客戶 API 載入供應商客戶候選者。 */
+  /** 解析用於台灣特定呈現規則的公司區域。 */
   private getCompanyArea(company: string): string {
     return this.companyAreas.find(item => item.company === company)?.area || '';
   }
@@ -307,12 +296,12 @@ export class ArPaymentSlipComponent extends BaseComponent implements OnInit {
     });
   }
 
-  /** Persists Header, Detail, and Attachment state without entering approval. */
+  /** 在不進入批准的情況下持久化表頭、詳細和附件狀態。 */
   saveDraft(): void { this.persist(false); }
-  /** Persists the slip and requests backend submission into approval workflow. */
+  /** 持久化單據並請求後端提交到批准工作流。 */
   submit(): void { this.persist(true); }
 
-  /** Converts NzUploadFile[] to backend ArPaymentFileDto[] format (metadata only, no binary files). */
+  /** 將 NzUploadFile[] 轉換為後端 ArPaymentFileDto[] 格式（僅元資料，無二進制檔案）。 */
   private convertFilesToPayloadFormat(uploadFiles: any[]): any[] {
     if (!uploadFiles || uploadFiles.length === 0) return [];
     
@@ -335,17 +324,17 @@ export class ArPaymentSlipComponent extends BaseComponent implements OnInit {
     });
   }
 
-  /** Extracts file type from filename. */
+  /** 從檔名提取檔案類型。 */
   private getFileType(filename: string): string {
     if (!filename) return '';
     const parts = filename.split('.');
     return parts.length > 1 ? parts[parts.length - 1].toLowerCase() : '';
   }
 
-  /** Validates and sends the shared Save/Submit payload to the backend. */
+  /** 驗證並將共享的保存/提交負載發送到後端。 */
   private persist(submit: boolean): void {
     if (!this.headForm.valid || !this.details.length) { 
-      this.message.error(this.translate.instant('operate-failed')); 
+      this.message.error(this.translate.instant('fill-in-form')); 
       return; 
     }
     
@@ -370,8 +359,8 @@ export class ArPaymentSlipComponent extends BaseComponent implements OnInit {
       donate_invoice: headRaw.donate_invoice,
       print_invoice: headRaw.print_invoice,
       total_amount: headRaw.total_amount,
-      status: headRaw.status,
-      check_status: headRaw.check_status
+      check_status: headRaw.check_status,
+      charity_id: headRaw.charity_id
     };
     
     const payload: ArPaymentSlipResponse = { 
@@ -400,13 +389,15 @@ export class ArPaymentSlipComponent extends BaseComponent implements OnInit {
             // 暫存後重載：同步後端產生的 id、檔案 path 等，避免前後端 session 不一致
             this.commonSrv.getArRnoInfo(this.rno).subscribe(response => {
               if (response) {
-                this.applyResponse(response);
+                 this.message.success(this.translate.instant('save-successfully') + ':' + this.rno);
               }
             });
-            this.message.success(this.translate.instant('save-successfully'));
           }
-        } else {
-          this.message.error(this.translate.instant('operate-failed'));
+        } 
+        else {
+          this.message.error(
+            `${this.translate.instant('operate-failed')} : ${res.body.message}`
+          );
         }
       },
       error: () => this.message.error(this.translate.instant('operate-failed')),
@@ -416,7 +407,7 @@ export class ArPaymentSlipComponent extends BaseComponent implements OnInit {
     });
   }
 
-  /** 重開單時 exchange_rate／amount_lc 不存 DB，需依幣別重查匯率後重算列表 */
+  /** 匯率查詢 */
   private async refreshDetailExchangeRates(): Promise<void> {
     const base = this.currentBaseCurrency;
     await Promise.all(this.details.map(async detail => {
@@ -426,22 +417,7 @@ export class ArPaymentSlipComponent extends BaseComponent implements OnInit {
       } else {
         detail.exchange_rate = await firstValueFrom(this.arPayment.getExchangeRate(currency, base));
       }
-      this.recalculateDetailLc(detail, base);
+      this.arPayment.calculateDerivedAmounts(detail, base, this.isTwCompany);
     }));
-  }
-
-  /** 與 body updateDerivedAmounts 同一套 LC 規則，供列表欄顯示 */
-  private recalculateDetailLc(detail: ArPaymentDetailDto, base: string): void {
-    const amount = Number(detail.amount || 0);
-    const rate = Number(detail.exchange_rate || 1);
-    const amountLcRaw = amount * rate;
-    if (base === 'TWD' || base === 'NTD') {
-      detail.amount_lc = Math.round(amountLcRaw);
-    } else {
-      detail.amount_lc = Number(amountLcRaw.toFixed(2));
-    }
-    detail.amount_before_tax_lc = this.isTwCompany
-      ? Math.round((detail.amount_lc || 0) / 1.05)
-      : 0;
   }
 }

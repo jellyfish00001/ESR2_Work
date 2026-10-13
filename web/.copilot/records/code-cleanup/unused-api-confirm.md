@@ -1,7 +1,7 @@
 # 待確認：可能無用 API 分類（後端優先刪）
 
 Generated: 2026-09-07  
-**長期保存位置：** `.cursor/records/code-cleanup/`（勿只寫在 temp）  
+**長期保存位置：** `.copilot/records/code-cleanup/`（勿只寫在 temp）  
 依據：[snapshots/unused-api-inventory.csv](./snapshots/unused-api-inventory.csv)＋人工覆核 url.const／呼叫方式  
 **請勾選／回覆要刪的組別；確認前不刪程式。** 已刪索引見 [deleted-ledger.md](./deleted-ledger.md)。
 

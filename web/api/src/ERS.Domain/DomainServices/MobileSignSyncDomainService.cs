@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Xml.Linq;
@@ -26,6 +27,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using Minio.Exceptions;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Localization;
 using Volo.Abp.Uow;
@@ -394,6 +396,18 @@ namespace ERS.DomainServices
         /// <summary>
         /// 抽單
         /// </summary>
+        public async Task<Result<string>> RecalllForm(string rno)
+        {
+            IList<SendMobileLog> matchedLogs = await _sendMobileLogRepository.GetDataByRecallStatusAndRno("N", rno);
+            return await RecalllFormAll(matchedLogs ?? new List<SendMobileLog>());
+        }
+
+        public async Task<Result<string>> RecalllFormAll()
+        {
+            IList<SendMobileLog> matchedLogs = await _sendMobileLogRepository.GetDataByRecallStatus("N");
+            return await RecalllFormAll(matchedLogs ?? new List<SendMobileLog>());
+        }
+
         [UnitOfWork(isTransactional: false)]
         public async Task<Result<string>> RecalllFormAll(IList<SendMobileLog> matchedLogs)
         {
@@ -411,12 +425,18 @@ namespace ERS.DomainServices
                             MobileCancelFormRequset mobileCancelFormRequset = new MobileCancelFormRequset
                             {
                                 serviceID = _configuration.GetSection("MCP:ServiceID").Value,
-                                authCode = _configuration.GetSection("MCP:AuthCode").Value,
                                 messageID = sendMobileLog.messageid
                             };
                             string datas = JsonConvert.SerializeObject(mobileCancelFormRequset);
                             _logger.LogError($"MCP:抽单参数 {datas.ToString()}");
                             HttpClient httpClient = _HttpClient.CreateClient();
+                            var subscriptionKey = _configuration["MCP:Ocp-Apim-Subscription-Key"];
+                            if (string.IsNullOrWhiteSpace(subscriptionKey))
+                            {
+                                throw new InvalidOperationException("MCP APIM subscription key is not configured.");
+                            }
+                            httpClient.DefaultRequestHeaders.Authorization = AuthenticationHeaderValue.Parse(await GetTokenAsync());
+                            httpClient.DefaultRequestHeaders.Add("Ocp-Apim-Subscription-Key", subscriptionKey);
                             MobileCancelFormRespose response = await httpClient.PostHelperAsync<MobileCancelFormRespose>(_configuration.GetSection("MCP:SendMobileUrl").Value + "CancelApprovalForm", datas);
                             _logger.LogError($"MCP:抽单返回 单号: {sendMobileLog.rno},Log訊息: {sendMobileLog.messageid} 回應: {response}");
                             if (response.rtnCode == 1)//抽单成功
@@ -541,9 +561,20 @@ namespace ERS.DomainServices
                     authCode = _configuration.GetSection("MCP:AuthCode").Value,
                     formID = rno
                 };
-                HttpClient httpClient = _HttpClient.CreateClient();
+                using HttpClient httpClient = _HttpClient.CreateClient();
+                var subscriptionKey = _configuration["MCP:Ocp-Apim-Subscription-Key"];
+                if (string.IsNullOrWhiteSpace(subscriptionKey))
+                {
+                    throw new InvalidOperationException("MCP APIM subscription key is not configured.");
+                }
+                httpClient.DefaultRequestHeaders.Authorization = AuthenticationHeaderValue.Parse(await GetTokenAsync());
+                httpClient.DefaultRequestHeaders.Add("Ocp-Apim-Subscription-Key", subscriptionKey);
                 string datas = JsonConvert.SerializeObject(mobileAttInfoRequest);
                 MobileAttInfoRespose responseAttInfo = await httpClient.PostHelperAsync<MobileAttInfoRespose>(_configuration.GetSection("MCP:SendMobileUrl").Value + "AttInfo", datas);
+                if (responseAttInfo == null)
+                {
+                    throw new HttpRequestException("MCP AttInfo returned an unsuccessful HTTP response.");
+                }
                 //获取附件
                 if (responseAttInfo.rtnCode == 1)
                 {
@@ -605,8 +636,11 @@ namespace ERS.DomainServices
                             xml = await GenerateXMLData(applicationDto, signListForMcpXml, sign, name, mobileSignFiles, head.apid, L);
                         }
                         // 呼叫抛单 mcp api
-                        HttpClient httpClientMcp = _HttpClient.CreateClient();
-                        MobileSendReturn mobileSendReturn = await httpClientMcp.PostHelperAsyncForMcp<MobileSendReturn>(_configuration.GetSection("MCP:SendMobileUrl").Value + "InsertApprovalForm", xml);
+                        MobileSendReturn mobileSendReturn = await httpClient.PostHelperAsyncForMcp<MobileSendReturn>(_configuration.GetSection("MCP:SendMobileUrl").Value + "InsertApprovalForm", xml);
+                        if (mobileSendReturn == null)
+                        {
+                            throw new HttpRequestException("MCP InsertApprovalForm returned an unsuccessful HTTP response.");
+                        }
                         //抛送手机端成功(保存抛送记录)
                         if (mobileSendReturn.rtnCode == 1)
                         {
@@ -740,6 +774,13 @@ namespace ERS.DomainServices
             string datas = JsonConvert.SerializeObject(mobileReconciliationRequset);
             _logger.LogError($"MCP:對賬参数 {datas.ToString()}");
             HttpClient httpClient = _HttpClient.CreateClient();
+            var subscriptionKey = _configuration["MCP:Ocp-Apim-Subscription-Key"];
+            if (string.IsNullOrWhiteSpace(subscriptionKey))
+            {
+                throw new InvalidOperationException("MCP APIM subscription key is not configured.");
+            }
+            httpClient.DefaultRequestHeaders.Authorization = AuthenticationHeaderValue.Parse(await GetTokenAsync());
+            httpClient.DefaultRequestHeaders.Add("Ocp-Apim-Subscription-Key", subscriptionKey);
             MobileReconciliationRespose response = await httpClient.PostHelperAsync<MobileReconciliationRespose>(_configuration.GetSection("MCP:SendMobileUrl").Value + "FormStatus", datas);
             _logger.LogError($"MCP:對賬 回應: {response}");
             if (response.rtnCode == 1)//對賬返回成功
@@ -1118,7 +1159,6 @@ namespace ERS.DomainServices
             // 创建HEADER节点
             XElement headerNode = new XElement("HEADER",
                 new XElement("SERVICEID", _configuration.GetSection("MCP:ServiceID").Value),
-                new XElement("AUTHORIZATIONCODE", _configuration.GetSection("MCP:AuthCode").Value),
                   new XElement("WEBENABLE", "true"),
                 new XElement("DATACREATEDTIME", GetNowDateToString()));
             rootNode.Add(headerNode);
@@ -2481,12 +2521,18 @@ namespace ERS.DomainServices
                     MobileCancelFormRequset mobileCancelFormRequset = new MobileCancelFormRequset
                     {
                         serviceID = _configuration.GetSection("MCP:ServiceID").Value,
-                        authCode = _configuration.GetSection("MCP:AuthCode").Value,
                         messageID = messageId
                     };
                     string datas = JsonConvert.SerializeObject(mobileCancelFormRequset);
                     _logger.LogError($"MCP:抽单参数 {datas.ToString()}");
                     HttpClient httpClient = _HttpClient.CreateClient();
+                    var subscriptionKey = _configuration["MCP:Ocp-Apim-Subscription-Key"];
+                    if (string.IsNullOrWhiteSpace(subscriptionKey))
+                    {
+                        throw new InvalidOperationException("MCP APIM subscription key is not configured.");
+                    }
+                    httpClient.DefaultRequestHeaders.Authorization = AuthenticationHeaderValue.Parse(await GetTokenAsync());
+                    httpClient.DefaultRequestHeaders.Add("Ocp-Apim-Subscription-Key", subscriptionKey);
                     MobileCancelFormRespose response = await httpClient.PostHelperAsync<MobileCancelFormRespose>(_configuration.GetSection("MCP:SendMobileUrl").Value + "CancelApprovalForm", datas);
                     _logger.LogError($"MCP:抽单返回 ,Log訊息: {messageId} 回應: {response}");
                     if (response.rtnCode == 1)//抽单成功
@@ -2506,6 +2552,37 @@ namespace ERS.DomainServices
                 }
             }
             return result;
+        }
+
+        public async Task<string> GetTokenAsync()
+        {
+            var MCP = _configuration.GetSection("MCP");
+            var tokenUrl = MCP["tokenUrl"];
+            var clientId = MCP["client_id"];
+            var clientSecret = MCP["client_secret"];
+            var grantType = MCP["grant_type"];
+            var scope = MCP["scope"];
+
+            using var httpClient = _HttpClient.CreateClient();
+            using var content = new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                { "client_id", clientId },
+                { "client_secret", clientSecret },
+                { "grant_type", grantType },
+                { "scope", scope }
+            });
+
+            using var response = await httpClient.PostAsync(tokenUrl, content);
+            response.EnsureSuccessStatusCode();
+            var responseStr = await response.Content.ReadAsStringAsync();
+            var tokenObj = JObject.Parse(responseStr);
+            var tokenType = tokenObj["token_type"]?.ToString() ?? "Bearer";
+            var accessToken = tokenObj["access_token"]?.ToString();
+            if (string.IsNullOrWhiteSpace(accessToken))
+            {
+                throw new InvalidOperationException("MCP token response does not contain an access token.");
+            }
+            return $"{tokenType} {accessToken}";
         }
     }
 }

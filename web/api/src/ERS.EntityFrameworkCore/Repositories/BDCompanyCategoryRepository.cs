@@ -37,5 +37,10 @@ namespace ERS.Repositories
         {
             return  (await GetDbSetAsync()).Where(i => i.Area == area).Select(i => i.company).Distinct().ToList();
         }
+
+        public async Task<List<string>> getCompaniesByArea(string area)
+        {
+            return (await GetDbSetAsync()).Where(x => x.Area == area).Select(c => c.CompanyCategory).ToList();
+        }
     }
 }

@@ -29,6 +29,8 @@ namespace ERS.EntityFrameworkCore.Repositories.Bank
                 .WhereIf(!string.IsNullOrWhiteSpace(status), x => x.status == status)
                 .WhereIf(companylist != null && companylist.Any(), x => companylist.Contains(x.company))
                 .WhereIf(!string.IsNullOrWhiteSpace(rno), x => x.rno == rno)
+                .OrderByDescending(x => x.cdate)
+                .ThenBy(x => x.Id)
                 .ToListAsync();
         }
 
@@ -65,11 +67,13 @@ namespace ERS.EntityFrameworkCore.Repositories.Bank
         public async Task<List<ArBankStmtUnified>> QueryPaidDocumentsAsync(DateTime paymentDate, string company, string payerName = null)
         {
             var dbContext = await GetDbContextAsync();
+            string upperCompany = (company ?? string.Empty).ToUpper();
             return await dbContext.ArBankStmtUnified
                 .Where(x => !x.isdeleted &&
-                           x.company == company &&
+                           x.company.ToUpper() == upperCompany &&
                            x.txnTime.HasValue &&
                            x.txnTime.Value.Date == paymentDate.Date &&
+                           x.status == ERSConsts.ArPaymentBankStmtStatus.unposted.ToString() &&
                            (string.IsNullOrEmpty(payerName) || (x.payerName ?? "").Contains(payerName)))
                 .ToListAsync();
         }

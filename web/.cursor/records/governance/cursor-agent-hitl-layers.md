@@ -1,7 +1,7 @@
 # ERS Agent HITL 分層（Personal Run + Test Context）
 
 > **狀態**：2026-09-15 合併鎖定。Personal Run Level 1 **已落地**；Test Context guides **已落地**於 `guides/test-context/`（實作史見 §4.8；正式 guide 標題不標 MVP）。  
-> **用途**：人／外部 AI／本機 Agent 共用的分層說明。行為短規則仍在 `USER.md`、`ers-agent-dev-cycle.mdc`、`AGENTS.md`。  
+> **用途**：人／外部 AI／本機 Agent 共用的分層說明。行為短規則仍在 `USER.md`、`guides/personal-agent-run.md`、`AGENTS.md`。  
 > **工作區**：`web/`（git 根常 ignore 整個 `web/.cursor`）。  
 > **取代**：`cursor-control-plane-inventory.md`、`cursor-test-context-proposal.md`（已刪）。
 
@@ -113,8 +113,8 @@ Cursor **沒有**「自動建 Plan A→自批→Build→再自動建 Plan B/C」
 | 檔 | 職責 |
 |----|------|
 | `USER.md` | 語意：工作記憶 ≠ Plan／規格／Jira；非 orchestration |
-| `ers-agent-dev-cycle.mdc` | 讀寫行為、Context Budget、Review Step |
-| `AGENTS.md` | Router：有 active run → 依 dev-cycle |
+| `guides/personal-agent-run.md` | 讀寫行為、Context Budget、Review Step（按需載入） |
+| `AGENTS.md` | Router：有 active run → 依 personal-run |
 | `MAP.md` | 目錄一行 |
 
 ### 3.4 單檔應含（保留 Approved Scope）
@@ -227,7 +227,7 @@ Persona ≠ Fixture；禁止帳號永遠綁死單號；密碼／連線字串不�
 | 路徑 | 狀態 |
 |------|------|
 | `temp/agent-runs/*`（template、README、gitignore） | 已落地 |
-| `USER.md`／`ers-agent-dev-cycle.mdc`／`AGENTS.md`／`MAP.md` | Personal Run 短規則已落地 |
+| `USER.md`／`guides/personal-agent-run.md`／`AGENTS.md`／`MAP.md` | Personal Run 短規則已落地（2026-10 自 dev-cycle 拆出） |
 | `guides/test-context/`、`scripts/test-fixtures/` | Test Context guides **已落地**（MVP 首批：AR／已申請）；fixture scripts **未建** |
 | 本檔 | 合併後單一真相 |
 

@@ -168,6 +168,26 @@ namespace ERS.Repositories
             return emplidByEmail;
         }
 
+        //可以用L code取得對應的site，用於HR員工所屬site 查詢
+        public async Task<List<EmployeeInfo>> GetLastMonthNewEmpByCompanySap(string companySap){
+            var currentMonthStart = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+            var lastMonthStart = currentMonthStart.AddMonths(-1);
+            var dbContext = await GetDbContextAsync();
+            return await dbContext.EmployeeInfo
+                     .Where(e =>
+                            dbContext.BDCompanySite.Any(cs =>
+                                                        cs.Site == e.site 
+                                                     && dbContext.BDCompanyCategory.Any(cc =>
+                                                                                        cc.company == cs.CompanyCategory &&
+                                                                                        cc.CompanySap == companySap))
+                         && e.hire_dt >= lastMonthStart
+                         && e.hire_dt < currentMonthStart
+                         && e.termination_dt == null
+                         && e.email_address_a != "NONE"
+                         && !e.isdeleted
+                     ).ToListAsync();
+        }
+
 
         public async Task SyncEmployee()
         {
@@ -263,6 +283,14 @@ namespace ERS.Repositories
             await dbContext.Database.ExecuteSqlInterpolatedAsync(
              $"CALL procedure_sub_busline_to_bd_busline()"
              );
+        }
+
+        public async Task<List<EmployeeInfo>> QueryByEmplidLs(List<string> emplidLs)
+        {
+            var query = (await GetDbSetAsync())
+                      .Where(w => emplidLs.Contains(w.emplid)).AsNoTracking()
+                      .ToList();
+            return query;
         }
     }
 }

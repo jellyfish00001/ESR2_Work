@@ -5,6 +5,10 @@ import path from 'path';
 dotenv.config({ path: path.resolve(__dirname, '.env') });
 
 const baseURL = process.env.ERS_UI_BASE_URL || 'http://localhost:4200';
+const allowedHosts = ['localhost', '127.0.0.1', ...(process.env.ERS_ALLOWED_HOSTS || '').split(',').map((h) => h.trim()).filter(Boolean)];
+if (!allowedHosts.includes(new URL(baseURL).hostname)) {
+  throw new Error(`ERS_UI_BASE_URL 主機不在白名單：${baseURL}（其他環境請設 ERS_ALLOWED_HOSTS；PRD 禁止）`);
+}
 const authFile = path.resolve(__dirname, '.auth/user.json');
 
 /**
@@ -22,11 +26,13 @@ export default defineConfig({
     ['list'],
     ['html', { open: 'never', outputFolder: 'playwright-report' }],
     ['json', { outputFile: 'CLI-test-results/results.json' }],
+    ['./reporters/summary-reporter.cjs'],
   ],
   timeout: 120_000,
   expect: { timeout: 15_000 },
   use: {
     baseURL,
+    headless: !!process.env.CI,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'off',

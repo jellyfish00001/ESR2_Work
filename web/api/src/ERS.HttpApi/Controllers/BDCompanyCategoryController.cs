@@ -90,5 +90,8 @@ namespace ERS.Controllers
         [HttpGet("vatRate")]
         public async Task<Result<decimal>> GetVatRateByCompanyCategoryAndArea(string category, string area) => await _iBDCompanyCategoryService.GetVatRateByCompanyCategoryAndArea(category, area);
 
+        [HttpGet("ArCompanyList")]
+        public async Task<Result<List<string>>> GetArCategoryListByUserId() => await _iBDCompanyCategoryService.GetArCategoryListByUserId(this.userId);
+
     }
 }

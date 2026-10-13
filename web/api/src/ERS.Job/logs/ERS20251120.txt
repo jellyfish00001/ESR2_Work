@@ -1,0 +1,1363 @@
+2025-11-20 14:44:11.860 +08:00 [INF] Loaded ABP modules:
+2025-11-20 14:44:11.960 +08:00 [INF] - ERS.Job.ERSJobModule
+2025-11-20 14:44:11.963 +08:00 [INF]   - ERS.ERSDomainModule
+2025-11-20 14:44:11.965 +08:00 [INF]     - ERS.ERSDomainSharedModule
+2025-11-20 14:44:11.966 +08:00 [INF]     - Volo.Abp.AutoMapper.AbpAutoMapperModule
+2025-11-20 14:44:11.968 +08:00 [INF]       - Volo.Abp.ObjectMapping.AbpObjectMappingModule
+2025-11-20 14:44:11.969 +08:00 [INF]       - Volo.Abp.ObjectExtending.AbpObjectExtendingModule
+2025-11-20 14:44:11.970 +08:00 [INF]         - Volo.Abp.Localization.AbpLocalizationAbstractionsModule
+2025-11-20 14:44:11.972 +08:00 [INF]         - Volo.Abp.Validation.AbpValidationAbstractionsModule
+2025-11-20 14:44:11.974 +08:00 [INF]       - Volo.Abp.Auditing.AbpAuditingModule
+2025-11-20 14:44:11.976 +08:00 [INF]         - Volo.Abp.Data.AbpDataModule
+2025-11-20 14:44:11.977 +08:00 [INF]           - Volo.Abp.Uow.AbpUnitOfWorkModule
+2025-11-20 14:44:11.978 +08:00 [INF]           - Volo.Abp.EventBus.Abstractions.AbpEventBusAbstractionsModule
+2025-11-20 14:44:11.979 +08:00 [INF]         - Volo.Abp.Json.AbpJsonModule
+2025-11-20 14:44:11.981 +08:00 [INF]           - Volo.Abp.Timing.AbpTimingModule
+2025-11-20 14:44:11.982 +08:00 [INF]             - Volo.Abp.Localization.AbpLocalizationModule
+2025-11-20 14:44:11.984 +08:00 [INF]               - Volo.Abp.VirtualFileSystem.AbpVirtualFileSystemModule
+2025-11-20 14:44:11.986 +08:00 [INF]               - Volo.Abp.Settings.AbpSettingsModule
+2025-11-20 14:44:11.987 +08:00 [INF]                 - Volo.Abp.Security.AbpSecurityModule
+2025-11-20 14:44:11.988 +08:00 [INF]                 - Volo.Abp.MultiTenancy.AbpMultiTenancyModule
+2025-11-20 14:44:11.995 +08:00 [INF]         - Volo.Abp.Threading.AbpThreadingModule
+2025-11-20 14:44:11.996 +08:00 [INF]         - Volo.Abp.Auditing.AbpAuditingContractsModule
+2025-11-20 14:44:11.998 +08:00 [INF]   - ERS.EntityFrameworkCore.ERSEntityFrameworkCoreModule
+2025-11-20 14:44:11.999 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.AbpEntityFrameworkCoreModule
+2025-11-20 14:44:12.001 +08:00 [INF]       - Volo.Abp.Domain.AbpDddDomainModule
+2025-11-20 14:44:12.003 +08:00 [INF]         - Volo.Abp.EventBus.AbpEventBusModule
+2025-11-20 14:44:12.005 +08:00 [INF]           - Volo.Abp.Guids.AbpGuidsModule
+2025-11-20 14:44:12.006 +08:00 [INF]           - Volo.Abp.BackgroundWorkers.AbpBackgroundWorkersModule
+2025-11-20 14:44:12.008 +08:00 [INF]           - Volo.Abp.DistributedLocking.AbpDistributedLockingAbstractionsModule
+2025-11-20 14:44:12.009 +08:00 [INF]         - Volo.Abp.ExceptionHandling.AbpExceptionHandlingModule
+2025-11-20 14:44:12.011 +08:00 [INF]         - Volo.Abp.Specifications.AbpSpecificationsModule
+2025-11-20 14:44:12.012 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.PostgreSql.AbpEntityFrameworkCorePostgreSqlModule
+2025-11-20 14:44:12.013 +08:00 [INF]     - Volo.Abp.Caching.StackExchangeRedis.AbpCachingStackExchangeRedisModule
+2025-11-20 14:44:12.014 +08:00 [INF]       - Volo.Abp.Caching.AbpCachingModule
+2025-11-20 14:44:12.016 +08:00 [INF]         - Volo.Abp.Serialization.AbpSerializationModule
+2025-11-20 14:44:12.018 +08:00 [INF]   - ERS.ERSApplicationContractsModule
+2025-11-20 14:44:12.019 +08:00 [INF]   - Volo.Abp.Hangfire.AbpHangfireModule
+2025-11-20 14:44:12.020 +08:00 [INF]     - Volo.Abp.Authorization.AbpAuthorizationAbstractionsModule
+2025-11-20 14:44:12.028 +08:00 [INF]   - Volo.Abp.Autofac.AbpAutofacModule
+2025-11-20 14:44:12.029 +08:00 [INF]     - Volo.Abp.Castle.AbpCastleCoreModule
+2025-11-20 14:44:12.030 +08:00 [INF]   - Volo.Abp.AspNetCore.Serilog.AbpAspNetCoreSerilogModule
+2025-11-20 14:44:12.031 +08:00 [INF]     - Volo.Abp.AspNetCore.AbpAspNetCoreModule
+2025-11-20 14:44:12.032 +08:00 [INF]       - Volo.Abp.Http.AbpHttpModule
+2025-11-20 14:44:12.033 +08:00 [INF]         - Volo.Abp.Http.AbpHttpAbstractionsModule
+2025-11-20 14:44:12.034 +08:00 [INF]         - Volo.Abp.Minify.AbpMinifyModule
+2025-11-20 14:44:12.036 +08:00 [INF]       - Volo.Abp.Authorization.AbpAuthorizationModule
+2025-11-20 14:44:12.038 +08:00 [INF]       - Volo.Abp.Validation.AbpValidationModule
+2025-11-20 14:44:12.137 +08:00 [INF] Starting Hangfire Server using job storage: 'Hangfire.MemoryStorage.MemoryStorage'
+2025-11-20 14:44:12.142 +08:00 [INF] Using the following options for Hangfire Server:
+    Worker count: 20
+    Listening queues: 'default'
+    Shutdown timeout: 00:00:15
+    Schedule polling interval: 00:00:15
+2025-11-20 14:44:12.533 +08:00 [INF] Server tpe-tp2507031:45252:9e0d97ac successfully announced in 336.9053 ms
+2025-11-20 14:44:12.541 +08:00 [INF] Server tpe-tp2507031:45252:9e0d97ac is starting the registered dispatchers: ServerWatchdog, ServerJobCancellationWatcher, ExpirationManager, CountersAggregator, Worker, DelayedJobScheduler, RecurringJobScheduler...
+2025-11-20 14:44:12.642 +08:00 [INF] Server tpe-tp2507031:45252:9e0d97ac all the dispatchers started
+2025-11-20 14:44:20.171 +08:00 [INF] Initialized all ABP modules.
+2025-11-20 14:44:22.016 +08:00 [WRN] Failed to determine the https port for redirect.
+2025-11-20 14:51:54.849 +08:00 [INF] Loaded ABP modules:
+2025-11-20 14:51:54.983 +08:00 [INF] - ERS.Job.ERSJobModule
+2025-11-20 14:51:54.987 +08:00 [INF]   - ERS.ERSDomainModule
+2025-11-20 14:51:54.988 +08:00 [INF]     - ERS.ERSDomainSharedModule
+2025-11-20 14:51:54.989 +08:00 [INF]     - Volo.Abp.AutoMapper.AbpAutoMapperModule
+2025-11-20 14:51:54.990 +08:00 [INF]       - Volo.Abp.ObjectMapping.AbpObjectMappingModule
+2025-11-20 14:51:54.991 +08:00 [INF]       - Volo.Abp.ObjectExtending.AbpObjectExtendingModule
+2025-11-20 14:51:54.992 +08:00 [INF]         - Volo.Abp.Localization.AbpLocalizationAbstractionsModule
+2025-11-20 14:51:54.992 +08:00 [INF]         - Volo.Abp.Validation.AbpValidationAbstractionsModule
+2025-11-20 14:51:54.993 +08:00 [INF]       - Volo.Abp.Auditing.AbpAuditingModule
+2025-11-20 14:51:54.996 +08:00 [INF]         - Volo.Abp.Data.AbpDataModule
+2025-11-20 14:51:54.997 +08:00 [INF]           - Volo.Abp.Uow.AbpUnitOfWorkModule
+2025-11-20 14:51:54.998 +08:00 [INF]           - Volo.Abp.EventBus.Abstractions.AbpEventBusAbstractionsModule
+2025-11-20 14:51:54.999 +08:00 [INF]         - Volo.Abp.Json.AbpJsonModule
+2025-11-20 14:51:55.000 +08:00 [INF]           - Volo.Abp.Timing.AbpTimingModule
+2025-11-20 14:51:55.001 +08:00 [INF]             - Volo.Abp.Localization.AbpLocalizationModule
+2025-11-20 14:51:55.002 +08:00 [INF]               - Volo.Abp.VirtualFileSystem.AbpVirtualFileSystemModule
+2025-11-20 14:51:55.003 +08:00 [INF]               - Volo.Abp.Settings.AbpSettingsModule
+2025-11-20 14:51:55.004 +08:00 [INF]                 - Volo.Abp.Security.AbpSecurityModule
+2025-11-20 14:51:55.005 +08:00 [INF]                 - Volo.Abp.MultiTenancy.AbpMultiTenancyModule
+2025-11-20 14:51:55.007 +08:00 [INF]         - Volo.Abp.Threading.AbpThreadingModule
+2025-11-20 14:51:55.009 +08:00 [INF]         - Volo.Abp.Auditing.AbpAuditingContractsModule
+2025-11-20 14:51:55.010 +08:00 [INF]   - ERS.EntityFrameworkCore.ERSEntityFrameworkCoreModule
+2025-11-20 14:51:55.011 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.AbpEntityFrameworkCoreModule
+2025-11-20 14:51:55.012 +08:00 [INF]       - Volo.Abp.Domain.AbpDddDomainModule
+2025-11-20 14:51:55.015 +08:00 [INF]         - Volo.Abp.EventBus.AbpEventBusModule
+2025-11-20 14:51:55.016 +08:00 [INF]           - Volo.Abp.Guids.AbpGuidsModule
+2025-11-20 14:51:55.017 +08:00 [INF]           - Volo.Abp.BackgroundWorkers.AbpBackgroundWorkersModule
+2025-11-20 14:51:55.018 +08:00 [INF]           - Volo.Abp.DistributedLocking.AbpDistributedLockingAbstractionsModule
+2025-11-20 14:51:55.019 +08:00 [INF]         - Volo.Abp.ExceptionHandling.AbpExceptionHandlingModule
+2025-11-20 14:51:55.020 +08:00 [INF]         - Volo.Abp.Specifications.AbpSpecificationsModule
+2025-11-20 14:51:55.021 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.PostgreSql.AbpEntityFrameworkCorePostgreSqlModule
+2025-11-20 14:51:55.022 +08:00 [INF]     - Volo.Abp.Caching.StackExchangeRedis.AbpCachingStackExchangeRedisModule
+2025-11-20 14:51:55.023 +08:00 [INF]       - Volo.Abp.Caching.AbpCachingModule
+2025-11-20 14:51:55.024 +08:00 [INF]         - Volo.Abp.Serialization.AbpSerializationModule
+2025-11-20 14:51:55.025 +08:00 [INF]   - ERS.ERSApplicationContractsModule
+2025-11-20 14:51:55.026 +08:00 [INF]   - Volo.Abp.Hangfire.AbpHangfireModule
+2025-11-20 14:51:55.026 +08:00 [INF]     - Volo.Abp.Authorization.AbpAuthorizationAbstractionsModule
+2025-11-20 14:51:55.027 +08:00 [INF]   - Volo.Abp.Autofac.AbpAutofacModule
+2025-11-20 14:51:55.028 +08:00 [INF]     - Volo.Abp.Castle.AbpCastleCoreModule
+2025-11-20 14:51:55.031 +08:00 [INF]   - Volo.Abp.AspNetCore.Serilog.AbpAspNetCoreSerilogModule
+2025-11-20 14:51:55.040 +08:00 [INF]     - Volo.Abp.AspNetCore.AbpAspNetCoreModule
+2025-11-20 14:51:55.042 +08:00 [INF]       - Volo.Abp.Http.AbpHttpModule
+2025-11-20 14:51:55.043 +08:00 [INF]         - Volo.Abp.Http.AbpHttpAbstractionsModule
+2025-11-20 14:51:55.044 +08:00 [INF]         - Volo.Abp.Minify.AbpMinifyModule
+2025-11-20 14:51:55.045 +08:00 [INF]       - Volo.Abp.Authorization.AbpAuthorizationModule
+2025-11-20 14:51:55.046 +08:00 [INF]       - Volo.Abp.Validation.AbpValidationModule
+2025-11-20 14:51:55.225 +08:00 [INF] Starting Hangfire Server using job storage: 'Hangfire.MemoryStorage.MemoryStorage'
+2025-11-20 14:51:55.230 +08:00 [INF] Using the following options for Hangfire Server:
+    Worker count: 20
+    Listening queues: 'default'
+    Shutdown timeout: 00:00:15
+    Schedule polling interval: 00:00:15
+2025-11-20 14:51:55.642 +08:00 [INF] Server tpe-tp2507031:47716:87a3d79b successfully announced in 346.9625 ms
+2025-11-20 14:51:55.657 +08:00 [INF] Server tpe-tp2507031:47716:87a3d79b is starting the registered dispatchers: ServerWatchdog, ServerJobCancellationWatcher, ExpirationManager, CountersAggregator, Worker, DelayedJobScheduler, RecurringJobScheduler...
+2025-11-20 14:51:55.770 +08:00 [INF] Server tpe-tp2507031:47716:87a3d79b all the dispatchers started
+2025-11-20 14:52:08.648 +08:00 [INF] Initialized all ABP modules.
+2025-11-20 14:52:10.418 +08:00 [WRN] Failed to determine the https port for redirect.
+2025-11-20 14:54:16.220 +08:00 [ERR] MCP:抽单参数 {"serviceID":"ERS2.0-QAS","authCode":"OOOj1cbP","messageID":"63826818"}
+2025-11-20 14:54:20.743 +08:00 [ERR] MCP:抽单返回 单号: XZ25092600778,Log訊息: 63826818 回應: ERS.Model.MobileSign.MobileCancelFormRespose
+2025-11-20 14:54:20.748 +08:00 [ERR] MCP:抽单参数 {"serviceID":"ERS2.0-QAS","authCode":"OOOj1cbP","messageID":"63826824"}
+2025-11-20 14:54:23.509 +08:00 [ERR] MCP:抽单返回 单号: C25092600781,Log訊息: 63826824 回應: ERS.Model.MobileSign.MobileCancelFormRespose
+2025-11-20 14:54:24.217 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25052700001
+2025-11-20 14:54:24.221 +08:00 [ERR] MCP:抛送手机端失败。单号: C25052700001, 错误信息: MCP:获取表单信息失败！
+2025-11-20 14:54:24.236 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400005
+2025-11-20 14:54:24.240 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400005, 错误信息: MCP:获取表单信息失败！
+2025-11-20 14:54:24.257 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 14:54:24.258 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 14:54:24.275 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 14:54:24.276 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 14:54:24.287 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 14:54:24.288 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 14:54:24.317 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 14:54:24.320 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 14:54:24.330 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 14:54:24.335 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 14:54:24.347 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 14:54:24.348 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 14:54:24.365 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 14:54:24.370 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 14:54:24.381 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 14:54:24.384 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 14:54:24.616 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 14:54:24.619 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 14:54:24.647 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 14:54:24.650 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 14:54:24.675 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 14:54:24.677 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 14:54:24.697 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400005
+2025-11-20 14:54:24.700 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400005, 错误信息: MCP:获取表单信息失败！
+2025-11-20 14:54:24.727 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400006
+2025-11-20 14:54:24.731 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400006, 错误信息: MCP:获取表单信息失败！
+2025-11-20 14:54:24.797 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400006
+2025-11-20 14:54:24.800 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400006, 错误信息: MCP:获取表单信息失败！
+2025-11-20 14:54:24.817 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400008
+2025-11-20 14:54:24.819 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400008, 错误信息: MCP:获取表单信息失败！
+2025-11-20 14:54:26.366 +08:00 [ERR] MCP:拋送請求失敗。單號: E25073100255
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 235
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 14:54:26.457 +08:00 [ERR] MCP:抛送手机端失败。单号: E25073100255, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 235
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 14:54:26.870 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062600058
+2025-11-20 14:54:26.871 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062600058, 错误信息: MCP:获取表单信息失败！
+2025-11-20 14:54:27.612 +08:00 [ERR] MCP:拋送請求失敗。單號: A25071263
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 226
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 14:54:27.616 +08:00 [ERR] MCP:抛送手机端失败。单号: A25071263, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 226
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 14:54:27.775 +08:00 [ERR] MCP:拋送請求失敗。單號: A25071263
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 226
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 14:54:27.779 +08:00 [ERR] MCP:抛送手机端失败。单号: A25071263, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 226
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 14:54:28.470 +08:00 [ERR] MCP:拋送請求失敗。單號: E25070900032
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 183
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 14:54:28.476 +08:00 [ERR] MCP:抛送手机端失败。单号: E25070900032, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 183
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 14:54:28.871 +08:00 [ERR] MCP:拋送請求失敗。單號: E25070900032
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 183
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 14:54:28.876 +08:00 [ERR] MCP:抛送手机端失败。单号: E25070900032, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 183
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 14:54:28.888 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062500057
+2025-11-20 14:54:28.889 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062500057, 错误信息: MCP:获取表单信息失败！
+2025-11-20 14:54:28.899 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25061800018
+2025-11-20 14:54:28.901 +08:00 [ERR] MCP:抛送手机端失败。单号: U25061800018, 错误信息: MCP:获取表单信息失败！
+2025-11-20 14:54:28.918 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25061800019
+2025-11-20 14:54:28.920 +08:00 [ERR] MCP:抛送手机端失败。单号: U25061800019, 错误信息: MCP:获取表单信息失败！
+2025-11-20 14:54:28.931 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25061800017
+2025-11-20 14:54:28.933 +08:00 [ERR] MCP:抛送手机端失败。单号: U25061800017, 错误信息: MCP:获取表单信息失败！
+2025-11-20 14:56:25.741 +08:00 [INF] Loaded ABP modules:
+2025-11-20 14:56:25.854 +08:00 [INF] - ERS.Job.ERSJobModule
+2025-11-20 14:56:25.855 +08:00 [INF]   - ERS.ERSDomainModule
+2025-11-20 14:56:25.855 +08:00 [INF]     - ERS.ERSDomainSharedModule
+2025-11-20 14:56:25.856 +08:00 [INF]     - Volo.Abp.AutoMapper.AbpAutoMapperModule
+2025-11-20 14:56:25.856 +08:00 [INF]       - Volo.Abp.ObjectMapping.AbpObjectMappingModule
+2025-11-20 14:56:25.857 +08:00 [INF]       - Volo.Abp.ObjectExtending.AbpObjectExtendingModule
+2025-11-20 14:56:25.857 +08:00 [INF]         - Volo.Abp.Localization.AbpLocalizationAbstractionsModule
+2025-11-20 14:56:25.858 +08:00 [INF]         - Volo.Abp.Validation.AbpValidationAbstractionsModule
+2025-11-20 14:56:25.859 +08:00 [INF]       - Volo.Abp.Auditing.AbpAuditingModule
+2025-11-20 14:56:25.860 +08:00 [INF]         - Volo.Abp.Data.AbpDataModule
+2025-11-20 14:56:25.861 +08:00 [INF]           - Volo.Abp.Uow.AbpUnitOfWorkModule
+2025-11-20 14:56:25.862 +08:00 [INF]           - Volo.Abp.EventBus.Abstractions.AbpEventBusAbstractionsModule
+2025-11-20 14:56:25.863 +08:00 [INF]         - Volo.Abp.Json.AbpJsonModule
+2025-11-20 14:56:25.863 +08:00 [INF]           - Volo.Abp.Timing.AbpTimingModule
+2025-11-20 14:56:25.864 +08:00 [INF]             - Volo.Abp.Localization.AbpLocalizationModule
+2025-11-20 14:56:25.865 +08:00 [INF]               - Volo.Abp.VirtualFileSystem.AbpVirtualFileSystemModule
+2025-11-20 14:56:25.867 +08:00 [INF]               - Volo.Abp.Settings.AbpSettingsModule
+2025-11-20 14:56:25.869 +08:00 [INF]                 - Volo.Abp.Security.AbpSecurityModule
+2025-11-20 14:56:25.870 +08:00 [INF]                 - Volo.Abp.MultiTenancy.AbpMultiTenancyModule
+2025-11-20 14:56:25.871 +08:00 [INF]         - Volo.Abp.Threading.AbpThreadingModule
+2025-11-20 14:56:25.872 +08:00 [INF]         - Volo.Abp.Auditing.AbpAuditingContractsModule
+2025-11-20 14:56:25.873 +08:00 [INF]   - ERS.EntityFrameworkCore.ERSEntityFrameworkCoreModule
+2025-11-20 14:56:25.875 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.AbpEntityFrameworkCoreModule
+2025-11-20 14:56:25.876 +08:00 [INF]       - Volo.Abp.Domain.AbpDddDomainModule
+2025-11-20 14:56:25.877 +08:00 [INF]         - Volo.Abp.EventBus.AbpEventBusModule
+2025-11-20 14:56:25.878 +08:00 [INF]           - Volo.Abp.Guids.AbpGuidsModule
+2025-11-20 14:56:25.880 +08:00 [INF]           - Volo.Abp.BackgroundWorkers.AbpBackgroundWorkersModule
+2025-11-20 14:56:25.881 +08:00 [INF]           - Volo.Abp.DistributedLocking.AbpDistributedLockingAbstractionsModule
+2025-11-20 14:56:25.882 +08:00 [INF]         - Volo.Abp.ExceptionHandling.AbpExceptionHandlingModule
+2025-11-20 14:56:25.883 +08:00 [INF]         - Volo.Abp.Specifications.AbpSpecificationsModule
+2025-11-20 14:56:25.885 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.PostgreSql.AbpEntityFrameworkCorePostgreSqlModule
+2025-11-20 14:56:25.886 +08:00 [INF]     - Volo.Abp.Caching.StackExchangeRedis.AbpCachingStackExchangeRedisModule
+2025-11-20 14:56:25.887 +08:00 [INF]       - Volo.Abp.Caching.AbpCachingModule
+2025-11-20 14:56:25.888 +08:00 [INF]         - Volo.Abp.Serialization.AbpSerializationModule
+2025-11-20 14:56:25.890 +08:00 [INF]   - ERS.ERSApplicationContractsModule
+2025-11-20 14:56:25.891 +08:00 [INF]   - Volo.Abp.Hangfire.AbpHangfireModule
+2025-11-20 14:56:25.893 +08:00 [INF]     - Volo.Abp.Authorization.AbpAuthorizationAbstractionsModule
+2025-11-20 14:56:25.901 +08:00 [INF]   - Volo.Abp.Autofac.AbpAutofacModule
+2025-11-20 14:56:25.903 +08:00 [INF]     - Volo.Abp.Castle.AbpCastleCoreModule
+2025-11-20 14:56:25.904 +08:00 [INF]   - Volo.Abp.AspNetCore.Serilog.AbpAspNetCoreSerilogModule
+2025-11-20 14:56:25.905 +08:00 [INF]     - Volo.Abp.AspNetCore.AbpAspNetCoreModule
+2025-11-20 14:56:25.906 +08:00 [INF]       - Volo.Abp.Http.AbpHttpModule
+2025-11-20 14:56:25.907 +08:00 [INF]         - Volo.Abp.Http.AbpHttpAbstractionsModule
+2025-11-20 14:56:25.908 +08:00 [INF]         - Volo.Abp.Minify.AbpMinifyModule
+2025-11-20 14:56:25.909 +08:00 [INF]       - Volo.Abp.Authorization.AbpAuthorizationModule
+2025-11-20 14:56:25.909 +08:00 [INF]       - Volo.Abp.Validation.AbpValidationModule
+2025-11-20 14:56:26.045 +08:00 [INF] Starting Hangfire Server using job storage: 'Hangfire.MemoryStorage.MemoryStorage'
+2025-11-20 14:56:26.050 +08:00 [INF] Using the following options for Hangfire Server:
+    Worker count: 20
+    Listening queues: 'default'
+    Shutdown timeout: 00:00:15
+    Schedule polling interval: 00:00:15
+2025-11-20 14:56:26.408 +08:00 [INF] Server tpe-tp2507031:37736:a683f4d9 successfully announced in 303.8953 ms
+2025-11-20 14:56:26.418 +08:00 [INF] Server tpe-tp2507031:37736:a683f4d9 is starting the registered dispatchers: ServerWatchdog, ServerJobCancellationWatcher, ExpirationManager, CountersAggregator, Worker, DelayedJobScheduler, RecurringJobScheduler...
+2025-11-20 14:56:26.495 +08:00 [INF] Server tpe-tp2507031:37736:a683f4d9 all the dispatchers started
+2025-11-20 14:56:37.923 +08:00 [INF] Initialized all ABP modules.
+2025-11-20 14:56:39.501 +08:00 [WRN] Failed to determine the https port for redirect.
+2025-11-20 14:57:22.146 +08:00 [INF] Loaded ABP modules:
+2025-11-20 14:57:22.254 +08:00 [INF] - ERS.Job.ERSJobModule
+2025-11-20 14:57:22.255 +08:00 [INF]   - ERS.ERSDomainModule
+2025-11-20 14:57:22.256 +08:00 [INF]     - ERS.ERSDomainSharedModule
+2025-11-20 14:57:22.257 +08:00 [INF]     - Volo.Abp.AutoMapper.AbpAutoMapperModule
+2025-11-20 14:57:22.258 +08:00 [INF]       - Volo.Abp.ObjectMapping.AbpObjectMappingModule
+2025-11-20 14:57:22.259 +08:00 [INF]       - Volo.Abp.ObjectExtending.AbpObjectExtendingModule
+2025-11-20 14:57:22.260 +08:00 [INF]         - Volo.Abp.Localization.AbpLocalizationAbstractionsModule
+2025-11-20 14:57:22.260 +08:00 [INF]         - Volo.Abp.Validation.AbpValidationAbstractionsModule
+2025-11-20 14:57:22.261 +08:00 [INF]       - Volo.Abp.Auditing.AbpAuditingModule
+2025-11-20 14:57:22.262 +08:00 [INF]         - Volo.Abp.Data.AbpDataModule
+2025-11-20 14:57:22.264 +08:00 [INF]           - Volo.Abp.Uow.AbpUnitOfWorkModule
+2025-11-20 14:57:22.265 +08:00 [INF]           - Volo.Abp.EventBus.Abstractions.AbpEventBusAbstractionsModule
+2025-11-20 14:57:22.266 +08:00 [INF]         - Volo.Abp.Json.AbpJsonModule
+2025-11-20 14:57:22.267 +08:00 [INF]           - Volo.Abp.Timing.AbpTimingModule
+2025-11-20 14:57:22.268 +08:00 [INF]             - Volo.Abp.Localization.AbpLocalizationModule
+2025-11-20 14:57:22.269 +08:00 [INF]               - Volo.Abp.VirtualFileSystem.AbpVirtualFileSystemModule
+2025-11-20 14:57:22.270 +08:00 [INF]               - Volo.Abp.Settings.AbpSettingsModule
+2025-11-20 14:57:22.271 +08:00 [INF]                 - Volo.Abp.Security.AbpSecurityModule
+2025-11-20 14:57:22.272 +08:00 [INF]                 - Volo.Abp.MultiTenancy.AbpMultiTenancyModule
+2025-11-20 14:57:22.273 +08:00 [INF]         - Volo.Abp.Threading.AbpThreadingModule
+2025-11-20 14:57:22.274 +08:00 [INF]         - Volo.Abp.Auditing.AbpAuditingContractsModule
+2025-11-20 14:57:22.274 +08:00 [INF]   - ERS.EntityFrameworkCore.ERSEntityFrameworkCoreModule
+2025-11-20 14:57:22.275 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.AbpEntityFrameworkCoreModule
+2025-11-20 14:57:22.276 +08:00 [INF]       - Volo.Abp.Domain.AbpDddDomainModule
+2025-11-20 14:57:22.277 +08:00 [INF]         - Volo.Abp.EventBus.AbpEventBusModule
+2025-11-20 14:57:22.278 +08:00 [INF]           - Volo.Abp.Guids.AbpGuidsModule
+2025-11-20 14:57:22.279 +08:00 [INF]           - Volo.Abp.BackgroundWorkers.AbpBackgroundWorkersModule
+2025-11-20 14:57:22.280 +08:00 [INF]           - Volo.Abp.DistributedLocking.AbpDistributedLockingAbstractionsModule
+2025-11-20 14:57:22.281 +08:00 [INF]         - Volo.Abp.ExceptionHandling.AbpExceptionHandlingModule
+2025-11-20 14:57:22.282 +08:00 [INF]         - Volo.Abp.Specifications.AbpSpecificationsModule
+2025-11-20 14:57:22.284 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.PostgreSql.AbpEntityFrameworkCorePostgreSqlModule
+2025-11-20 14:57:22.291 +08:00 [INF]     - Volo.Abp.Caching.StackExchangeRedis.AbpCachingStackExchangeRedisModule
+2025-11-20 14:57:22.292 +08:00 [INF]       - Volo.Abp.Caching.AbpCachingModule
+2025-11-20 14:57:22.293 +08:00 [INF]         - Volo.Abp.Serialization.AbpSerializationModule
+2025-11-20 14:57:22.293 +08:00 [INF]   - ERS.ERSApplicationContractsModule
+2025-11-20 14:57:22.294 +08:00 [INF]   - Volo.Abp.Hangfire.AbpHangfireModule
+2025-11-20 14:57:22.294 +08:00 [INF]     - Volo.Abp.Authorization.AbpAuthorizationAbstractionsModule
+2025-11-20 14:57:22.295 +08:00 [INF]   - Volo.Abp.Autofac.AbpAutofacModule
+2025-11-20 14:57:22.297 +08:00 [INF]     - Volo.Abp.Castle.AbpCastleCoreModule
+2025-11-20 14:57:22.298 +08:00 [INF]   - Volo.Abp.AspNetCore.Serilog.AbpAspNetCoreSerilogModule
+2025-11-20 14:57:22.299 +08:00 [INF]     - Volo.Abp.AspNetCore.AbpAspNetCoreModule
+2025-11-20 14:57:22.300 +08:00 [INF]       - Volo.Abp.Http.AbpHttpModule
+2025-11-20 14:57:22.301 +08:00 [INF]         - Volo.Abp.Http.AbpHttpAbstractionsModule
+2025-11-20 14:57:22.302 +08:00 [INF]         - Volo.Abp.Minify.AbpMinifyModule
+2025-11-20 14:57:22.303 +08:00 [INF]       - Volo.Abp.Authorization.AbpAuthorizationModule
+2025-11-20 14:57:22.304 +08:00 [INF]       - Volo.Abp.Validation.AbpValidationModule
+2025-11-20 14:57:22.444 +08:00 [INF] Starting Hangfire Server using job storage: 'Hangfire.MemoryStorage.MemoryStorage'
+2025-11-20 14:57:22.449 +08:00 [INF] Using the following options for Hangfire Server:
+    Worker count: 20
+    Listening queues: 'default'
+    Shutdown timeout: 00:00:15
+    Schedule polling interval: 00:00:15
+2025-11-20 14:57:22.751 +08:00 [INF] Server tpe-tp2507031:19360:679513a7 successfully announced in 251.6678 ms
+2025-11-20 14:57:22.761 +08:00 [INF] Server tpe-tp2507031:19360:679513a7 is starting the registered dispatchers: ServerWatchdog, ServerJobCancellationWatcher, ExpirationManager, CountersAggregator, Worker, DelayedJobScheduler, RecurringJobScheduler...
+2025-11-20 14:57:22.860 +08:00 [INF] Server tpe-tp2507031:19360:679513a7 all the dispatchers started
+2025-11-20 14:57:35.032 +08:00 [INF] Initialized all ABP modules.
+2025-11-20 14:57:36.613 +08:00 [WRN] Failed to determine the https port for redirect.
+2025-11-20 15:00:06.940 +08:00 [ERR] MCP:抽单参数 {"serviceID":"ERS2.0-QAS","authCode":"OOOj1cbP","messageID":"63826818"}
+2025-11-20 15:00:07.076 +08:00 [ERR] MCP:抽单返回 单号: XZ25092600778,Log訊息: 63826818 回應: ERS.Model.MobileSign.MobileCancelFormRespose
+2025-11-20 15:00:07.079 +08:00 [ERR] MCP:抽单参数 {"serviceID":"ERS2.0-QAS","authCode":"OOOj1cbP","messageID":"63826824"}
+2025-11-20 15:00:07.094 +08:00 [ERR] MCP:抽单返回 单号: C25092600781,Log訊息: 63826824 回應: ERS.Model.MobileSign.MobileCancelFormRespose
+2025-11-20 15:00:07.321 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25052700001
+2025-11-20 15:00:07.325 +08:00 [ERR] MCP:抛送手机端失败。单号: C25052700001, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:07.344 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400005
+2025-11-20 15:00:07.351 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400005, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:07.583 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 15:00:07.590 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:07.606 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 15:00:07.607 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:07.625 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 15:00:07.627 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:07.640 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 15:00:07.641 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:07.659 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 15:00:07.660 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:07.674 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 15:00:07.676 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:07.689 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 15:00:07.692 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:07.703 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 15:00:07.705 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:07.715 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 15:00:07.716 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:07.726 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 15:00:07.728 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:07.739 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 15:00:07.741 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:07.752 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400005
+2025-11-20 15:00:07.753 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400005, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:07.768 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400006
+2025-11-20 15:00:07.769 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400006, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:07.791 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400006
+2025-11-20 15:00:07.793 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400006, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:07.806 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400008
+2025-11-20 15:00:07.807 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400008, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:09.516 +08:00 [ERR] MCP:拋送請求失敗。單號: E25073100255
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 235
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 15:00:09.584 +08:00 [ERR] MCP:抛送手机端失败。单号: E25073100255, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 235
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 15:00:09.596 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062600058
+2025-11-20 15:00:09.597 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062600058, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:10.227 +08:00 [ERR] MCP:拋送請求失敗。單號: A25071263
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 226
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 15:00:10.232 +08:00 [ERR] MCP:抛送手机端失败。单号: A25071263, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 226
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 15:00:10.646 +08:00 [ERR] MCP:拋送請求失敗。單號: A25071263
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 226
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 15:00:10.652 +08:00 [ERR] MCP:抛送手机端失败。单号: A25071263, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 226
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 15:00:10.972 +08:00 [ERR] MCP:拋送請求失敗。單號: E25070900032
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 183
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 15:00:10.979 +08:00 [ERR] MCP:抛送手机端失败。单号: E25070900032, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 183
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 15:00:11.199 +08:00 [ERR] MCP:拋送請求失敗。單號: E25070900032
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 183
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 15:00:11.206 +08:00 [ERR] MCP:抛送手机端失败。单号: E25070900032, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 183
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 15:00:11.214 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062500057
+2025-11-20 15:00:11.217 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062500057, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:11.229 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25061800018
+2025-11-20 15:00:11.232 +08:00 [ERR] MCP:抛送手机端失败。单号: U25061800018, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:11.242 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25061800019
+2025-11-20 15:00:11.243 +08:00 [ERR] MCP:抛送手机端失败。单号: U25061800019, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:11.256 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25061800017
+2025-11-20 15:00:11.259 +08:00 [ERR] MCP:抛送手机端失败。单号: U25061800017, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:12.371 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062700064
+2025-11-20 15:00:12.373 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062700064, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:12.390 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062600059
+2025-11-20 15:00:12.403 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062600059, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:12.412 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062700063
+2025-11-20 15:00:12.417 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062700063, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:12.428 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25070200009
+2025-11-20 15:00:12.432 +08:00 [ERR] MCP:抛送手机端失败。单号: C25070200009, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:12.441 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062600058
+2025-11-20 15:00:12.504 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062600058, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:12.513 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062600058
+2025-11-20 15:00:12.517 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062600058, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:17.994 +08:00 [ERR] MCP:拋送請求失敗。單號: A25073000242
+System.NullReferenceException: Object reference not set to an instance of an object.
+   at ERS.Repositories.EmpOrgRepository.GetCostDeptid(String deptid, String company) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.EntityFrameworkCore\Repositories\EmpOrgRepository.cs:line 48
+   at Castle.DynamicProxy.AsyncInterceptorBase.ProceedAsynchronous[TResult](IInvocation invocation, IInvocationProceedInfo proceedInfo)
+   at Volo.Abp.Castle.DynamicProxy.CastleAbpMethodInvocationAdapterWithReturnValue`1.ProceedAsync()
+   at Volo.Abp.Uow.UnitOfWorkInterceptor.InterceptAsync(IAbpMethodInvocation invocation)
+   at Volo.Abp.Castle.DynamicProxy.CastleAsyncAbpInterceptorAdapter`1.InterceptAsync[TResult](IInvocation invocation, IInvocationProceedInfo proceedInfo, Func`3 proceed)
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 129
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 15:00:18.000 +08:00 [ERR] MCP:抛送手机端失败。单号: A25073000242, 错误信息: System.NullReferenceException: Object reference not set to an instance of an object.
+   at ERS.Repositories.EmpOrgRepository.GetCostDeptid(String deptid, String company) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.EntityFrameworkCore\Repositories\EmpOrgRepository.cs:line 48
+   at Castle.DynamicProxy.AsyncInterceptorBase.ProceedAsynchronous[TResult](IInvocation invocation, IInvocationProceedInfo proceedInfo)
+   at Volo.Abp.Castle.DynamicProxy.CastleAbpMethodInvocationAdapterWithReturnValue`1.ProceedAsync()
+   at Volo.Abp.Uow.UnitOfWorkInterceptor.InterceptAsync(IAbpMethodInvocation invocation)
+   at Volo.Abp.Castle.DynamicProxy.CastleAsyncAbpInterceptorAdapter`1.InterceptAsync[TResult](IInvocation invocation, IInvocationProceedInfo proceedInfo, Func`3 proceed)
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 129
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 15:00:18.031 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062600060
+2025-11-20 15:00:18.034 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062600060, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:18.541 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062600061
+2025-11-20 15:00:18.544 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062600061, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:18.555 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062500057
+2025-11-20 15:00:18.557 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062500057, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:18.565 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062500057
+2025-11-20 15:00:18.567 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062500057, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:18.577 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062600062
+2025-11-20 15:00:18.578 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062600062, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:18.591 +08:00 [ERR] MCP:获取表单信息失败。 单号: E25070500021
+2025-11-20 15:00:18.593 +08:00 [ERR] MCP:抛送手机端失败。单号: E25070500021, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:18.603 +08:00 [ERR] MCP:获取表单信息失败。 单号: E25070500021
+2025-11-20 15:00:18.604 +08:00 [ERR] MCP:抛送手机端失败。单号: E25070500021, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:18.613 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400008
+2025-11-20 15:00:18.615 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400008, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:18.625 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400011
+2025-11-20 15:00:18.627 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400011, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:18.635 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400011
+2025-11-20 15:00:18.637 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400011, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:18.647 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060326
+2025-11-20 15:00:18.649 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060326, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:18.659 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060326
+2025-11-20 15:00:18.661 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060326, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:00:21.656 +08:00 [ERR] MCP:拋送請求失敗。單號: A25071800140
+System.NullReferenceException: Object reference not set to an instance of an object.
+   at ERS.Repositories.EmpOrgRepository.GetCostDeptid(String deptid, String company) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.EntityFrameworkCore\Repositories\EmpOrgRepository.cs:line 48
+   at Castle.DynamicProxy.AsyncInterceptorBase.ProceedAsynchronous[TResult](IInvocation invocation, IInvocationProceedInfo proceedInfo)
+   at Volo.Abp.Castle.DynamicProxy.CastleAbpMethodInvocationAdapterWithReturnValue`1.ProceedAsync()
+   at Volo.Abp.Uow.UnitOfWorkInterceptor.InterceptAsync(IAbpMethodInvocation invocation)
+   at Volo.Abp.Castle.DynamicProxy.CastleAsyncAbpInterceptorAdapter`1.InterceptAsync[TResult](IInvocation invocation, IInvocationProceedInfo proceedInfo, Func`3 proceed)
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 129
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 15:00:21.661 +08:00 [ERR] MCP:抛送手机端失败。单号: A25071800140, 错误信息: System.NullReferenceException: Object reference not set to an instance of an object.
+   at ERS.Repositories.EmpOrgRepository.GetCostDeptid(String deptid, String company) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.EntityFrameworkCore\Repositories\EmpOrgRepository.cs:line 48
+   at Castle.DynamicProxy.AsyncInterceptorBase.ProceedAsynchronous[TResult](IInvocation invocation, IInvocationProceedInfo proceedInfo)
+   at Volo.Abp.Castle.DynamicProxy.CastleAbpMethodInvocationAdapterWithReturnValue`1.ProceedAsync()
+   at Volo.Abp.Uow.UnitOfWorkInterceptor.InterceptAsync(IAbpMethodInvocation invocation)
+   at Volo.Abp.Castle.DynamicProxy.CastleAsyncAbpInterceptorAdapter`1.InterceptAsync[TResult](IInvocation invocation, IInvocationProceedInfo proceedInfo, Func`3 proceed)
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 129
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 15:00:24.409 +08:00 [ERR] MCP:拋送請求失敗。單號: A25073000234
+System.NullReferenceException: Object reference not set to an instance of an object.
+   at ERS.Repositories.EmpOrgRepository.GetCostDeptid(String deptid, String company) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.EntityFrameworkCore\Repositories\EmpOrgRepository.cs:line 48
+   at Castle.DynamicProxy.AsyncInterceptorBase.ProceedAsynchronous[TResult](IInvocation invocation, IInvocationProceedInfo proceedInfo)
+   at Volo.Abp.Castle.DynamicProxy.CastleAbpMethodInvocationAdapterWithReturnValue`1.ProceedAsync()
+   at Volo.Abp.Uow.UnitOfWorkInterceptor.InterceptAsync(IAbpMethodInvocation invocation)
+   at Volo.Abp.Castle.DynamicProxy.CastleAsyncAbpInterceptorAdapter`1.InterceptAsync[TResult](IInvocation invocation, IInvocationProceedInfo proceedInfo, Func`3 proceed)
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 129
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 15:00:24.414 +08:00 [ERR] MCP:抛送手机端失败。单号: A25073000234, 错误信息: System.NullReferenceException: Object reference not set to an instance of an object.
+   at ERS.Repositories.EmpOrgRepository.GetCostDeptid(String deptid, String company) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.EntityFrameworkCore\Repositories\EmpOrgRepository.cs:line 48
+   at Castle.DynamicProxy.AsyncInterceptorBase.ProceedAsynchronous[TResult](IInvocation invocation, IInvocationProceedInfo proceedInfo)
+   at Volo.Abp.Castle.DynamicProxy.CastleAbpMethodInvocationAdapterWithReturnValue`1.ProceedAsync()
+   at Volo.Abp.Uow.UnitOfWorkInterceptor.InterceptAsync(IAbpMethodInvocation invocation)
+   at Volo.Abp.Castle.DynamicProxy.CastleAsyncAbpInterceptorAdapter`1.InterceptAsync[TResult](IInvocation invocation, IInvocationProceedInfo proceedInfo, Func`3 proceed)
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 129
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 15:00:24.646 +08:00 [ERR] MCP:获取表单信息失败。 单号: E25071400116
+2025-11-20 15:00:24.648 +08:00 [ERR] MCP:抛送手机端失败。单号: E25071400116, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:10:35.289 +08:00 [INF] Loaded ABP modules:
+2025-11-20 15:10:35.412 +08:00 [INF] - ERS.Job.ERSJobModule
+2025-11-20 15:10:35.413 +08:00 [INF]   - ERS.ERSDomainModule
+2025-11-20 15:10:35.414 +08:00 [INF]     - ERS.ERSDomainSharedModule
+2025-11-20 15:10:35.416 +08:00 [INF]     - Volo.Abp.AutoMapper.AbpAutoMapperModule
+2025-11-20 15:10:35.417 +08:00 [INF]       - Volo.Abp.ObjectMapping.AbpObjectMappingModule
+2025-11-20 15:10:35.417 +08:00 [INF]       - Volo.Abp.ObjectExtending.AbpObjectExtendingModule
+2025-11-20 15:10:35.418 +08:00 [INF]         - Volo.Abp.Localization.AbpLocalizationAbstractionsModule
+2025-11-20 15:10:35.419 +08:00 [INF]         - Volo.Abp.Validation.AbpValidationAbstractionsModule
+2025-11-20 15:10:35.419 +08:00 [INF]       - Volo.Abp.Auditing.AbpAuditingModule
+2025-11-20 15:10:35.420 +08:00 [INF]         - Volo.Abp.Data.AbpDataModule
+2025-11-20 15:10:35.421 +08:00 [INF]           - Volo.Abp.Uow.AbpUnitOfWorkModule
+2025-11-20 15:10:35.422 +08:00 [INF]           - Volo.Abp.EventBus.Abstractions.AbpEventBusAbstractionsModule
+2025-11-20 15:10:35.423 +08:00 [INF]         - Volo.Abp.Json.AbpJsonModule
+2025-11-20 15:10:35.425 +08:00 [INF]           - Volo.Abp.Timing.AbpTimingModule
+2025-11-20 15:10:35.426 +08:00 [INF]             - Volo.Abp.Localization.AbpLocalizationModule
+2025-11-20 15:10:35.427 +08:00 [INF]               - Volo.Abp.VirtualFileSystem.AbpVirtualFileSystemModule
+2025-11-20 15:10:35.428 +08:00 [INF]               - Volo.Abp.Settings.AbpSettingsModule
+2025-11-20 15:10:35.429 +08:00 [INF]                 - Volo.Abp.Security.AbpSecurityModule
+2025-11-20 15:10:35.430 +08:00 [INF]                 - Volo.Abp.MultiTenancy.AbpMultiTenancyModule
+2025-11-20 15:10:35.431 +08:00 [INF]         - Volo.Abp.Threading.AbpThreadingModule
+2025-11-20 15:10:35.432 +08:00 [INF]         - Volo.Abp.Auditing.AbpAuditingContractsModule
+2025-11-20 15:10:35.433 +08:00 [INF]   - ERS.EntityFrameworkCore.ERSEntityFrameworkCoreModule
+2025-11-20 15:10:35.434 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.AbpEntityFrameworkCoreModule
+2025-11-20 15:10:35.435 +08:00 [INF]       - Volo.Abp.Domain.AbpDddDomainModule
+2025-11-20 15:10:35.436 +08:00 [INF]         - Volo.Abp.EventBus.AbpEventBusModule
+2025-11-20 15:10:35.437 +08:00 [INF]           - Volo.Abp.Guids.AbpGuidsModule
+2025-11-20 15:10:35.438 +08:00 [INF]           - Volo.Abp.BackgroundWorkers.AbpBackgroundWorkersModule
+2025-11-20 15:10:35.439 +08:00 [INF]           - Volo.Abp.DistributedLocking.AbpDistributedLockingAbstractionsModule
+2025-11-20 15:10:35.440 +08:00 [INF]         - Volo.Abp.ExceptionHandling.AbpExceptionHandlingModule
+2025-11-20 15:10:35.441 +08:00 [INF]         - Volo.Abp.Specifications.AbpSpecificationsModule
+2025-11-20 15:10:35.442 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.PostgreSql.AbpEntityFrameworkCorePostgreSqlModule
+2025-11-20 15:10:35.443 +08:00 [INF]     - Volo.Abp.Caching.StackExchangeRedis.AbpCachingStackExchangeRedisModule
+2025-11-20 15:10:35.444 +08:00 [INF]       - Volo.Abp.Caching.AbpCachingModule
+2025-11-20 15:10:35.444 +08:00 [INF]         - Volo.Abp.Serialization.AbpSerializationModule
+2025-11-20 15:10:35.445 +08:00 [INF]   - ERS.ERSApplicationContractsModule
+2025-11-20 15:10:35.446 +08:00 [INF]   - Volo.Abp.Hangfire.AbpHangfireModule
+2025-11-20 15:10:35.447 +08:00 [INF]     - Volo.Abp.Authorization.AbpAuthorizationAbstractionsModule
+2025-11-20 15:10:35.448 +08:00 [INF]   - Volo.Abp.Autofac.AbpAutofacModule
+2025-11-20 15:10:35.449 +08:00 [INF]     - Volo.Abp.Castle.AbpCastleCoreModule
+2025-11-20 15:10:35.450 +08:00 [INF]   - Volo.Abp.AspNetCore.Serilog.AbpAspNetCoreSerilogModule
+2025-11-20 15:10:35.451 +08:00 [INF]     - Volo.Abp.AspNetCore.AbpAspNetCoreModule
+2025-11-20 15:10:35.452 +08:00 [INF]       - Volo.Abp.Http.AbpHttpModule
+2025-11-20 15:10:35.453 +08:00 [INF]         - Volo.Abp.Http.AbpHttpAbstractionsModule
+2025-11-20 15:10:35.454 +08:00 [INF]         - Volo.Abp.Minify.AbpMinifyModule
+2025-11-20 15:10:35.455 +08:00 [INF]       - Volo.Abp.Authorization.AbpAuthorizationModule
+2025-11-20 15:10:35.456 +08:00 [INF]       - Volo.Abp.Validation.AbpValidationModule
+2025-11-20 15:10:35.616 +08:00 [INF] Starting Hangfire Server using job storage: 'Hangfire.MemoryStorage.MemoryStorage'
+2025-11-20 15:10:35.622 +08:00 [INF] Using the following options for Hangfire Server:
+    Worker count: 20
+    Listening queues: 'default'
+    Shutdown timeout: 00:00:15
+    Schedule polling interval: 00:00:15
+2025-11-20 15:10:35.955 +08:00 [INF] Server tpe-tp2507031:47676:ac1434b5 successfully announced in 279.5462 ms
+2025-11-20 15:10:35.998 +08:00 [INF] Server tpe-tp2507031:47676:ac1434b5 is starting the registered dispatchers: ServerWatchdog, ServerJobCancellationWatcher, ExpirationManager, CountersAggregator, Worker, DelayedJobScheduler, RecurringJobScheduler...
+2025-11-20 15:10:36.087 +08:00 [INF] Server tpe-tp2507031:47676:ac1434b5 all the dispatchers started
+2025-11-20 15:10:47.755 +08:00 [INF] Initialized all ABP modules.
+2025-11-20 15:10:49.275 +08:00 [WRN] Failed to determine the https port for redirect.
+2025-11-20 15:13:33.524 +08:00 [INF] Loaded ABP modules:
+2025-11-20 15:13:33.644 +08:00 [INF] - ERS.Job.ERSJobModule
+2025-11-20 15:13:33.648 +08:00 [INF]   - ERS.ERSDomainModule
+2025-11-20 15:13:33.649 +08:00 [INF]     - ERS.ERSDomainSharedModule
+2025-11-20 15:13:33.652 +08:00 [INF]     - Volo.Abp.AutoMapper.AbpAutoMapperModule
+2025-11-20 15:13:33.653 +08:00 [INF]       - Volo.Abp.ObjectMapping.AbpObjectMappingModule
+2025-11-20 15:13:33.654 +08:00 [INF]       - Volo.Abp.ObjectExtending.AbpObjectExtendingModule
+2025-11-20 15:13:33.654 +08:00 [INF]         - Volo.Abp.Localization.AbpLocalizationAbstractionsModule
+2025-11-20 15:13:33.655 +08:00 [INF]         - Volo.Abp.Validation.AbpValidationAbstractionsModule
+2025-11-20 15:13:33.656 +08:00 [INF]       - Volo.Abp.Auditing.AbpAuditingModule
+2025-11-20 15:13:33.657 +08:00 [INF]         - Volo.Abp.Data.AbpDataModule
+2025-11-20 15:13:33.658 +08:00 [INF]           - Volo.Abp.Uow.AbpUnitOfWorkModule
+2025-11-20 15:13:33.659 +08:00 [INF]           - Volo.Abp.EventBus.Abstractions.AbpEventBusAbstractionsModule
+2025-11-20 15:13:33.660 +08:00 [INF]         - Volo.Abp.Json.AbpJsonModule
+2025-11-20 15:13:33.661 +08:00 [INF]           - Volo.Abp.Timing.AbpTimingModule
+2025-11-20 15:13:33.663 +08:00 [INF]             - Volo.Abp.Localization.AbpLocalizationModule
+2025-11-20 15:13:33.664 +08:00 [INF]               - Volo.Abp.VirtualFileSystem.AbpVirtualFileSystemModule
+2025-11-20 15:13:33.665 +08:00 [INF]               - Volo.Abp.Settings.AbpSettingsModule
+2025-11-20 15:13:33.667 +08:00 [INF]                 - Volo.Abp.Security.AbpSecurityModule
+2025-11-20 15:13:33.669 +08:00 [INF]                 - Volo.Abp.MultiTenancy.AbpMultiTenancyModule
+2025-11-20 15:13:33.671 +08:00 [INF]         - Volo.Abp.Threading.AbpThreadingModule
+2025-11-20 15:13:33.672 +08:00 [INF]         - Volo.Abp.Auditing.AbpAuditingContractsModule
+2025-11-20 15:13:33.673 +08:00 [INF]   - ERS.EntityFrameworkCore.ERSEntityFrameworkCoreModule
+2025-11-20 15:13:33.674 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.AbpEntityFrameworkCoreModule
+2025-11-20 15:13:33.675 +08:00 [INF]       - Volo.Abp.Domain.AbpDddDomainModule
+2025-11-20 15:13:33.676 +08:00 [INF]         - Volo.Abp.EventBus.AbpEventBusModule
+2025-11-20 15:13:33.677 +08:00 [INF]           - Volo.Abp.Guids.AbpGuidsModule
+2025-11-20 15:13:33.677 +08:00 [INF]           - Volo.Abp.BackgroundWorkers.AbpBackgroundWorkersModule
+2025-11-20 15:13:33.679 +08:00 [INF]           - Volo.Abp.DistributedLocking.AbpDistributedLockingAbstractionsModule
+2025-11-20 15:13:33.681 +08:00 [INF]         - Volo.Abp.ExceptionHandling.AbpExceptionHandlingModule
+2025-11-20 15:13:33.689 +08:00 [INF]         - Volo.Abp.Specifications.AbpSpecificationsModule
+2025-11-20 15:13:33.690 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.PostgreSql.AbpEntityFrameworkCorePostgreSqlModule
+2025-11-20 15:13:33.691 +08:00 [INF]     - Volo.Abp.Caching.StackExchangeRedis.AbpCachingStackExchangeRedisModule
+2025-11-20 15:13:33.692 +08:00 [INF]       - Volo.Abp.Caching.AbpCachingModule
+2025-11-20 15:13:33.693 +08:00 [INF]         - Volo.Abp.Serialization.AbpSerializationModule
+2025-11-20 15:13:33.695 +08:00 [INF]   - ERS.ERSApplicationContractsModule
+2025-11-20 15:13:33.696 +08:00 [INF]   - Volo.Abp.Hangfire.AbpHangfireModule
+2025-11-20 15:13:33.698 +08:00 [INF]     - Volo.Abp.Authorization.AbpAuthorizationAbstractionsModule
+2025-11-20 15:13:33.699 +08:00 [INF]   - Volo.Abp.Autofac.AbpAutofacModule
+2025-11-20 15:13:33.700 +08:00 [INF]     - Volo.Abp.Castle.AbpCastleCoreModule
+2025-11-20 15:13:33.701 +08:00 [INF]   - Volo.Abp.AspNetCore.Serilog.AbpAspNetCoreSerilogModule
+2025-11-20 15:13:33.702 +08:00 [INF]     - Volo.Abp.AspNetCore.AbpAspNetCoreModule
+2025-11-20 15:13:33.703 +08:00 [INF]       - Volo.Abp.Http.AbpHttpModule
+2025-11-20 15:13:33.704 +08:00 [INF]         - Volo.Abp.Http.AbpHttpAbstractionsModule
+2025-11-20 15:13:33.705 +08:00 [INF]         - Volo.Abp.Minify.AbpMinifyModule
+2025-11-20 15:13:33.706 +08:00 [INF]       - Volo.Abp.Authorization.AbpAuthorizationModule
+2025-11-20 15:13:33.709 +08:00 [INF]       - Volo.Abp.Validation.AbpValidationModule
+2025-11-20 15:13:33.850 +08:00 [INF] Starting Hangfire Server using job storage: 'Hangfire.MemoryStorage.MemoryStorage'
+2025-11-20 15:13:33.856 +08:00 [INF] Using the following options for Hangfire Server:
+    Worker count: 20
+    Listening queues: 'default'
+    Shutdown timeout: 00:00:15
+    Schedule polling interval: 00:00:15
+2025-11-20 15:13:34.269 +08:00 [INF] Server tpe-tp2507031:28456:7c45e1c4 successfully announced in 361.4399 ms
+2025-11-20 15:13:34.287 +08:00 [INF] Server tpe-tp2507031:28456:7c45e1c4 is starting the registered dispatchers: ServerWatchdog, ServerJobCancellationWatcher, ExpirationManager, CountersAggregator, Worker, DelayedJobScheduler, RecurringJobScheduler...
+2025-11-20 15:13:34.395 +08:00 [INF] Server tpe-tp2507031:28456:7c45e1c4 all the dispatchers started
+2025-11-20 15:13:47.219 +08:00 [INF] Initialized all ABP modules.
+2025-11-20 15:13:49.087 +08:00 [WRN] Failed to determine the https port for redirect.
+2025-11-20 15:21:20.673 +08:00 [INF] Loaded ABP modules:
+2025-11-20 15:21:20.812 +08:00 [INF] - ERS.Job.ERSJobModule
+2025-11-20 15:21:20.815 +08:00 [INF]   - ERS.ERSDomainModule
+2025-11-20 15:21:20.817 +08:00 [INF]     - ERS.ERSDomainSharedModule
+2025-11-20 15:21:20.819 +08:00 [INF]     - Volo.Abp.AutoMapper.AbpAutoMapperModule
+2025-11-20 15:21:20.821 +08:00 [INF]       - Volo.Abp.ObjectMapping.AbpObjectMappingModule
+2025-11-20 15:21:20.822 +08:00 [INF]       - Volo.Abp.ObjectExtending.AbpObjectExtendingModule
+2025-11-20 15:21:20.823 +08:00 [INF]         - Volo.Abp.Localization.AbpLocalizationAbstractionsModule
+2025-11-20 15:21:20.826 +08:00 [INF]         - Volo.Abp.Validation.AbpValidationAbstractionsModule
+2025-11-20 15:21:20.827 +08:00 [INF]       - Volo.Abp.Auditing.AbpAuditingModule
+2025-11-20 15:21:20.828 +08:00 [INF]         - Volo.Abp.Data.AbpDataModule
+2025-11-20 15:21:20.829 +08:00 [INF]           - Volo.Abp.Uow.AbpUnitOfWorkModule
+2025-11-20 15:21:20.830 +08:00 [INF]           - Volo.Abp.EventBus.Abstractions.AbpEventBusAbstractionsModule
+2025-11-20 15:21:20.832 +08:00 [INF]         - Volo.Abp.Json.AbpJsonModule
+2025-11-20 15:21:20.834 +08:00 [INF]           - Volo.Abp.Timing.AbpTimingModule
+2025-11-20 15:21:20.836 +08:00 [INF]             - Volo.Abp.Localization.AbpLocalizationModule
+2025-11-20 15:21:20.838 +08:00 [INF]               - Volo.Abp.VirtualFileSystem.AbpVirtualFileSystemModule
+2025-11-20 15:21:20.839 +08:00 [INF]               - Volo.Abp.Settings.AbpSettingsModule
+2025-11-20 15:21:20.841 +08:00 [INF]                 - Volo.Abp.Security.AbpSecurityModule
+2025-11-20 15:21:20.842 +08:00 [INF]                 - Volo.Abp.MultiTenancy.AbpMultiTenancyModule
+2025-11-20 15:21:20.844 +08:00 [INF]         - Volo.Abp.Threading.AbpThreadingModule
+2025-11-20 15:21:20.846 +08:00 [INF]         - Volo.Abp.Auditing.AbpAuditingContractsModule
+2025-11-20 15:21:20.847 +08:00 [INF]   - ERS.EntityFrameworkCore.ERSEntityFrameworkCoreModule
+2025-11-20 15:21:20.849 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.AbpEntityFrameworkCoreModule
+2025-11-20 15:21:20.850 +08:00 [INF]       - Volo.Abp.Domain.AbpDddDomainModule
+2025-11-20 15:21:20.851 +08:00 [INF]         - Volo.Abp.EventBus.AbpEventBusModule
+2025-11-20 15:21:20.852 +08:00 [INF]           - Volo.Abp.Guids.AbpGuidsModule
+2025-11-20 15:21:20.853 +08:00 [INF]           - Volo.Abp.BackgroundWorkers.AbpBackgroundWorkersModule
+2025-11-20 15:21:20.861 +08:00 [INF]           - Volo.Abp.DistributedLocking.AbpDistributedLockingAbstractionsModule
+2025-11-20 15:21:20.863 +08:00 [INF]         - Volo.Abp.ExceptionHandling.AbpExceptionHandlingModule
+2025-11-20 15:21:20.864 +08:00 [INF]         - Volo.Abp.Specifications.AbpSpecificationsModule
+2025-11-20 15:21:20.865 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.PostgreSql.AbpEntityFrameworkCorePostgreSqlModule
+2025-11-20 15:21:20.867 +08:00 [INF]     - Volo.Abp.Caching.StackExchangeRedis.AbpCachingStackExchangeRedisModule
+2025-11-20 15:21:20.868 +08:00 [INF]       - Volo.Abp.Caching.AbpCachingModule
+2025-11-20 15:21:20.869 +08:00 [INF]         - Volo.Abp.Serialization.AbpSerializationModule
+2025-11-20 15:21:20.870 +08:00 [INF]   - ERS.ERSApplicationContractsModule
+2025-11-20 15:21:20.871 +08:00 [INF]   - Volo.Abp.Hangfire.AbpHangfireModule
+2025-11-20 15:21:20.872 +08:00 [INF]     - Volo.Abp.Authorization.AbpAuthorizationAbstractionsModule
+2025-11-20 15:21:20.874 +08:00 [INF]   - Volo.Abp.Autofac.AbpAutofacModule
+2025-11-20 15:21:20.876 +08:00 [INF]     - Volo.Abp.Castle.AbpCastleCoreModule
+2025-11-20 15:21:20.878 +08:00 [INF]   - Volo.Abp.AspNetCore.Serilog.AbpAspNetCoreSerilogModule
+2025-11-20 15:21:20.879 +08:00 [INF]     - Volo.Abp.AspNetCore.AbpAspNetCoreModule
+2025-11-20 15:21:20.880 +08:00 [INF]       - Volo.Abp.Http.AbpHttpModule
+2025-11-20 15:21:20.881 +08:00 [INF]         - Volo.Abp.Http.AbpHttpAbstractionsModule
+2025-11-20 15:21:20.883 +08:00 [INF]         - Volo.Abp.Minify.AbpMinifyModule
+2025-11-20 15:21:20.884 +08:00 [INF]       - Volo.Abp.Authorization.AbpAuthorizationModule
+2025-11-20 15:21:20.886 +08:00 [INF]       - Volo.Abp.Validation.AbpValidationModule
+2025-11-20 15:21:21.051 +08:00 [INF] Starting Hangfire Server using job storage: 'Hangfire.MemoryStorage.MemoryStorage'
+2025-11-20 15:21:21.058 +08:00 [INF] Using the following options for Hangfire Server:
+    Worker count: 20
+    Listening queues: 'default'
+    Shutdown timeout: 00:00:15
+    Schedule polling interval: 00:00:15
+2025-11-20 15:21:21.480 +08:00 [INF] Server tpe-tp2507031:16360:abca2f25 successfully announced in 356.8172 ms
+2025-11-20 15:21:21.500 +08:00 [INF] Server tpe-tp2507031:16360:abca2f25 is starting the registered dispatchers: ServerWatchdog, ServerJobCancellationWatcher, ExpirationManager, CountersAggregator, Worker, DelayedJobScheduler, RecurringJobScheduler...
+2025-11-20 15:21:21.648 +08:00 [INF] Server tpe-tp2507031:16360:abca2f25 all the dispatchers started
+2025-11-20 15:21:35.357 +08:00 [INF] Initialized all ABP modules.
+2025-11-20 15:21:36.822 +08:00 [WRN] Failed to determine the https port for redirect.
+2025-11-20 15:25:17.502 +08:00 [INF] Loaded ABP modules:
+2025-11-20 15:25:17.579 +08:00 [INF] - ERS.Job.ERSJobModule
+2025-11-20 15:25:17.582 +08:00 [INF]   - ERS.ERSDomainModule
+2025-11-20 15:25:17.584 +08:00 [INF]     - ERS.ERSDomainSharedModule
+2025-11-20 15:25:17.586 +08:00 [INF]     - Volo.Abp.AutoMapper.AbpAutoMapperModule
+2025-11-20 15:25:17.587 +08:00 [INF]       - Volo.Abp.ObjectMapping.AbpObjectMappingModule
+2025-11-20 15:25:17.588 +08:00 [INF]       - Volo.Abp.ObjectExtending.AbpObjectExtendingModule
+2025-11-20 15:25:17.590 +08:00 [INF]         - Volo.Abp.Localization.AbpLocalizationAbstractionsModule
+2025-11-20 15:25:17.592 +08:00 [INF]         - Volo.Abp.Validation.AbpValidationAbstractionsModule
+2025-11-20 15:25:17.593 +08:00 [INF]       - Volo.Abp.Auditing.AbpAuditingModule
+2025-11-20 15:25:17.595 +08:00 [INF]         - Volo.Abp.Data.AbpDataModule
+2025-11-20 15:25:17.597 +08:00 [INF]           - Volo.Abp.Uow.AbpUnitOfWorkModule
+2025-11-20 15:25:17.599 +08:00 [INF]           - Volo.Abp.EventBus.Abstractions.AbpEventBusAbstractionsModule
+2025-11-20 15:25:17.603 +08:00 [INF]         - Volo.Abp.Json.AbpJsonModule
+2025-11-20 15:25:17.611 +08:00 [INF]           - Volo.Abp.Timing.AbpTimingModule
+2025-11-20 15:25:17.612 +08:00 [INF]             - Volo.Abp.Localization.AbpLocalizationModule
+2025-11-20 15:25:17.614 +08:00 [INF]               - Volo.Abp.VirtualFileSystem.AbpVirtualFileSystemModule
+2025-11-20 15:25:17.615 +08:00 [INF]               - Volo.Abp.Settings.AbpSettingsModule
+2025-11-20 15:25:17.617 +08:00 [INF]                 - Volo.Abp.Security.AbpSecurityModule
+2025-11-20 15:25:17.618 +08:00 [INF]                 - Volo.Abp.MultiTenancy.AbpMultiTenancyModule
+2025-11-20 15:25:17.620 +08:00 [INF]         - Volo.Abp.Threading.AbpThreadingModule
+2025-11-20 15:25:17.622 +08:00 [INF]         - Volo.Abp.Auditing.AbpAuditingContractsModule
+2025-11-20 15:25:17.623 +08:00 [INF]   - ERS.EntityFrameworkCore.ERSEntityFrameworkCoreModule
+2025-11-20 15:25:17.625 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.AbpEntityFrameworkCoreModule
+2025-11-20 15:25:17.627 +08:00 [INF]       - Volo.Abp.Domain.AbpDddDomainModule
+2025-11-20 15:25:17.628 +08:00 [INF]         - Volo.Abp.EventBus.AbpEventBusModule
+2025-11-20 15:25:17.629 +08:00 [INF]           - Volo.Abp.Guids.AbpGuidsModule
+2025-11-20 15:25:17.631 +08:00 [INF]           - Volo.Abp.BackgroundWorkers.AbpBackgroundWorkersModule
+2025-11-20 15:25:17.632 +08:00 [INF]           - Volo.Abp.DistributedLocking.AbpDistributedLockingAbstractionsModule
+2025-11-20 15:25:17.640 +08:00 [INF]         - Volo.Abp.ExceptionHandling.AbpExceptionHandlingModule
+2025-11-20 15:25:17.642 +08:00 [INF]         - Volo.Abp.Specifications.AbpSpecificationsModule
+2025-11-20 15:25:17.643 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.PostgreSql.AbpEntityFrameworkCorePostgreSqlModule
+2025-11-20 15:25:17.644 +08:00 [INF]     - Volo.Abp.Caching.StackExchangeRedis.AbpCachingStackExchangeRedisModule
+2025-11-20 15:25:17.645 +08:00 [INF]       - Volo.Abp.Caching.AbpCachingModule
+2025-11-20 15:25:17.647 +08:00 [INF]         - Volo.Abp.Serialization.AbpSerializationModule
+2025-11-20 15:25:17.648 +08:00 [INF]   - ERS.ERSApplicationContractsModule
+2025-11-20 15:25:17.649 +08:00 [INF]   - Volo.Abp.Hangfire.AbpHangfireModule
+2025-11-20 15:25:17.650 +08:00 [INF]     - Volo.Abp.Authorization.AbpAuthorizationAbstractionsModule
+2025-11-20 15:25:17.651 +08:00 [INF]   - Volo.Abp.Autofac.AbpAutofacModule
+2025-11-20 15:25:17.652 +08:00 [INF]     - Volo.Abp.Castle.AbpCastleCoreModule
+2025-11-20 15:25:17.654 +08:00 [INF]   - Volo.Abp.AspNetCore.Serilog.AbpAspNetCoreSerilogModule
+2025-11-20 15:25:17.655 +08:00 [INF]     - Volo.Abp.AspNetCore.AbpAspNetCoreModule
+2025-11-20 15:25:17.656 +08:00 [INF]       - Volo.Abp.Http.AbpHttpModule
+2025-11-20 15:25:17.657 +08:00 [INF]         - Volo.Abp.Http.AbpHttpAbstractionsModule
+2025-11-20 15:25:17.659 +08:00 [INF]         - Volo.Abp.Minify.AbpMinifyModule
+2025-11-20 15:25:17.660 +08:00 [INF]       - Volo.Abp.Authorization.AbpAuthorizationModule
+2025-11-20 15:25:17.661 +08:00 [INF]       - Volo.Abp.Validation.AbpValidationModule
+2025-11-20 15:25:17.744 +08:00 [INF] Starting Hangfire Server using job storage: 'Hangfire.MemoryStorage.MemoryStorage'
+2025-11-20 15:25:17.749 +08:00 [INF] Using the following options for Hangfire Server:
+    Worker count: 20
+    Listening queues: 'default'
+    Shutdown timeout: 00:00:15
+    Schedule polling interval: 00:00:15
+2025-11-20 15:25:17.975 +08:00 [INF] Server tpe-tp2507031:23048:0925bfaa successfully announced in 176.6754 ms
+2025-11-20 15:25:17.985 +08:00 [INF] Server tpe-tp2507031:23048:0925bfaa is starting the registered dispatchers: ServerWatchdog, ServerJobCancellationWatcher, ExpirationManager, CountersAggregator, Worker, DelayedJobScheduler, RecurringJobScheduler...
+2025-11-20 15:25:18.130 +08:00 [INF] Server tpe-tp2507031:23048:0925bfaa all the dispatchers started
+2025-11-20 15:25:26.775 +08:00 [INF] Initialized all ABP modules.
+2025-11-20 15:25:28.898 +08:00 [WRN] Failed to determine the https port for redirect.
+2025-11-20 15:29:22.473 +08:00 [INF] Loaded ABP modules:
+2025-11-20 15:29:22.552 +08:00 [INF] - ERS.Job.ERSJobModule
+2025-11-20 15:29:22.553 +08:00 [INF]   - ERS.ERSDomainModule
+2025-11-20 15:29:22.554 +08:00 [INF]     - ERS.ERSDomainSharedModule
+2025-11-20 15:29:22.556 +08:00 [INF]     - Volo.Abp.AutoMapper.AbpAutoMapperModule
+2025-11-20 15:29:22.558 +08:00 [INF]       - Volo.Abp.ObjectMapping.AbpObjectMappingModule
+2025-11-20 15:29:22.559 +08:00 [INF]       - Volo.Abp.ObjectExtending.AbpObjectExtendingModule
+2025-11-20 15:29:22.560 +08:00 [INF]         - Volo.Abp.Localization.AbpLocalizationAbstractionsModule
+2025-11-20 15:29:22.562 +08:00 [INF]         - Volo.Abp.Validation.AbpValidationAbstractionsModule
+2025-11-20 15:29:22.563 +08:00 [INF]       - Volo.Abp.Auditing.AbpAuditingModule
+2025-11-20 15:29:22.564 +08:00 [INF]         - Volo.Abp.Data.AbpDataModule
+2025-11-20 15:29:22.565 +08:00 [INF]           - Volo.Abp.Uow.AbpUnitOfWorkModule
+2025-11-20 15:29:22.567 +08:00 [INF]           - Volo.Abp.EventBus.Abstractions.AbpEventBusAbstractionsModule
+2025-11-20 15:29:22.568 +08:00 [INF]         - Volo.Abp.Json.AbpJsonModule
+2025-11-20 15:29:22.569 +08:00 [INF]           - Volo.Abp.Timing.AbpTimingModule
+2025-11-20 15:29:22.570 +08:00 [INF]             - Volo.Abp.Localization.AbpLocalizationModule
+2025-11-20 15:29:22.571 +08:00 [INF]               - Volo.Abp.VirtualFileSystem.AbpVirtualFileSystemModule
+2025-11-20 15:29:22.573 +08:00 [INF]               - Volo.Abp.Settings.AbpSettingsModule
+2025-11-20 15:29:22.579 +08:00 [INF]                 - Volo.Abp.Security.AbpSecurityModule
+2025-11-20 15:29:22.580 +08:00 [INF]                 - Volo.Abp.MultiTenancy.AbpMultiTenancyModule
+2025-11-20 15:29:22.581 +08:00 [INF]         - Volo.Abp.Threading.AbpThreadingModule
+2025-11-20 15:29:22.582 +08:00 [INF]         - Volo.Abp.Auditing.AbpAuditingContractsModule
+2025-11-20 15:29:22.583 +08:00 [INF]   - ERS.EntityFrameworkCore.ERSEntityFrameworkCoreModule
+2025-11-20 15:29:22.585 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.AbpEntityFrameworkCoreModule
+2025-11-20 15:29:22.587 +08:00 [INF]       - Volo.Abp.Domain.AbpDddDomainModule
+2025-11-20 15:29:22.588 +08:00 [INF]         - Volo.Abp.EventBus.AbpEventBusModule
+2025-11-20 15:29:22.590 +08:00 [INF]           - Volo.Abp.Guids.AbpGuidsModule
+2025-11-20 15:29:22.592 +08:00 [INF]           - Volo.Abp.BackgroundWorkers.AbpBackgroundWorkersModule
+2025-11-20 15:29:22.593 +08:00 [INF]           - Volo.Abp.DistributedLocking.AbpDistributedLockingAbstractionsModule
+2025-11-20 15:29:22.595 +08:00 [INF]         - Volo.Abp.ExceptionHandling.AbpExceptionHandlingModule
+2025-11-20 15:29:22.601 +08:00 [INF]         - Volo.Abp.Specifications.AbpSpecificationsModule
+2025-11-20 15:29:22.602 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.PostgreSql.AbpEntityFrameworkCorePostgreSqlModule
+2025-11-20 15:29:22.604 +08:00 [INF]     - Volo.Abp.Caching.StackExchangeRedis.AbpCachingStackExchangeRedisModule
+2025-11-20 15:29:22.606 +08:00 [INF]       - Volo.Abp.Caching.AbpCachingModule
+2025-11-20 15:29:22.606 +08:00 [INF]         - Volo.Abp.Serialization.AbpSerializationModule
+2025-11-20 15:29:22.607 +08:00 [INF]   - ERS.ERSApplicationContractsModule
+2025-11-20 15:29:22.609 +08:00 [INF]   - Volo.Abp.Hangfire.AbpHangfireModule
+2025-11-20 15:29:22.610 +08:00 [INF]     - Volo.Abp.Authorization.AbpAuthorizationAbstractionsModule
+2025-11-20 15:29:22.612 +08:00 [INF]   - Volo.Abp.Autofac.AbpAutofacModule
+2025-11-20 15:29:22.613 +08:00 [INF]     - Volo.Abp.Castle.AbpCastleCoreModule
+2025-11-20 15:29:22.614 +08:00 [INF]   - Volo.Abp.AspNetCore.Serilog.AbpAspNetCoreSerilogModule
+2025-11-20 15:29:22.615 +08:00 [INF]     - Volo.Abp.AspNetCore.AbpAspNetCoreModule
+2025-11-20 15:29:22.616 +08:00 [INF]       - Volo.Abp.Http.AbpHttpModule
+2025-11-20 15:29:22.617 +08:00 [INF]         - Volo.Abp.Http.AbpHttpAbstractionsModule
+2025-11-20 15:29:22.619 +08:00 [INF]         - Volo.Abp.Minify.AbpMinifyModule
+2025-11-20 15:29:22.620 +08:00 [INF]       - Volo.Abp.Authorization.AbpAuthorizationModule
+2025-11-20 15:29:22.621 +08:00 [INF]       - Volo.Abp.Validation.AbpValidationModule
+2025-11-20 15:29:22.687 +08:00 [INF] Starting Hangfire Server using job storage: 'Hangfire.MemoryStorage.MemoryStorage'
+2025-11-20 15:29:22.692 +08:00 [INF] Using the following options for Hangfire Server:
+    Worker count: 20
+    Listening queues: 'default'
+    Shutdown timeout: 00:00:15
+    Schedule polling interval: 00:00:15
+2025-11-20 15:29:22.893 +08:00 [INF] Server tpe-tp2507031:24988:f9a74952 successfully announced in 150.4917 ms
+2025-11-20 15:29:22.908 +08:00 [INF] Server tpe-tp2507031:24988:f9a74952 is starting the registered dispatchers: ServerWatchdog, ServerJobCancellationWatcher, ExpirationManager, CountersAggregator, Worker, DelayedJobScheduler, RecurringJobScheduler...
+2025-11-20 15:29:23.016 +08:00 [INF] Server tpe-tp2507031:24988:f9a74952 all the dispatchers started
+2025-11-20 15:29:31.198 +08:00 [INF] Initialized all ABP modules.
+2025-11-20 15:29:32.779 +08:00 [WRN] Failed to determine the https port for redirect.
+2025-11-20 15:30:32.918 +08:00 [ERR] MCP:抽单参数 {"serviceID":"ERS2.0-QAS","authCode":"OOOj1cbP","messageID":"63826818"}
+2025-11-20 15:30:32.997 +08:00 [ERR] MCP:抽单返回 单号: XZ25092600778,Log訊息: 63826818 回應: ERS.Model.MobileSign.MobileCancelFormRespose
+2025-11-20 15:30:33.000 +08:00 [ERR] MCP:抽单参数 {"serviceID":"ERS2.0-QAS","authCode":"OOOj1cbP","messageID":"63826824"}
+2025-11-20 15:30:33.022 +08:00 [ERR] MCP:抽单返回 单号: C25092600781,Log訊息: 63826824 回應: ERS.Model.MobileSign.MobileCancelFormRespose
+2025-11-20 15:30:33.160 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25052700001
+2025-11-20 15:30:33.163 +08:00 [ERR] MCP:抛送手机端失败。单号: C25052700001, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:30:33.178 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400005
+2025-11-20 15:30:33.182 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400005, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:30:33.199 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 15:30:33.203 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:30:33.221 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 15:30:33.224 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:30:33.247 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 15:30:33.249 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:30:33.261 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 15:30:33.266 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:30:33.279 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 15:30:33.284 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:30:33.297 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 15:30:33.302 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:30:33.316 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 15:30:33.317 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:30:33.333 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 15:30:33.334 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:30:33.346 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 15:30:33.348 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:30:33.357 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 15:30:33.358 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:30:33.367 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 15:30:33.369 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:30:33.384 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400005
+2025-11-20 15:30:33.386 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400005, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:30:33.396 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400006
+2025-11-20 15:30:33.398 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400006, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:30:33.418 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400006
+2025-11-20 15:30:33.419 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400006, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:30:33.427 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400008
+2025-11-20 15:30:33.429 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400008, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:30:34.338 +08:00 [ERR] MCP:拋送請求失敗。單號: E25073100255
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 235
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 15:30:34.416 +08:00 [ERR] MCP:抛送手机端失败。单号: E25073100255, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 235
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 15:30:34.428 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062600058
+2025-11-20 15:30:34.430 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062600058, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:30:35.027 +08:00 [ERR] MCP:拋送請求失敗。單號: A25071263
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 226
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 15:30:35.033 +08:00 [ERR] MCP:抛送手机端失败。单号: A25071263, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 226
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 15:30:35.204 +08:00 [ERR] MCP:拋送請求失敗。單號: A25071263
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 226
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 15:30:35.210 +08:00 [ERR] MCP:抛送手机端失败。单号: A25071263, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 226
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 15:30:35.458 +08:00 [ERR] MCP:拋送請求失敗。單號: E25070900032
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 183
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 15:30:35.464 +08:00 [ERR] MCP:抛送手机端失败。单号: E25070900032, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 183
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 15:30:35.666 +08:00 [ERR] MCP:拋送請求失敗。單號: E25070900032
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 183
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 15:30:35.670 +08:00 [ERR] MCP:抛送手机端失败。单号: E25070900032, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 183
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 15:30:35.683 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062500057
+2025-11-20 15:30:35.685 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062500057, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:30:35.700 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25061800018
+2025-11-20 15:30:35.702 +08:00 [ERR] MCP:抛送手机端失败。单号: U25061800018, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:30:35.717 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25061800019
+2025-11-20 15:30:35.720 +08:00 [ERR] MCP:抛送手机端失败。单号: U25061800019, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:30:35.729 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25061800017
+2025-11-20 15:30:35.731 +08:00 [ERR] MCP:抛送手机端失败。单号: U25061800017, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:30:36.205 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062700064
+2025-11-20 15:30:36.207 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062700064, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:30:36.226 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062600059
+2025-11-20 15:30:36.228 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062600059, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:30:36.248 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062700063
+2025-11-20 15:30:36.251 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062700063, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:30:36.280 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25070200009
+2025-11-20 15:30:36.283 +08:00 [ERR] MCP:抛送手机端失败。单号: C25070200009, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:30:36.292 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062600058
+2025-11-20 15:30:36.294 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062600058, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:30:36.306 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062600058
+2025-11-20 15:30:36.308 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062600058, 错误信息: MCP:获取表单信息失败！
+2025-11-20 15:31:23.198 +08:00 [INF] Loaded ABP modules:
+2025-11-20 15:31:23.284 +08:00 [INF] - ERS.Job.ERSJobModule
+2025-11-20 15:31:23.287 +08:00 [INF]   - ERS.ERSDomainModule
+2025-11-20 15:31:23.288 +08:00 [INF]     - ERS.ERSDomainSharedModule
+2025-11-20 15:31:23.289 +08:00 [INF]     - Volo.Abp.AutoMapper.AbpAutoMapperModule
+2025-11-20 15:31:23.290 +08:00 [INF]       - Volo.Abp.ObjectMapping.AbpObjectMappingModule
+2025-11-20 15:31:23.291 +08:00 [INF]       - Volo.Abp.ObjectExtending.AbpObjectExtendingModule
+2025-11-20 15:31:23.292 +08:00 [INF]         - Volo.Abp.Localization.AbpLocalizationAbstractionsModule
+2025-11-20 15:31:23.293 +08:00 [INF]         - Volo.Abp.Validation.AbpValidationAbstractionsModule
+2025-11-20 15:31:23.294 +08:00 [INF]       - Volo.Abp.Auditing.AbpAuditingModule
+2025-11-20 15:31:23.297 +08:00 [INF]         - Volo.Abp.Data.AbpDataModule
+2025-11-20 15:31:23.298 +08:00 [INF]           - Volo.Abp.Uow.AbpUnitOfWorkModule
+2025-11-20 15:31:23.299 +08:00 [INF]           - Volo.Abp.EventBus.Abstractions.AbpEventBusAbstractionsModule
+2025-11-20 15:31:23.300 +08:00 [INF]         - Volo.Abp.Json.AbpJsonModule
+2025-11-20 15:31:23.301 +08:00 [INF]           - Volo.Abp.Timing.AbpTimingModule
+2025-11-20 15:31:23.303 +08:00 [INF]             - Volo.Abp.Localization.AbpLocalizationModule
+2025-11-20 15:31:23.304 +08:00 [INF]               - Volo.Abp.VirtualFileSystem.AbpVirtualFileSystemModule
+2025-11-20 15:31:23.305 +08:00 [INF]               - Volo.Abp.Settings.AbpSettingsModule
+2025-11-20 15:31:23.307 +08:00 [INF]                 - Volo.Abp.Security.AbpSecurityModule
+2025-11-20 15:31:23.307 +08:00 [INF]                 - Volo.Abp.MultiTenancy.AbpMultiTenancyModule
+2025-11-20 15:31:23.308 +08:00 [INF]         - Volo.Abp.Threading.AbpThreadingModule
+2025-11-20 15:31:23.310 +08:00 [INF]         - Volo.Abp.Auditing.AbpAuditingContractsModule
+2025-11-20 15:31:23.311 +08:00 [INF]   - ERS.EntityFrameworkCore.ERSEntityFrameworkCoreModule
+2025-11-20 15:31:23.312 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.AbpEntityFrameworkCoreModule
+2025-11-20 15:31:23.313 +08:00 [INF]       - Volo.Abp.Domain.AbpDddDomainModule
+2025-11-20 15:31:23.314 +08:00 [INF]         - Volo.Abp.EventBus.AbpEventBusModule
+2025-11-20 15:31:23.321 +08:00 [INF]           - Volo.Abp.Guids.AbpGuidsModule
+2025-11-20 15:31:23.322 +08:00 [INF]           - Volo.Abp.BackgroundWorkers.AbpBackgroundWorkersModule
+2025-11-20 15:31:23.323 +08:00 [INF]           - Volo.Abp.DistributedLocking.AbpDistributedLockingAbstractionsModule
+2025-11-20 15:31:23.324 +08:00 [INF]         - Volo.Abp.ExceptionHandling.AbpExceptionHandlingModule
+2025-11-20 15:31:23.325 +08:00 [INF]         - Volo.Abp.Specifications.AbpSpecificationsModule
+2025-11-20 15:31:23.326 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.PostgreSql.AbpEntityFrameworkCorePostgreSqlModule
+2025-11-20 15:31:23.327 +08:00 [INF]     - Volo.Abp.Caching.StackExchangeRedis.AbpCachingStackExchangeRedisModule
+2025-11-20 15:31:23.328 +08:00 [INF]       - Volo.Abp.Caching.AbpCachingModule
+2025-11-20 15:31:23.329 +08:00 [INF]         - Volo.Abp.Serialization.AbpSerializationModule
+2025-11-20 15:31:23.330 +08:00 [INF]   - ERS.ERSApplicationContractsModule
+2025-11-20 15:31:23.331 +08:00 [INF]   - Volo.Abp.Hangfire.AbpHangfireModule
+2025-11-20 15:31:23.332 +08:00 [INF]     - Volo.Abp.Authorization.AbpAuthorizationAbstractionsModule
+2025-11-20 15:31:23.333 +08:00 [INF]   - Volo.Abp.Autofac.AbpAutofacModule
+2025-11-20 15:31:23.334 +08:00 [INF]     - Volo.Abp.Castle.AbpCastleCoreModule
+2025-11-20 15:31:23.335 +08:00 [INF]   - Volo.Abp.AspNetCore.Serilog.AbpAspNetCoreSerilogModule
+2025-11-20 15:31:23.337 +08:00 [INF]     - Volo.Abp.AspNetCore.AbpAspNetCoreModule
+2025-11-20 15:31:23.338 +08:00 [INF]       - Volo.Abp.Http.AbpHttpModule
+2025-11-20 15:31:23.339 +08:00 [INF]         - Volo.Abp.Http.AbpHttpAbstractionsModule
+2025-11-20 15:31:23.340 +08:00 [INF]         - Volo.Abp.Minify.AbpMinifyModule
+2025-11-20 15:31:23.341 +08:00 [INF]       - Volo.Abp.Authorization.AbpAuthorizationModule
+2025-11-20 15:31:23.342 +08:00 [INF]       - Volo.Abp.Validation.AbpValidationModule
+2025-11-20 15:31:23.428 +08:00 [INF] Starting Hangfire Server using job storage: 'Hangfire.MemoryStorage.MemoryStorage'
+2025-11-20 15:31:23.432 +08:00 [INF] Using the following options for Hangfire Server:
+    Worker count: 20
+    Listening queues: 'default'
+    Shutdown timeout: 00:00:15
+    Schedule polling interval: 00:00:15
+2025-11-20 15:31:23.693 +08:00 [INF] Server tpe-tp2507031:41584:e5e5980b successfully announced in 224.4325 ms
+2025-11-20 15:31:23.716 +08:00 [INF] Server tpe-tp2507031:41584:e5e5980b is starting the registered dispatchers: ServerWatchdog, ServerJobCancellationWatcher, ExpirationManager, CountersAggregator, Worker, DelayedJobScheduler, RecurringJobScheduler...
+2025-11-20 15:31:23.826 +08:00 [INF] Server tpe-tp2507031:41584:e5e5980b all the dispatchers started
+2025-11-20 15:31:33.167 +08:00 [INF] Initialized all ABP modules.
+2025-11-20 15:31:34.943 +08:00 [WRN] Failed to determine the https port for redirect.
+2025-11-20 16:09:57.612 +08:00 [INF] Loaded ABP modules:
+2025-11-20 16:09:57.850 +08:00 [INF] - ERS.Job.ERSJobModule
+2025-11-20 16:09:57.852 +08:00 [INF]   - ERS.ERSDomainModule
+2025-11-20 16:09:57.852 +08:00 [INF]     - ERS.ERSDomainSharedModule
+2025-11-20 16:09:57.853 +08:00 [INF]     - Volo.Abp.AutoMapper.AbpAutoMapperModule
+2025-11-20 16:09:57.854 +08:00 [INF]       - Volo.Abp.ObjectMapping.AbpObjectMappingModule
+2025-11-20 16:09:57.855 +08:00 [INF]       - Volo.Abp.ObjectExtending.AbpObjectExtendingModule
+2025-11-20 16:09:57.856 +08:00 [INF]         - Volo.Abp.Localization.AbpLocalizationAbstractionsModule
+2025-11-20 16:09:57.857 +08:00 [INF]         - Volo.Abp.Validation.AbpValidationAbstractionsModule
+2025-11-20 16:09:57.857 +08:00 [INF]       - Volo.Abp.Auditing.AbpAuditingModule
+2025-11-20 16:09:57.858 +08:00 [INF]         - Volo.Abp.Data.AbpDataModule
+2025-11-20 16:09:57.860 +08:00 [INF]           - Volo.Abp.Uow.AbpUnitOfWorkModule
+2025-11-20 16:09:57.861 +08:00 [INF]           - Volo.Abp.EventBus.Abstractions.AbpEventBusAbstractionsModule
+2025-11-20 16:09:57.862 +08:00 [INF]         - Volo.Abp.Json.AbpJsonModule
+2025-11-20 16:09:57.863 +08:00 [INF]           - Volo.Abp.Timing.AbpTimingModule
+2025-11-20 16:09:57.864 +08:00 [INF]             - Volo.Abp.Localization.AbpLocalizationModule
+2025-11-20 16:09:57.865 +08:00 [INF]               - Volo.Abp.VirtualFileSystem.AbpVirtualFileSystemModule
+2025-11-20 16:09:57.866 +08:00 [INF]               - Volo.Abp.Settings.AbpSettingsModule
+2025-11-20 16:09:57.868 +08:00 [INF]                 - Volo.Abp.Security.AbpSecurityModule
+2025-11-20 16:09:57.869 +08:00 [INF]                 - Volo.Abp.MultiTenancy.AbpMultiTenancyModule
+2025-11-20 16:09:57.870 +08:00 [INF]         - Volo.Abp.Threading.AbpThreadingModule
+2025-11-20 16:09:57.872 +08:00 [INF]         - Volo.Abp.Auditing.AbpAuditingContractsModule
+2025-11-20 16:09:57.873 +08:00 [INF]   - ERS.EntityFrameworkCore.ERSEntityFrameworkCoreModule
+2025-11-20 16:09:57.874 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.AbpEntityFrameworkCoreModule
+2025-11-20 16:09:57.875 +08:00 [INF]       - Volo.Abp.Domain.AbpDddDomainModule
+2025-11-20 16:09:57.876 +08:00 [INF]         - Volo.Abp.EventBus.AbpEventBusModule
+2025-11-20 16:09:57.877 +08:00 [INF]           - Volo.Abp.Guids.AbpGuidsModule
+2025-11-20 16:09:57.878 +08:00 [INF]           - Volo.Abp.BackgroundWorkers.AbpBackgroundWorkersModule
+2025-11-20 16:09:57.879 +08:00 [INF]           - Volo.Abp.DistributedLocking.AbpDistributedLockingAbstractionsModule
+2025-11-20 16:09:57.880 +08:00 [INF]         - Volo.Abp.ExceptionHandling.AbpExceptionHandlingModule
+2025-11-20 16:09:57.881 +08:00 [INF]         - Volo.Abp.Specifications.AbpSpecificationsModule
+2025-11-20 16:09:57.882 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.PostgreSql.AbpEntityFrameworkCorePostgreSqlModule
+2025-11-20 16:09:57.885 +08:00 [INF]     - Volo.Abp.Caching.StackExchangeRedis.AbpCachingStackExchangeRedisModule
+2025-11-20 16:09:57.888 +08:00 [INF]       - Volo.Abp.Caching.AbpCachingModule
+2025-11-20 16:09:57.889 +08:00 [INF]         - Volo.Abp.Serialization.AbpSerializationModule
+2025-11-20 16:09:57.891 +08:00 [INF]   - ERS.ERSApplicationContractsModule
+2025-11-20 16:09:57.892 +08:00 [INF]   - Volo.Abp.Hangfire.AbpHangfireModule
+2025-11-20 16:09:57.894 +08:00 [INF]     - Volo.Abp.Authorization.AbpAuthorizationAbstractionsModule
+2025-11-20 16:09:57.896 +08:00 [INF]   - Volo.Abp.Autofac.AbpAutofacModule
+2025-11-20 16:09:57.897 +08:00 [INF]     - Volo.Abp.Castle.AbpCastleCoreModule
+2025-11-20 16:09:57.899 +08:00 [INF]   - Volo.Abp.AspNetCore.Serilog.AbpAspNetCoreSerilogModule
+2025-11-20 16:09:57.902 +08:00 [INF]     - Volo.Abp.AspNetCore.AbpAspNetCoreModule
+2025-11-20 16:09:57.909 +08:00 [INF]       - Volo.Abp.Http.AbpHttpModule
+2025-11-20 16:09:57.910 +08:00 [INF]         - Volo.Abp.Http.AbpHttpAbstractionsModule
+2025-11-20 16:09:57.911 +08:00 [INF]         - Volo.Abp.Minify.AbpMinifyModule
+2025-11-20 16:09:57.912 +08:00 [INF]       - Volo.Abp.Authorization.AbpAuthorizationModule
+2025-11-20 16:09:57.913 +08:00 [INF]       - Volo.Abp.Validation.AbpValidationModule
+2025-11-20 16:09:58.062 +08:00 [INF] Starting Hangfire Server using job storage: 'Hangfire.MemoryStorage.MemoryStorage'
+2025-11-20 16:09:58.068 +08:00 [INF] Using the following options for Hangfire Server:
+    Worker count: 20
+    Listening queues: 'default'
+    Shutdown timeout: 00:00:15
+    Schedule polling interval: 00:00:15
+2025-11-20 16:09:58.399 +08:00 [INF] Server tpe-tp2507031:39224:509ae4ed successfully announced in 275.4968 ms
+2025-11-20 16:09:58.408 +08:00 [INF] Server tpe-tp2507031:39224:509ae4ed is starting the registered dispatchers: ServerWatchdog, ServerJobCancellationWatcher, ExpirationManager, CountersAggregator, Worker, DelayedJobScheduler, RecurringJobScheduler...
+2025-11-20 16:09:58.527 +08:00 [INF] Server tpe-tp2507031:39224:509ae4ed all the dispatchers started
+2025-11-20 16:10:12.367 +08:00 [INF] Initialized all ABP modules.
+2025-11-20 16:10:14.434 +08:00 [WRN] Failed to determine the https port for redirect.
+2025-11-20 16:11:38.243 +08:00 [INF] Loaded ABP modules:
+2025-11-20 16:11:38.362 +08:00 [INF] - ERS.Job.ERSJobModule
+2025-11-20 16:11:38.363 +08:00 [INF]   - ERS.ERSDomainModule
+2025-11-20 16:11:38.363 +08:00 [INF]     - ERS.ERSDomainSharedModule
+2025-11-20 16:11:38.364 +08:00 [INF]     - Volo.Abp.AutoMapper.AbpAutoMapperModule
+2025-11-20 16:11:38.364 +08:00 [INF]       - Volo.Abp.ObjectMapping.AbpObjectMappingModule
+2025-11-20 16:11:38.365 +08:00 [INF]       - Volo.Abp.ObjectExtending.AbpObjectExtendingModule
+2025-11-20 16:11:38.365 +08:00 [INF]         - Volo.Abp.Localization.AbpLocalizationAbstractionsModule
+2025-11-20 16:11:38.367 +08:00 [INF]         - Volo.Abp.Validation.AbpValidationAbstractionsModule
+2025-11-20 16:11:38.367 +08:00 [INF]       - Volo.Abp.Auditing.AbpAuditingModule
+2025-11-20 16:11:38.369 +08:00 [INF]         - Volo.Abp.Data.AbpDataModule
+2025-11-20 16:11:38.370 +08:00 [INF]           - Volo.Abp.Uow.AbpUnitOfWorkModule
+2025-11-20 16:11:38.372 +08:00 [INF]           - Volo.Abp.EventBus.Abstractions.AbpEventBusAbstractionsModule
+2025-11-20 16:11:38.373 +08:00 [INF]         - Volo.Abp.Json.AbpJsonModule
+2025-11-20 16:11:38.374 +08:00 [INF]           - Volo.Abp.Timing.AbpTimingModule
+2025-11-20 16:11:38.375 +08:00 [INF]             - Volo.Abp.Localization.AbpLocalizationModule
+2025-11-20 16:11:38.376 +08:00 [INF]               - Volo.Abp.VirtualFileSystem.AbpVirtualFileSystemModule
+2025-11-20 16:11:38.377 +08:00 [INF]               - Volo.Abp.Settings.AbpSettingsModule
+2025-11-20 16:11:38.378 +08:00 [INF]                 - Volo.Abp.Security.AbpSecurityModule
+2025-11-20 16:11:38.379 +08:00 [INF]                 - Volo.Abp.MultiTenancy.AbpMultiTenancyModule
+2025-11-20 16:11:38.380 +08:00 [INF]         - Volo.Abp.Threading.AbpThreadingModule
+2025-11-20 16:11:38.382 +08:00 [INF]         - Volo.Abp.Auditing.AbpAuditingContractsModule
+2025-11-20 16:11:38.383 +08:00 [INF]   - ERS.EntityFrameworkCore.ERSEntityFrameworkCoreModule
+2025-11-20 16:11:38.385 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.AbpEntityFrameworkCoreModule
+2025-11-20 16:11:38.386 +08:00 [INF]       - Volo.Abp.Domain.AbpDddDomainModule
+2025-11-20 16:11:38.387 +08:00 [INF]         - Volo.Abp.EventBus.AbpEventBusModule
+2025-11-20 16:11:38.388 +08:00 [INF]           - Volo.Abp.Guids.AbpGuidsModule
+2025-11-20 16:11:38.390 +08:00 [INF]           - Volo.Abp.BackgroundWorkers.AbpBackgroundWorkersModule
+2025-11-20 16:11:38.391 +08:00 [INF]           - Volo.Abp.DistributedLocking.AbpDistributedLockingAbstractionsModule
+2025-11-20 16:11:38.392 +08:00 [INF]         - Volo.Abp.ExceptionHandling.AbpExceptionHandlingModule
+2025-11-20 16:11:38.394 +08:00 [INF]         - Volo.Abp.Specifications.AbpSpecificationsModule
+2025-11-20 16:11:38.395 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.PostgreSql.AbpEntityFrameworkCorePostgreSqlModule
+2025-11-20 16:11:38.397 +08:00 [INF]     - Volo.Abp.Caching.StackExchangeRedis.AbpCachingStackExchangeRedisModule
+2025-11-20 16:11:38.399 +08:00 [INF]       - Volo.Abp.Caching.AbpCachingModule
+2025-11-20 16:11:38.400 +08:00 [INF]         - Volo.Abp.Serialization.AbpSerializationModule
+2025-11-20 16:11:38.402 +08:00 [INF]   - ERS.ERSApplicationContractsModule
+2025-11-20 16:11:38.409 +08:00 [INF]   - Volo.Abp.Hangfire.AbpHangfireModule
+2025-11-20 16:11:38.410 +08:00 [INF]     - Volo.Abp.Authorization.AbpAuthorizationAbstractionsModule
+2025-11-20 16:11:38.411 +08:00 [INF]   - Volo.Abp.Autofac.AbpAutofacModule
+2025-11-20 16:11:38.412 +08:00 [INF]     - Volo.Abp.Castle.AbpCastleCoreModule
+2025-11-20 16:11:38.413 +08:00 [INF]   - Volo.Abp.AspNetCore.Serilog.AbpAspNetCoreSerilogModule
+2025-11-20 16:11:38.415 +08:00 [INF]     - Volo.Abp.AspNetCore.AbpAspNetCoreModule
+2025-11-20 16:11:38.416 +08:00 [INF]       - Volo.Abp.Http.AbpHttpModule
+2025-11-20 16:11:38.416 +08:00 [INF]         - Volo.Abp.Http.AbpHttpAbstractionsModule
+2025-11-20 16:11:38.417 +08:00 [INF]         - Volo.Abp.Minify.AbpMinifyModule
+2025-11-20 16:11:38.419 +08:00 [INF]       - Volo.Abp.Authorization.AbpAuthorizationModule
+2025-11-20 16:11:38.420 +08:00 [INF]       - Volo.Abp.Validation.AbpValidationModule
+2025-11-20 16:11:38.574 +08:00 [INF] Starting Hangfire Server using job storage: 'Hangfire.MemoryStorage.MemoryStorage'
+2025-11-20 16:11:38.580 +08:00 [INF] Using the following options for Hangfire Server:
+    Worker count: 20
+    Listening queues: 'default'
+    Shutdown timeout: 00:00:15
+    Schedule polling interval: 00:00:15
+2025-11-20 16:11:38.973 +08:00 [INF] Server tpe-tp2507031:45600:714ea1d3 successfully announced in 335.0544 ms
+2025-11-20 16:11:38.989 +08:00 [INF] Server tpe-tp2507031:45600:714ea1d3 is starting the registered dispatchers: ServerWatchdog, ServerJobCancellationWatcher, ExpirationManager, CountersAggregator, Worker, DelayedJobScheduler, RecurringJobScheduler...
+2025-11-20 16:11:39.122 +08:00 [INF] Server tpe-tp2507031:45600:714ea1d3 all the dispatchers started
+2025-11-20 16:11:51.525 +08:00 [INF] Initialized all ABP modules.
+2025-11-20 16:11:52.993 +08:00 [WRN] Failed to determine the https port for redirect.
+2025-11-20 16:21:03.896 +08:00 [INF] Loaded ABP modules:
+2025-11-20 16:21:04.013 +08:00 [INF] - ERS.Job.ERSJobModule
+2025-11-20 16:21:04.014 +08:00 [INF]   - ERS.ERSDomainModule
+2025-11-20 16:21:04.017 +08:00 [INF]     - ERS.ERSDomainSharedModule
+2025-11-20 16:21:04.018 +08:00 [INF]     - Volo.Abp.AutoMapper.AbpAutoMapperModule
+2025-11-20 16:21:04.019 +08:00 [INF]       - Volo.Abp.ObjectMapping.AbpObjectMappingModule
+2025-11-20 16:21:04.020 +08:00 [INF]       - Volo.Abp.ObjectExtending.AbpObjectExtendingModule
+2025-11-20 16:21:04.022 +08:00 [INF]         - Volo.Abp.Localization.AbpLocalizationAbstractionsModule
+2025-11-20 16:21:04.023 +08:00 [INF]         - Volo.Abp.Validation.AbpValidationAbstractionsModule
+2025-11-20 16:21:04.025 +08:00 [INF]       - Volo.Abp.Auditing.AbpAuditingModule
+2025-11-20 16:21:04.027 +08:00 [INF]         - Volo.Abp.Data.AbpDataModule
+2025-11-20 16:21:04.028 +08:00 [INF]           - Volo.Abp.Uow.AbpUnitOfWorkModule
+2025-11-20 16:21:04.030 +08:00 [INF]           - Volo.Abp.EventBus.Abstractions.AbpEventBusAbstractionsModule
+2025-11-20 16:21:04.032 +08:00 [INF]         - Volo.Abp.Json.AbpJsonModule
+2025-11-20 16:21:04.033 +08:00 [INF]           - Volo.Abp.Timing.AbpTimingModule
+2025-11-20 16:21:04.034 +08:00 [INF]             - Volo.Abp.Localization.AbpLocalizationModule
+2025-11-20 16:21:04.036 +08:00 [INF]               - Volo.Abp.VirtualFileSystem.AbpVirtualFileSystemModule
+2025-11-20 16:21:04.037 +08:00 [INF]               - Volo.Abp.Settings.AbpSettingsModule
+2025-11-20 16:21:04.038 +08:00 [INF]                 - Volo.Abp.Security.AbpSecurityModule
+2025-11-20 16:21:04.039 +08:00 [INF]                 - Volo.Abp.MultiTenancy.AbpMultiTenancyModule
+2025-11-20 16:21:04.040 +08:00 [INF]         - Volo.Abp.Threading.AbpThreadingModule
+2025-11-20 16:21:04.041 +08:00 [INF]         - Volo.Abp.Auditing.AbpAuditingContractsModule
+2025-11-20 16:21:04.042 +08:00 [INF]   - ERS.EntityFrameworkCore.ERSEntityFrameworkCoreModule
+2025-11-20 16:21:04.044 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.AbpEntityFrameworkCoreModule
+2025-11-20 16:21:04.046 +08:00 [INF]       - Volo.Abp.Domain.AbpDddDomainModule
+2025-11-20 16:21:04.048 +08:00 [INF]         - Volo.Abp.EventBus.AbpEventBusModule
+2025-11-20 16:21:04.049 +08:00 [INF]           - Volo.Abp.Guids.AbpGuidsModule
+2025-11-20 16:21:04.051 +08:00 [INF]           - Volo.Abp.BackgroundWorkers.AbpBackgroundWorkersModule
+2025-11-20 16:21:04.053 +08:00 [INF]           - Volo.Abp.DistributedLocking.AbpDistributedLockingAbstractionsModule
+2025-11-20 16:21:04.059 +08:00 [INF]         - Volo.Abp.ExceptionHandling.AbpExceptionHandlingModule
+2025-11-20 16:21:04.060 +08:00 [INF]         - Volo.Abp.Specifications.AbpSpecificationsModule
+2025-11-20 16:21:04.061 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.PostgreSql.AbpEntityFrameworkCorePostgreSqlModule
+2025-11-20 16:21:04.062 +08:00 [INF]     - Volo.Abp.Caching.StackExchangeRedis.AbpCachingStackExchangeRedisModule
+2025-11-20 16:21:04.063 +08:00 [INF]       - Volo.Abp.Caching.AbpCachingModule
+2025-11-20 16:21:04.064 +08:00 [INF]         - Volo.Abp.Serialization.AbpSerializationModule
+2025-11-20 16:21:04.065 +08:00 [INF]   - ERS.ERSApplicationContractsModule
+2025-11-20 16:21:04.066 +08:00 [INF]   - Volo.Abp.Hangfire.AbpHangfireModule
+2025-11-20 16:21:04.067 +08:00 [INF]     - Volo.Abp.Authorization.AbpAuthorizationAbstractionsModule
+2025-11-20 16:21:04.068 +08:00 [INF]   - Volo.Abp.Autofac.AbpAutofacModule
+2025-11-20 16:21:04.069 +08:00 [INF]     - Volo.Abp.Castle.AbpCastleCoreModule
+2025-11-20 16:21:04.070 +08:00 [INF]   - Volo.Abp.AspNetCore.Serilog.AbpAspNetCoreSerilogModule
+2025-11-20 16:21:04.071 +08:00 [INF]     - Volo.Abp.AspNetCore.AbpAspNetCoreModule
+2025-11-20 16:21:04.074 +08:00 [INF]       - Volo.Abp.Http.AbpHttpModule
+2025-11-20 16:21:04.076 +08:00 [INF]         - Volo.Abp.Http.AbpHttpAbstractionsModule
+2025-11-20 16:21:04.078 +08:00 [INF]         - Volo.Abp.Minify.AbpMinifyModule
+2025-11-20 16:21:04.080 +08:00 [INF]       - Volo.Abp.Authorization.AbpAuthorizationModule
+2025-11-20 16:21:04.082 +08:00 [INF]       - Volo.Abp.Validation.AbpValidationModule
+2025-11-20 16:21:04.210 +08:00 [INF] Starting Hangfire Server using job storage: 'Hangfire.MemoryStorage.MemoryStorage'
+2025-11-20 16:21:04.217 +08:00 [INF] Using the following options for Hangfire Server:
+    Worker count: 20
+    Listening queues: 'default'
+    Shutdown timeout: 00:00:15
+    Schedule polling interval: 00:00:15
+2025-11-20 16:21:04.611 +08:00 [INF] Server tpe-tp2507031:13356:db7b2935 successfully announced in 338.7324 ms
+2025-11-20 16:21:04.621 +08:00 [INF] Server tpe-tp2507031:13356:db7b2935 is starting the registered dispatchers: ServerWatchdog, ServerJobCancellationWatcher, ExpirationManager, CountersAggregator, Worker, DelayedJobScheduler, RecurringJobScheduler...
+2025-11-20 16:21:04.714 +08:00 [INF] Server tpe-tp2507031:13356:db7b2935 all the dispatchers started
+2025-11-20 16:21:16.863 +08:00 [INF] Initialized all ABP modules.
+2025-11-20 16:21:18.379 +08:00 [WRN] Failed to determine the https port for redirect.
+2025-11-20 16:22:58.535 +08:00 [INF] Loaded ABP modules:
+2025-11-20 16:22:58.632 +08:00 [INF] - ERS.Job.ERSJobModule
+2025-11-20 16:22:58.634 +08:00 [INF]   - ERS.ERSDomainModule
+2025-11-20 16:22:58.635 +08:00 [INF]     - ERS.ERSDomainSharedModule
+2025-11-20 16:22:58.637 +08:00 [INF]     - Volo.Abp.AutoMapper.AbpAutoMapperModule
+2025-11-20 16:22:58.639 +08:00 [INF]       - Volo.Abp.ObjectMapping.AbpObjectMappingModule
+2025-11-20 16:22:58.641 +08:00 [INF]       - Volo.Abp.ObjectExtending.AbpObjectExtendingModule
+2025-11-20 16:22:58.642 +08:00 [INF]         - Volo.Abp.Localization.AbpLocalizationAbstractionsModule
+2025-11-20 16:22:58.643 +08:00 [INF]         - Volo.Abp.Validation.AbpValidationAbstractionsModule
+2025-11-20 16:22:58.644 +08:00 [INF]       - Volo.Abp.Auditing.AbpAuditingModule
+2025-11-20 16:22:58.645 +08:00 [INF]         - Volo.Abp.Data.AbpDataModule
+2025-11-20 16:22:58.646 +08:00 [INF]           - Volo.Abp.Uow.AbpUnitOfWorkModule
+2025-11-20 16:22:58.648 +08:00 [INF]           - Volo.Abp.EventBus.Abstractions.AbpEventBusAbstractionsModule
+2025-11-20 16:22:58.648 +08:00 [INF]         - Volo.Abp.Json.AbpJsonModule
+2025-11-20 16:22:58.649 +08:00 [INF]           - Volo.Abp.Timing.AbpTimingModule
+2025-11-20 16:22:58.651 +08:00 [INF]             - Volo.Abp.Localization.AbpLocalizationModule
+2025-11-20 16:22:58.652 +08:00 [INF]               - Volo.Abp.VirtualFileSystem.AbpVirtualFileSystemModule
+2025-11-20 16:22:58.652 +08:00 [INF]               - Volo.Abp.Settings.AbpSettingsModule
+2025-11-20 16:22:58.653 +08:00 [INF]                 - Volo.Abp.Security.AbpSecurityModule
+2025-11-20 16:22:58.653 +08:00 [INF]                 - Volo.Abp.MultiTenancy.AbpMultiTenancyModule
+2025-11-20 16:22:58.654 +08:00 [INF]         - Volo.Abp.Threading.AbpThreadingModule
+2025-11-20 16:22:58.654 +08:00 [INF]         - Volo.Abp.Auditing.AbpAuditingContractsModule
+2025-11-20 16:22:58.655 +08:00 [INF]   - ERS.EntityFrameworkCore.ERSEntityFrameworkCoreModule
+2025-11-20 16:22:58.657 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.AbpEntityFrameworkCoreModule
+2025-11-20 16:22:58.658 +08:00 [INF]       - Volo.Abp.Domain.AbpDddDomainModule
+2025-11-20 16:22:58.659 +08:00 [INF]         - Volo.Abp.EventBus.AbpEventBusModule
+2025-11-20 16:22:58.660 +08:00 [INF]           - Volo.Abp.Guids.AbpGuidsModule
+2025-11-20 16:22:58.662 +08:00 [INF]           - Volo.Abp.BackgroundWorkers.AbpBackgroundWorkersModule
+2025-11-20 16:22:58.663 +08:00 [INF]           - Volo.Abp.DistributedLocking.AbpDistributedLockingAbstractionsModule
+2025-11-20 16:22:58.663 +08:00 [INF]         - Volo.Abp.ExceptionHandling.AbpExceptionHandlingModule
+2025-11-20 16:22:58.665 +08:00 [INF]         - Volo.Abp.Specifications.AbpSpecificationsModule
+2025-11-20 16:22:58.670 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.PostgreSql.AbpEntityFrameworkCorePostgreSqlModule
+2025-11-20 16:22:58.674 +08:00 [INF]     - Volo.Abp.Caching.StackExchangeRedis.AbpCachingStackExchangeRedisModule
+2025-11-20 16:22:58.675 +08:00 [INF]       - Volo.Abp.Caching.AbpCachingModule
+2025-11-20 16:22:58.676 +08:00 [INF]         - Volo.Abp.Serialization.AbpSerializationModule
+2025-11-20 16:22:58.677 +08:00 [INF]   - ERS.ERSApplicationContractsModule
+2025-11-20 16:22:58.678 +08:00 [INF]   - Volo.Abp.Hangfire.AbpHangfireModule
+2025-11-20 16:22:58.679 +08:00 [INF]     - Volo.Abp.Authorization.AbpAuthorizationAbstractionsModule
+2025-11-20 16:22:58.680 +08:00 [INF]   - Volo.Abp.Autofac.AbpAutofacModule
+2025-11-20 16:22:58.681 +08:00 [INF]     - Volo.Abp.Castle.AbpCastleCoreModule
+2025-11-20 16:22:58.682 +08:00 [INF]   - Volo.Abp.AspNetCore.Serilog.AbpAspNetCoreSerilogModule
+2025-11-20 16:22:58.684 +08:00 [INF]     - Volo.Abp.AspNetCore.AbpAspNetCoreModule
+2025-11-20 16:22:58.685 +08:00 [INF]       - Volo.Abp.Http.AbpHttpModule
+2025-11-20 16:22:58.686 +08:00 [INF]         - Volo.Abp.Http.AbpHttpAbstractionsModule
+2025-11-20 16:22:58.688 +08:00 [INF]         - Volo.Abp.Minify.AbpMinifyModule
+2025-11-20 16:22:58.690 +08:00 [INF]       - Volo.Abp.Authorization.AbpAuthorizationModule
+2025-11-20 16:22:58.691 +08:00 [INF]       - Volo.Abp.Validation.AbpValidationModule
+2025-11-20 16:22:58.813 +08:00 [INF] Starting Hangfire Server using job storage: 'Hangfire.MemoryStorage.MemoryStorage'
+2025-11-20 16:22:58.818 +08:00 [INF] Using the following options for Hangfire Server:
+    Worker count: 20
+    Listening queues: 'default'
+    Shutdown timeout: 00:00:15
+    Schedule polling interval: 00:00:15
+2025-11-20 16:22:59.165 +08:00 [INF] Server tpe-tp2507031:17808:36ff7035 successfully announced in 301.7526 ms
+2025-11-20 16:22:59.177 +08:00 [INF] Server tpe-tp2507031:17808:36ff7035 is starting the registered dispatchers: ServerWatchdog, ServerJobCancellationWatcher, ExpirationManager, CountersAggregator, Worker, DelayedJobScheduler, RecurringJobScheduler...
+2025-11-20 16:22:59.280 +08:00 [INF] Server tpe-tp2507031:17808:36ff7035 all the dispatchers started
+2025-11-20 16:23:11.376 +08:00 [INF] Initialized all ABP modules.
+2025-11-20 16:23:12.924 +08:00 [WRN] Failed to determine the https port for redirect.
+2025-11-20 16:25:21.632 +08:00 [ERR] MCP:抽单参数 {"serviceID":"ERS2.0-QAS","authCode":"OOOj1cbP","messageID":"63826818"}
+2025-11-20 16:25:22.151 +08:00 [ERR] MCP:抽单返回 单号: XZ25092600778,Log訊息: 63826818 回應: ERS.Model.MobileSign.MobileCancelFormRespose
+2025-11-20 16:25:22.153 +08:00 [ERR] MCP:抽单参数 {"serviceID":"ERS2.0-QAS","authCode":"OOOj1cbP","messageID":"63826824"}
+2025-11-20 16:25:22.164 +08:00 [ERR] MCP:抽单返回 单号: C25092600781,Log訊息: 63826824 回應: ERS.Model.MobileSign.MobileCancelFormRespose
+2025-11-20 16:25:22.447 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25052700001
+2025-11-20 16:25:22.450 +08:00 [ERR] MCP:抛送手机端失败。单号: C25052700001, 错误信息: MCP:获取表单信息失败！
+2025-11-20 16:25:22.463 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400005
+2025-11-20 16:25:22.464 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400005, 错误信息: MCP:获取表单信息失败！
+2025-11-20 16:25:22.479 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 16:25:22.481 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 16:25:22.496 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 16:25:22.498 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 16:25:22.514 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 16:25:22.515 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 16:25:22.543 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 16:25:22.545 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 16:25:22.556 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 16:25:22.558 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 16:25:22.566 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 16:25:22.568 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 16:25:22.577 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 16:25:22.580 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 16:25:22.593 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 16:25:22.595 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 16:25:22.626 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 16:25:22.628 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 16:25:22.638 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 16:25:22.640 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 16:25:22.660 +08:00 [ERR] MCP:获取表单信息失败。 单号: C23041000003
+2025-11-20 16:25:22.662 +08:00 [ERR] MCP:抛送手机端失败。单号: C23041000003, 错误信息: MCP:获取表单信息失败！
+2025-11-20 16:25:22.677 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400005
+2025-11-20 16:25:22.678 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400005, 错误信息: MCP:获取表单信息失败！
+2025-11-20 16:25:22.692 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400006
+2025-11-20 16:25:22.694 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400006, 错误信息: MCP:获取表单信息失败！
+2025-11-20 16:25:22.703 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400006
+2025-11-20 16:25:22.705 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400006, 错误信息: MCP:获取表单信息失败！
+2025-11-20 16:25:22.716 +08:00 [ERR] MCP:获取表单信息失败。 单号: C25060400008
+2025-11-20 16:25:22.718 +08:00 [ERR] MCP:抛送手机端失败。单号: C25060400008, 错误信息: MCP:获取表单信息失败！
+2025-11-20 16:25:23.746 +08:00 [ERR] MCP:拋送請求失敗。單號: E25073100255
+Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 235
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 16:25:23.821 +08:00 [ERR] MCP:抛送手机端失败。单号: E25073100255, 错误信息: Minio.Exceptions.InvalidEndpointException: MinIO API responded with message=Endpoint cannot be empty.
+   at Minio.MinioClient.InitClient() in /q/.q/sources/minio-dotnet/Minio/MinioClient.cs:line 258
+   at ERS.Minio.MinioRepository.CreateNewMinioClient(String area) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 183
+   at ERS.Minio.MinioRepository.PresignedGetObjectAsync(String objectName, String area, Int32 expiresInt) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\Minio\MinioRepository.cs:line 133
+   at ERS.DomainServices.ApplicationDomainService.QueryApplications(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\ApplicationDomainService.cs:line 235
+   at ERS.DomainServices.MobileSignSyncDomainService.SendMobileSignXMLData(String rno) in D:\Wistron_IDM\ers2.0\web\api\src\ERS.Domain\DomainServices\MobileSignSyncDomainService.cs:line 274
+2025-11-20 16:25:23.868 +08:00 [ERR] MCP:获取表单信息失败。 单号: U25062600058
+2025-11-20 16:25:23.871 +08:00 [ERR] MCP:抛送手机端失败。单号: U25062600058, 错误信息: MCP:获取表单信息失败！
+2025-11-20 16:37:44.735 +08:00 [INF] Loaded ABP modules:
+2025-11-20 16:37:44.877 +08:00 [INF] - ERS.Job.ERSJobModule
+2025-11-20 16:37:44.879 +08:00 [INF]   - ERS.ERSDomainModule
+2025-11-20 16:37:44.880 +08:00 [INF]     - ERS.ERSDomainSharedModule
+2025-11-20 16:37:44.880 +08:00 [INF]     - Volo.Abp.AutoMapper.AbpAutoMapperModule
+2025-11-20 16:37:44.881 +08:00 [INF]       - Volo.Abp.ObjectMapping.AbpObjectMappingModule
+2025-11-20 16:37:44.882 +08:00 [INF]       - Volo.Abp.ObjectExtending.AbpObjectExtendingModule
+2025-11-20 16:37:44.882 +08:00 [INF]         - Volo.Abp.Localization.AbpLocalizationAbstractionsModule
+2025-11-20 16:37:44.883 +08:00 [INF]         - Volo.Abp.Validation.AbpValidationAbstractionsModule
+2025-11-20 16:37:44.884 +08:00 [INF]       - Volo.Abp.Auditing.AbpAuditingModule
+2025-11-20 16:37:44.885 +08:00 [INF]         - Volo.Abp.Data.AbpDataModule
+2025-11-20 16:37:44.886 +08:00 [INF]           - Volo.Abp.Uow.AbpUnitOfWorkModule
+2025-11-20 16:37:44.887 +08:00 [INF]           - Volo.Abp.EventBus.Abstractions.AbpEventBusAbstractionsModule
+2025-11-20 16:37:44.887 +08:00 [INF]         - Volo.Abp.Json.AbpJsonModule
+2025-11-20 16:37:44.889 +08:00 [INF]           - Volo.Abp.Timing.AbpTimingModule
+2025-11-20 16:37:44.890 +08:00 [INF]             - Volo.Abp.Localization.AbpLocalizationModule
+2025-11-20 16:37:44.890 +08:00 [INF]               - Volo.Abp.VirtualFileSystem.AbpVirtualFileSystemModule
+2025-11-20 16:37:44.891 +08:00 [INF]               - Volo.Abp.Settings.AbpSettingsModule
+2025-11-20 16:37:44.892 +08:00 [INF]                 - Volo.Abp.Security.AbpSecurityModule
+2025-11-20 16:37:44.893 +08:00 [INF]                 - Volo.Abp.MultiTenancy.AbpMultiTenancyModule
+2025-11-20 16:37:44.894 +08:00 [INF]         - Volo.Abp.Threading.AbpThreadingModule
+2025-11-20 16:37:44.894 +08:00 [INF]         - Volo.Abp.Auditing.AbpAuditingContractsModule
+2025-11-20 16:37:44.895 +08:00 [INF]   - ERS.EntityFrameworkCore.ERSEntityFrameworkCoreModule
+2025-11-20 16:37:44.896 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.AbpEntityFrameworkCoreModule
+2025-11-20 16:37:44.897 +08:00 [INF]       - Volo.Abp.Domain.AbpDddDomainModule
+2025-11-20 16:37:44.898 +08:00 [INF]         - Volo.Abp.EventBus.AbpEventBusModule
+2025-11-20 16:37:44.899 +08:00 [INF]           - Volo.Abp.Guids.AbpGuidsModule
+2025-11-20 16:37:44.900 +08:00 [INF]           - Volo.Abp.BackgroundWorkers.AbpBackgroundWorkersModule
+2025-11-20 16:37:44.901 +08:00 [INF]           - Volo.Abp.DistributedLocking.AbpDistributedLockingAbstractionsModule
+2025-11-20 16:37:44.903 +08:00 [INF]         - Volo.Abp.ExceptionHandling.AbpExceptionHandlingModule
+2025-11-20 16:37:44.906 +08:00 [INF]         - Volo.Abp.Specifications.AbpSpecificationsModule
+2025-11-20 16:37:44.908 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.PostgreSql.AbpEntityFrameworkCorePostgreSqlModule
+2025-11-20 16:37:44.910 +08:00 [INF]     - Volo.Abp.Caching.StackExchangeRedis.AbpCachingStackExchangeRedisModule
+2025-11-20 16:37:44.912 +08:00 [INF]       - Volo.Abp.Caching.AbpCachingModule
+2025-11-20 16:37:44.913 +08:00 [INF]         - Volo.Abp.Serialization.AbpSerializationModule
+2025-11-20 16:37:44.915 +08:00 [INF]   - ERS.ERSApplicationContractsModule
+2025-11-20 16:37:44.917 +08:00 [INF]   - Volo.Abp.Hangfire.AbpHangfireModule
+2025-11-20 16:37:44.918 +08:00 [INF]     - Volo.Abp.Authorization.AbpAuthorizationAbstractionsModule
+2025-11-20 16:37:44.920 +08:00 [INF]   - Volo.Abp.Autofac.AbpAutofacModule
+2025-11-20 16:37:44.922 +08:00 [INF]     - Volo.Abp.Castle.AbpCastleCoreModule
+2025-11-20 16:37:44.923 +08:00 [INF]   - Volo.Abp.AspNetCore.Serilog.AbpAspNetCoreSerilogModule
+2025-11-20 16:37:44.924 +08:00 [INF]     - Volo.Abp.AspNetCore.AbpAspNetCoreModule
+2025-11-20 16:37:44.926 +08:00 [INF]       - Volo.Abp.Http.AbpHttpModule
+2025-11-20 16:37:44.927 +08:00 [INF]         - Volo.Abp.Http.AbpHttpAbstractionsModule
+2025-11-20 16:37:44.928 +08:00 [INF]         - Volo.Abp.Minify.AbpMinifyModule
+2025-11-20 16:37:44.935 +08:00 [INF]       - Volo.Abp.Authorization.AbpAuthorizationModule
+2025-11-20 16:37:44.937 +08:00 [INF]       - Volo.Abp.Validation.AbpValidationModule
+2025-11-20 16:37:45.098 +08:00 [INF] Starting Hangfire Server using job storage: 'Hangfire.MemoryStorage.MemoryStorage'
+2025-11-20 16:37:45.103 +08:00 [INF] Using the following options for Hangfire Server:
+    Worker count: 20
+    Listening queues: 'default'
+    Shutdown timeout: 00:00:15
+    Schedule polling interval: 00:00:15
+2025-11-20 16:37:45.518 +08:00 [INF] Server tpe-tp2507031:41580:d7e5caed successfully announced in 332.5984 ms
+2025-11-20 16:37:45.528 +08:00 [INF] Server tpe-tp2507031:41580:d7e5caed is starting the registered dispatchers: ServerWatchdog, ServerJobCancellationWatcher, ExpirationManager, CountersAggregator, Worker, DelayedJobScheduler, RecurringJobScheduler...
+2025-11-20 16:37:45.660 +08:00 [INF] Server tpe-tp2507031:41580:d7e5caed all the dispatchers started
+2025-11-20 16:37:59.147 +08:00 [INF] Initialized all ABP modules.
+2025-11-20 16:38:01.194 +08:00 [WRN] Failed to determine the https port for redirect.

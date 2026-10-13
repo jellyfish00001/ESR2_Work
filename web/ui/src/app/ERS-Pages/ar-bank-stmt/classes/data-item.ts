@@ -25,7 +25,6 @@ export interface ArBankStmtQrDetail {
   bonusIncome?: number;
   bonusExpense?: number;
   couponAmount?: number;
-  currency?: string;
   rno?: string;
   status?: string;
   company?: string;
@@ -51,7 +50,6 @@ export interface ArBankStmtIcbcDetail {
   rno?: string;
   status?: string;
   company?: string;
-  currency?: string;
   isdeleted?: boolean;
 }
 

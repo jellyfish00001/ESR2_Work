@@ -1,6 +1,6 @@
 <nz-spin nzTip="Loading..." [nzSpinning]="isSpinning" [nzDelay]="500">
 
-  <!-- 查詢表單：客戶代碼／名稱＋查詢 -->
+  <!-- 查詢表單：客戶代碼／名稱／公司別＋查詢 -->
   <form nz-form [formGroup]="infoForm">
     <div class="formInline">
       <!-- 客戶代碼（模糊） -->
@@ -21,6 +21,17 @@
         </nz-form-control>
       </nz-form-item>
 
+      <!-- 公司別（company_code 取唯一，精確比對） -->
+      <nz-form-item class="formItem">
+        <nz-form-label>{{ 'ar-customer-code.company' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="company_code" nzAllowClear nzShowSearch style="min-width: 120px;"
+            [nzPlaceHolder]="'ar-customer-code.company-placeholder' | translate">
+            <nz-option *ngFor="let item of companyList" [nzValue]="item" [nzLabel]="item"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
       <!-- 查詢 -->
       <div class="operation-button">
         <button type="button" [nzLoading]="isQueryLoading" nz-button nzType="primary" class="default-button"
@@ -30,7 +41,7 @@
     </div>
   </form>
 
-  <!-- 結果：下載＋後端分頁表格（僅代碼／名稱） -->
+  <!-- 結果：下載＋後端分頁表格（代碼／名稱／Account Group／公司代碼／增值稅登記號碼） -->
   <div *ngIf="showTable" style="padding: 0% 0% 1% 0%">
     <div class="operation-button">
       <button type="button" nz-button nzType="primary" class="default-button" (click)="DownloadFile()">

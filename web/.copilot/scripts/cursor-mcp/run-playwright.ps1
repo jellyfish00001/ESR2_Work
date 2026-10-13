@@ -6,7 +6,7 @@
 #   供 Agent 在「使用者同意後」操作本機 UI、截圖、snapshot
 # 行為：
 #   - 持久化 Chrome profile（不用 --isolated）：headed 登入一次後可 headless 重用
-#   - 產物目錄：.cursor/temp/screenshots；profile：.cursor/temp/pw-profile
+#   - 產物目錄：.copilot/temp/screenshots；profile：.copilot/temp/pw-profile
 # 相關環境變數：
 #   ERS_UI_BASE_URL（預設 http://localhost:4200）
 #   ERS_PLAYWRIGHT_HEADED=1（有頭瀏覽器／首次 SSO）
@@ -26,9 +26,9 @@ if (-not $nodeDir) {
 
 $env:PATH = "$nodeDir;$env:PATH"
 
-# $PSScriptRoot = .../web/.cursor/scripts/cursor-mcp → web root is three levels up
+# $PSScriptRoot = .../web/.copilot/scripts/cursor-mcp → web root is three levels up
 $webRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
-$tempRoot = Join-Path $webRoot '.cursor\temp'
+$tempRoot = Join-Path $webRoot '.copilot\temp'
 
 $baseUrl = if ($env:ERS_UI_BASE_URL) { $env:ERS_UI_BASE_URL } else { 'http://localhost:4200' }
 

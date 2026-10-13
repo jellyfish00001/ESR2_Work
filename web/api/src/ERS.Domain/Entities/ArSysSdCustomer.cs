@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -23,5 +24,24 @@ namespace ERS.Entities
         [StringLength(10)]
         [Comment("account group，分類客戶帳戶")]
         public string account_group { get; set; }
+
+        [StringLength(4)]
+        [Comment("公司代碼（BUKRS）")]
+        public string company_code { get; set; }
+
+        [Comment("客戶建立日（ERDAT）")]
+        public DateTime? created_date { get; set; }
+
+        [StringLength(1)]
+        [Comment("凍結註記（LOEVM），X 為凍結")]
+        public string is_block { get; set; }
+
+        [StringLength(3)]
+        [Comment("國別（COUNTRY）")]
+        public string country_key { get; set; }
+
+        [StringLength(20)]
+        [Comment("增值稅登記號碼（STCEG）")]
+        public string vat_no { get; set; }
     }
 }

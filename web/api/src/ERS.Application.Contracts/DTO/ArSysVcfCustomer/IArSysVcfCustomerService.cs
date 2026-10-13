@@ -12,5 +12,6 @@ namespace ERS.DTO.ArSysVcfCustomer
     {
         Task<Result<List<ArSysSdCustomerDto>>> GetPageArSysVcfCustomer(Request<ArSysSdCustomerDto> request);
         Task<byte[]> GetArSysVcfCustomerExcel(Request<ArSysSdCustomerDto> request);
+        Task<Result<List<string>>> GetCompanyCodes();
     }
 }

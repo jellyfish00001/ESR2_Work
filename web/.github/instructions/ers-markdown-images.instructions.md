@@ -1,5 +1,5 @@
 ---
-applyTo: "**/*.md"
+applyTo: ".copilot/tasks/**/*.md,.copilot/guides/**/*.md"
 description: "Markdown 參考圖插入—固定寬度、連續圖併排"
 ---
 

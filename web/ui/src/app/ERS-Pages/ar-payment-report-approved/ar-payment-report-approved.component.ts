@@ -1,10 +1,11 @@
 import { Component, Injector, OnInit } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { format } from 'date-fns';
+import { NzTableSortOrder } from 'ng-zorro-antd/table';
 import lodashTrim from 'lodash-es/trim';
 import { AuthService } from 'src/app/shared/service/auth.service';
 import { URLConst } from 'src/app/shared/const/url.const';
-import { RNO_STATUS_TAG_COLORS } from 'src/app/shared/classes/status-Tag';
+import { RNO_STATUS_TAG_COLORS, ArCheckStatus_TAG_COLORS } from 'src/app/shared/classes/status-Tag';
 import { BaseComponent } from '../base.component';
 import { ApprovedListItem } from './classes/data-item';
 import { ApprovedTableColumn } from './classes/table-column';
@@ -21,11 +22,7 @@ import { ApprovedTableColumn } from './classes/table-column';
 export class ArPaymentReportApprovedComponent extends BaseComponent implements OnInit {
   readonly tagColors = RNO_STATUS_TAG_COLORS;
   readonly manageRoles = ['Admin', 'AR_Finance', 'AR_FinanceAdmin'];
-  readonly checkStatusTagColors: Record<string, string> = {
-    Unpaid: 'default',
-    Paid: 'green',
-    IncorrectAmount: 'orange'
-  };
+  readonly checkStatusTagColors = ArCheckStatus_TAG_COLORS;
 
   isSpinning = false;
   isQueryLoading = false;
@@ -37,6 +34,8 @@ export class ArPaymentReportApprovedComponent extends BaseComponent implements O
   pageSize = 10;
   sortField = 'applyDate';
   sortOrder = 'desc';
+  activeSortKey: string | null = null;
+  activeSortOrder: NzTableSortOrder = null;
   queryParam: any;
   listTableData: ApprovedListItem[] = [];
   listTableColumn = ApprovedTableColumn;
@@ -95,6 +94,8 @@ export class ArPaymentReportApprovedComponent extends BaseComponent implements O
   reset(): void {
     this.sortField = 'applyDate';
     this.sortOrder = 'desc';
+    this.activeSortKey = null;
+    this.activeSortOrder = null;
     this.applyDefaultValues();
     this.queryResultWithParam(true);
   }
@@ -106,11 +107,38 @@ export class ArPaymentReportApprovedComponent extends BaseComponent implements O
     if (!sortOrder) {
       this.sortField = 'applyDate';
       this.sortOrder = 'desc';
+      this.activeSortKey = null;
+      this.activeSortOrder = null;
     } else {
       this.sortField = sortField;
       this.sortOrder = sortOrder === 'ascend' ? 'asc' : 'desc';
+      this.activeSortKey = sortField;
+      this.activeSortOrder = sortOrder as NzTableSortOrder;
     }
     this.queryResultWithParam(true);
+  }
+
+  /**
+   * 表頭排序箭頭狀態（重設後清除）
+   */
+  getColumnSortOrder(columnKey: string): NzTableSortOrder {
+    if (columnKey !== this.activeSortKey) {
+      return null;
+    }
+    return this.activeSortOrder;
+  }
+
+  /**
+   * 繳款對象顯示（員工／廠商）
+   */
+  getCategoryLabel(category: string): string {
+    if (category === 'Vendor') {
+      return this.translate.instant('vendor');
+    }
+    if (category === 'Employee') {
+      return this.translate.instant('Employee');
+    }
+    return category || '';
   }
 
   /**
@@ -375,7 +403,7 @@ export class ArPaymentReportApprovedComponent extends BaseComponent implements O
    * 載入公司別
    */
   private loadCompanies(): void {
-    this.service.doGet(URLConst.GetArPaymentApprovedCompanies, null).subscribe((res) => {
+    this.service.doGet(URLConst.GetArCategoryListByUserId, null).subscribe((res) => {
       if (res && res.status === 200 && res.body?.data) {
         this.companyList = (res.body.data as string[]).map((c) => ({ label: c, value: c }));
       }

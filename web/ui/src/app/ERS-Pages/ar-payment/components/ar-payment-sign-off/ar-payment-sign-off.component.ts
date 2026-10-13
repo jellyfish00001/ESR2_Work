@@ -14,6 +14,7 @@ import { format } from 'date-fns';
 import { RNO_STATUS_TAG_COLORS } from 'src/app/shared/classes/status-Tag';
 import { TableColumnModel } from 'src/app/shared/models';
 import { ERSConstants } from 'src/app/common/constant';
+import { CommonService } from 'src/app/shared/service/common.service';
 import { ArPaymentService } from '../../services/ar-payment';
 import { ArApprovalFlowDto } from '../../classes/data-item';
 import {
@@ -24,7 +25,7 @@ import {
 import { ArSignFlowTableColumn, ArSignLogTableColumn } from './classes/table-column';
 
 /**
- * 繳款獨立簽核區（同意／駁回／返回；不共用請款 sign-off）
+ * 繳款獨立簽核區（同意／駁回／返回／邀簽；UI 對齊請款 sign-off）
  */
 @Component({
   standalone: false,
@@ -49,12 +50,21 @@ export class ArPaymentSignOffComponent implements OnInit, OnChanges {
 
   readonly tagColors = RNO_STATUS_TAG_COLORS;
   readonly commentMaxLength = 500;
+  /** 返回鈕本期隱藏；handleReturn／API 保留 */
+  readonly showReturnButton = false;
+  /** AR 無 Applicant Supplement／Reverse Return；待簽人可邀簽 */
+  readonly isCanInvite = true;
+  /** nz-select server search 不過濾（對齊請款） */
+  readonly nzFilterOption = (): boolean => true;
+  /** 邀簽關狀態（ERSConstants.FormStatus 未定義） */
+  private readonly invitedStatus = 'invited';
 
   signForm: UntypedFormGroup;
   isLoadingFlows = false;
   isSubmitting = false;
   isSignMember = false;
   isCommentRequired = false;
+  employeeList: any[] = [];
 
   signLogTableData: ArSignLogRow[] = [];
   signTableData: ArSignFlowRow[] = [];
@@ -65,6 +75,7 @@ export class ArPaymentSignOffComponent implements OnInit, OnChanges {
   constructor(
     private fb: UntypedFormBuilder,
     private arPayment: ArPaymentService,
+    private commonSrv: CommonService,
     private message: NzMessageService,
     private translate: TranslateService,
   ) {}
@@ -73,6 +84,8 @@ export class ArPaymentSignOffComponent implements OnInit, OnChanges {
   ngOnInit(): void {
     this.signForm = this.fb.group({
       comment: [null, [Validators.maxLength(this.commentMaxLength)]],
+      inviteColleague: [null],
+      inviteType: [null],
     });
     if (this.rno) {
       this.loadFlows();
@@ -127,8 +140,18 @@ export class ArPaymentSignOffComponent implements OnInit, OnChanges {
     });
   }
 
-  /** 同意 */
+  /** 邀簽同仁搜尋（對齊請款 getManagerList） */
+  getEmployeeList(value: string): void {
+    this.commonSrv.getManagerList(value).subscribe((res) => {
+      this.employeeList = Array.isArray(res) ? [...res] : [];
+    });
+  }
+
+  /** 同意（含邀簽檢核） */
   handleApprove(): void {
+    if (!this.checkInviteParam()) {
+      return;
+    }
     this.submitAction('approve');
   }
 
@@ -155,7 +178,7 @@ export class ArPaymentSignOffComponent implements OnInit, OnChanges {
     this.submitAction('reject');
   }
 
-  /** 返回申請人 */
+  /** 返回申請人（本期 UI 隱藏；邏輯保留） */
   handleReturn(): void {
     const comment = (this.signForm.get('comment')?.value || '').toString().trim();
     if (!comment) {
@@ -167,37 +190,79 @@ export class ArPaymentSignOffComponent implements OnInit, OnChanges {
   }
 
   /**
-   * 將 API flows 拆成簽核紀錄與簽核流程
+   * 流程列排序（對齊請款 GetCurrentApprovalFlowList；Invite Before 同 step 時靠 nextflowid 排前）
+   */
+  private compareFlowOrder(a: ArApprovalFlowDto, b: ArApprovalFlowDto): number {
+    const orderA = Number(a.order ?? a.step ?? 0);
+    const orderB = Number(b.order ?? b.step ?? 0);
+    if (orderA !== orderB) {
+      return orderA - orderB;
+    }
+    const stepA = Number(a.step ?? 0);
+    const stepB = Number(b.step ?? 0);
+    if (stepA !== stepB) {
+      return stepA - stepB;
+    }
+    const emptyGuid = '00000000-0000-0000-0000-000000000000';
+    const nextA = a.nextflowid && String(a.nextflowid) !== emptyGuid ? 1 : 0;
+    const nextB = b.nextflowid && String(b.nextflowid) !== emptyGuid ? 1 : 0;
+    if (nextA !== nextB) {
+      return nextB - nextA;
+    }
+    return 0;
+  }
+
+  /**
+   * 歷史列排序（對齊請款 GetHistoryApprovalFlow：先簽核時間再 step）
+   */
+  private compareHistoryOrder(a: ArApprovalFlowDto, b: ArApprovalFlowDto): number {
+    const timeA = a.approvedate ? new Date(a.approvedate).getTime() : 0;
+    const timeB = b.approvedate ? new Date(b.approvedate).getTime() : 0;
+    if (timeA !== timeB) {
+      return timeA - timeB;
+    }
+    return Number(a.step ?? 0) - Number(b.step ?? 0);
+  }
+
+  /**
+   * 將 API flows 拆成簽核紀錄（歷史）與簽核流程（最新一輪完整流程）
    */
   private applyFlows(flows: ArApprovalFlowDto[]): void {
     const pending = ERSConstants.FormStatus.PendingApproval;
-    const future = ERSConstants.FormStatus.FutureApproval;
+    const returned = ERSConstants.FormStatus.Returned;
+    const historyStatuses = [
+      returned,
+      ERSConstants.FormStatus.Approved,
+      ERSConstants.FormStatus.Rejected,
+      this.invitedStatus,
+    ];
 
-    const openRows = flows
-      .filter((f) => this.isStatus(f.status, pending) || this.isStatus(f.status, future))
-      .sort((a, b) => Number(a.order || a.step || 0) - Number(b.order || b.step || 0));
+    const maxCount = flows.reduce((max, f) => Math.max(max, Number(f.count ?? 0)), 0);
+    const currentRows = flows
+      .filter((f) => Number(f.count ?? 0) === maxCount)
+      .filter((f) => !this.isStatus(f.status, this.invitedStatus) && !this.isStatus(f.status, returned))
+      .sort((a, b) => this.compareFlowOrder(a, b));
 
     const doneRows = flows
-      .filter((f) => !this.isStatus(f.status, pending) && !this.isStatus(f.status, future))
-      .sort((a, b) => Number(a.order || a.step || 0) - Number(b.order || b.step || 0));
+      .filter((f) => historyStatuses.some((s) => this.isStatus(f.status, s)))
+      .sort((a, b) => this.compareHistoryOrder(a, b));
 
-    this.signTableData = openRows.map((f) => ({
+    this.signTableData = currentRows.map((f) => ({
       step: f.stepname || String(f.step || ''),
-      signUser: f.assignedname || f.aassignedemplid || '',
+      signUser: this.formatAssigneeDisplay(f.aassignedemplid, f.assignedname),
       deptid: f.assigneddeptid || '',
       status: f.status || '',
-      company: f.company || '',
     }));
 
     this.signLogTableData = doneRows.map((f) => ({
       step: f.stepname || String(f.step || ''),
-      signUser: f.approvername || f.approveremplid || '',
+      signUser: this.formatApproverDisplay(f.approveremplid, f.approvername),
       signDate: this.formatDate(f.approvedate),
       status: f.status || '',
       remark: f.comment || '',
     }));
 
-    const pendingFlows = openRows.filter((f) => this.isStatus(f.status, pending));
+    const pendingFlows = currentRows.filter((f) => this.isStatus(f.status, pending));
     const member = pendingFlows.some((f) => this.isAssignee(f.aassignedemplid, this.currentEmplid));
     this.setSignMember(member);
   }
@@ -209,6 +274,19 @@ export class ArPaymentSignOffComponent implements OnInit, OnChanges {
       return;
     }
     this.setSignMember(false);
+  }
+
+  /**
+   * 選了邀簽人則必須選之前／之後（對齊請款 checkParam）
+   */
+  private checkInviteParam(): boolean {
+    const colleague = this.signForm.controls.inviteColleague?.value;
+    const inviteType = this.signForm.controls.inviteType?.value;
+    if (colleague != null && inviteType == null) {
+      this.message.error(this.translate.instant('choose-invitation-type'));
+      return false;
+    }
+    return true;
   }
 
   /**
@@ -224,6 +302,18 @@ export class ArPaymentSignOffComponent implements OnInit, OnChanges {
       comment,
       approveremplid: this.currentEmplid || undefined,
     };
+
+    if (action === 'approve') {
+      const inviteEmplid = this.signForm.controls.inviteColleague?.value;
+      const inviteMethod = this.signForm.controls.inviteType?.value;
+      if (inviteEmplid != null && inviteEmplid !== '') {
+        payload.inviteEmplid = String(inviteEmplid);
+      }
+      if (inviteMethod != null && inviteMethod !== '') {
+        payload.inviteMethod = Number(inviteMethod);
+      }
+    }
+
     this.isSubmitting = true;
 
     let request$;
@@ -243,7 +333,11 @@ export class ArPaymentSignOffComponent implements OnInit, OnChanges {
           return;
         }
         this.message.success(this.translate.instant('operate-successfully'));
-        this.signForm.patchValue({ comment: null });
+        this.signForm.patchValue({
+          comment: null,
+          inviteColleague: null,
+          inviteType: null,
+        });
         this.isCommentRequired = false;
         this.signed.emit();
       },
@@ -296,5 +390,52 @@ export class ArPaymentSignOffComponent implements OnInit, OnChanges {
     } catch {
       return String(value);
     }
+  }
+
+  /**
+   * 簽核流程：工號/姓名（多人以 ; 分隔；對齊請款 GetCurrentFlowList）
+   */
+  private formatAssigneeDisplay(emplids: string | undefined, names: string | undefined): string {
+    const ids = String(emplids || '')
+      .split(';')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const nameList = String(names || '')
+      .split(';')
+      .map((s) => s.trim());
+
+    if (ids.length === 0) {
+      return String(names || '').trim();
+    }
+
+    if (ids.length === 1) {
+      const name = nameList[0] || String(names || '').trim();
+      if (name) {
+        return `${ids[0]}/${name}`;
+      }
+      return ids[0];
+    }
+
+    return ids
+      .map((id, i) => {
+        const name = nameList[i] || '';
+        if (name) {
+          return `${id}/${name}`;
+        }
+        return id;
+      })
+      .join(';');
+  }
+
+  /**
+   * 簽核紀錄：工號/姓名（對齊請款 GetSignLog）
+   */
+  private formatApproverDisplay(emplid: string | undefined, name: string | undefined): string {
+    const id = String(emplid || '').trim();
+    const displayName = String(name || '').trim();
+    if (id && displayName) {
+      return `${id}/${displayName}`;
+    }
+    return id || displayName;
   }
 }

@@ -133,6 +133,8 @@ export interface UberCashHeadDto {
   deptid: string;
   currency: string;
   amount: number;
+  origin: string;
+  destination: string;
   payeeId: string;
   payeename: string;
   cdate: Date;

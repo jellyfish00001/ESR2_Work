@@ -7,7 +7,8 @@
 # 連線來源（優先序）：
 #   1) 環境變數 ERS_DB_READONLY=postgresql://...（勿寫入 repo）
 #   2) 否則讀 api/src/ERS.Host/appsettings.json 內註解的 *_read Default
-#      目標庫：ERS_DB_READONLY_TARGET=qas|prd（預設 qas）
+#      目標庫：ERS_DB_READONLY_TARGET=qas|prd|dev（預設 qas）
+#      qas/prd：註解 *_read；dev：註解 erswwdev Default（無獨立 *_read 時）
 # 選用環境變數：
 #   ERS_DB_SSLMODE=no-verify|require|verify-ca|verify-full|disable（預設 no-verify）
 #   ERS_MCP_NODE_DIR 或 nvm v20+（本腳本內含 Node 解析）
@@ -92,24 +93,42 @@ function Get-AppsettingsReadOnlyUrl([string]$SslQuery) {
     throw "Host appsettings not found: $appsettings"
   }
   $target = if ($env:ERS_DB_READONLY_TARGET) { $env:ERS_DB_READONLY_TARGET.Trim().ToLowerInvariant() } else { 'qas' }
-  if ($target -ne 'qas' -and $target -ne 'prd') {
-    throw "ERS_DB_READONLY_TARGET must be qas or prd (got: $target)"
+  if ($target -ne 'qas' -and $target -ne 'prd' -and $target -ne 'dev') {
+    throw "ERS_DB_READONLY_TARGET must be qas, prd, or dev (got: $target)"
   }
-  $userSuffix = if ($target -eq 'prd') { 'prd_read' } else { 'qas_read' }
+
   $lines = Get-Content -LiteralPath $appsettings
   $matchLine = $null
-  foreach ($line in $lines) {
-    if ($line -match '^\s*//\s*"Default"\s*:\s*"(host=[^"]+_read[^"]*)"') {
-      $conn = $Matches[1]
-      if ($conn -match [regex]::Escape($userSuffix)) {
-        $matchLine = $conn
+
+  if ($target -eq 'dev') {
+    # Dev 無 *_read 帳號；取 erswwdev Default（啟用中或註解皆可，MCP 仍唯讀 SELECT）
+    foreach ($line in $lines) {
+      if ($line -match '^\s*(//\s*)?"Default"\s*:\s*"(host=[^"]*erswwdev[^"]*)"') {
+        $matchLine = $Matches[2]
         break
       }
     }
+    if (-not $matchLine) {
+      throw 'No erswwdev Default connection (active or commented) for target=dev in Host appsettings.'
+    }
+    [Console]::Error.WriteLine('ERS DB MCP: target=dev (erswwdev Default; MCP still SELECT-only)')
   }
-  if (-not $matchLine) {
-    throw "No commented Default *_read connection for target=$target in Host appsettings."
+  else {
+    $userSuffix = if ($target -eq 'prd') { 'prd_read' } else { 'qas_read' }
+    foreach ($line in $lines) {
+      if ($line -match '^\s*//\s*"Default"\s*:\s*"(host=[^"]+_read[^"]*)"') {
+        $conn = $Matches[1]
+        if ($conn -match [regex]::Escape($userSuffix)) {
+          $matchLine = $conn
+          break
+        }
+      }
+    }
+    if (-not $matchLine) {
+      throw "No commented Default *_read connection for target=$target in Host appsettings."
+    }
   }
+
   return (ConvertTo-PostgresUrl $matchLine $SslQuery)
 }
 
@@ -125,7 +144,7 @@ else {
   }
   catch {
     [Console]::Error.WriteLine("ERS DB MCP: set env ERS_DB_READONLY to a postgresql:// URL (read-only role), or keep commented *_read lines in Host appsettings. $_")
-    [Console]::Error.WriteLine('See .cursor/guides/db-readonly.md')
+    [Console]::Error.WriteLine('See .copilot/guides/db-readonly.md')
     exit 1
   }
 }

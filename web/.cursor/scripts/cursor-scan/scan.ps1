@@ -5,7 +5,7 @@
 #   掃描 web 工作區的 ERS-Pages、HttpApi Controllers、共用元件與大檔案，
 #   重產 .cursor/manifests/*.json 與 .cursor/scan-report.md，供 Agent／人導航
 # 執行（在 web/ 根目錄）：
-#   powershell -ExecutionPolicy Bypass -File .cursor/scripts/cursor-scan/scan.ps1
+#   pwsh -NoProfile -ExecutionPolicy Bypass -File .cursor/scripts/cursor-scan/scan.ps1
 # 產物：
 #   manifests/ui-pages.json、crosswalk.json、api-routes.json、
 #   god-files.json、shared-components.json、scan-report.md
@@ -424,7 +424,7 @@ $sb = New-Object System.Text.StringBuilder
 [void]$sb.AppendLine('## Regenerate')
 [void]$sb.AppendLine('')
 [void]$sb.AppendLine('```powershell')
-[void]$sb.AppendLine('powershell -ExecutionPolicy Bypass -File .cursor/scripts/cursor-scan/scan.ps1')
+[void]$sb.AppendLine('pwsh -NoProfile -ExecutionPolicy Bypass -File .cursor/scripts/cursor-scan/scan.ps1')
 [void]$sb.AppendLine('```')
 [void]$sb.AppendLine('')
 

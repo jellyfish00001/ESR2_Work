@@ -1,19 +1,16 @@
-<section>
-  <div class="operation-button" *ngIf="editable">
-    <button
-      type="button"
-      nz-button
-      nzType="default"
-      class="default-button"
-      (click)="openAddModal()">
-      {{ 'add' | translate }}
-    </button>
-  </div>
-  
-  <div style="padding:2% 0%">
-     <div class="operation-button" >
-        <nz-form-label>{{'reimbursement-description'|translate}}</nz-form-label>
-     </div>
+<section>  
+  <div style="padding:1% 0%">
+    <!-- 唯獨顯示 -->
+    <div class="operation-button" *ngIf="!editable" >
+      <nz-form-label>{{'payment-description'|translate}}</nz-form-label>
+    </div>
+
+    <!-- 編輯顯示 -->
+    <div class="operation-button" *ngIf="editable">
+      <button type="button" nz-button nzType="default" class="default-button" (click)="openAddModal()">
+        {{ 'add' | translate }}
+      </button>
+    </div>
     <nz-table #detailTable nzBordered [nzData]="details" 
     [nzFrontPagination]="false" [nzScroll]="{ x: '1500px', y: '80vh' }" nzSize="small">
     <thead>
@@ -21,7 +18,7 @@
         <th nzAlign="center" *ngFor="let col of visibleColumns" [nzWidth]="col.columnWidth">
           {{ col.title | translate }}
         </th>
-        <th nzRight nzAlign="center" nzWidth="160px">
+        <th *ngIf="editable" nzRight nzAlign="center" nzWidth="160px">
           {{'action'|translate}}
         </th>
       </tr>
@@ -29,12 +26,25 @@
     <tbody>
       <tr *ngFor="let detail of detailTable.data">
         <td *ngFor="let col of visibleColumns" [nzAlign]="col.align">
-          <span>{{ col.formatter ? col.formatter(detail[col.columnKey]) : detail[col.columnKey] }}</span>
+          <ng-container [ngSwitch]="col.columnKey">
+            <ng-container *ngSwitchCase="'check_status'">
+              <nz-tag [nzColor]="checkStatusTagColors[detail.check_status]" [style.max-width]="col.columnWidth"
+                style="white-space: normal; word-wrap: break-word;">
+                {{ detail.check_status?.toLowerCase() | translate }}
+              </nz-tag>
+            </ng-container>
+            <ng-container *ngSwitchCase="'bank_account'">
+              <button *ngIf="isTwCompany && detail.bank_account" nz-button nzType="link"
+                (click)="openFubonQrModal(detail)">{{ 'virtual-account-qr' | translate }}
+              </button>
+            </ng-container>
+            <ng-container *ngSwitchDefault>
+                <span>{{ col.formatter ? col.formatter(detail[col.columnKey]) : detail[col.columnKey] }}</span>
+            </ng-container>
+          </ng-container>
         </td>
-        <td nzRight nzAlign="center">
-          <button *ngIf="isTwCompany && detail.bank_account" nz-button nzType="link"
-            (click)="openFubonQrModal(detail)">{{ 'virtual-account-qr' | translate }}</button>
-          <ng-container *ngIf="editable">
+        <td  *ngIf="editable" nzRight nzAlign="center">
+          <ng-container>
             <button nz-button nzType="link" (click)="openEditModal(detail)">{{ 'edit' | translate }}</button>
             <button nz-button nzType="link" nzDanger (click)="deleteDetail(detail)">{{ 'delete' | translate }}</button>
           </ng-container>
@@ -47,116 +57,134 @@
   <nz-modal
     [nzVisible]="isModalVisible"
     [nzTitle]="(editingIndex === null ? 'add-detail' : 'edit-detail') | translate"
-    [nzWidth]="640"
+    [nzBodyStyle]="{maxHeight: '60vh', overflowY: 'auto', width:this.screenWidth, backgroundColor:'#f5f6f9'}"
     (nzOnCancel)="closeModal()"
     (nzOnOk)="confirmModal()">
-    <ng-container *nzModalContent>
-      <form nz-form [formGroup]="detailForm">
-        <nz-form-item>
-          <nz-form-label>{{ 'payee-department' | translate }}</nz-form-label>
-          <nz-form-control>
-            <input nz-input formControlName="payee_dept" />
-          </nz-form-control>
-        </nz-form-item>
-        <nz-form-item>
-          <nz-form-label>{{ 'ar-payment-date' | translate }}</nz-form-label>
-          <nz-form-control>
-            <input nz-input type="date" formControlName="payment_date" />
-          </nz-form-control>
-        </nz-form-item>
-        <nz-form-item>
-          <nz-form-label>{{ 'payer-name' | translate }}</nz-form-label>
-          <nz-form-control>
-            <input nz-input formControlName="payer_name" />
-          </nz-form-control>
-        </nz-form-item>
-        <nz-form-item>
-          <nz-form-label nzRequired>{{ 'currency' | translate }}</nz-form-label>
-          <nz-form-control>
-            <nz-select formControlName="currency" (ngModelChange)="onCurrencyChange($event)">
-              <nz-option *ngFor="let curr of currList" [nzValue]="curr" [nzLabel]="curr"></nz-option>
-            </nz-select>
-          </nz-form-control>
-        </nz-form-item>
+      <form *nzModalContent nz-form [formGroup]="detailForm" style="padding: 0% 1%;" nzLayout="vertical">
+        <div style="padding: 0% 10%;">
 
-        <nz-form-item *ngIf="isQrPayment">
-          <nz-form-label nzRequired>{{ 'slip-code' | translate }}</nz-form-label>
-          <nz-form-control>
-            <input nz-input formControlName="slip_code"/>
-          </nz-form-control>
-        </nz-form-item>
+          <nz-form-item>
+            <nz-form-label>{{ 'payee-department' | translate }}</nz-form-label>
+            <nz-form-control>
+              <input nz-input formControlName="payee_dept" [attr.maxlength]="detailMaxLength['payee_dept']" />
+            </nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-label>{{ 'ar-payment-date' | translate }}</nz-form-label>
+            <nz-form-control>
+              <nz-date-picker formControlName="payment_date"></nz-date-picker>
+            </nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-label>{{ 'payer-name' | translate }}</nz-form-label>
+            <nz-form-control>
+              <input nz-input formControlName="payer_name" [attr.maxlength]="detailMaxLength['payer_name']" />
+            </nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-label nzRequired>{{ 'currency' | translate }}</nz-form-label>
+            <nz-form-control>
+              <nz-select formControlName="currency" (ngModelChange)="onCurrencyChange($event)">
+                <nz-option *ngFor="let curr of currList" [nzValue]="curr" [nzLabel]="curr"></nz-option>
+              </nz-select>
+            </nz-form-control>
+          </nz-form-item>
 
-        <nz-form-item>
-          <nz-form-label nzRequired>{{ 'amount' | translate }}</nz-form-label>
-          <nz-form-control>
-            <div style="display: flex; gap: 8px; align-items: center;">
-              <input nz-input type="number" formControlName="amount" (input)="onAmountChange()" />
-              <button type="button" nz-button nzType="default" class="default-button"
-                *ngIf="canQueryPaidDocuments && isPaidStatus" (click)="openPaidDocumentsModal()">
-                {{ 'select-paid-documents' | translate }}
-              </button>
-            </div>
-          </nz-form-control>
-        </nz-form-item>
-        <nz-form-item>
-          <nz-form-label>{{ 'col.exchange-rate' | translate }}</nz-form-label>
-          <nz-form-control>
-            <input nz-input type="number" formControlName="exchange_rate" readonly />
-          </nz-form-control>
-        </nz-form-item>
-        <nz-form-item>
-          <nz-form-label>{{ 'amount-lc' | translate }}</nz-form-label>
-          <nz-form-control>
-            <input nz-input type="number" formControlName="amount_lc" readonly />
-          </nz-form-control>
-        </nz-form-item>
-        <nz-form-item>
-          <nz-form-label>{{ 'amount-before-tax' | translate }}</nz-form-label>
-          <nz-form-control>
-            <input nz-input type="number" formControlName="amount_before_tax_lc" readonly />
-          </nz-form-control>
-        </nz-form-item>
+          <nz-form-item *ngIf="isQrPayment">
+            <nz-form-label nzRequired>{{ 'slip-code' | translate }}</nz-form-label>
+            <nz-form-control>
+              <input nz-input formControlName="slip_code"/>
+            </nz-form-control>
+          </nz-form-item>
 
-        <!-- 依 payment_subject_module 動態顯示的欄位 -->
-        <nz-form-item *ngFor="let col of extraColumns">
-          <nz-form-label nzRequired>{{ col.title | translate }}</nz-form-label>
-          <nz-form-control>
-            <input nz-input [formControlName]="col.columnKey" />
-          </nz-form-control>
-        </nz-form-item>
+          <nz-form-item>
+            <nz-form-label nzRequired>{{ 'amount' | translate }}</nz-form-label>
+            <nz-form-control>
+              <div style="display: flex; gap: 8px; align-items: center;">
+                <input nz-input type="number" formControlName="amount" (input)="onAmountChange()" />
+                <button type="button" nz-button nzType="default" class="default-button"
+                  *ngIf="canQueryPaidDocuments && isPaidStatus" (click)="openPaidDocumentsModal()">
+                  {{ 'select-paid-documents' | translate }}
+                </button>
+              </div>
+            </nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-label>{{ 'col.exchange-rate' | translate }}</nz-form-label>
+            <nz-form-control>
+              <input nz-input type="number" formControlName="exchange_rate" readonly />
+            </nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-label>{{ 'amount-lc' | translate }}</nz-form-label>
+            <nz-form-control>
+              <input nz-input type="number" formControlName="amount_lc" readonly />
+            </nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-label>{{ 'amount-before-tax' | translate }}</nz-form-label>
+            <nz-form-control>
+              <input nz-input type="number" formControlName="amount_before_tax_lc" readonly />
+            </nz-form-control>
+          </nz-form-item>
 
-        <nz-form-item>
-          <nz-form-label>{{ 'description' | translate }}</nz-form-label>
-          <nz-form-control>
-            <textarea nz-input formControlName="description" rows="3" maxlength="500"></textarea>
-          </nz-form-control>
-        </nz-form-item>
+          <!-- 依 payment_subject_module 動態顯示的欄位 -->
+          <nz-form-item *ngFor="let col of extraColumns">
+            <ng-container [ngSwitch]="col.columnKey">
+              <ng-container *ngSwitchCase="'payroll_month'">
+                <nz-form-label nzRequired>{{ col.title | translate }}</nz-form-label>
+                <nz-form-control>
+                  <nz-date-picker
+                    [formControlName]="col.columnKey"
+                    [nzFormat]="'yyyyMM'"
+                    [nzMode]="'month'"
+                    [nzPlaceHolder]="'Select a month'">
+                  </nz-date-picker>
+                </nz-form-control>
+              </ng-container>
+              <ng-container *ngSwitchDefault>
+                <nz-form-label nzRequired>{{ col.title | translate }}</nz-form-label>
+                <nz-form-control>
+                  <input nz-input [formControlName]="col.columnKey"
+                    [attr.maxlength]="detailMaxLength[col.columnKey]" />
+                </nz-form-control>
+              </ng-container>
+            </ng-container>
+          </nz-form-item>
 
-        <!-- 收據相關欄位 WZS/WTZS 公司專用 -->
-        <nz-form-item *ngIf="isReceiptEligibleCompany">
-          <nz-form-label>
-            {{ 'issue-receipt' | translate }}
-          </nz-form-label>
+          <nz-form-item>
+            <nz-form-label>{{ 'ar-sys-payment-item.comments' | translate }}</nz-form-label>
+            <nz-form-control>
+              <textarea nz-input formControlName="description" rows="3" maxlength="500"></textarea>
+            </nz-form-control>
+          </nz-form-item>
 
-          <nz-form-control>
-            <div style="display: flex; align-items: center; gap: 12px;">
-              <!-- 開啟收據預覽按鈕 -->
-              <label
-                nz-checkbox
-                [ngModel]="detailForm.get('issue_receipt')?.value === 'Y'"
-                [ngModelOptions]="{ standalone: true }"
-                (ngModelChange)="onIssueReceiptChange($event)">
-              </label>
-              <!-- 收據預覽按鈕 -->
-              <button type="button" nz-button nzType="default" class="default-button"
-                *ngIf="detailForm.get('issue_receipt')?.value === 'Y'" (click)="previewReceipt()">
-                {{ 'receipt-preview' | translate }}
-              </button>
-            </div>
-          </nz-form-control>
-        </nz-form-item>
+          <!-- 收據相關欄位 WZS/WTZS 公司專用 -->
+          <nz-form-item *ngIf="isReceiptEligibleCompany">
+            <nz-form-label>
+              {{ 'issue-receipt' | translate }}
+            </nz-form-label>
+
+            <nz-form-control>
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <!-- 開啟收據預覽按鈕 -->
+                <label
+                  nz-checkbox
+                  [ngModel]="detailForm.get('issue_receipt')?.value === 'Y'"
+                  [ngModelOptions]="{ standalone: true }"
+                  (ngModelChange)="onIssueReceiptChange($event)">
+                </label>
+                <!-- 收據預覽按鈕 -->
+                <button type="button" nz-button nzType="default" class="default-button"
+                  *ngIf="detailForm.get('issue_receipt')?.value === 'Y'" (click)="previewReceipt()">
+                  {{ 'receipt-preview' | translate }}
+                </button>
+              </div>
+            </nz-form-control>
+          </nz-form-item>
+
+        </div>
       </form>
-    </ng-container>
   </nz-modal>
 
   <nz-modal
@@ -190,13 +218,11 @@
         nzBordered
         [nzData]="paidDocuments"
         [nzFrontPagination]="false"
-        [nzScroll]="{ x: '1200px', y: '400px' }"
+        [nzScroll]="{ x: '1000px', y: '400px' }"
         nzSize="small">
         <thead>
           <tr>
-            <th nzAlign="center" nzWidth="50px">
-              <label nz-checkbox [(ngModel)]="selectedPaidDocument" [ngModelOptions]="{ standalone: true }"></label>
-            </th>
+            <th nzAlign="center" nzWidth="50px"></th>
             <th *ngFor="let col of paidDocumentColumns" nzAlign="center" [nzWidth]="col.columnWidth">
               {{ col.title | translate }}
             </th>
@@ -206,11 +232,11 @@
           <tr *ngFor="let doc of paidDocTable.data">
             <td nzAlign="center">
               <label nz-checkbox
-                [ngModel]="selectedPaidDocument === doc || selectedPaidDocument?.id === doc.id || selectedPaidDocument?.Id === doc.Id"
+                [ngModel]="selectedPaidDocument?.id === doc.id"
                 (ngModelChange)="onPaidDocumentSelect($event, doc)"
                 [ngModelOptions]="{ standalone: true }">
               </label>
-            </td>
+            </td> 
             <td *ngFor="let col of paidDocumentColumns" [nzAlign]="col.align">
               {{ col.formatter ? col.formatter(doc[col.columnKey], doc) : doc[col.columnKey] }}
             </td>
@@ -220,6 +246,7 @@
     </ng-container>
   </nz-modal>
 
+  <!-- QR Code 圖檔 -->
   <nz-modal
     [nzVisible]="isFubonQrModalVisible"
     [nzTitle]="'virtual-account-qr' | translate"

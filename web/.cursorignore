@@ -6,3 +6,4 @@ api/**/Migrations/
 **/*.min.js
 ui/src/**/*.spec.ts
 .copilot/
+!ui/src/app/ERS-Pages/ar-account-report/**/*.spec.ts

@@ -66,10 +66,11 @@ export class ArPaymentReportPendingApprovalComponent extends BaseComponent imple
   }
 
   /**
-   * 是否顯示分攤上下傳（當前頁有任一可分攤列）
+   * 是否顯示分攤上下傳（以 AR04 查詢且當前頁有可分攤列）
    */
   get showAllocateActions(): boolean {
-    return this.listTableData.some((x) => x.canAllocate);
+    return this.queryParam?.data?.paymentType === 'AR04'
+      && this.listTableData.some((x) => x.canAllocate);
   }
 
   /**
@@ -132,9 +133,9 @@ export class ArPaymentReportPendingApprovalComponent extends BaseComponent imple
    */
   downloadAllocate(): void {
     this.isDownloading = true;
+    // 不帶 rnoList：後端依查詢條件取全部可分攤單，不受分頁限制
     const body = {
-      query: this.buildQueryData(),
-      rnoList: this.listTableData.filter((x) => x.canAllocate).map((x) => x.rno)
+      query: this.queryParam?.data ?? this.buildQueryData()
     };
     this.service.doPost(URLConst.DownloadArPaymentAllocate, body, true).subscribe((res) => {
       this.commonSrv.downloadFlow(res, 'ar-payment-allocate.xlsx');
@@ -293,10 +294,10 @@ export class ArPaymentReportPendingApprovalComponent extends BaseComponent imple
         .pipe(catchError(() => []))
         .pipe(
           map((res: any) => {
-            if (!(res && res.status === 200 && !!res.body)) {
+            if (!(res && res.status === 200 && Array.isArray(res.body?.data))) {
               return [];
             }
-            return (res.body || []).map((item) => {
+            return res.body.data.map((item) => {
               const name = lodashIsEmpty(item.name) ? item.nameA : item.name;
               const display = lodashIsEmpty(item.nameA) ? item.name : item.nameA;
               return {

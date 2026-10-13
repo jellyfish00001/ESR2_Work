@@ -833,7 +833,7 @@ namespace ERS.DomainServices
       }
     }
     /// <summary>
-    /// 產生 50 分錄（預支金／保留款）。若明細 Reference 為空，則依 CarryItem=seq 之 40 分錄逐筆沖銷 retention 金額。
+    /// 產生 50 分錄（預支金／保留款）；若明細 Reference 為空，則依 CarryItem=seq 之 40 費用＋稅金分錄按 ref 彙總後逐張沖銷 retention 金額
     /// </summary>
     private async Task<List<CashCarrydetail>> GenerateAdvanceCarryDetails(CashHead head, CashDetail detail, BDExpenseSenario bdExpSenario, string deptId, BDCompanyCategory company, decimal retentionAmt, decimal retentionBaseAmt, List<CashCarrydetail> defaultCarryDetails, bool isNegativeAmount = false)
     {
@@ -850,11 +850,15 @@ namespace ERS.DomainServices
       }
 
       string debitPostKey = ERSConsts.SAPPostingKeyEnum.Debit.ToString();
-      List<CashCarrydetail> carryDebitLines = defaultCarryDetails
-        .Where(c => c.CarryItem == detail.seq && c.PostKey == debitPostKey)
+      string debitTaxPostKey = ERSConsts.SAPPostingKeyEnum.DebitTax.ToString();
+      // 預支金須沖銷整張發票含稅金額，稅金分錄需與費用分錄一併計入同 ref 的可沖銷額度
+      List<(string Ref, decimal Amt1, decimal Amt2)> refAmounts = defaultCarryDetails
+        .Where(c => c.CarryItem == detail.seq && (c.PostKey == debitPostKey || c.PostKey == debitTaxPostKey))
+        .GroupBy(c => c.@ref ?? "")
+        .Select(g => (Ref: g.Key, Amt1: g.Sum(c => c.Actamt1), Amt2: g.Sum(c => c.Actamt2)))
         .ToList();
 
-      if (carryDebitLines.Count == 0)
+      if (refAmounts.Count == 0)
       {
         lines.Add(await CreateAdvanceCarryLine50Async(head, detail, bdExpSenario, deptId, company, retentionAmt, retentionBaseAmt, detail.Reference ?? "", isNegativeAmount));
         return lines;
@@ -863,27 +867,22 @@ namespace ERS.DomainServices
       decimal remainingAmt = retentionAmt;
       decimal remainingBase = retentionBaseAmt;
 
-      foreach (CashCarrydetail src in carryDebitLines)
+      foreach ((string lineRef, decimal lineAmt1, decimal lineAmt2) in refAmounts)
       {
         if (remainingAmt <= 0m)
         {
           break;
         }
 
-        decimal lineAmt1 = src.Actamt1;
         if (lineAmt1 <= 0m)
         {
           continue;
         }
 
         decimal takeAmt1 = Math.Min(remainingAmt, lineAmt1);
-        decimal lineAmt2 = src.Actamt2;
-        decimal takeAmt2 = lineAmt1 != 0m
-          ? Math.Round(lineAmt2 * (takeAmt1 / lineAmt1), 2)
-          : Math.Min(remainingBase, takeAmt1 * (detail.rate ?? 1m));
+        decimal takeAmt2 = Math.Round(lineAmt2 * (takeAmt1 / lineAmt1), 2);
         takeAmt2 = Math.Min(Math.Max(takeAmt2, 0m), remainingBase);
 
-        string lineRef = src.@ref ?? "";
         lines.Add(await CreateAdvanceCarryLine50Async(head, detail, bdExpSenario, deptId, company, takeAmt1, takeAmt2, lineRef, isNegativeAmount));
 
         remainingAmt -= takeAmt1;
@@ -892,7 +891,7 @@ namespace ERS.DomainServices
 
       if (remainingAmt > 0m)
       {
-        string trailingRef = carryDebitLines.LastOrDefault()?.@ref ?? "";
+        string trailingRef = refAmounts.Last().Ref;
         lines.Add(await CreateAdvanceCarryLine50Async(head, detail, bdExpSenario, deptId, company, remainingAmt, Math.Max(remainingBase, 0m), trailingRef, isNegativeAmount));
       }
 

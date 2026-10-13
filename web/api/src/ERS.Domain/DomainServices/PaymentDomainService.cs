@@ -701,7 +701,7 @@ namespace ERS.DomainServices
                     {
                         isNotToSap = true;
                         notApprovedList = cashHeads
-                        .Where(h => h.status != ERSConsts.FormStatus.Approved.ToValue() && notToSapCompanies.Contains(h.company)).ToList();
+                        .Where(h => h.status != ERSConsts.FormStatus.Approved.ToValue() && h.status != ERSConsts.FormStatus.ConfirmedPostedApproved.ToValue() && notToSapCompanies.Contains(h.company)).ToList();
                         if (notApprovedList.Count() > 0)
                         {
 
@@ -757,7 +757,8 @@ namespace ERS.DomainServices
                     List<CashPaymentDetail> cashPaymentDetails1 = cashPaymentDetails.Where(w => w.SysNo == cashPaymentHead.SysNo).ToList();
                     foreach (var detail1 in cashPaymentDetails1)
                     {
-                        List<CashCarryhead> cashCarryhead = await _cashCarryheadRepository.GetByDocno(detail1.DocNo, detail1.Rno);
+                        // List<CashCarryhead> cashCarryhead = await _cashCarryheadRepository.GetByDocno(detail1.DocNo, detail1.Rno);
+                        List<CashCarryhead> cashCarryhead = await _cashCarryheadRepository.GetListByRno(detail1.Rno);
                         foreach (var carry in cashCarryhead)
                         {
                             carry.SysNo = detail1.SysNo;
@@ -1043,7 +1044,8 @@ namespace ERS.DomainServices
             foreach (var item in cashPaymentDetails)
             {
                 // 更新入账明细的sysno
-                List<CashCarryhead> cashCarryhead = await _cashCarryheadRepository.GetByDocno(item.DocNo, item.Rno);
+                // List<CashCarryhead> cashCarryhead = await _cashCarryheadRepository.GetByDocno(item.DocNo, item.Rno);
+                List<CashCarryhead> cashCarryhead = await _cashCarryheadRepository.GetListByRno(item.Rno);
                 foreach (var carry in cashCarryhead)
                 {
                     carry.SysNo = item.SysNo;

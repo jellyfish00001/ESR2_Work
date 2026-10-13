@@ -20,6 +20,7 @@ namespace ERS.DTO.ArSysPaymentItem
         Task<Result<string>> AddArSysPaymentItem(ArSysPaymentItemDto request, string userId);
         Task<Result<string>> EditArSysPaymentItem(ArSysPaymentItemDto request, string userId);
         Task<Result<string>> UploadArSysPaymentItemSop(Guid id, IFormFile sopFile, string userId);
+        Task<Result<string>> GetArSysPaymentItemSopUrl(Guid id);
         Task<Result<string>> DeleteArSysPaymentItem(ArSysPaymentItemDto request);
         Task<byte[]> GetArSysPaymentItemExcel(Request<ArSysPaymentItemDto> request);
         Task<Result<string>> BatchUploadArSysPaymentItem(IFormFile excelFile, string userId);

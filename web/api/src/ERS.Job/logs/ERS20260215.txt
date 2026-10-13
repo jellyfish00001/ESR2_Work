@@ -1,0 +1,58 @@
+2026-02-15 16:55:50.251 +08:00 [INF] Loaded ABP modules:
+2026-02-15 16:55:50.391 +08:00 [INF] - ERS.Job.ERSJobModule
+2026-02-15 16:55:50.394 +08:00 [INF]   - ERS.ERSDomainModule
+2026-02-15 16:55:50.394 +08:00 [INF]     - ERS.ERSDomainSharedModule
+2026-02-15 16:55:50.396 +08:00 [INF]     - Volo.Abp.AutoMapper.AbpAutoMapperModule
+2026-02-15 16:55:50.397 +08:00 [INF]       - Volo.Abp.ObjectMapping.AbpObjectMappingModule
+2026-02-15 16:55:50.398 +08:00 [INF]       - Volo.Abp.ObjectExtending.AbpObjectExtendingModule
+2026-02-15 16:55:50.399 +08:00 [INF]         - Volo.Abp.Localization.AbpLocalizationAbstractionsModule
+2026-02-15 16:55:50.401 +08:00 [INF]         - Volo.Abp.Validation.AbpValidationAbstractionsModule
+2026-02-15 16:55:50.403 +08:00 [INF]       - Volo.Abp.Auditing.AbpAuditingModule
+2026-02-15 16:55:50.405 +08:00 [INF]         - Volo.Abp.Data.AbpDataModule
+2026-02-15 16:55:50.405 +08:00 [INF]           - Volo.Abp.Uow.AbpUnitOfWorkModule
+2026-02-15 16:55:50.406 +08:00 [INF]           - Volo.Abp.EventBus.Abstractions.AbpEventBusAbstractionsModule
+2026-02-15 16:55:50.411 +08:00 [INF]         - Volo.Abp.Json.AbpJsonModule
+2026-02-15 16:55:50.412 +08:00 [INF]           - Volo.Abp.Timing.AbpTimingModule
+2026-02-15 16:55:50.413 +08:00 [INF]             - Volo.Abp.Localization.AbpLocalizationModule
+2026-02-15 16:55:50.415 +08:00 [INF]               - Volo.Abp.VirtualFileSystem.AbpVirtualFileSystemModule
+2026-02-15 16:55:50.416 +08:00 [INF]               - Volo.Abp.Settings.AbpSettingsModule
+2026-02-15 16:55:50.418 +08:00 [INF]                 - Volo.Abp.Security.AbpSecurityModule
+2026-02-15 16:55:50.419 +08:00 [INF]                 - Volo.Abp.MultiTenancy.AbpMultiTenancyModule
+2026-02-15 16:55:50.421 +08:00 [INF]         - Volo.Abp.Threading.AbpThreadingModule
+2026-02-15 16:55:50.424 +08:00 [INF]         - Volo.Abp.Auditing.AbpAuditingContractsModule
+2026-02-15 16:55:50.424 +08:00 [INF]   - ERS.EntityFrameworkCore.ERSEntityFrameworkCoreModule
+2026-02-15 16:55:50.427 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.AbpEntityFrameworkCoreModule
+2026-02-15 16:55:50.428 +08:00 [INF]       - Volo.Abp.Domain.AbpDddDomainModule
+2026-02-15 16:55:50.429 +08:00 [INF]         - Volo.Abp.EventBus.AbpEventBusModule
+2026-02-15 16:55:50.430 +08:00 [INF]           - Volo.Abp.Guids.AbpGuidsModule
+2026-02-15 16:55:50.432 +08:00 [INF]           - Volo.Abp.BackgroundWorkers.AbpBackgroundWorkersModule
+2026-02-15 16:55:50.434 +08:00 [INF]           - Volo.Abp.DistributedLocking.AbpDistributedLockingAbstractionsModule
+2026-02-15 16:55:50.435 +08:00 [INF]         - Volo.Abp.ExceptionHandling.AbpExceptionHandlingModule
+2026-02-15 16:55:50.436 +08:00 [INF]         - Volo.Abp.Specifications.AbpSpecificationsModule
+2026-02-15 16:55:50.447 +08:00 [INF]     - Volo.Abp.EntityFrameworkCore.PostgreSql.AbpEntityFrameworkCorePostgreSqlModule
+2026-02-15 16:55:50.448 +08:00 [INF]     - Volo.Abp.Caching.StackExchangeRedis.AbpCachingStackExchangeRedisModule
+2026-02-15 16:55:50.450 +08:00 [INF]       - Volo.Abp.Caching.AbpCachingModule
+2026-02-15 16:55:50.452 +08:00 [INF]         - Volo.Abp.Serialization.AbpSerializationModule
+2026-02-15 16:55:50.453 +08:00 [INF]   - ERS.ERSApplicationContractsModule
+2026-02-15 16:55:50.455 +08:00 [INF]   - Volo.Abp.Hangfire.AbpHangfireModule
+2026-02-15 16:55:50.457 +08:00 [INF]     - Volo.Abp.Authorization.AbpAuthorizationAbstractionsModule
+2026-02-15 16:55:50.460 +08:00 [INF]   - Volo.Abp.Autofac.AbpAutofacModule
+2026-02-15 16:55:50.461 +08:00 [INF]     - Volo.Abp.Castle.AbpCastleCoreModule
+2026-02-15 16:55:50.462 +08:00 [INF]   - Volo.Abp.AspNetCore.Serilog.AbpAspNetCoreSerilogModule
+2026-02-15 16:55:50.464 +08:00 [INF]     - Volo.Abp.AspNetCore.AbpAspNetCoreModule
+2026-02-15 16:55:50.466 +08:00 [INF]       - Volo.Abp.Http.AbpHttpModule
+2026-02-15 16:55:50.468 +08:00 [INF]         - Volo.Abp.Http.AbpHttpAbstractionsModule
+2026-02-15 16:55:50.471 +08:00 [INF]         - Volo.Abp.Minify.AbpMinifyModule
+2026-02-15 16:55:50.472 +08:00 [INF]       - Volo.Abp.Authorization.AbpAuthorizationModule
+2026-02-15 16:55:50.473 +08:00 [INF]       - Volo.Abp.Validation.AbpValidationModule
+2026-02-15 16:55:50.630 +08:00 [INF] Starting Hangfire Server using job storage: 'Hangfire.MemoryStorage.MemoryStorage'
+2026-02-15 16:55:50.637 +08:00 [INF] Using the following options for Hangfire Server:
+    Worker count: 20
+    Listening queues: 'default'
+    Shutdown timeout: 00:00:15
+    Schedule polling interval: 00:00:15
+2026-02-15 16:55:51.203 +08:00 [INF] Server wks-31n00334:33452:5653e40a successfully announced in 459.8059 ms
+2026-02-15 16:55:51.236 +08:00 [INF] Server wks-31n00334:33452:5653e40a is starting the registered dispatchers: ServerWatchdog, ServerJobCancellationWatcher, ExpirationManager, CountersAggregator, Worker, DelayedJobScheduler, RecurringJobScheduler...
+2026-02-15 16:55:51.484 +08:00 [INF] Server wks-31n00334:33452:5653e40a all the dispatchers started
+2026-02-15 16:56:07.758 +08:00 [INF] Initialized all ABP modules.
+2026-02-15 16:56:11.051 +08:00 [WRN] Failed to determine the https port for redirect.

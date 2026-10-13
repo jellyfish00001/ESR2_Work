@@ -416,7 +416,7 @@ export class RQ701Component implements OnInit, OnDestroy {
    */
   async DownloadFlow() {
     let title: string[] = [
-      '公司別', '公司', '核決部門', '報銷情景', '需款日期', '薪資所屬期', 'Vendor Code/銀行別', '請款方式', '幣別', '申請金額', '摘要', '費用歸屬部門'
+      '公司別', '公司', '核決部門', '報銷項目', '需款日期', '薪資所屬期', 'Vendor Code/銀行別', '請款方式', '幣別', '申請金額', '摘要', '費用歸屬部門'
     ];
 
     const workbook = new ExcelJS.Workbook();
@@ -2722,7 +2722,7 @@ export class RQ701Component implements OnInit, OnDestroy {
     }
   }
 
-  print(){
+  print() {
     this.commonSrv.print(new Set<string>([this.headForm.controls.rno.value]))
   }
 

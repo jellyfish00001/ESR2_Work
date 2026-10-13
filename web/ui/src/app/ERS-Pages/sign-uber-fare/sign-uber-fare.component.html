@@ -48,21 +48,15 @@
           <!-- 動態標題 -->
           <nz-form-label [nzRequired]="requiredFields[field]" class="dynamic-form-label">
             {{ field === 'remarks' ? ('col.remark' | translate) : (fieldMapping[field] | translate) }}
-              <i *ngIf="field === 'remarks'" class="remark-help-icon" nz-icon nzType="info-circle"
-                nzTheme="twotone" nz-tooltip [nzTooltipTitle]="noteSummaryTemplate"
-                [nzTooltipOverlayStyle]="{maxWidth: '500px'}">
-              </i>
+            <i *ngIf="field === 'remarks'" class="remark-help-icon" nz-icon nzType="info-circle" nzTheme="twotone"
+              nz-tooltip [nzTooltipTitle]="noteSummaryTemplate" [nzTooltipOverlayStyle]="{maxWidth: '500px'}">
+            </i>
 
-              <!-- projectCode -->
-              <i *ngIf="field === 'projectCode' && this.checkprojectCodeWarning === 'false'"
-                class="remark-help-icon"
-                nz-icon
-                nzType="warning"
-                nzTheme="fill"
-                style="color:#ff4d4f"
-                nz-tooltip
-                [nzTooltipTitle]="projectCodeTemplate">
-              </i>
+            <!-- projectCode -->
+            <i *ngIf="field === 'projectCode' && this.checkprojectCodeWarning === 'false'" class="remark-help-icon"
+              nz-icon nzType="warning" nzTheme="fill" style="color:#ff4d4f" nz-tooltip
+              [nzTooltipTitle]="projectCodeTemplate">
+            </i>
 
           </nz-form-label>
           <!-- 備註提示 -->
@@ -84,10 +78,11 @@
             <ng-container [ngSwitch]="field">
               <!-- projectCode -->
               <nz-select *ngSwitchCase="'projectCode'" formControlName="projectCode" class="prjcodeWidth"
-                  style="min-width: 100%;" nzShowSearch nzAllowClear nzServerSearch [nzShowArrow]="false"
-                  [nzFilterOption]="nzFilterOption" (nzOnSearch)="inputProjectCode($event)" nzPlaceHolder=""
-                  [nzDropdownMatchSelectWidth]="false">
-                <nz-option *ngFor="let item of projectCodeList" [nzValue]="item.split('-')[0]" [nzLabel]="item"></nz-option>
+                style="min-width: 100%;" nzShowSearch nzAllowClear nzServerSearch [nzShowArrow]="false"
+                [nzFilterOption]="nzFilterOption" (nzOnSearch)="inputProjectCode($event)" nzPlaceHolder=""
+                [nzDropdownMatchSelectWidth]="false">
+                <nz-option *ngFor="let item of projectCodeList" [nzValue]="item.split('-')[0]"
+                  [nzLabel]="item"></nz-option>
               </nz-select>
 
               <!-- 申請原因 -->
@@ -98,23 +93,26 @@
                 </ng-container>
                 <ng-template #selectReason>
                   <!-- select -->
-                  <nz-select formControlName="applicationReason" class="dynamic-width-select"
-                      style="width: 200px;" [nzDropdownMatchSelectWidth]="false">
-                    <nz-option *ngFor="let item of reasonList" [nzValue]="item" [nzLabel]="this.translate.instant(item)"></nz-option>
+                  <nz-select formControlName="applicationReason" class="dynamic-width-select" style="width: 200px;"
+                    [nzDropdownMatchSelectWidth]="false">
+                    <nz-option *ngFor="let item of reasonList" [nzValue]="item"
+                      [nzLabel]="this.translate.instant(item)"></nz-option>
                   </nz-select>
                 </ng-template>
               </ng-container>
 
               <!-- 交通車路線 -->
-              <nz-select *ngSwitchCase="'buslineid'" formControlName="buslineid" class="dynamic-width-select" style="width: 200px;" [nzDropdownMatchSelectWidth]="false">
-                <nz-option *ngFor="let item of buslineList" [nzValue]="item.buslineId" [nzLabel]="item.lineName"></nz-option>
+              <nz-select *ngSwitchCase="'buslineid'" formControlName="buslineid" class="dynamic-width-select"
+                style="width: 200px;" [nzDropdownMatchSelectWidth]="false">
+                <nz-option *ngFor="let item of buslineList" [nzValue]="item.buslineId"
+                  [nzLabel]="item.lineName"></nz-option>
               </nz-select>
 
               <!-- 搭乘人數 -->
-              <input *ngSwitchCase="'passengers'" formControlName="passengers" nz-input/>
+              <input *ngSwitchCase="'passengers'" formControlName="passengers" nz-input />
 
               <!-- 出差單號 -->
-              <input *ngSwitchCase="'businessTripNo'" formControlName="businessTripNo" nz-input/>
+              <input *ngSwitchCase="'businessTripNo'" formControlName="businessTripNo" nz-input />
 
               <!-- 備註 -->
               <textarea *ngSwitchCase="'remarks'" formControlName="remarks" nz-input class="custom-textarea"></textarea>
@@ -137,8 +135,8 @@
       [nzNoResult]="null" [nzShowPagination]="true">
       <thead>
         <tr>
-          <th scope="col" *ngFor="let column of displayDetailListTableColumn" [nzWidth]="column.columnWidth" nzAlign="center"
-            [nzSortFn]="column.sortFn">{{ column.title|translate }}</th>
+          <th scope="col" *ngFor="let column of displayDetailListTableColumn" [nzWidth]="column.columnWidth"
+            nzAlign="center" [nzSortFn]="column.sortFn">{{ column.title|translate }}</th>
         </tr>
       </thead>
       <tbody>
@@ -146,18 +144,7 @@
           <td *ngFor="let column of displayDetailListTableColumn" [nzAlign]="column.align">
             <ng-container [ngSwitch]="column.columnKey">
               <ng-container *ngSwitchCase="'amount'">
-                  {{ data[column.columnKey] | number:'1.0-2'}}
-              </ng-container>
-              <!-- DeptId -->
-              <ng-container *ngSwitchCase="'deptid'">
-                <nz-select *ngIf="isEditableWHQ; else deptReadonly" [(ngModel)]="data.deptid" nzShowSearch nzAllowClear style="width: 150px" (nzOnSearch)="getDeptList($event)" [nzPlaceHolder]="data.deptid">
-                  <nz-option *ngFor="let option of deptList" [nzValue]="option ? option.split(' : ')[0] : null" [nzLabel]="option">
-                  </nz-option>
-                </nz-select>
-
-                <ng-template #deptReadonly>
-                  {{ data.deptid }}
-                </ng-template>
+                {{ data[column.columnKey] | number:'1.0-2'}}
               </ng-container>
               <ng-container *ngSwitchDefault>
                 {{ data[column.columnKey] }}
@@ -172,66 +159,67 @@
   </div>
 
   <!-- 分攤部門設定 -->
-  <div style="padding: 2% 3%" *ngIf="CompanyIsWIH">
+  <div style="padding: 2% 3%">
     <div class="operation-button">
       <nz-form-label>{{'title.share-dept'|translate}}</nz-form-label>
     </div>
-      <nz-table #listTable nzBordered nzSize="small" [nzData]="sharedeptData" [nzScroll]="{ x: '500px', y: '80vh' }" [nzShowPagination]="false">
-        <thead>
-          <tr>
-            <th *ngFor="let column of sharedeptTableColumn"
-                [nzWidth]="column.columnWidth" nzAlign="center"
-                [nzSortFn]="column.sortFn">
-              {{ column.title | translate }}
-            </th>
-            <th nzAlign="center" nzWidth="50px">{{ 'action' | translate }}</th>
-          </tr>
-        </thead>
+    <nz-table #listTable nzBordered nzSize="small" [nzData]="sharedeptData" [nzScroll]="{ x: '500px', y: '80vh' }"
+      [nzShowPagination]="false">
+      <thead>
+        <tr>
+          <th *ngFor="let column of sharedeptTableColumn" [nzWidth]="column.columnWidth" nzAlign="center"
+            [nzSortFn]="column.sortFn">
+            {{ column.title | translate }}
+          </th>
+          <th nzAlign="center" nzWidth="50px">{{ 'action' | translate }}</th>
+        </tr>
+      </thead>
 
-        <tbody>
-          <tr *ngFor="let data of sharedeptData; let i = index">
-            <td *ngFor="let column of sharedeptTableColumn" [nzAlign]="column.align">
-              <ng-container [ngSwitch]="column.columnKey">
+      <tbody>
+        <tr *ngFor="let data of sharedeptData; let i = index">
+          <td *ngFor="let column of sharedeptTableColumn" [nzAlign]="column.align">
+            <ng-container [ngSwitch]="column.columnKey">
 
-                <!-- 部門代號 -->
-                <ng-container *ngSwitchCase="'deptId'">
-                  <nz-select [nzDisabled]="!isEditable" [(ngModel)]="data.deptId" nzShowSearch nzAllowClear style="width: 200px" (nzOnSearch)="getDeptList($event)" [nzPlaceHolder]="data.deptId">
-                    <nz-option *ngFor="let option of deptList" [nzValue]="option ? option.split(' : ')[0] : null" [nzLabel]="option">
-                    </nz-option>
-                  </nz-select>
-                </ng-container>
-
-                <!-- 百分比 -->
-                <ng-container *ngSwitchCase="'percent'">
-                  <nz-input-number [nzDisabled]="!isEditable" [(ngModel)]="data.percent" [nzPrecision]="0" [nzMin]="1" [nzMax]="100" style="width: 50px" (ngModelChange)="recalcAmounts()"></nz-input-number> %
-                </ng-container>
-
-                <!-- 其他欄位直接顯示 -->
-                <ng-container *ngSwitchDefault>
-                  {{ data[column.columnKey] }}
-                </ng-container>
-
+              <!-- 部門代號 -->
+              <ng-container *ngSwitchCase="'deptId'">
+                <nz-select [nzDisabled]="!(isEditable || isEditableWHQ)" [(ngModel)]="data.deptId" nzShowSearch
+                  nzAllowClear style="width: 200px" (nzOnSearch)="getDeptList($event)" [nzPlaceHolder]="data.deptId">
+                  <nz-option *ngIf="data.deptId" [nzValue]="data.deptId" [nzLabel]="data.deptId" nzHide>
+                  </nz-option>
+                  <nz-option *ngFor="let option of deptList" [nzValue]="option ? option.split(' : ')[0] : null"
+                    [nzLabel]="option">
+                  </nz-option>
+                </nz-select>
               </ng-container>
-            </td>
 
-            <!-- 操作欄 -->
-            <td nzAlign="center">
-              <button nz-button nzType="primary" nzShape="circle" nzGhost nzSize="small"
-                      *ngIf="i !== 0"
-                      [disabled]="!isEditable"
-                      (click)="removeDept(i)">
-                <i nz-icon nzType="minus"></i>
-              </button>
-              <button nz-button nzType="primary" nzShape="circle" nzGhost nzSize="small"
-                      *ngIf="i === 0"
-                      [disabled]="!isEditable"
-                      (click)="addDept()">
-                <i nz-icon nzType="plus"></i>
-              </button>
-            </td>
-          </tr>
-        </tbody>
-      </nz-table>
+              <!-- 百分比 -->
+              <ng-container *ngSwitchCase="'percent'">
+                <nz-input-number [nzDisabled]="!isEditable" [(ngModel)]="data.percent" [nzPrecision]="0" [nzMin]="1"
+                  [nzMax]="100" style="width: 50px" (ngModelChange)="recalcAmounts()"></nz-input-number> %
+              </ng-container>
+
+              <!-- 其他欄位直接顯示 -->
+              <ng-container *ngSwitchDefault>
+                {{ data[column.columnKey] }}
+              </ng-container>
+
+            </ng-container>
+          </td>
+
+          <!-- 操作欄 -->
+          <td nzAlign="center">
+            <button nz-button nzType="primary" nzShape="circle" nzGhost nzSize="small" *ngIf="i !== 0"
+              [disabled]="!isEditable" (click)="removeDept(i)">
+              <i nz-icon nzType="minus"></i>
+            </button>
+            <button nz-button nzType="primary" nzShape="circle" nzGhost nzSize="small" *ngIf="i === 0"
+              [disabled]="!isEditable" (click)="addDept()">
+              <i nz-icon nzType="plus"></i>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </nz-table>
   </div>
 
   <!--員工打卡時間提醒-->
@@ -249,15 +237,19 @@
         </div>
       </ng-template>
     </nz-alert>
-    <nz-alert *ngIf="isHoliday" nzType="info" nzMessage="{{ 'travel-summy' | translate }} : {{ holidaydescr }}" nzShowIcon></nz-alert>
-    <nz-alert *ngIf="isNegativeTotalAmount" nzType="warning" nzMessage="{{ negativeAmountDetailMessage }}" nzShowIcon></nz-alert>
+    <nz-alert *ngIf="isHoliday" nzType="info" nzMessage="{{ 'travel-summy' | translate }} : {{ holidaydescr }}"
+      nzShowIcon></nz-alert>
+    <nz-alert *ngIf="isNegativeTotalAmount" nzType="warning" nzMessage="{{ negativeAmountDetailMessage }}"
+      nzShowIcon></nz-alert>
   </div>
 
   <!-- summary金额显示栏位 -->
   <form nz-form [formGroup]="infoForm" [nzAutoTips]="autoTips">
-    <sign-off [rno]='rno' [showTransformButton]="showTransformButton" [showExModal]="false" [showPrintButton]="true" [isSignLoading]="isSpinning" [isUberSign]="true"
-      [isFinUser]="isFinUser" (approve)="approve($event)" (reject)="reject($event)" (transform)="transform($event)" (return)="return($event)"
-      (isSignMemberChange)="isSignMemberChange($event)" (showResendButtonChange)="handleShowResendButtonChange($event)" (signStepsChange)="signLogChange($event)">
+    <sign-off [rno]='rno' [showTransformButton]="showTransformButton" [showExModal]="false" [showPrintButton]="true"
+      [isSignLoading]="isSpinning" [isUberSign]="true" [isFinUser]="isFinUser" (approve)="approve($event)"
+      (reject)="reject($event)" (transform)="transform($event)" (return)="return($event)"
+      (isSignMemberChange)="isSignMemberChange($event)" (showResendButtonChange)="handleShowResendButtonChange($event)"
+      (signStepsChange)="signLogChange($event)">
     </sign-off>
   </form>
 </nz-spin>

@@ -31,6 +31,8 @@ namespace ERS.EntityFrameworkCore.Repositories.Bank
                 .WhereIf(!string.IsNullOrWhiteSpace(status), x => x.status == status)
                 .WhereIf(companylist != null && companylist.Any(), x => companylist.Contains(x.company))
                 .WhereIf(!string.IsNullOrWhiteSpace(rno), x => x.rno == rno)
+                .OrderByDescending(x => x.cdate)
+                .ThenBy(x => x.Id)
                 .ToListAsync();
         }
 
@@ -89,8 +91,15 @@ namespace ERS.EntityFrameworkCore.Repositories.Bank
                     !x.isdeleted &&
                     (string.IsNullOrEmpty(slipCode) || (x.icbcOrderNo ?? "").Contains(slipCode)) &&
                     x.txnTime.HasValue &&
-                    x.txnTime.Value.Date == paymentDate.Date)
+                    x.txnTime.Value.Date == paymentDate.Date &&
+                    x.status == ERSConsts.ArPaymentBankStmtStatus.unposted.ToString())
                 .ToListAsync();
+        }
+
+        public async Task<ArBankStmtQr> GetByidAsync(Guid id)
+        {
+            var dbContext = await GetDbContextAsync();
+            return await dbContext.ArBankStmtQr.FirstOrDefaultAsync(x => x.Id == id && !x.isdeleted);
         }
     }
 }

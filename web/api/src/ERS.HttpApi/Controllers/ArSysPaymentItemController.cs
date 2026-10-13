@@ -127,6 +127,15 @@ namespace ERS.Controllers
         }
 
         /// <summary>
+        /// 取得繳款事項 SOP 檔案連結
+        /// </summary>
+        [HttpGet("sop-url")]
+        public async Task<Result<string>> GetArSysPaymentItemSopUrl([FromQuery] Guid id)
+        {
+            return await _ArSysPaymentItemService.GetArSysPaymentItemSopUrl(id);
+        }
+
+        /// <summary>
         /// 繳款事項刪除
         /// </summary>
         [HttpDelete]

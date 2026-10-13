@@ -374,7 +374,7 @@ namespace ERS.DomainServices
                 .Where(f => !f.isdeleted
                     && f.status == pendingStatus)
                 .ToList()
-                .Where(f => IsAssignedToUser(f.aassignedemplid, userId))
+                .Where(f => StringHelper.ContainsId(f.aassignedemplid, userId))
                 .ToList();
 
             if (flows.Count == 0)
@@ -453,10 +453,12 @@ namespace ERS.DomainServices
                     .OrderBy(d => d.line_no)
                     .FirstOrDefault();
 
+                // 關卡送出時一次建立，推進到本關時才更新 mdate；首關無 mdate 用 cdate
+                DateTime? arrivedAt = flow.mdate ?? flow.cdate;
                 int pendingDays = 0;
-                if (flow.cdate != null)
+                if (arrivedAt != null)
                 {
-                    pendingDays = (int)Math.Floor((now - flow.cdate.Value.ToUniversalTime()).TotalDays);
+                    pendingDays = (int)Math.Floor((now - arrivedAt.Value.ToUniversalTime()).TotalDays);
                     if (pendingDays < 0)
                     {
                         pendingDays = 0;
@@ -506,7 +508,7 @@ namespace ERS.DomainServices
                     && rnoList.Contains(f.rno)
                     && f.stepname == StepPersonInCharge2nd)
                 .ToList()
-                .Where(f => IsAssignedToUser(f.aassignedemplid, userId))
+                .Where(f => StringHelper.ContainsId(f.aassignedemplid, userId))
                 .ToList();
 
             List<ArPaymentHead> heads = (await _arPaymentHeadRepository.WithDetailsAsync())
@@ -709,28 +711,6 @@ namespace ERS.DomainServices
             }
 
             return type.payment_type_name_zhcn ?? type.payment_type_code;
-        }
-
-        /// <summary>
-        /// 判斷工號是否在指派清單（分號／逗號分隔）內
-        /// </summary>
-        private static bool IsAssignedToUser(string assignedCsv, string userId)
-        {
-            if (string.IsNullOrWhiteSpace(assignedCsv) || string.IsNullOrWhiteSpace(userId))
-            {
-                return false;
-            }
-
-            string[] parts = assignedCsv.Split(new[] { ';', ',' }, StringSplitOptions.RemoveEmptyEntries);
-            foreach (string part in parts)
-            {
-                if (string.Equals(part.Trim(), userId.Trim(), StringComparison.OrdinalIgnoreCase))
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
 
         private class AllocateExcelRow

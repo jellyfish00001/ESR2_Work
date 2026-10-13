@@ -27,4 +27,20 @@ export const arCustomerCodeTableColumn: TableColumnModel[] = [
     sortFn: (a: detailInfo, b: detailInfo) =>
       (a.account_group || '').localeCompare(b.account_group || ''),
   },
+  {
+    title: 'ar-customer-code.company-code',
+    columnKey: 'company_code',
+    columnWidth: '120px',
+    align: 'left',
+    sortFn: (a: detailInfo, b: detailInfo) =>
+      (a.company_code || '').localeCompare(b.company_code || ''),
+  },
+  {
+    title: 'ar-customer-code.vat-no',
+    columnKey: 'vat_no',
+    columnWidth: '200px',
+    align: 'left',
+    sortFn: (a: detailInfo, b: detailInfo) =>
+      (a.vat_no || '').localeCompare(b.vat_no || ''),
+  },
 ];

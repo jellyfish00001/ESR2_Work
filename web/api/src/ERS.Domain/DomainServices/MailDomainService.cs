@@ -1,4 +1,11 @@
-﻿using ERS.DTO.CashCarryDetail;
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading.Tasks;
+using ERS.DTO.CashCarryDetail;
 using ERS.Entities;
 using ERS.Entities.Approval;
 using ERS.Entities.Payment;
@@ -9,13 +16,6 @@ using static ERS.ERSConsts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Security.Cryptography;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ERS.DomainServices
 {
@@ -383,7 +383,9 @@ namespace ERS.DomainServices
                 mailLog.emailAddress = applicant.email_address_a;
                 mailLog.isdeleted = false;
                 await _MailLogRepository.InsertAsync(mailLog);
-            }else{
+            }
+            else
+            {
                 string content = string.Format(
                     template.mailmsg,
                     applicant.name_a,
@@ -410,7 +412,7 @@ namespace ERS.DomainServices
                 mailLog.isdeleted = false;
                 await _MailLogRepository.InsertAsync(mailLog);
             }
-        }  
+        }
 
         /// <summary>
         /// 付款清單拒绝邮件通知
@@ -442,16 +444,16 @@ namespace ERS.DomainServices
             string subject = string.Format(template.subject, formName, mailParam.rno);
             //制作待签核单据的URL
             string url = getSignLink(mailParam.formcode, mailParam.rno).Result;
-                string content = string.Format(
-                    template.mailmsg,
-                    finance.name_a,
-                    approval.name_a,
-                    mailParam.rno,
-                    mailParam.remark,
-                    formName,
-                    cdate,
-                    _Configuration.GetSection("SignFormPage").Value + url);
-                _EmailHelper.SendEmail(subject, replaceMail ?? finance.email_address_a, "", content);
+            string content = string.Format(
+                template.mailmsg,
+                finance.name_a,
+                approval.name_a,
+                mailParam.rno,
+                mailParam.remark,
+                formName,
+                cdate,
+                _Configuration.GetSection("SignFormPage").Value + url);
+            _EmailHelper.SendEmail(subject, replaceMail ?? finance.email_address_a, "", content);
             MailLog mailLog = new MailLog();
             mailLog.cdate = new DateTime();
             mailLog.company = mailParam.company;
@@ -652,10 +654,10 @@ namespace ERS.DomainServices
             EmployeeInfo applicant = await _EmployeeInfoRepository.QueryByEmplid(cuser);
             if (applicant == null)
                 throw new NullReferenceException($"Applicant not found for user: {cuser}");
-            List<string> signMail = new List<string>(); 
+            List<string> signMail = new List<string>();
             if (!string.IsNullOrEmpty(mailParam.signUser))
             {
-                string[] signUsers= mailParam.signUser.Split(",");
+                string[] signUsers = mailParam.signUser.Split(",");
                 foreach (var signUser in signUsers)
                 {
                     EmployeeInfo sign = await _EmployeeInfoRepository.QueryByEmplid(signUser);
@@ -687,7 +689,7 @@ namespace ERS.DomainServices
                 cdate,
                 _Configuration.GetSection("SignFormPage").Value + url);
 
-            _EmailHelper.SendEmail(subject, replaceMail ?? applicant.email_address_a, replaceMail ?? (signMail.Count>0 ? string.Join(";", signMail) : ""), content);
+            _EmailHelper.SendEmail(subject, replaceMail ?? applicant.email_address_a, replaceMail ?? (signMail.Count > 0 ? string.Join(";", signMail) : ""), content);
             MailLog mailLog = new MailLog();
             mailLog.cdate = new DateTime();
             mailLog.company = mailParam.company;
@@ -733,7 +735,8 @@ namespace ERS.DomainServices
             {
                 applicant = await _EmployeeInfoRepository.QueryByEmplid(cashPaymentHead.cuser);
             }
-            else {
+            else
+            {
                 applicant = await _EmployeeInfoRepository.QueryByEmplid(mailParam.cuser);
             }
             EmployeeInfo signer = await _EmployeeInfoRepository.QueryByEmplid(mailParam.signUser);
@@ -775,7 +778,8 @@ namespace ERS.DomainServices
                 mailLog.isdeleted = false;
                 await _MailLogRepository.InsertAsync(mailLog);
             }
-            else {
+            else
+            {
                 MailLog mailLog = new MailLog();
                 mailLog.cdate = new DateTime();
                 mailLog.company = mailParam.company;
@@ -837,7 +841,7 @@ namespace ERS.DomainServices
                     mailLog.status = "Y";
                     mailLog.mail = mailSubject;
                     mailLog.cuser = "SapErrorEmail";
-                    mailLog.remark= "Sap 入账回传 错误邮件通知";
+                    mailLog.remark = "Sap 入账回传 错误邮件通知";
                     mailLog.mailContent = mailMsg;
                     mailLog.emplid = replaceMail ?? empInfo.emplid;
                     mailLog.emailAddress = replaceMail ?? empInfo.email_address_a;
@@ -993,8 +997,8 @@ namespace ERS.DomainServices
                     mailLog.cuser = "NotifyPostingFailMail";
                     mailLog.remark = "NotifyPostingFailMail-抛送sap失败，程式错误日志邮件通知--Job Use";
                     mailLog.mailContent = mailMsg;
-                    mailLog.emplid =  empInfo.emplid;
-                    mailLog.emailAddress =  empInfo.email_address_a;
+                    mailLog.emplid = empInfo.emplid;
+                    mailLog.emailAddress = empInfo.email_address_a;
                     mailLog.isdeleted = false;
                     await _MailLogRepository.InsertAsync(mailLog);
                 }
@@ -1109,8 +1113,8 @@ namespace ERS.DomainServices
                                            remindTable.ToString()// {2} 表格内容
                                             );
             var replaceEmployees = await _AppConfigRepository.GetReplaceMailBySite(cashHeadList.FirstOrDefault().company);
-            if ((replaceEmployees == null || replaceEmployees.Count == 0) 
-                && employeeInfo != null 
+            if ((replaceEmployees == null || replaceEmployees.Count == 0)
+                && employeeInfo != null
                 && IsValidEmail(employeeInfo.email_address_a))
             {
                 _EmailHelper.SendEmail(mailSubject, employeeInfo.email_address_a, "", mailMsg);
@@ -2054,7 +2058,9 @@ namespace ERS.DomainServices
                 if (cashHead == null)
                 {
                     isSalary = false;
-                } else {
+                }
+                else
+                {
                     isSalary = cashHead.formcode == ERSConsts.FormCode.CASH_X.ToString();
                 }
 
@@ -2112,7 +2118,7 @@ namespace ERS.DomainServices
                     PaymentMailAmount = "金额";
                     PaymentMailPurpose = "用途";
                     PaymentMailSummons = "传票号";
-                    PaymentMailPostingDate = "入账日期";
+                    PaymentMailPostingDate = "会计入账日";
                     PaymentMailContent = "內容";
                     PaymentMailPayment = "付款日期";
                     PaymentMailFinance = "会计";
@@ -2128,7 +2134,7 @@ namespace ERS.DomainServices
                     PaymentMailAmount = "金額";
                     PaymentMailPurpose = "用途";
                     PaymentMailSummons = "傳票號";
-                    PaymentMailPostingDate = "入帳日期";
+                    PaymentMailPostingDate = "會計入帳日";
                     PaymentMailContent = "內容";
                     PaymentMailPayment = "付款日期";
                     PaymentMailFinance = "會計";
@@ -2155,8 +2161,8 @@ namespace ERS.DomainServices
             paymentTable.Append(@$"<table style='border-color:#d3d3d3; text-align: center; margin-top: 10px; margin-bottom: 10px; border-collapse: collapse;border-width:0px;' cellspacing='0' border='1'><tbody><tr><td>{PaymentMailDeptid}</td><td>{PaymentMailEmplid}</td><td>{PaymentMailAccountName}</td><td>{PaymentMailBankid}</td><td>{PaymentMailAmount}</td><td>{PaymentMailPurpose}</td><td>{PaymentMailSummons}</td><td>{PaymentMailPostingDate}</td><td>Reference</td><td>{PaymentMailContent}</td><td>{PaymentMailPayment}</td><td>{PaymentMailPayMethod}</td><td>{PaymentMailFinance}</td></tr>");
             foreach (var item in cashPaylist)
             {
-                List<ApprovalFlow>   approvalFlows= await  _ApprovalFlowRepository.GetApprovalFlowByRnoAndStepNameAndStatus(item.rno,ERSConsts.FinanceSignType.Finance1.ToValue(),ERSConsts.FormStatus.Approved.ToValue());
-                string financeName= approvalFlows.FirstOrDefault()?.approvername;
+                List<ApprovalFlow> approvalFlows = await _ApprovalFlowRepository.GetApprovalFlowByRnoAndStepNameAndStatus(item.rno, ERSConsts.FinanceSignType.Finance1.ToValue(), ERSConsts.FormStatus.Approved.ToValue());
+                string financeName = approvalFlows.FirstOrDefault()?.approvername;
                 string payMethodCode = item.paymentmethod;
                 if (string.IsNullOrEmpty(payMethodCode))
                 {
@@ -2182,7 +2188,8 @@ namespace ERS.DomainServices
                 cashPaylist.FirstOrDefault().payment,
                 _Configuration.GetSection("SignFormPage").Value);
             var replaceMails = await _AppConfigRepository.GetReplaceMailBySite(cashPaylist.FirstOrDefault().company);
-            if (empInfoMail == null || string.IsNullOrWhiteSpace(empInfoMail.email_address_a)) { 
+            if (empInfoMail == null || string.IsNullOrWhiteSpace(empInfoMail.email_address_a))
+            {
                 return;
             }
             if (replaceMails == null || replaceMails.Count == 0)

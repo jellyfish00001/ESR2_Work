@@ -8,6 +8,11 @@ namespace ERS.DTO.ArFinancePendingAccount
     public class ArFinancePendingAccountListDto
     {
         /// <summary>
+        /// ID
+        /// </summary>
+        public Guid? carryHeadId { get; set; }
+
+        /// <summary>
         /// 入賬編號
         /// </summary>
         public string carryNo { get; set; }
@@ -76,5 +81,15 @@ namespace ERS.DTO.ArFinancePendingAccount
         /// 入賬會計
         /// </summary>
         public string acctant { get; set; }
+
+        /// <summary>
+        /// 待簽核 Reverse 傳票號
+        /// </summary>
+        public string reverseDocNo { get; set; }
+
+        /// <summary>
+        /// 待簽核 Reverse 原因（ar_approval_flow.comment）
+        /// </summary>
+        public string reverseReason { get; set; }
     }
 }

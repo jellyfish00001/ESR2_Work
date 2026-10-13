@@ -80,6 +80,17 @@ export class ArBankStmtComponent extends BaseComponent implements OnInit {
     this.initializeForms();
     this.getCompanyData();
     this.getCurrency();
+
+    this.uploadForm.get('stmtType')?.valueChanges.subscribe((value: string) => {
+      const currencyControl = this.uploadForm.get('currency');
+      if (value === 'qr' || value === 'icbc') {
+        currencyControl?.clearValidators();
+        currencyControl?.setValue('');
+      } else {
+        currencyControl?.setValidators([Validators.required]);
+      }
+      currencyControl?.updateValueAndValidity();
+    });
   }
 
   // ====== 初始化表單 ======
@@ -255,9 +266,7 @@ export class ArBankStmtComponent extends BaseComponent implements OnInit {
       }
 
       // 僅統計可勾選資料
-      const selectableRows = this.listTableData.filter(
-        row => row.status !== 'exempt'
-      );
+      const selectableRows = this.listTableData.filter(row => this.isExemptable(row));
       this.allChecked =
         selectableRows.length > 0 &&
         selectableRows.every(row => this.selectedRows.has(row.id));
@@ -265,13 +274,13 @@ export class ArBankStmtComponent extends BaseComponent implements OnInit {
       // 全選 / 全取消
       if (isChecked) {
         this.listTableData
-          .filter(row => row.status !== 'exempt')
+          .filter(row => this.isExemptable(row))
           .forEach(row => {
             this.selectedRows.add(row.id);
           });
       } else {
         this.listTableData
-          .filter(row => row.status !== 'exempt')
+          .filter(row => this.isExemptable(row))
           .forEach(row => {
             this.selectedRows.delete(row.id);
           });
@@ -279,6 +288,11 @@ export class ArBankStmtComponent extends BaseComponent implements OnInit {
       this.allChecked = isChecked;
     }
     this.checkedCount = this.selectedRows.size;
+  }
+
+  /** 僅未開單列可設為無需開單 */
+  isExemptable(row: any): boolean {
+    return row?.status === 'unposted';
   }
 
   // ====== 無須開單功能 ======
@@ -299,14 +313,14 @@ export class ArBankStmtComponent extends BaseComponent implements OnInit {
 
     this.service.Post(URLConst.UpdateArBankStmtStatus, updateParam).subscribe(
       (res) => {
-        if (res && res.status === 200) {
+        if (res && res.status === 200 && res.body?.status === 1) {
           this.message.success('Status updated successfully', { nzDuration: 6000 });
           this.onQuery();
           this.allChecked = false;
           this.selectedRows.clear();
           this.checkedCount = 0;
         } else {
-          this.message.error(res?.message || 'Update failed', { nzDuration: 6000 });
+          this.message.error(res?.body?.message || 'Update failed', { nzDuration: 6000 });
         }
         this.isSpinning = false;
       },
@@ -333,16 +347,44 @@ export class ArBankStmtComponent extends BaseComponent implements OnInit {
     this.uploadFile = null;
   }
 
-  onFileSelected(event: any) {
-    const file = event.target.files[0];
-    if (file) {
-      if (file.type !== 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' &&
-          file.type !== 'application/vnd.ms-excel') {
+  onUploadChange(event: any) {
+    if (event.fileList && event.fileList.length > 0) {
+      const fileItem = event.fileList[event.fileList.length - 1];
+      const file = fileItem.originFileObj;
+      if (file) {
+        if (file.type !== 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' &&
+            file.type !== 'application/vnd.ms-excel') {
           this.errorMessage('Only Excel files are allowed');
-        return;
+          return;
+        }
+        this.uploadFile = file;
       }
-      this.uploadFile = file;
     }
+  }
+
+  onOpenFile() {
+    if (!this.uploadFile) {
+      this.message.warning('no-file-selected', { nzDuration: 3000 });
+      return;
+    }
+
+    const url = URL.createObjectURL(this.uploadFile);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = this.uploadFile.name;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }
+
+  onDeleteFile() {
+    this.uploadFile = null;
+    const fileInput = document.querySelector('#fileInput') as HTMLInputElement;
+    if (fileInput) {
+      fileInput.value = '';
+    }
+    this.message.success(this.translate.instant('tips-delete-success'), { nzDuration: 3000 });
   }
 
   onUploadConfirm() {

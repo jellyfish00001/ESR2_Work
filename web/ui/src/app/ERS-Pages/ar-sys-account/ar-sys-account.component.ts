@@ -90,7 +90,7 @@ export class ArSysAccountComponent extends BaseComponent implements OnInit {
       data: {
         acctcode: paramValue.acctcode,
         acctname: paramValue.acctname,
-        companyList: paramValue.companyCode == '' ? this.companyList.filter(o => o != '') : [paramValue.companyCode],
+        companyList: !paramValue.companyCode ? this.companyList.filter(o => o != '') : [paramValue.companyCode],
       }
     }
     this.service.Post(URLConst.QueryArSysAccountList, this.queryParam).subscribe((res) => {
@@ -228,7 +228,7 @@ export class ArSysAccountComponent extends BaseComponent implements OnInit {
       data: {
         acctcode: paramValue.acctcode,
         acctname: paramValue.acctname,
-        companyList: paramValue.companyCode == '' ? this.companyList.filter(o => o != '') : [paramValue.companyCode],
+        companyList: !paramValue.companyCode ? this.companyList.filter(o => o != '') : [paramValue.companyCode],
       }
     };
     this.service.doPost(URLConst.DownloadArSysAccount, this.queryParam, true).subscribe((res) => {

@@ -5,6 +5,7 @@
 bin/
 obj/
 TestResults/
+logs/
 *.user
 *.suo
 *.userosscache

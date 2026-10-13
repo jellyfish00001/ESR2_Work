@@ -259,7 +259,8 @@ namespace ERS.DomainServices
             {
                 return null;
             }
-            return errors[0].detail;
+            // detail 可能為空字串（如捐贈 Y 未填愛心碼），需帶欄位名避免被視為驗證通過
+            return $"{errors[0].column}: {errors[0].detail}";
         }
 
         /// <summary>

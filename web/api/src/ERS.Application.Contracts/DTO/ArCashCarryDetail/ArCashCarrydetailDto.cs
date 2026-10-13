@@ -263,21 +263,6 @@ namespace ERS.DTO.ArCashCarryDetail
         public string Acctant { get; set; }
 
         /// <summary>
-        /// 銀行
-        /// </summary>
-        public string Bank { get; set; }
-
-        /// <summary>
-        /// 統一編號
-        /// </summary>
-        public string UnifyCode { get; set; }
-
-        /// <summary>
-        /// 憑證號
-        /// </summary>
-        public string Certificate { get; set; }
-
-        /// <summary>
         /// 憑證編號
         /// </summary>
         public string DocNo { get; set; }

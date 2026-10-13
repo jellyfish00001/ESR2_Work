@@ -49,7 +49,7 @@
           {{ 'download' | translate }}
         </button>
     </div>
-    <nz-table nzBordered nzShowSizeChanger [nzData]="listTableData" nzSize="small"
+    <nz-table #listTable nzBordered nzShowSizeChanger [nzData]="listTableData" nzSize="small"
       [nzScroll]="{ x: '1400px' }"
       [nzPageIndex]="pageIndex" [nzPageSize]="pageSize"
       [nzShowTotal]="totalTemplate" (nzPageIndexChange)="pageIndexChange($event)"
@@ -57,14 +57,17 @@
       [nzShowSizeChanger]="true" [nzLoading]="isQueryLoading">
       <thead>
         <tr>
-          <th scope="col" *ngFor="let column of listTableColumn" [nzWidth]="column.columnWidth" nzAlign="center">
+          <th scope="col" *ngFor="let column of listTableColumn" 
+            [nzWidth]="column.columnWidth" 
+            nzAlign="center"
+            [nzSortFn]="column.sortFn">
             {{ column.title | translate }}
           </th>
           <th nzAlign="center" nzWidth="150px">{{ 'action' | translate }}</th>
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let item of listTableData">
+        <tr *ngFor="let item of listTable.data">
           <td *ngFor="let column of listTableColumn" [nzAlign]="column.align">
             {{ item[column.columnKey] }}
           </td>

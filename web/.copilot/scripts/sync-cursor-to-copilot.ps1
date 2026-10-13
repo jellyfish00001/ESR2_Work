@@ -28,8 +28,7 @@ function Copy-MirrorTree([string]$RelDir) {
     if (-not (Test-Path $dst)) {
         New-Item -ItemType Directory -Path $dst -Force | Out-Null
     }
-    # /MIR mirrors source to dest for this subtree only
-    & robocopy $src $dst /MIR /NFL /NDL /NJH /NJS /NC /NS /NP | Out-Null
+    & robocopy $src $dst /E /R:0 /W:0 /NFL /NDL /NJH /NJS /NC /NS /NP | Out-Null
     $code = $LASTEXITCODE
     if ($code -ge 8) {
         throw "robocopy failed for $RelDir exit=$code"
@@ -37,7 +36,7 @@ function Copy-MirrorTree([string]$RelDir) {
     Write-Output "MIRRORED $RelDir"
 }
 
-function Rewrite-CursorPathsInFile([string]$Path) {
+function Update-CursorPathsInFile([string]$Path) {
     $ext = [System.IO.Path]::GetExtension($Path).ToLowerInvariant()
     $textExts = @(".md", ".mdc", ".json", ".ps1", ".txt", ".yml", ".yaml")
     if ($textExts -notcontains $ext) {
@@ -88,19 +87,17 @@ function Sync-InstructionsFromMdc {
         if ([string]::IsNullOrWhiteSpace($globs)) {
             $applyTo = "**"
         }
-        elseif ($globs.Contains(",")) {
-            $applyTo = "**/*"
-        }
         else {
-            $applyTo = $globs
+            $applyTo = $globs.Replace('.cursor/', '.copilot/')
         }
-        $yaml = @(
-            "---",
-            "applyTo: `"$applyTo`"",
-            "description: `"$desc`"",
-            "---",
-            ""
-        ) -join "`n"
+        $alwaysApply = $meta -match '(?m)^alwaysApply:\s*true\s*$'
+        $yamlFields = @('---')
+        if ($alwaysApply -or -not [string]::IsNullOrWhiteSpace($globs)) {
+            $yamlFields += 'applyTo: ' + (ConvertTo-Json -InputObject $applyTo -Compress)
+        }
+        $yamlFields += 'description: ' + (ConvertTo-Json -InputObject $desc -Compress)
+        $yamlFields += @('---', '')
+        $yaml = $yamlFields -join "`n"
         $newText = $yaml + "`n" + $body
         if (-not $newText.EndsWith("`n")) {
             $newText += "`n"
@@ -118,7 +115,7 @@ function Sync-CopilotIgnore {
         Write-Output "SKIP .copilotignore: no .cursorignore"
         return
     }
-    $lines = Get-Content $cursorIgnorePath
+    $lines = Get-Content $cursorIgnorePath -Encoding UTF8
     $out = New-Object System.Collections.Generic.List[string]
     foreach ($line in $lines) {
         $trim = $line.Trim()
@@ -127,6 +124,9 @@ function Sync-CopilotIgnore {
         }
         $out.Add($line)
     }
+    if (-not ($out.Contains('.cursor/') -or $out.Contains('.cursor'))) {
+        $out.Add('.cursor/')
+    }
     $text = ($out -join "`n") + "`n"
     Write-Utf8NoBom $copilotIgnorePath $text
     Write-Output "WROTE $copilotIgnorePath"
@@ -134,8 +134,21 @@ function Sync-CopilotIgnore {
 
 Write-Output "REPO $repoRoot"
 Write-Output "==== mirror trees ===="
-foreach ($d in @("rules", "guides", "manifests", "records", "tasks", "image")) {
+foreach ($d in @("rules", "guides", "manifests", "records", "tasks", "image", "skills")) {
     Copy-MirrorTree $d
+}
+foreach ($sourceDirectory in (Get-ChildItem (Join-Path $cursorRoot 'scripts') -Directory)) {
+    Copy-MirrorTree ('scripts/' + $sourceDirectory.Name)
+}
+Get-ChildItem (Join-Path $cursorRoot 'scripts') -File | ForEach-Object {
+    Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $copilotRoot ('scripts/' + $_.Name)) -Force
+}
+Get-ChildItem (Join-Path $copilotRoot 'rules') -Filter '*.mdc' | Where-Object {
+    -not (Test-Path (Join-Path $cursorRoot ('rules/' + $_.Name)))
+} | ForEach-Object {
+    $oldInstruction = Join-Path $githubInstrDir ($_.BaseName + '.instructions.md')
+    if (Test-Path $oldInstruction) { Remove-Item -LiteralPath $oldInstruction }
+    Remove-Item -LiteralPath $_.FullName
 }
 
 Write-Output "==== entry files ===="
@@ -147,18 +160,26 @@ foreach ($f in @("AGENTS.md", "MAP.md", "USER.md", "scan-report.md")) {
         continue
     }
     Copy-Item -Force $src $dst
-    Rewrite-CursorPathsInFile $dst
+    Update-CursorPathsInFile $dst
     Write-Output "COPIED $f"
 }
 
 Write-Output "==== rewrite paths under mirrored trees ===="
-$rewriteRoots = @("rules", "guides", "manifests", "records", "tasks")
+$rewriteRoots = @("rules", "guides", "manifests", "records", "tasks", "skills")
 foreach ($d in $rewriteRoots) {
     $root = Join-Path $copilotRoot $d
     if (-not (Test-Path $root)) { continue }
     Get-ChildItem $root -Recurse -File | ForEach-Object {
-        Rewrite-CursorPathsInFile $_.FullName
+        Update-CursorPathsInFile $_.FullName
     }
+}
+Get-ChildItem (Join-Path $cursorRoot 'scripts') -Recurse -File | ForEach-Object {
+    $relativePath = $_.FullName.Substring($cursorRoot.Length + 1)
+    Update-CursorPathsInFile (Join-Path $copilotRoot $relativePath)
+}
+if (Test-Path (Join-Path $cursorRoot 'skills')) {
+    & robocopy (Join-Path $copilotRoot 'skills') (Join-Path $repoRoot '.github/skills') /E /R:0 /W:0 /NFL /NDL /NJH /NJS /NC /NS /NP | Out-Null
+    if ($LASTEXITCODE -ge 8) { throw 'Skill copy failed' }
 }
 
 Write-Output "==== instructions ===="

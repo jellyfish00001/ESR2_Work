@@ -22,7 +22,7 @@ namespace ERS.Services
         public Task<Result<ArPaymentSlipDto>> GetByRno(string rno) => _domainService.GetByRno(rno);
         public Task<Result<string>> Save(ArPaymentSlipDto request, string userId) => _domainService.Save(request, userId);
         public Task<Result<string>> Submit(ArPaymentSlipDto request, string userId) => _domainService.Submit(request, userId);
-        public Task<Result<List<FubonQrPreviewItemDto>>> GetFubonQrPreview(decimal amount, string bank_account) =>
-            _domainService.GetFubonQrPreview(amount, bank_account);
+        public Task<Result<List<FubonQrPreviewItemDto>>> GetFubonQrPreview(decimal amount, string bank_account) => _domainService.GetFubonQrPreview(amount, bank_account);
+        public Task<Result<List<ArPaymentPendingOptionDto>>> GetPaymentTypes() => _domainService.GetPaymentTypes();
     }
 }

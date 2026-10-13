@@ -1,6 +1,6 @@
 <!-- Footer 上传附件窗口&submit -->
 <!-- 編輯模式：上傳附件 -->
-<div class="formInline" style="padding: 3% 0%" *ngIf="editable">
+<div class="formInline" style="padding: 1% 0%" *ngIf="editable">
     <div style="margin-bottom: 5px;">
         <nz-form-label>{{ 'attachment' | translate }}</nz-form-label>
     </div>
@@ -24,10 +24,16 @@
     <!-- 提交 -->
     <button type="button" nz-button nzType="primary" [disabled]="!hasDetails" (click)="submit.emit()"
         class="default-button">{{'submit'|translate}}</button>
+    <!-- 公告 -->
+    <div *ngIf="isA03Module" style="width: 100%; margin-top: 12px;">
+        <span style="color: #1890ff; font-weight: bold;">
+            {{ 'a03-notice' | translate }}
+        </span>
+    </div>
 </div>
 
 <!-- 非編輯模式：查看附件列表 -->
-<div style="padding: 3% 0%" *ngIf="!editable">
+<div style="padding: 1% 0%" *ngIf="!editable">
     <div *ngIf="attachmentList && attachmentList.length > 0; else noAttachment">
         <div style="margin-bottom: 5px;">
             <nz-form-label>{{ 'attachment' | translate }}</nz-form-label>

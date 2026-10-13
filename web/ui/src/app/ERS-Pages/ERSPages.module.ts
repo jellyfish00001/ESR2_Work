@@ -52,8 +52,8 @@ import { BdAccountComponent } from './bd-account/bd-account.component';
 import { ArSysAccountComponent } from './ar-sys-account/ar-sys-account.component';
 import { ArCustomerCodeComponent } from './ar-customer-code/ar-customer-code.component';
 import { ArPaymentReportPendingApprovalComponent } from './ar-payment-report-pending-approval/ar-payment-report-pending-approval.component';
-import { ArFinancePendingAccountListComponent } from './ar-finance-pending-account-list/ar-finance-pending-account-list.component';
-import { ArFinancePendingReverseListComponent } from './ar-finance-pending-reverse-list/ar-finance-pending-reverse-list.component';
+import { ArFinancePendingAccountListComponent } from './ar-finance-pending/ar-finance-pending-account-list/ar-finance-pending-account-list.component';
+import { ArFinancePendingReverseListComponent } from './ar-finance-pending/ar-finance-pending-reverse-list/ar-finance-pending-reverse-list.component';
 import { ArPaymentReportApprovedComponent } from './ar-payment-report-approved/ar-payment-report-approved.component';
 import { ArPaymentReportSubmittedComponent } from './ar-payment-report-submitted/ar-payment-report-submitted.component';
 import { ArAccountReportComponent } from './ar-account-report/ar-account-report.component';
@@ -116,6 +116,9 @@ import { PaymentSlipBodyComponent } from './ar-payment/components/payment-slip-b
 import { PaymentSlipFooterComponent } from './ar-payment/components/payment-slip-footer/payment-slip-footer.component';
 import { PaymentSlipProjectsComponent } from './ar-payment/components/payment-slip-projects/payment-slip-projects.component';
 import { ArPaymentSignOffComponent } from './ar-payment/components/ar-payment-sign-off/ar-payment-sign-off.component';
+import {
+  ArPaymentCarryDetailComponent,
+} from './ar-payment/components/ar-payment-carry-detail/ar-payment-carry-detail.component';
 
 
 @NgModule({
@@ -221,6 +224,7 @@ import { ArPaymentSignOffComponent } from './ar-payment/components/ar-payment-si
     PaymentSlipFooterComponent,
     PaymentSlipProjectsComponent,
     ArPaymentSignOffComponent,
+    ArPaymentCarryDetailComponent,
   ],
   imports: [
     NgZorroAntdModule,

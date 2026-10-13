@@ -364,3 +364,8 @@ web/playwright/test-results/
 web/ui/node_modules/
 web/api/**/bin/
 web/api/**/obj/
+
+# build caches and runtime logs
+**/.angular/
+**/logs/
+**/Logs/

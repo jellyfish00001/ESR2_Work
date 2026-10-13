@@ -12,11 +12,17 @@ using Volo.Abp.ObjectMapping;
 
 namespace ERS.DomainServices
 {
+    /// <summary>
+    /// 繳款簽核人員維護（ar_approver）
+    /// </summary>
     public class ArApproverDomainService : CommonDomainService, IArApproverDomainService
     {
         private readonly IArApproverRepository _arApproverRepository;
         private readonly IObjectMapper _objectMapper;
 
+        /// <summary>
+        /// 建構子
+        /// </summary>
         public ArApproverDomainService(
             IArApproverRepository arApproverRepository,
             IObjectMapper objectMapper)
@@ -25,6 +31,9 @@ namespace ERS.DomainServices
             _objectMapper = objectMapper;
         }
 
+        /// <summary>
+        /// 分頁查詢簽核人員
+        /// </summary>
         public async Task<Result<List<ArApproverDto>>> GetPageArApprover(Request<ArApproverParamDto> request)
         {
             var result = new Result<List<ArApproverDto>> { data = new List<ArApproverDto>() };
@@ -55,34 +64,15 @@ namespace ERS.DomainServices
             }
         }
 
+        /// <summary>
+        /// 新增簽核人員
+        /// </summary>
         public async Task<Result<string>> AddArApprover(ArApproverParamDto request, string userId)
         {
             var result = new Result<string>();
 
             try
             {
-                if (string.IsNullOrWhiteSpace(request?.company))
-                {
-                    return ResultHelper.Error(result, L["CompanyCodeEmpty"]);
-                }
-
-                if (string.IsNullOrWhiteSpace(request.approver_emplid))
-                {
-                    return ResultHelper.Error(result, L["ApproverEmpty"]);
-                }
-
-                if (string.IsNullOrWhiteSpace(request.category) || string.IsNullOrWhiteSpace(request.step_name) || string.IsNullOrWhiteSpace(request.signlevel))
-                {
-                    return ResultHelper.Error(result, L["InvalidRequest"]);
-                }
-
-                var exists = await _arApproverRepository.ExistsAsync(request.company, request.approver_emplid, request.step_name);
-
-                if (exists)
-                {
-                    return ResultHelper.Error(result, L["DataAlreadyExists"]);
-                }
-
                 var entity = _objectMapper.Map<ArApproverParamDto, ArApprover>(request);
                 entity.cuser = userId;
                 entity.muser = userId;
@@ -98,6 +88,9 @@ namespace ERS.DomainServices
             }
         }
 
+        /// <summary>
+        /// 編輯簽核人員（依 Id 或 公司／工號／步驟定位）
+        /// </summary>
         public async Task<Result<string>> EditArApprover(ArApproverParamDto request, string userId)
         {
             var result = new Result<string>();
@@ -137,6 +130,9 @@ namespace ERS.DomainServices
             }
         }
 
+        /// <summary>
+        /// 依 Id 清單刪除簽核人員
+        /// </summary>
         public async Task<Result<string>> DeleteArApprover(List<string> request)
         {
             var result = new Result<string>();

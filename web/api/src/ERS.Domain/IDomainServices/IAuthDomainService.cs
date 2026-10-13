@@ -22,6 +22,11 @@ namespace ERS.IDomainServices
         /// </summary>
         Task<List<string>> GetUserRoleManageableCompanys(string userId);
 
+        /// <summary>
+        /// 是否具繳款管理角色（Admin / AR_Finance / AR_FinanceAdmin）
+        /// </summary>
+        Task<bool> IsArManageRole(string userId);
+
         Task<List<string>> GetAllCompanys();
 
         Task<bool> IsAuthRole(string userId, List<string> roleKeys);

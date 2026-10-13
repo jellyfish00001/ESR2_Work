@@ -1704,6 +1704,7 @@ namespace ERS.DomainServices
                     && w.stepname != ERSConsts.FinanceSignType.Finance1.ToValue() && w.stepname != ERSConsts.FinanceSignType.Finance2.ToValue()
                     && w.stepname != ERSConsts.FinanceSignType.Finance1Confirm.ToValue()
                     && w.stepname != ERSConsts.FinanceSignType.GeneralAffairs.ToValue()
+                    && w.stepname != ERSConsts.FinanceSignType.Finance1ReverseResend.ToValue()
                     ).OrderBy(w => w.step).ToList();
                     if (byPassFlows != null && byPassFlows.Count > 0)
                     {
@@ -5199,6 +5200,10 @@ namespace ERS.DomainServices
                             .Max(f => f.approvedate.Value)
                             .Date;
                     }
+                }
+                if (flow.stepname.Contains("Invite")&& flow.nextflowid != Guid.Empty)
+                {
+                    startDate=flow.cdate;
                 }
                 if (!startDate.HasValue)
                 {

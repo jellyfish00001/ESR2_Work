@@ -10,7 +10,7 @@
 ```text
 需要「真實資料 / 單據狀態」 ──► MCP ers-db-readonly  + guides/db-readonly.md
 需要「實際畫面 / 驗證」   ──► 先問 ──同意──► health check → Browser 操作 + Playwright 診斷 + 關鍵截圖（guides/ui-verify.md）
-需要「可重用 E2E 腳本」   ──► guides/playwright-scripts.md → `web/playwright/steps`＋`specs`（中文命名、細粒度組裝；繳款優先）
+需要「可重用 E2E 腳本」   ──► guides/playwright-scripts.md → `web/playwright/plans/`（群組計畫 MD，審核通過才寫腳本）＋`steps`／`specs`（細粒度組裝；繳款優先）
 需要「可重用測資／身分／劇本」──► guides/test-context/（AR：ar-submitted-scenarios → ar-personas／ar-test-data；需時才讀）
 需要「改碼要從哪跳」     ──► manifests/crosswalk.json 或 scan-report 交叉表
 需要「找路由／Controller」──► manifests/ui-pages.json / api-routes.json
@@ -19,6 +19,7 @@
 新頁／新 API             ──► guides/scaffold-new-feature.md + 選 reference 頁
 編輯器 C# 擴充到期       ──► temp/dotnet-editor-plan.md（Cursor≠VS Code）
 需要「死碼清理／盤點」   ──► guides/code-cleanup.md → records/code-cleanup/（決策）+ temp/code-cleanup/（可重產）
+需要「讀／轉／看／驗文件」──► scripts/document/doc.ps1（read／convert／render／validate；Skill document-layer）
 ```
 
 ---
@@ -41,11 +42,13 @@
 | [scripts/cursor-mcp/](scripts/cursor-mcp/README.md) | 維護 | DB／Playwright／Angular wrapper |
 | [scripts/local-dev/](scripts/local-dev/README.md) | 人 | 本機啟動 UI／API（勿放 `web/scripts/`） |
 | [scripts/code-cleanup/](scripts/code-cleanup/) | Agent | 死碼盤點腳本 |
+| [scripts/document/](scripts/document/README.md) | Agent | Document Layer CLI（Word／Excel／PPT／PDF 讀轉渲染驗證；輸出 `temp/document/`） |
+| [skills/](skills/) | Agent | 專案 Skill（`document-layer`） |
 | [guides/code-cleanup.md](guides/code-cleanup.md) | 雙方 | 無用程式清理流程 |
 | [records/code-cleanup/](records/code-cleanup/) | 雙方 | **長期**：已刪總帳、confirm、Hold、盤點快照（復原／續刪） |
 | [temp/code-cleanup/](temp/code-cleanup/) | Agent | 腳本執行期產物（可清、可重產） |
 | [temp/agent-runs/](temp/agent-runs/README.md) | 個人 | Personal Run 工作記憶（`current-run.md` 本機；非規格／非進度） |
-| [temp/](temp/README.md) | 雙方 | verify-log、截圖、pw-profile、office-work、Trial 提醒 |
+| [temp/](temp/README.md) | 雙方 | verify-log、截圖、pw-profile、office-work、DEV 測資（`test-data`／`db-write`）、降級查庫 `db-query`、Trial 提醒（清理前看 README 必留清單） |
 
 ---
 
@@ -56,16 +59,12 @@
 | **`ers-db-readonly`** | PostgreSQL **唯讀**（QAS→PRD） | 有 rno／狀態／入帳列／錯誤對庫 | [guides/db-readonly.md](guides/db-readonly.md) |
 | **`cursor-ide-browser`**（Cursor Browser） | 本機 UI（常 `http://localhost:4200`） | **使用者同意**後走流程；snapshot 操作；關鍵截圖驗收 | [guides/ui-verify.md](guides/ui-verify.md) |
 | **`ers-playwright`** | 本機 UI（常 `http://localhost:4200`） | **network／console 診斷**、SSO profile、卡住 >15s 時；Browser 不可用降級 | [guides/ui-verify.md](guides/ui-verify.md) |
+| （正式回歸腳本） | `web/playwright/` | `plans/` 計畫 MD → `steps`／`specs`；`plan:check`／`test:case` 依案例編號重測 | [guides/playwright-scripts.md](guides/playwright-scripts.md) |
 | `angular-cli` | Angular CLI 文件／實務 | 寫 Angular 時 | scripts/cursor-mcp |
 | `context7` | 第三方庫 docs | 框架 API 不確定時 | — |
-| `github` / **OfficeMCP** | 遠端／本機 Office COM | 任務觸及時 | [guides/office-docs-edit.md](guides/office-docs-edit.md) |
+| `github` / **OfficeMCP** | 遠端／本機 Office COM | 任務觸及時；文件讀轉驗先用 `scripts/document/doc.ps1` | [guides/office-docs-edit.md](guides/office-docs-edit.md) |
 
-**規則摘要**
-
-1. 診斷單據：**先查庫**（QAS；0 列再 PRD + 重啟 MCP）。
-2. 畫面：**先問** → health check → Browser 操作 + Playwright 診斷 + 關鍵截圖；預設使用者自測。
-3. 證據：附加 [temp/verify-log.md](temp/verify-log.md)；截圖 → `temp/screenshots/`；**禁止**假稱已查／已測。
-4. 三線分離：畫面 `ERS_UI_*` ≠ Host `ConnectionStrings:Default` ≠ Agent `*_read`／`ERS_DB_READONLY` → [guides/environment-parameters.md](guides/environment-parameters.md)。
+**規則摘要**：流程與順序以 [db-readonly.md](guides/db-readonly.md)、[ui-verify.md](guides/ui-verify.md) 為準；證據寫 [temp/verify-log.md](temp/verify-log.md)；三線分離（`ERS_UI_*` ≠ Host `ConnectionStrings:Default` ≠ Agent `*_read`／`ERS_DB_READONLY`）見 [guides/environment-parameters.md](guides/environment-parameters.md)。
 
 詳細工具行為表見 [AGENTS.md § 手眼](AGENTS.md)。
 
@@ -114,7 +113,7 @@
 | `guides/db-readonly.md` / `ui-verify.md` | 手眼操作細節 |
 | `guides/test-context/`（`ar-personas`／`ar-test-data`／`ar-submitted-scenarios`） | Test Context（需時讀；Persona＝AR Domain；Scenario＝feature） |
 | `guides/environment-parameters.md` | 環境參數三線（UI／Host／Agent DB）與本機啟動 |
-| `guides/office-docs-edit.md` | Office 文件編輯（鎖檔／`temp/office-work`） |
+| `guides/office-docs-edit.md` | Office 文件讀轉驗（Document CLI）與編輯（鎖檔／`temp/office-work`） |
 
 ---
 
@@ -123,7 +122,7 @@
 新增／刪頁面、Controller、共用元件後：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .copilot/scripts/cursor-scan/scan.ps1
+pwsh -NoProfile -ExecutionPolicy Bypass -File .copilot/scripts/cursor-scan/scan.ps1
 ```
 
 會覆寫 `manifests/*.json` 與 `scan-report.md`（本 MAP 手寫部份不覆寫）。

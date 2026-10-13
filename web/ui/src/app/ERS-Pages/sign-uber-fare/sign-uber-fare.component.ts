@@ -7,8 +7,8 @@ import { debounceTime, Subject, Observable, of, map, catchError } from 'rxjs';
 import { tap, finalize } from 'rxjs/operators'; // tap 用於執行副作用，finalize 確保 Observable 完成後執行
 import { CommonService } from 'src/app/shared/service/common.service';
 import { ApprovalParams } from 'src/app/ERS-Pages/rq204/classes/data-item';
-import { CashUberDetail,sharddept } from './classes/data-item';
-import { DetailTableColumn,sharedeptTable } from './classes/table-column';
+import { CashUberDetail, sharddept } from './classes/data-item';
+import { DetailTableColumn, sharedeptTable } from './classes/table-column';
 import { BaseComponent } from '../base.component';
 import { FormatService } from '../../shared/service/format.service'
 import { TableColumnModel } from 'src/app/shared/models';
@@ -20,7 +20,7 @@ import { Validators } from '@angular/forms';
   templateUrl: './sign-uber-fare.component.html',
   styleUrls: ['./sign-uber-fare.component.scss'],
 })
-export class SignUberFareComponent extends BaseComponent implements OnInit  {
+export class SignUberFareComponent extends BaseComponent implements OnInit {
   nzFilterOption = () => true;
   ERSConstants = ERSConstants;
 
@@ -31,7 +31,7 @@ export class SignUberFareComponent extends BaseComponent implements OnInit  {
   isSaveLoading: boolean;
   CompanyIsWIH: boolean = false;
   DepthModal: boolean = false;
-  emplidClock: string ='';
+  emplidClock: string = '';
   startDate: string = '';
 
   // 是否使用者與申請人相同
@@ -39,7 +39,7 @@ export class SignUberFareComponent extends BaseComponent implements OnInit  {
   // 是否可編輯
   isEdite: boolean = false;
   // 使用者編輯
-  isUserEdite : boolean = false;
+  isUserEdite: boolean = false;
   // 單據是否被返回、取消、駁回
   isReturned: boolean = false;
   // 使用者補件
@@ -115,7 +115,7 @@ export class SignUberFareComponent extends BaseComponent implements OnInit  {
       program: [{ value: null, disabled: true }],
       applicationReason: [null],  // 申請原因
       buslineid: [null], // 交通車路線
-      passengers: [{ value: 1,}], // 搭乘人數
+      passengers: [{ value: 1, }], // 搭乘人數
       remarks: [null], // 備註
       businessTripNo: [null], // 出差單號
       projectCode: [null],
@@ -225,12 +225,10 @@ export class SignUberFareComponent extends BaseComponent implements OnInit  {
 
       if (headData?.projectcode?.trim()) {
         this.showProjectCodeWarning(headData.projectcode).subscribe(res => {
-          if(res)
-          {
+          if (res) {
             this.checkprojectCodeWarning = 'true';
           }
-          else
-          {
+          else {
             this.checkprojectCodeWarning = 'false';
           }
         });
@@ -275,8 +273,10 @@ export class SignUberFareComponent extends BaseComponent implements OnInit  {
 
             if (Array.isArray(parsed)) {
               deptArray = parsed;
-            } else if (parsed) {
+            } else if (parsed && typeof parsed === 'object') {
               deptArray = [parsed];
+            } else if (firstRow.deptid.trim()) {
+              deptArray = [{ deptid: typeof parsed === 'string' ? parsed : firstRow.deptid }];
             }
           } catch {
             deptArray = [{ deptid: firstRow.deptid }];
@@ -315,8 +315,7 @@ export class SignUberFareComponent extends BaseComponent implements OnInit  {
       }
     }
 
-    if (amount != null)
-    {
+    if (amount != null) {
       this.totalAmount = amount.amount;
     }
 
@@ -329,18 +328,6 @@ export class SignUberFareComponent extends BaseComponent implements OnInit  {
   submit(): Observable<any> {
     this.isSpinning = true;
     console.log(this.infoForm.controls.remarks.value);
-    const deptData = this.detailTableData.map(x => ({
-      id: x.id,
-      deptId: x.deptid,
-      percent: 100,
-      amount: x.amount ?? 0,
-      baseamount: x.amount ?? 0,
-      DeductableTaxAmount: 0,
-      BasedeductableTaxAmount: 0,
-      TaxLoss: 0,
-      BaseTaxLoss: 0
-    }));
-
     const formData = {
       Emplid: this.userInfo.emplid,
       program: this.infoForm.controls.program.value,
@@ -352,7 +339,7 @@ export class SignUberFareComponent extends BaseComponent implements OnInit  {
       passengers: this.infoForm.controls.passengers.value,
       remarks: this.infoForm.controls.remarks.value,
       company: this.infoForm.controls.companyCode.value,
-      deptid: this.CompanyIsWIH ? JSON.stringify(this.sharedeptData) : JSON.stringify(deptData),
+      deptid: JSON.stringify(this.sharedeptData),
     };
 
     if (!this.validateForm()) {
@@ -401,17 +388,17 @@ export class SignUberFareComponent extends BaseComponent implements OnInit  {
     } else if (this.isCuser && this.isEdite) {
       this.submit().subscribe((res) => {
         if (res && res.status === 200 && !!res.body) {
-            if (res.body.status == 1) {
-              this.isSpinning = true;
-              this.commonSrv.Approval(data, this.preUrl, null, () => {
-                this.isSpinning = false;
-              });
-            } else {
+          if (res.body.status == 1) {
+            this.isSpinning = true;
+            this.commonSrv.Approval(data, this.preUrl, null, () => {
               this.isSpinning = false;
-              this.message.error(res.body.message, { nzDuration: 6000 });
-            }
+            });
+          } else {
+            this.isSpinning = false;
+            this.message.error(res.body.message, { nzDuration: 6000 });
           }
-        });
+        }
+      });
     } else {
       this.isSpinning = true;
       this.commonSrv.Approval(data, this.preUrl, null, () => {
@@ -493,9 +480,9 @@ export class SignUberFareComponent extends BaseComponent implements OnInit  {
 
   private tryUpdateFieldStatus(): void {
     if (this.hasFormData && this.hasSignLog) {
-        this.informEnableChange();
-      }
+      this.informEnableChange();
     }
+  }
 
   private informEnableChange(): void {
     const fields = [
@@ -530,7 +517,7 @@ export class SignUberFareComponent extends BaseComponent implements OnInit  {
   }
 
   get isEditableWHQ(): boolean {
-    return this.isCuser && this.isApplicantSupplement && !this.CompanyIsWIH;
+    return this.isCuser && this.isEdite && !this.CompanyIsWIH;
   }
 
   /**
@@ -548,9 +535,8 @@ export class SignUberFareComponent extends BaseComponent implements OnInit  {
                 const start = `${item.f_punch_date ?? ''} ${item.f_punch_time ?? ''}`;
                 const end = `${item.l_punch_date ?? ''} ${item.l_punch_time ?? ''}`;
 
-                return `${start.trim() || this.translate.instant('no-clock-in')} ~ ${
-                  end.trim() || this.translate.instant('no-clock-out')
-                }`;
+                return `${start.trim() || this.translate.instant('no-clock-in')} ~ ${end.trim() || this.translate.instant('no-clock-out')
+                  }`;
               })
               .join('\n');
 
@@ -560,7 +546,8 @@ export class SignUberFareComponent extends BaseComponent implements OnInit  {
 
           }
         } else {
-          this.emplidClock= `${this.translate.instant('no-clock-in')} \~ ${this.translate.instant('no-clock-out')}`;
+          this.emplidClock = `${this.translate.instant('no-clock-in')} \~ ${this.translate.instant('no-clock-out')}`;
+          //this.errorMessage(res.body.message);
         }
       } else {
         this.errorMessage(res.message ?? this.translate.instant('server-error'));
@@ -575,12 +562,12 @@ export class SignUberFareComponent extends BaseComponent implements OnInit  {
     this.service.doGet(`${this.environmentConfig.authConfig.ersUrl + URLConst.CheckTravelDay}` + `?rno=${rno}`, null).subscribe((res) => {
       if (res && res.status === 200 && !!res.body) {
         if (res.body.status == 1) {
-            if (res?.body?.data) {
-              this.isHoliday = true;
-              this.holidaydescr = res.body.data;
-            } else {
-              this.isHoliday = false;
-            }
+          if (res?.body?.data) {
+            this.isHoliday = true;
+            this.holidaydescr = res.body.data;
+          } else {
+            this.isHoliday = false;
+          }
         } else {
           this.errorMessage(res.body.message);
         }
@@ -637,9 +624,8 @@ export class SignUberFareComponent extends BaseComponent implements OnInit  {
     this.clearDynamicValidation();
 
     // WIH　公司不論方案皆顯示相同欄位及驗證規則
-    if (isCompanyWIH)
-    {
-      this.displayedFields = ['projectCode','applicationReason','passengers','remarks'];
+    if (isCompanyWIH) {
+      this.displayedFields = ['projectCode', 'applicationReason', 'passengers', 'remarks'];
       this.setFieldRequired('applicationReason');
       this.setFieldRequired('passengers');
       this.setFieldRequired('remarks');
@@ -672,12 +658,12 @@ export class SignUberFareComponent extends BaseComponent implements OnInit  {
           break;
         case ERSConstants.UberProgramType.DOMESTIC_TRIP:
           this.applicationReasonAsInput = true // 將申請原因改為輸入框
-          this.displayedFields = ['projectCode','applicationReason','businessTripNo'];
+          this.displayedFields = ['projectCode', 'applicationReason', 'businessTripNo'];
           this.setFieldRequired('businessTripNo');
           break;
         case ERSConstants.UberProgramType.GENERAL_BUSINESS:
           this.reasonList = ERSConstants.UberProgramType.reasonList.GENERAL_BUSINESS;
-          this.displayedFields = ['projectCode','applicationReason','remarks'];
+          this.displayedFields = ['projectCode', 'applicationReason', 'remarks'];
           this.setFieldRequired('applicationReason');
           this.setFieldRequired('remarks');
           break;
@@ -692,7 +678,7 @@ export class SignUberFareComponent extends BaseComponent implements OnInit  {
    * 清除動態欄位的驗證規則
    */
   private clearDynamicValidation(): void {
-    ['applicationReason', 'buslineid', 'passengers', 'businessTripNo', 'projectCode','remarks'].forEach(field => {
+    ['applicationReason', 'buslineid', 'passengers', 'businessTripNo', 'projectCode', 'remarks'].forEach(field => {
       this.infoForm.get(field)?.clearValidators();
       this.infoForm.get(field)?.updateValueAndValidity();
     });
@@ -715,13 +701,11 @@ export class SignUberFareComponent extends BaseComponent implements OnInit  {
    */
   get checkProgram(): boolean {
     // 深夜加班 & 一般車資
-    if(this.infoForm.controls.program.value === ERSConstants.UberProgramType.LATE_NIGHT_OVERTIME ||
-      this.infoForm.controls.program.value === ERSConstants.UberProgramType.GENERAL_BUSINESS)
-    {
+    if (this.infoForm.controls.program.value === ERSConstants.UberProgramType.LATE_NIGHT_OVERTIME ||
+      this.infoForm.controls.program.value === ERSConstants.UberProgramType.GENERAL_BUSINESS) {
       return true;
     }
-    else
-    {
+    else {
       return false;
     }
   }
@@ -825,12 +809,10 @@ export class SignUberFareComponent extends BaseComponent implements OnInit  {
 
 
   get displayDetailListTableColumn(): TableColumnModel[] {
-    return this.CompanyIsWIH
-      ? this.detailListTableColumn.filter(column => column.columnKey !== 'deptid')
-      : this.detailListTableColumn;
+    return this.detailListTableColumn.filter(column => column.columnKey !== 'deptid');
   }
 
-  private showProjectCodeWarning(projectCode : string): Observable<boolean> {
+  private showProjectCodeWarning(projectCode: string): Observable<boolean> {
     return this.service.doGet(
       this.environmentConfig.authConfig.ersUrl + URLConst.CheckProjectCode + `?code=${projectCode}`, null
     ).pipe(

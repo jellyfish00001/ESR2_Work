@@ -113,6 +113,7 @@
             [nzShowSort]="!!column.sortFn"
             [nzSortFn]="true"
             [nzSortPriority]="false"
+            [nzSortOrder]="getColumnSortOrder(column.columnKey)"
             (nzSortOrderChange)="onSort(column.columnKey, $event)">
             {{ column.title | translate }}
           </th>
@@ -123,17 +124,22 @@
           <td *ngFor="let column of listTableColumn" [nzAlign]="column.align">
             <ng-container [ngSwitch]="column.columnKey">
               <ng-container *ngSwitchCase="'statusDisplay'">
-                  <nz-tag [nzColor]="tagColors[data.status] || 'default'">
+                  <nz-tag [nzColor]="tagColors[data['status']]" [style.max-width]="column.columnWidth"
+                    style="white-space: normal; word-wrap: break-word;">
                     {{ getStatusDisplay(data) }}
                   </nz-tag>
               </ng-container>
-              <ng-container *ngSwitchCase="'checkStatus'">
-                  <nz-tag [nzColor]="checkStatusTagColors[data.checkStatus] || 'default'">
+              <ng-container *ngSwitchCase="'checkStatusDisplay'">
+                  <nz-tag [nzColor]="checkStatusTagColors[data['checkStatus']]" [style.max-width]="column.columnWidth"
+                    style="white-space: normal; word-wrap: break-word;">
                     {{ getCheckStatusLabel(data) }}
                   </nz-tag>
               </ng-container>
               <ng-container *ngSwitchCase="'rno'">
                      <a (click)="openDetailPlaceholder(data.rno)">{{ data.rno }}</a>
+              </ng-container>
+              <ng-container *ngSwitchCase="'category'">
+                  {{ getCategoryLabel(data.category) }}
               </ng-container>
               <ng-container *ngSwitchCase="'actions'">
                      <a *ngIf="canEdit(data.status)" class="action-link"
@@ -151,7 +157,7 @@
     </nz-table>
 
     <ng-template #totalTemplate>
-      <span style="color: #555757;">{{ 'total' | translate }} {{ total }}</span>
+      <span style="color: #555757;">{{ 'total' | translate }} {{ total }} {{'itemData'|translate}}</span>
     </ng-template>
     <ng-template #emptyTpl></ng-template>
   </div>

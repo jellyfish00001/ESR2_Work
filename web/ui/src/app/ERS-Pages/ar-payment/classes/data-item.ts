@@ -18,6 +18,7 @@ export interface ArPaymentHeadDto {
   mobile_barcode?: string;
   donate_invoice?: string;
   print_invoice?: string;
+  charity_id?: string;
   total_amount?: number;
   status?: PaymentSlipStatus | string;
   check_status?: string;
@@ -63,6 +64,8 @@ export interface ArPaymentDetailDto {
   bank_account?: string;
   project_code?: string;
   description?: string;
+  payroll_month?: string;
+  actual_amount?: string;
   /** UI-only：個人支付編碼（QR），不持久化 */
   slip_code?: string;
   cdate?: string;
@@ -138,6 +141,7 @@ export interface ArPaymentOption {
   module?: string;
   customerCode?: string;
   costCenter?: string;
+  sop_path_url?: string;
 }
 
 export interface ArPaymentSlipFile extends NzUploadFile {
@@ -160,6 +164,7 @@ export interface ArApprovalFlowDto {
   assignedname?: string;
   assigneddeptid?: string;
   status?: string;
+  nextflowid?: string;
   company?: string;
   comment?: string;
   approveremplid?: string;

@@ -25,6 +25,9 @@ namespace ERS.Job.Jobs.DataSyncJobs
                 try
                 {
                     await _MobileSignSyncDomainService.MobileSignDataSync();
+                    // Console.WriteLine("Getting token from MCP...");
+                    // var token = await _MobileSignSyncDomainService.GetTokenAsync();
+                    // Console.WriteLine($"Token received from MCP: {token}");
                 }
                 catch (Exception ex)
                 {

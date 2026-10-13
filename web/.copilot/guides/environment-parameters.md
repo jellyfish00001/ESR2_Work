@@ -69,7 +69,7 @@ Invoke-WebRequest http://localhost:5000/swagger/index.html -UseBasicParsing -Tim
 | 來源 | 說明 |
 |------|------|
 | **優先** `ERS_DB_READONLY` | `postgresql://...`（唯讀角色；勿提交）；缺 `sslmode` 時 wrapper 會補上 |
-| **Fallback** | Host `appsettings` 註解的 `*_read` Default；`ERS_DB_READONLY_TARGET=qas\|prd\|dev`（預設 `qas`）。`dev` 取註解 `erswwdev` Default（無獨立 *_read）。查無資料時改 `prd` 並**重啟** MCP（見 `db-readonly.md`） |
+| **Fallback** | Host `appsettings` 註解的 `*_read` Default；`ERS_DB_READONLY_TARGET=qas\|prd\|dev`（預設 `qas`）。`dev` 取 `erswwdev` Default（啟用中或註解皆可；無獨立 *_read）。查無資料時改 `prd` 並**重啟** MCP（見 `db-readonly.md`） |
 | `ERS_DB_SSLMODE` | `no-verify`（預設）\| `require`（+`uselibpqcompat`）\| `verify-ca`\| `verify-full`\| `disable` |
 | Node | 同上，需 ≥ 20（`ERS_MCP_NODE_DIR` / nvm 最新 ≥20） |
 

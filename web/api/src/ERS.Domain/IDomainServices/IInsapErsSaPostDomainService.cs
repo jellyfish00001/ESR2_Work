@@ -7,6 +7,7 @@ namespace ERS.IDomainServices
     {
 
         Task HandleSapData_SA();
+        Task HandleArSapDataJob_SA();
 
     }
 }

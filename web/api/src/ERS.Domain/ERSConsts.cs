@@ -61,6 +61,7 @@ public static class ERSConsts
             { "A06", "來料賠償款" },
             { "A07", "政府補助" },
             { "A08", "內部銷售" },
+            { "A09", "薪資繳回以SA分錄入帳" },
         };
 
     /// <summary>
@@ -102,6 +103,16 @@ public static class ERSConsts
     /// WHQ
     /// </summary>
     public const string Company_Code_WHQ = "WHQ";
+
+    /// <summary>
+    /// 繳款類別 AR01：第二階段由系統直接結案（NoNeedPost）
+    /// </summary>
+    public const string ArPaymentType_NoNeedPost = "AR01";
+
+    /// <summary>
+    /// 繳款系統自動簽核人
+    /// </summary>
+    public const string ArSystemApprover = "system";
 
     /// <summary>
     /// NO Bank 
@@ -244,6 +255,210 @@ public static class ERSConsts
     {
         public const string Ap = "AP";
         public const string Ar = "AR";
+    }
+
+    /// <summary>
+    /// 繳款入賬明細（ar_cash_carryhead／ar_cash_carrydetail）常數，不共用請款 SAPPostingKeyEnum／SAPDocumentTypeEnum
+    /// </summary>
+    public static class ArCashCarry
+    {
+        /// <summary>
+        /// 地區 TW（bd_company_category.area）
+        /// </summary>
+        public const string AreaTw = "TW";
+
+        /// <summary>
+        /// 地區 CN（bd_company_category.area）
+        /// </summary>
+        public const string AreaCn = "CN";
+
+        /// <summary>
+        /// 憑證類型：當月收款
+        /// </summary>
+        public const string DocTypeDr = "DR";
+
+        /// <summary>
+        /// 憑證類型：跨月收款（只產生貸方，無合計借方）
+        /// </summary>
+        public const string DocTypeSa = "SA";
+
+        /// <summary>
+        /// cd.formcode
+        /// </summary>
+        public const string FormCode = "CASH_AR";
+
+        /// <summary>
+        /// TW 借方過帳碼
+        /// </summary>
+        public const string PostKeyDebitTw = "01";
+
+        /// <summary>
+        /// CN 借方過帳碼
+        /// </summary>
+        public const string PostKeyDebitCn = "09";
+
+        /// <summary>
+        /// 貸方過帳碼（50 會科／50 稅金）
+        /// </summary>
+        public const string PostKeyCredit = "50";
+
+        /// <summary>
+        /// CN 借方特殊總帳標識
+        /// </summary>
+        public const string SpecGlDebitCn = "O";
+
+        /// <summary>
+        /// 須填客戶代碼與 Trading Partner 的會科
+        /// </summary>
+        public const string AcctCodeRequireCustomer = "42180000";
+
+        /// <summary>
+        /// cd.stat
+        /// </summary>
+        public const string Stat = "Y";
+
+        /// <summary>
+        /// TW ref1
+        /// </summary>
+        public const string Ref1Tw = "1";
+
+        /// <summary>
+        /// TW 遺失賠償／特賣未填 Project Code 時的 order
+        /// </summary>
+        public const string OrderDefaultDept = "DEPT";
+
+        /// <summary>
+        /// 薪資溢領退回事項模組
+        /// </summary>
+        public const string ModuleSalaryRefund = "A09";
+
+        /// <summary>
+        /// SA A09 Assignment 前綴
+        /// </summary>
+        public const string SalaryRefundAssignmentPrefix = "XINZI";
+
+        /// <summary>
+        /// 多筆檢核錯誤合併回傳的分隔（前端 message 以 innerHTML 顯示）
+        /// </summary>
+        public const string ErrorSeparator = "<br/>";
+
+        /// <summary>
+        /// 填單年月與收款年月比對格式
+        /// </summary>
+        public const string YearMonthKeyFormat = "yyyyMM";
+
+        /// <summary>
+        /// CN linetext 年月格式
+        /// </summary>
+        public const string LineTextMonthFormat = "yyyy/MM";
+
+        /// <summary>
+        /// 入賬編號長度（左補 0）
+        /// </summary>
+        public const int CarryNoLength = 7;
+
+        /// <summary>
+        /// TW ref2 取 rno 後幾碼
+        /// </summary>
+        public const int Ref2TailLength = 11;
+
+        /// <summary>
+        /// TW 金額小數位
+        /// </summary>
+        public const int TwAmountDecimals = 0;
+
+        /// <summary>
+        /// CN 金額小數位
+        /// </summary>
+        public const int CnAmountDecimals = 2;
+
+        /// <summary>
+        /// cd.linetext 欄寬
+        /// </summary>
+        public const int LineTextMaxLength = 50;
+
+        /// <summary>
+        /// cd.history_update 欄寬
+        /// </summary>
+        public const int HistoryUpdateMaxLength = 200;
+
+        /// <summary>
+        /// CN 中 ch postdate 由入帳 Job 帶入的公司別（其餘 CN 公司放 h.cdate；docdate 一律 h.cdate）
+        /// </summary>
+        public static readonly List<string> CnJobDatedCompanies = new List<string> { "WZS" };
+
+        /// <summary>
+        /// TW 50 會科 order 帶 Project Code 的繳款類別名稱關鍵字（遺失賠償／特賣）
+        /// </summary>
+        public static readonly List<string> ProjectOrderKeywords = new List<string> { "遺失賠償", "遗失赔偿", "特賣", "特卖" };
+
+        /// <summary>
+        /// SAP 欄寬，key 為 ArCashCarrydetail 屬性名稱（沿用請款 CashCarrydetailFieldLengthLimits，Finance1 同意前檢核）
+        /// </summary>
+        public static readonly Dictionary<string, int> SapFieldLengths = new()
+        {
+            { "Item", 3 },
+            { "Ref", 16 },
+            { "Ref1", 12 },
+            { "Ref2", 12 },
+            { "Ref3", 20 },
+            { "PostKey", 2 },
+            { "AcctCode", 10 },
+            { "SpecGl", 1 },
+            { "TxtCode", 2 },
+            { "CostCenter", 10 },
+            { "OrderNo", 12 },
+            { "LineText", 50 },
+            { "Asinmnt", 18 },
+            { "ProfiCenter1", 10 },
+            { "CusterCode", 10 },
+        };
+
+        /// <summary>
+        /// 會計可編輯白名單欄寬，key 為 ArCashCarrydetailEditDto 屬性名稱（SAP 欄寬；TradingPartner 無 SAP 欄寬取 DB 長度）
+        /// </summary>
+        public static readonly Dictionary<string, int> EditableFieldLengths = new()
+        {
+            { "CusterCode", 10 },
+            { "TradingPartner", 20 },
+            { "LineText", 50 },
+            { "Asinmnt", 18 },
+            { "CostCenter", 10 },
+            { "OrderNo", 12 },
+            { "ProfiCenter1", 10 },
+        };
+    }
+
+    /// <summary>
+    /// 繳款客戶代碼（ar_sys_sd_customer／ar_payment_head.category）常數
+    /// </summary>
+    public static class ArCustomer
+    {
+        /// <summary>
+        /// 客戶凍結註記（ar_sys_sd_customer.is_block）
+        /// </summary>
+        public const string BlockedFlag = "X";
+
+        /// <summary>
+        /// 繳款對象：員工（ar_payment_head.category）
+        /// </summary>
+        public const string CategoryEmployee = "Employee";
+    }
+
+    /// <summary>
+    /// 繳款事項維護（ar_sys_payment_item）常數
+    /// </summary>
+    public static class ArPaymentItem
+    {
+        /// <summary>
+        /// 下拉查詢筆數上限
+        /// </summary>
+        public const int LookupTake = 10;
+
+        /// <summary>
+        /// 發票品名長度上限
+        /// </summary>
+        public const int InvoiceNameMaxLength = 256;
     }
 
     /// <summary>
@@ -800,6 +1015,27 @@ public static class ERSConsts
         Paid,
         [Description("IncorrectAmount")]
         IncorrectAmount,
+    }
+
+    /// <summary>
+    /// 對帳單狀態
+    /// </summary>
+    public enum ArPaymentBankStmtStatus
+    {
+        /// <summary>
+        /// 未開單
+        /// </summary>
+        unposted,
+
+        /// <summary>
+        /// 已開單
+        /// </summary>
+        posted,
+
+        /// <summary>
+        /// 無須開單
+        /// </summary>
+        exempt,
     }
 
     public enum FinancialApproverType

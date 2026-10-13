@@ -28,5 +28,7 @@ namespace ERS.IDomainServices
         Task<Result<List<BDCompanyCategoryParamDto>>> GetInfoByArea(string area);
 
         Task<Result<decimal>> GetVatRateByCompanyCategoryAndArea(string category, string area);
+
+        Task<Result<List<string>>> GetArCategoryListByUserId(string userId);
     }
 }

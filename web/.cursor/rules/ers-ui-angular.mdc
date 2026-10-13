@@ -25,7 +25,7 @@ alwaysApply: false
 
 ## 3. 介面（`$interface`）
 
-- **PascalCase**；若專案慣例對 TypeScript interface 使用 **`I`** 前綴則與同資料夾一致（舊 JSON曾描述 `I` 前綴，Angular 社群亦常無 `I` 前綴，**勿強行全面改名**）。
+- **PascalCase**；若專案慣例對 TypeScript interface 使用 **`I`** 前綴則與同資料夾一致（Angular 社群常無 `I` 前綴，**勿強行全面改名**）。
 
 ## 4. 模型與常數
 
@@ -65,7 +65,7 @@ alwaysApply: false
 1. **上限數字 = DB／Entity 長度**（不可任意放寬；也不要未經查證硬編與庫不符的數字）
 2. **模板**：`maxlength="N"` 或 `[attr.maxlength]="N"`
 3. **Reactive Forms**：另加 `Validators.maxLength(N)`；錯誤提示與同檔／同頁既有慣例一致
-4. 常數可抽成元件內 `readonly xxxMaxLength = N`（見 `ar-payment-item`），避免 HTML／TS 各寫一處後漂移
+4. 常數可抽成元件內 `readonly xxxMaxLength = N`，避免 HTML／TS 各寫一處後漂移
 5. 新增或改欄位時：**先對 Entity／表規格**再寫 UI；若 Entity 無長度註記，查庫或規格文件後再設
 
 ```html

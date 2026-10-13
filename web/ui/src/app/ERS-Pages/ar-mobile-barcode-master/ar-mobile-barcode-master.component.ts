@@ -23,8 +23,8 @@ import { filterExcelUploadFiles } from 'src/app/shared/utils/excel.util';
 })
 export class ArMobileBarcodeMasterComponent implements OnInit {
 
-  /** 儲存成功（彈窗可關閉） */
-  @Output() saved = new EventEmitter<void>();
+  /** 儲存成功（彈窗可關閉） 並傳出更新的表單資料 */
+  @Output() saved = new EventEmitter<any>();
 
   isSpinning = false;
   addloading = false;
@@ -207,7 +207,8 @@ export class ArMobileBarcodeMasterComponent implements OnInit {
           }
           this.message.success(successMsg);
           this.loadMine();
-          this.saved.emit();
+          // 傳出更新後的表單資料（getRawValue 包含 disabled 欄位）
+          this.saved.emit(this.mainForm.getRawValue());
         } else {
           let errMsg = '';
           if (res.body.message != null) {

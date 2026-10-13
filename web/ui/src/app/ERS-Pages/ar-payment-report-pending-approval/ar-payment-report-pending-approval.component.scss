@@ -19,3 +19,10 @@
   gap: 8px;
   align-items: center;
 }
+
+// 查詢鈕獨立一行並靠左；蓋掉 shared custom-styles.scss 的 margin-bottom
+.query-actions {
+  flex-basis: 100%;
+  margin-bottom: 0;
+}
+

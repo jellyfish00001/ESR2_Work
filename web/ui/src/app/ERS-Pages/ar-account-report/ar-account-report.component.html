@@ -175,7 +175,7 @@
               <nz-tag [nzColor]="tagColors[data.postStatus] || 'default'">{{ data.postStatus }}</nz-tag>
             </td>
             <td nzAlign="center">
-              <nz-tag [nzColor]="formStatusColors[data.formStatus] || 'default'">{{ data.formStatus }}</nz-tag>
+              <nz-tag [nzColor]="formStatusColors[data.formStatus] || 'default'">{{ data.formStatusLabel }}</nz-tag>
             </td>
             <td nzAlign="center">{{ data.acctant }}</td>
             <td nzAlign="center">{{ data.signTime }}</td>
@@ -192,26 +192,24 @@
             </td>
           </tr>
           <tr [nzExpand]="data.expand">
-            <td colspan="16">
-              <nz-spin [nzSpinning]="!!data.detailLoading">
-                <nz-table [nzData]="data.detailRows || []" nzSize="small" nzBordered
-                  [nzFrontPagination]="false" [nzScroll]="{ x: '2400px' }">
-                  <thead>
-                    <tr>
-                      <th scope="col" *ngFor="let column of detailTableColumn"
-                        [nzWidth]="column.columnWidth" nzAlign="center">{{ column.title | translate }}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr *ngFor="let detail of data.detailRows">
-                      <td *ngFor="let column of detailTableColumn" [nzAlign]="column.align">
-                        {{ detail[column.columnKey] }}
-                      </td>
-                    </tr>
-                  </tbody>
-                </nz-table>
-              </nz-spin>
-            </td>
+            <nz-spin [nzSpinning]="!!data.detailLoading">
+              <nz-table [nzData]="data.detailRows || []" nzSize="small" nzBordered
+                [nzNoResult]="emptyTpl" [nzFrontPagination]="false" [nzScroll]="{ x: detailScrollX }">
+                <thead>
+                  <tr>
+                    <th scope="col" *ngFor="let column of detailTableColumn"
+                      [nzWidth]="column.columnWidth" nzAlign="center">{{ column.title | translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let detail of data.detailRows">
+                    <td *ngFor="let column of detailTableColumn" [nzAlign]="column.align">
+                      {{ detail[column.columnKey] }}
+                    </td>
+                  </tr>
+                </tbody>
+              </nz-table>
+            </nz-spin>
           </tr>
         </ng-container>
       </tbody>
@@ -248,7 +246,7 @@
       <nz-form-item>
         <nz-form-label nzRequired>{{ 'ar-account-report.new-docno' | translate }}</nz-form-label>
         <nz-form-control>
-          <input nz-input formControlName="reverseDocno"
+          <input nz-input formControlName="reverseDocno" [attr.maxlength]="reverseDocnoMaxLength"
             [placeholder]="'ar-account-report.new-docno-placeholder' | translate"
             (keydown.enter)="handleUpdateDocnoOk(); $event.preventDefault()" />
         </nz-form-control>

@@ -110,6 +110,10 @@ namespace ERS.Entities
         [Comment("產品名稱")]
         public string product_name { get; set; }
 
+        [StringLength(6)]
+        [Comment("薪資歸屬年月，繳款類別=薪資繳回以 SA 分錄入帳")]
+        public string payroll_month { get; set; }
+
         [StringLength(5)]
         [Comment("開立收據")]
         public string issue_receipt { get; set; }

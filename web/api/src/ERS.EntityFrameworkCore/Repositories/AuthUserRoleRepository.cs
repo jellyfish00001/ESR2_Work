@@ -46,5 +46,12 @@ namespace ERS.Repositories
            .Select(q => q.rolekey).Distinct().OrderBy(r => r) // 提取 role 字段
            .ToList();
         }
+
+        public async Task<List<AuthUserRole>> GetByCompanyAndRole(string company, string role)
+        {
+            return (await GetDbSetAsync())
+                .Where(x => x.company.Equals(company) && x.rolekey.Equals(role))
+                .ToList();
+        }
     }
 }

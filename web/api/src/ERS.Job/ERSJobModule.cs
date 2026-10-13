@@ -47,6 +47,7 @@ public class ERSJobModule : AbpModule
         services.AddScoped<IJobBase, CorporateRegistrationClearJob>();
         services.AddScoped<IJobBase, HandleSapDataJob>();
         services.AddScoped<IJobBase, SendToSapJob>();
+        services.AddScoped<IJobBase, SendArToSapJob>();
         services.AddScoped<IJobBase, UrgeSignatureJob>();
         services.AddScoped<IJobBase, GetOverThreeDaysJob>();
         services.AddScoped<IJobBase, UrgePaperApplicantJob>();
@@ -66,10 +67,14 @@ public class ERSJobModule : AbpModule
         services.AddScoped<IJobBase, UberToERS_RejectJob>();
         services.AddScoped<IJobBase, Uber_CheckMonthlyJob>();
 
-
         //DSP相關資料
         services.AddScoped<IJobBase, DSPInfoSyncJob>();
         services.AddScoped<IJobBase, SDCustomerSyncJob>();
+        services.AddScoped<IJobBase, PubBarcodeSyncJob>();
+
+        //載具設定通知
+        services.AddScoped<IJobBase, NotifyNewEmpBarcodeJob>();
+        services.AddScoped<IJobBase, NotifyDeptAssistantBarcodeJob>();
 
         //拋送MCP手機簽核
         services.AddScoped<IJobBase, MobileSignSyncJob>();
@@ -86,6 +91,10 @@ public class ERSJobModule : AbpModule
 
         //添加关闭状态的定时任务
         services.AddScoped<IJobBase, CloseStatusJob>();
+
+        services.AddScoped<IJobBase, ARPaymentCheckStatusSyncJob>();
+
+        services.AddScoped<IJobBase, ARPaymentCheckStatusRemidnJob>();
 
         return services.BuildServiceProvider();
     }

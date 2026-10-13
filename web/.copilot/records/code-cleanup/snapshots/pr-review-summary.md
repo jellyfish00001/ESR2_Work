@@ -68,11 +68,11 @@ Generated: 2026-09-02（PR-A/B/C 合併至 Hold 邊界）
 
 ## 盤點 CSV 備註
 
-`.cursor/temp/code-cleanup/cleanup-inventory.csv` 仍顯示 ~120 `eligible` 列——**為清理前快照**（本輪 `export-inventory.ps1` 因 temp JSON 鎖檔失敗）。  
+`.copilot/temp/code-cleanup/cleanup-inventory.csv` 仍顯示 ~120 `eligible` 列——**為清理前快照**（本輪 `export-inventory.ps1` 因 temp JSON 鎖檔失敗）。  
 Push 後可重跑：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File D:\ERS2.0\web\.cursor\scripts\code-cleanup\export-inventory.ps1
+powershell -ExecutionPolicy Bypass -File D:\ERS2.0\web\.copilot\scripts\code-cleanup\export-inventory.ps1
 ```
 
 預期 api/src + ui/src 的 eligible 應接近 0。

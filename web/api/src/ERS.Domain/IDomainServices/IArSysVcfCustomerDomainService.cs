@@ -13,5 +13,6 @@ namespace ERS.IDomainServices
     {
         Task<Result<List<ArSysSdCustomerDto>>> QueryPageArSysVcfCustomer(Request<ArSysSdCustomerDto> request, bool nopage);
         Task<byte[]> GetArSysVcfCustomerExcel(Request<ArSysSdCustomerDto> request);
+        Task<Result<List<string>>> GetCompanyCodes();
     }
 }

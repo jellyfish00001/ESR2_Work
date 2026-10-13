@@ -1,6 +1,6 @@
 ---
 description: Markdown 參考圖插入—固定寬度、連續圖併排
-globs: "**/*.md"
+globs: ".copilot/tasks/**/*.md,.copilot/guides/**/*.md"
 alwaysApply: false
 ---
 

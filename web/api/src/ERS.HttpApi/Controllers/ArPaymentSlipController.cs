@@ -69,5 +69,14 @@ namespace ERS.Controllers
         {
             return await _service.GetFubonQrPreview(amount, bank_account);
         }
+
+        /// <summary>
+        /// 繳款類別下拉
+        /// </summary>
+        [HttpGet("types")]
+        public async Task<Result<List<ArPaymentPendingOptionDto>>> GetTypes()
+        {
+            return await _service.GetPaymentTypes();
+        }
     }
 }

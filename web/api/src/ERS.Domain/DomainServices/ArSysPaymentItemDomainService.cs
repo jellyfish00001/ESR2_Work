@@ -4,6 +4,7 @@ using ERS.DTO.ArSysPaymentType;
 using ERS.Entities;
 using ERS.IDomainServices;
 using ERS.IRepositories;
+using ERS.Minio;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using NPOI.SS.UserModel;
@@ -24,8 +25,6 @@ namespace ERS.DomainServices
     /// </summary>
     public class ArSysPaymentItemDomainService : CommonDomainService, IArSysPaymentItemDomainService
     {
-        private const int LookupTake = 10;
-        private const int InvoiceNameMaxLength = 256;
         private IRepository<ArSysPaymentItem, Guid> _paymentItemRepository;
         private IRepository<ArSysPaymentType, Guid> _paymentTypeRepository;
         private IArSysAccountRepository _arSysAccountRepository;
@@ -35,6 +34,7 @@ namespace ERS.DomainServices
         private IRepository<ArSysPaymentApprovalStep, Guid> _paymentApprovalStepRepository;
         private IBDCompanyCategoryRepository _bDCompanyCategoryRepository;
         private IMinioDomainService _minioDomainService;
+        private IMinioRepository _minioRepository;
         private IObjectMapper _objectMapper;
 
         public ArSysPaymentItemDomainService(
@@ -47,6 +47,7 @@ namespace ERS.DomainServices
             IRepository<ArSysPaymentApprovalStep, Guid> paymentApprovalStepRepository,
             IBDCompanyCategoryRepository bDCompanyCategoryRepository,
             IMinioDomainService minioDomainService,
+            IMinioRepository minioRepository,
             IObjectMapper objectMapper)
         {
             _paymentItemRepository = paymentItemRepository;
@@ -58,6 +59,7 @@ namespace ERS.DomainServices
             _paymentApprovalStepRepository = paymentApprovalStepRepository;
             _bDCompanyCategoryRepository = bDCompanyCategoryRepository;
             _minioDomainService = minioDomainService;
+            _minioRepository = minioRepository;
             _objectMapper = objectMapper;
         }
 
@@ -171,7 +173,7 @@ namespace ERS.DomainServices
                     string kw = keyword.Trim();
                     subjects = subjects.Where(w => w.IndexOf(kw, StringComparison.OrdinalIgnoreCase) >= 0);
                 }
-                List<string> list = subjects.Take(LookupTake).ToList();
+                List<string> list = subjects.Take(ERSConsts.ArPaymentItem.LookupTake).ToList();
                 return ResultHelper.Success(list, "Success", list.Count);
             }
             catch (Exception ex)
@@ -198,7 +200,7 @@ namespace ERS.DomainServices
                     .Select(w => w.kostl)
                     .Distinct()
                     .OrderBy(w => w)
-                    .Take(LookupTake)
+                    .Take(ERSConsts.ArPaymentItem.LookupTake)
                     .ToList();
                 // 同一 kostl 只留最新版本
                 List<DFcostcenter> details = (await _costcenterRepository.WithDetailsAsync())
@@ -234,7 +236,7 @@ namespace ERS.DomainServices
                     .Select(w => w.prctr.ToUpper())
                     .Distinct()
                     .OrderBy(w => w)
-                    .Take(LookupTake)
+                    .Take(ERSConsts.ArPaymentItem.LookupTake)
                     .ToList();
                 // 利潤中心無獨立名稱主檔，只回代碼
                 List<ArSysPaymentItemDto> rows = codes.Select(code => new ArSysPaymentItemDto
@@ -275,7 +277,7 @@ namespace ERS.DomainServices
 
                 List<ArSysPaymentItemDto> rows = query
                     .OrderBy(w => w.acctcode)
-                    .Take(LookupTake)
+                    .Take(ERSConsts.ArPaymentItem.LookupTake)
                     .ToList()
                     .Select(w => new ArSysPaymentItemDto
                     {
@@ -305,7 +307,8 @@ namespace ERS.DomainServices
                 }
 
                 IQueryable<ArSysSdCustomer> query = (await _vcfCustomerRepository.WithDetailsAsync())
-                    .Where(w => w.isdeleted == false);
+                    .Where(w => w.isdeleted == false)
+                    .Where(w => w.is_block == null || w.is_block.Trim().ToUpper() != ERSConsts.ArCustomer.BlockedFlag);
                 // 代碼或名稱模糊搜尋
                 if (!string.IsNullOrWhiteSpace(keyword))
                 {
@@ -317,7 +320,7 @@ namespace ERS.DomainServices
 
                 List<ArSysPaymentItemDto> rows = query
                     .OrderBy(w => w.customer_code)
-                    .Take(LookupTake)
+                    .Take(ERSConsts.ArPaymentItem.LookupTake)
                     .ToList()
                     .Select(w => new ArSysPaymentItemDto
                     {
@@ -334,7 +337,7 @@ namespace ERS.DomainServices
         }
 
         /// <summary>
-        /// 維護事項客製模組下拉（回傳全部，不套用 LookupTake）
+        /// 維護事項客製模組下拉（回傳全部，不套用 ERSConsts.ArPaymentItem.LookupTake）
         /// </summary>
         public Task<Result<List<PaymentSubjectModuleOptionDto>>> GetPaymentSubjectModules()
         {
@@ -479,6 +482,34 @@ namespace ERS.DomainServices
         }
 
         /// <summary>
+        /// 取得繳款事項 SOP 檔案連結（MinIO 簽名網址）
+        /// </summary>
+        public async Task<Result<string>> GetArSysPaymentItemSopUrl(Guid id)
+        {
+            Result<string> result = new Result<string>();
+            try
+            {
+                ArSysPaymentItem exist = id == Guid.Empty ? null : await _paymentItemRepository.FindAsync(id);
+                if (exist == null || exist.isdeleted || string.IsNullOrWhiteSpace(exist.sop_path))
+                {
+                    return ResultHelper.Error(result, L["ArSysPaymentItem-SopNotFound"]);
+                }
+
+                string area = await _minioDomainService.GetMinioArea(exist.cuser, exist.company);
+                string url = await _minioRepository.PresignedGetObjectAsync(exist.sop_path, area);
+                if (string.IsNullOrWhiteSpace(url))
+                {
+                    return ResultHelper.Error(result, L["ArSysPaymentItem-SopNotFound"]);
+                }
+                return ResultHelper.Success(url, "Success");
+            }
+            catch (Exception ex)
+            {
+                return ResultHelper.SystemError(result, ex.Message);
+            }
+        }
+
+        /// <summary>
         /// 繳款事項刪除
         /// </summary>
         public async Task<Result<string>> DeleteArSysPaymentItem(ArSysPaymentItemDto request)
@@ -533,9 +564,9 @@ namespace ERS.DomainServices
                     item.cost_center ?? "",
                     item.profit_center ?? "",
                     item.customer_code ?? "",
-                    item.finance1_pic ?? "",
-                    item.finance2_pic ?? "",
-                    item.person_in_charge ?? "",
+                    item.finance1_pic_name ?? "",
+                    item.finance2_pic_name ?? "",
+                    item.person_in_charge_name ?? "",
                     item.comments ?? "",
                     NormalizeIsenable(item.isenable)
                 });
@@ -678,10 +709,16 @@ namespace ERS.DomainServices
                 .GroupBy(w => w.payment_type_code)
                 .ToDictionary(g => g.Key, g => g.First());
             Dictionary<string, string> emplidNameMap = await BuildEmplidNameMap(
-                items.SelectMany(item => new[] { item.finance1_pic, item.finance2_pic, item.person_in_charge }));
+                items.SelectMany(item => new[]
+                {
+                    NormalizeEmplids(item.finance1_pic),
+                    NormalizeEmplids(item.finance2_pic),
+                    NormalizeEmplids(item.person_in_charge),
+                }));
             List<Guid> paymentItemIds = items.Select(item => item.Id).ToList();
             Dictionary<Guid, List<ArSysPaymentApprovalStep>> assignStepsByPaymentItemId =
                 await LoadAssignStepsByPaymentItemIds(paymentItemIds);
+            Dictionary<string, EmployeeInfo> approverMap = await BuildApproverEmployeeMap(assignStepsByPaymentItemId.Values);
             List<ArSysPaymentItemDto> result = new List<ArSysPaymentItemDto>();
             foreach (ArSysPaymentItem item in items)
             {
@@ -695,12 +732,16 @@ namespace ERS.DomainServices
                     dto.payment_type_name = item.payment_type_code;
                 }
                 dto.payment_subject_module_text = ResolvePaymentSubjectModuleText(item.payment_subject_module);
-                dto.finance1_pic_name = ResolveEmplidNames(item.finance1_pic, emplidNameMap);
-                dto.finance2_pic_name = ResolveEmplidNames(item.finance2_pic, emplidNameMap);
-                dto.person_in_charge_name = ResolveEmplidNames(item.person_in_charge, emplidNameMap);
+                // 舊資料可能存「工號 姓名」，回傳前只留工號，畫面與再存檔皆以工號為準
+                dto.finance1_pic = NormalizeEmplids(item.finance1_pic);
+                dto.finance2_pic = NormalizeEmplids(item.finance2_pic);
+                dto.person_in_charge = NormalizeEmplids(item.person_in_charge);
+                dto.finance1_pic_name = ResolveEmplidNames(dto.finance1_pic, emplidNameMap);
+                dto.finance2_pic_name = ResolveEmplidNames(dto.finance2_pic, emplidNameMap);
+                dto.person_in_charge_name = ResolveEmplidNames(dto.person_in_charge, emplidNameMap);
                 if (assignStepsByPaymentItemId.TryGetValue(item.Id, out List<ArSysPaymentApprovalStep> approvalSteps))
                 {
-                    dto.assignSteps = BuildAssignSteps(approvalSteps);
+                    dto.assignSteps = BuildAssignSteps(approvalSteps, approverMap);
                 }
                 else
                 {
@@ -747,7 +788,7 @@ namespace ERS.DomainServices
             List<string> names = emplids.Split(';')
                 .Select(w => w.Trim())
                 .Where(w => !string.IsNullOrWhiteSpace(w))
-                .Select(id => nameMap.TryGetValue(id, out string name) ? name : "")
+                .Select(id => nameMap.TryGetValue(id, out string name) && !string.IsNullOrWhiteSpace(name) ? name : id)
                 .ToList();
             return string.Join(";", names);
         }
@@ -953,7 +994,7 @@ namespace ERS.DomainServices
         }
 
         /// <summary>
-        /// 工號以分號分隔去重
+        /// 工號以分號分隔去重；每段只取第一個空白前的工號（舊資料／Excel 可能為「工號 姓名」）
         /// </summary>
         private static string NormalizeEmplids(string value)
         {
@@ -962,7 +1003,7 @@ namespace ERS.DomainServices
                 return value;
             }
             List<string> ids = value.Split(';')
-                .Select(w => w.Trim())
+                .Select(w => w.Trim().Split((char[])null, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault())
                 .Where(w => !string.IsNullOrWhiteSpace(w))
                 .Distinct()
                 .ToList();
@@ -1017,7 +1058,7 @@ namespace ERS.DomainServices
                         && (!excludeId.HasValue || w.Id != excludeId.Value));
                 if (duplicated)
                 {
-                    errors.Add(L["AccountCodeExist"]);
+                    errors.Add(L["ArSysPaymentItem-SubjectExist"]);
                 }
             }
 
@@ -1042,6 +1083,16 @@ namespace ERS.DomainServices
                 errors.Add(invoiceNameError);
             }
 
+            // 編輯時畫面會保留舊值，客戶後來被凍結仍可能送回，畫面與 Excel 都需檢核
+            if (!string.IsNullOrWhiteSpace(request.customer_code))
+            {
+                string customerError = await ValidateCustomerCode(request.company, request.customer_code);
+                if (!string.IsNullOrEmpty(customerError))
+                {
+                    errors.Add(customerError);
+                }
+            }
+
             // 畫面下拉已限制來源，僅 Excel 上傳再對主檔檢核
             if (!checkDropdownSource)
             {
@@ -1059,24 +1110,37 @@ namespace ERS.DomainServices
                 }
             }
 
-            if (!string.IsNullOrWhiteSpace(request.gl_account))
+            // 公司別不存在時，科目／成本中心依公司別比對必然失敗，只回報公司別錯誤
+            bool companyInvalid = false;
+            if (!string.IsNullOrWhiteSpace(request.company))
             {
-                string acctError = await ValidateAcctcode(request.company, request.gl_account);
+                bool companyExists = (await _bDCompanyCategoryRepository.WithDetailsAsync())
+                    .Any(w => w.isdeleted == false && w.company == request.company);
+                if (!companyExists)
+                {
+                    companyInvalid = true;
+                    errors.Add(string.Format(L["ArSysPaymentItem-FieldNotFound"], L["company"]));
+                }
+            }
+
+            if (!companyInvalid && !string.IsNullOrWhiteSpace(request.gl_account))
+            {
+                string acctError = await ValidateAcctcode(request.company, request.gl_account, L["ArSysPaymentItem-GlAccount"]);
                 if (!string.IsNullOrEmpty(acctError))
                 {
                     errors.Add(acctError);
                 }
             }
-            if (!string.IsNullOrWhiteSpace(request.tax_gl_account))
+            if (!companyInvalid && !string.IsNullOrWhiteSpace(request.tax_gl_account))
             {
-                string taxError = await ValidateAcctcode(request.company, request.tax_gl_account);
+                string taxError = await ValidateAcctcode(request.company, request.tax_gl_account, L["ArSysPaymentItem-TaxGlAccount"]);
                 if (!string.IsNullOrEmpty(taxError))
                 {
                     errors.Add(taxError);
                 }
             }
 
-            if (!string.IsNullOrWhiteSpace(request.cost_center))
+            if (!companyInvalid && !string.IsNullOrWhiteSpace(request.cost_center))
             {
                 string costError = await ValidateCostCenter(request.company, request);
                 if (!string.IsNullOrEmpty(costError))
@@ -1088,15 +1152,6 @@ namespace ERS.DomainServices
             if (!string.IsNullOrWhiteSpace(request.profit_center) && !IsValidProfitCenter(request.profit_center))
             {
                 errors.Add(L["ArSysPaymentItem-ProfitCenterInvalid"]);
-            }
-
-            if (!string.IsNullOrWhiteSpace(request.customer_code))
-            {
-                string customerError = await ValidateCustomerCode(request.company, request.customer_code);
-                if (!string.IsNullOrEmpty(customerError))
-                {
-                    errors.Add(customerError);
-                }
             }
 
             if (!string.IsNullOrWhiteSpace(request.finance1_pic))
@@ -1158,9 +1213,34 @@ namespace ERS.DomainServices
         }
 
         /// <summary>
+        /// 批次查詢加簽人員主檔（姓名以主檔為準，含英文名）
+        /// </summary>
+        private async Task<Dictionary<string, EmployeeInfo>> BuildApproverEmployeeMap(
+            IEnumerable<List<ArSysPaymentApprovalStep>> stepGroups)
+        {
+            List<string> emplids = stepGroups
+                .SelectMany(w => w)
+                .Select(w => w.approver_emplid?.Trim())
+                .Where(w => !string.IsNullOrWhiteSpace(w))
+                .Distinct()
+                .ToList();
+            if (emplids.Count == 0)
+            {
+                return new Dictionary<string, EmployeeInfo>();
+            }
+
+            List<EmployeeInfo> employees = await _employeeInfoRepository.QueryByEmplids(emplids);
+            return employees
+                .GroupBy(w => w.emplid)
+                .ToDictionary(g => g.Key, g => g.First());
+        }
+
+        /// <summary>
         /// 將加簽明細轉為前端 AssignStep 結構
         /// </summary>
-        private static List<AssignStep> BuildAssignSteps(List<ArSysPaymentApprovalStep> approvalSteps)
+        private static List<AssignStep> BuildAssignSteps(
+            List<ArSysPaymentApprovalStep> approvalSteps,
+            Dictionary<string, EmployeeInfo> approverMap)
         {
             List<AssignStep> assignSteps = new List<AssignStep>();
             if (approvalSteps == null || approvalSteps.Count == 0)
@@ -1178,11 +1258,15 @@ namespace ERS.DomainServices
                 {
                     name = group.Key.step,
                     order = ParseStepOrder(group.Key.stepName),
-                    approverList = group.Select(w => new ERS.Application.Contracts.DTO.EmployeeInfo.EmployeeInfoDto
+                    approverList = group.Select(w =>
                     {
-                        emplid = w.approver_emplid,
-                        name = w.approver_name,
-                        nameA = w.approver_name,
+                        approverMap.TryGetValue(w.approver_emplid?.Trim() ?? "", out EmployeeInfo employee);
+                        return new ERS.Application.Contracts.DTO.EmployeeInfo.EmployeeInfoDto
+                        {
+                            emplid = w.approver_emplid,
+                            name = string.IsNullOrWhiteSpace(employee?.name) ? w.approver_name : employee.name,
+                            nameA = string.IsNullOrWhiteSpace(employee?.name_a) ? w.approver_name : employee.name_a,
+                        };
                     }).ToList(),
                 };
                 assignSteps.Add(assignStep);
@@ -1344,9 +1428,9 @@ namespace ERS.DomainServices
         }
 
         /// <summary>
-        /// 會計科目須存在於 ar_sys_account
+        /// 會計科目須存在於 ar_sys_account；錯誤訊息帶欄位名稱（50會計科目／50稅金科目）
         /// </summary>
-        private async Task<string> ValidateAcctcode(string company, string acctcode)
+        private async Task<string> ValidateAcctcode(string company, string acctcode, string fieldName)
         {
             if (string.IsNullOrWhiteSpace(acctcode))
             {
@@ -1360,7 +1444,7 @@ namespace ERS.DomainServices
                     .Any(w => w.acctcode == acctcode);
                 if (!exists)
                 {
-                    return string.Format(L["ArSysPaymentItem-AcctcodeNotFound"], acctcode);
+                    return string.Format(L["ArSysPaymentItem-FieldNotFound"], fieldName);
                 }
                 return null;
             }
@@ -1368,7 +1452,7 @@ namespace ERS.DomainServices
             ArSysAccount account = await _arSysAccountRepository.GetArSysAccount(acctcode, company);
             if (account == null)
             {
-                return string.Format(L["ArSysPaymentItem-AcctcodeNotFound"], acctcode);
+                return string.Format(L["ArSysPaymentItem-FieldNotFound"], fieldName);
             }
             return null;
         }
@@ -1415,7 +1499,7 @@ namespace ERS.DomainServices
         }
 
         /// <summary>
-        /// 客戶代碼須存在於 ar_sys_vcf_customer
+        /// 客戶代碼須存在於 ar_sys_sd_customer 且未凍結（is_block 不為 X）
         /// </summary>
         private async Task<string> ValidateCustomerCode(string company, string customerCode)
         {
@@ -1424,16 +1508,37 @@ namespace ERS.DomainServices
                 return null;
             }
 
-            ArSysSdCustomer matched = (await _vcfCustomerRepository.WithDetailsAsync())
-                .FirstOrDefault(w => w.isdeleted == false
+            string code = customerCode.Trim().ToUpper();
+            List<ArSysSdCustomer> matched = (await _vcfCustomerRepository.WithDetailsAsync())
+                .Where(w => w.isdeleted == false
                     && w.customer_code != null
-                    && w.customer_code.ToUpper() == customerCode.ToUpper());
-            if (matched == null)
+                    && w.customer_code.ToUpper() == code)
+                .ToList();
+            if (matched.Count == 0)
             {
                 return L["ArSysPaymentItem-CustomerCodeNotFound"];
             }
 
+            bool hasActive = matched.Any(w => !IsCustomerBlocked(w.is_block));
+            if (!hasActive)
+            {
+                return L["ArSysPaymentItem-CustomerCodeBlocked"];
+            }
+
             return null;
+        }
+
+        /// <summary>
+        /// 客戶凍結註記是否為 X
+        /// </summary>
+        private static bool IsCustomerBlocked(string isBlock)
+        {
+            if (string.IsNullOrWhiteSpace(isBlock))
+            {
+                return false;
+            }
+
+            return string.Equals(isBlock.Trim(), ERSConsts.ArCustomer.BlockedFlag, StringComparison.OrdinalIgnoreCase);
         }
 
         /// <summary>
@@ -1627,9 +1732,10 @@ namespace ERS.DomainServices
         /// </summary>
         private async Task<string> ValidateInvoiceName(ArSysPaymentItemDto request)
         {
-            if (!string.IsNullOrEmpty(request.invoice_name) && request.invoice_name.Length > InvoiceNameMaxLength)
+            if (!string.IsNullOrEmpty(request.invoice_name)
+                && request.invoice_name.Length > ERSConsts.ArPaymentItem.InvoiceNameMaxLength)
             {
-                return L["ArSysPaymentItem-InvoiceNameTooLong", InvoiceNameMaxLength];
+                return L["ArSysPaymentItem-InvoiceNameTooLong", ERSConsts.ArPaymentItem.InvoiceNameMaxLength];
             }
 
             string area = "";

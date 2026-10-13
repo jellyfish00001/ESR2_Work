@@ -61,15 +61,19 @@ namespace ERS.Entities
         public string donate_invoice { get; set; }
 
         [StringLength(5)]
-        [Comment("是否打印發票（TW）N/Y")]
+        [Comment("是否列印發票（TW）N/Y")]
         public string print_invoice { get; set; }
+
+        [StringLength(10)]
+        [Comment("愛心碼（TW），勾選是時放入設定的 charity_id")]
+        public string charity_id { get; set; }
 
         [Column(TypeName = "numeric(15, 2)")]
         [Comment("繳款總金額")]
         public decimal? total_amount { get; set; }
 
         [Required]
-        [StringLength(20)]
+        [StringLength(50)]
         [Comment("狀態：FormStatus Description（temporary／pending_approval／approved／rejected…）")]
         public string status { get; set; }
 

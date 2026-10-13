@@ -1,0 +1,37 @@
+.formInline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 12px;
+}
+
+.formItem {
+  margin-bottom: 8px;
+}
+
+.operation-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+// 查詢鈕獨立一行並靠左；蓋掉 shared custom-styles.scss 的 margin-bottom
+.query-actions {
+  flex-basis: 100%;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.action-bar {
+  margin: 16px 0 12px;
+}
+
+.remark-label {
+  margin-left: 8px;
+  margin-right: 4px;
+}
+
+.remark-input {
+  width: 300px;
+}
