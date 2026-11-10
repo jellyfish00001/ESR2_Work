@@ -1,8 +1,8 @@
 namespace azure_ocr_api.src.Analysis_Document.Services.Impl
 {
     using System.Globalization;
-  using System.Text.RegularExpressions;
-  using System.Threading.Tasks;
+    using System.Text.RegularExpressions;
+    using System.Threading.Tasks;
     using Azure;
     using Azure.AI.DocumentIntelligence;
     using azure_ocr_api.src.Analysis_Document.DTOs;
@@ -391,8 +391,17 @@ namespace azure_ocr_api.src.Analysis_Document.Services.Impl
                     modelInfo.com_model_id,
                     fileBinary
                 );
-                Operation<AnalyzeResult> operation = await client.AnalyzeDocumentAsync(WaitUntil.Completed,
-                    options);
+                Operation<AnalyzeResult> operation = null;
+                try{
+                  operation= await client.AnalyzeDocumentAsync(WaitUntil.Completed, options);
+                }
+                catch(Exception ex)//處理DI回傳的錯誤
+                {                    
+                    if(ex.Message.Contains("Content is not supported")){
+                      _logger.LogError(ex.Message);
+                      return new JsonResult(ResultData.Success("", "", "PDF file content is not supported"));
+                    }
+                }
                 requestRecord.step = "ocr_completed";
                 AnalyzeResult result = operation.Value;
                 analysisResult.ocr_completed_time = DateTime.Now;

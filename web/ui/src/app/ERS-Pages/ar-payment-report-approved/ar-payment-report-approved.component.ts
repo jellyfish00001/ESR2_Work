@@ -6,6 +6,7 @@ import lodashTrim from 'lodash-es/trim';
 import { AuthService } from 'src/app/shared/service/auth.service';
 import { URLConst } from 'src/app/shared/const/url.const';
 import { RNO_STATUS_TAG_COLORS, ArCheckStatus_TAG_COLORS } from 'src/app/shared/classes/status-Tag';
+import { FormatService } from 'src/app/shared/service/format.service';
 import { BaseComponent } from '../base.component';
 import { ApprovedListItem } from './classes/data-item';
 import { ApprovedTableColumn } from './classes/table-column';
@@ -45,11 +46,13 @@ export class ArPaymentReportApprovedComponent extends BaseComponent implements O
   checkStatusList: Array<{ label: string; value: string }> = [];
   queryForm: UntypedFormGroup;
   private authService: AuthService;
+  formatService: FormatService;
   private rnoClearing = false;
 
   constructor(protected injector: Injector) {
     super(injector);
     this.authService = this.injector.get(AuthService);
+    this.formatService = this.injector.get(FormatService);
   }
 
   /**
@@ -182,7 +185,8 @@ export class ArPaymentReportApprovedComponent extends BaseComponent implements O
       return;
     }
     const data = { rno: this.crypto.encrypt(rno) };
-    this.router.navigate(['/ers/ar-payment-slip'], { queryParams: { data: JSON.stringify(data) } });
+    const url = `ers/ar-payment-slip?data=${encodeURIComponent(JSON.stringify(data))}&preUrl=ar-payment-report-submitted`;
+    window.open(url, '_blank', 'noopener');
   }
 
   /**
@@ -264,6 +268,7 @@ export class ArPaymentReportApprovedComponent extends BaseComponent implements O
     const raw = this.queryForm.getRawValue();
     const companies = Array.isArray(raw.company) ? raw.company : [];
     const statuses = Array.isArray(raw.state) ? raw.state : [];
+    const checkStatuses = Array.isArray(raw.checkStatus) ? raw.checkStatus : [];
     return {
       startDate: raw.startDate || null,
       endDate: raw.endDate || null,
@@ -272,7 +277,7 @@ export class ArPaymentReportApprovedComponent extends BaseComponent implements O
       paymentSubject: lodashTrim(raw.paymentSubject || '') || null,
       applicantEmplid: lodashTrim(raw.applicantEmplid || '') || null,
       approverEmplid: lodashTrim(raw.approverEmplid || '') || null,
-      checkStatus: raw.checkStatus || null,
+      checkStatus: checkStatuses,
       status: statuses,
       company: companies.length > 0
         ? companies
@@ -294,7 +299,7 @@ export class ArPaymentReportApprovedComponent extends BaseComponent implements O
       paymentSubject: [null],
       applicantEmplid: [null],
       approverEmplid: [{ value: null, disabled: true }],
-      checkStatus: [null],
+      checkStatus: [[]],
       state: [[]],
       company: [[]]
     });
@@ -315,7 +320,7 @@ export class ArPaymentReportApprovedComponent extends BaseComponent implements O
       paymentType: null,
       paymentSubject: null,
       applicantEmplid: null,
-      checkStatus: null,
+      checkStatus: [],
       state: [],
       company: []
     });
@@ -403,7 +408,7 @@ export class ArPaymentReportApprovedComponent extends BaseComponent implements O
    * 載入公司別
    */
   private loadCompanies(): void {
-    this.service.doGet(URLConst.GetArCategoryListByUserId, null).subscribe((res) => {
+    this.service.doGet(URLConst.GetArApprovedCompanyListByUserId, null).subscribe((res) => {
       if (res && res.status === 200 && res.body?.data) {
         this.companyList = (res.body.data as string[]).map((c) => ({ label: c, value: c }));
       }

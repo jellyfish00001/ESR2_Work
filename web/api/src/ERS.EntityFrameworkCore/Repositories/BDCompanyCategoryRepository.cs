@@ -29,10 +29,34 @@ namespace ERS.Repositories
             return await (await GetDbSetAsync()).Where(i => i.company == company).AsNoTracking().Select(i => i.Stwit).FirstOrDefaultAsync();
         }
 
+        public async Task<string> QueryBaseCurrencyCompany(string company)
+        {
+            return await (await GetDbSetAsync()).Where(i => i.company == company).AsNoTracking().Select(i => i.BaseCurrency).FirstOrDefaultAsync();
+        }
+
+        public async Task<BDCompanyCategory> QueryCompany(string company)
+        {
+            return await (await GetDbSetAsync()).Where(i => i.company == company).AsNoTracking().FirstOrDefaultAsync();
+        }
+
+        /// <summary>
+        /// 依公司別（bd_company_category.company）取 company_sap
+        /// </summary>
+        public async Task<string> QueryCompanySap(string company)
+        {
+            return await (await GetDbSetAsync()).Where(i => i.company == company).AsNoTracking().Select(i => i.CompanySap).FirstOrDefaultAsync();
+        }
+
         public async Task<List<BDCompanyCategory>> QueryTimeZoneByCompany(string company)
         {
             return  (await GetDbSetAsync()).Where(i => i.company == company).ToList();
         }
+
+        public async Task<List<BDCompanyCategory>> QueryTimeZoneByCompanyList(List<string> companys)
+        {
+            return (await GetDbSetAsync()).Where(i => companys.Contains(i.company)).ToList();
+        }
+
         public async Task<List<string>> QueryCompanyByArea(string area)
         {
             return  (await GetDbSetAsync()).Where(i => i.Area == area).Select(i => i.company).Distinct().ToList();

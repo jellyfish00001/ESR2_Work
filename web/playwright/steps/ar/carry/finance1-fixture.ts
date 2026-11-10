@@ -82,10 +82,12 @@ export async function 驗證會計一關測資(page: Page, rno: string): Promise
  * 切換至指定工號並確認 session 身分已變更
  */
 export async function 切換至工號(page: Page, emplid: string): Promise<void> {
+  expect(String(emplid || '').trim(), '切換工號不可為空').not.toBe('');
   await page.goto('/ers/home');
   await 切換用戶(page, emplid, { emplid });
   const current = await page.evaluate(() => localStorage.getItem('sessionChangeUserNo') || localStorage.getItem('userId') || '');
-  expect(current.trim().toLowerCase(), `Switch must change identity to ${emplid}`).toBe(emplid.trim().toLowerCase());
+  expect(String(current || '').trim().toLowerCase(), `Switch must change identity to ${emplid}`)
+    .toBe(emplid.trim().toLowerCase());
 }
 
 /**

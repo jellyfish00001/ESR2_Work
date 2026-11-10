@@ -28,6 +28,7 @@ export { 簽核流程是否含主管關, 目前待簽是否承辦關 } from './a
 export {
   以Stub設定收款狀態,
   呼叫產生第二階段,
+  呼叫產生第二階段取結果,
   以API駁回,
   以API返回,
 } from './stage2-via-api';

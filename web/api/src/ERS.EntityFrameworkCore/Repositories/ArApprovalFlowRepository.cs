@@ -2,6 +2,7 @@ using ERS.Entities.Approval;
 using ERS.EntityFrameworkCore;
 using ERS.IRepositories;
 using Microsoft.EntityFrameworkCore;
+using NPOI.Util;
 using SharpCifs.Util.Sharpen;
 using System;
 using System.Collections.Generic;
@@ -118,6 +119,40 @@ namespace ERS.Repositories
                          && (";" + w.aassignedemplid.Replace(" ", "") + ";").Contains(assigneeToken))
                 .WhereIf(rnoList.Any(),
                          w => rnoList.Contains(w.rno))
+                .ToListAsync();
+        }
+
+        /// <summary>
+        /// 根據簽核帳號過濾出公司別並去重
+        /// </summary>
+        public async Task<List<string>> GetCompanyListByEmplid(string approveremplid)
+        {
+            if (string.IsNullOrEmpty(approveremplid))
+                return new List<string>();
+
+            return await (await GetDbSetAsync())
+                .Where(w => w.approveremplid == approveremplid)
+                .Select(w => w.company)
+                .Distinct()
+                .ToListAsync();
+        }
+
+
+        /// <summary>
+        /// 可簽核人 & 狀態
+        /// </summary>
+        public async Task<List<string>> GetCompanyListByEmplidAndStatus(string aassignedemplid, List<string> status)
+        {
+            if (string.IsNullOrEmpty(aassignedemplid))
+                return new List<string>();
+
+            return await (await GetDbSetAsync())
+                .Where(w => w.aassignedemplid == aassignedemplid)
+                .WhereIf(
+                    status != null && status.Count > 0,
+                    w => status.Contains(w.status))
+                .Select(w => w.company)
+                .Distinct()
                 .ToListAsync();
         }
 

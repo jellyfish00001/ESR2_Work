@@ -14,6 +14,8 @@ namespace ERS.Entities.Bank
     public class ArBankFubon : SuperBaseEntity
     {
         [Required]
+        [StringLength(256)]
+        [Comment("字串內容")]
         public string line_content { get; set; }
 
         [Required]

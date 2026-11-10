@@ -833,7 +833,7 @@ namespace ERS.DomainServices
       }
     }
     /// <summary>
-    /// 產生 50 分錄（預支金／保留款）；若明細 Reference 為空，則依 CarryItem=seq 之 40 費用＋稅金分錄按 ref 彙總後逐張沖銷 retention 金額
+    /// 產生 50 分錄（預支金／保留款）；明細 Reference 為空時，依同 seq 的 40 費用加稅金按發票彙總後沖銷，含稅發票先沖滿
     /// </summary>
     private async Task<List<CashCarrydetail>> GenerateAdvanceCarryDetails(CashHead head, CashDetail detail, BDExpenseSenario bdExpSenario, string deptId, BDCompanyCategory company, decimal retentionAmt, decimal retentionBaseAmt, List<CashCarrydetail> defaultCarryDetails, bool isNegativeAmount = false)
     {
@@ -852,9 +852,14 @@ namespace ERS.DomainServices
       string debitPostKey = ERSConsts.SAPPostingKeyEnum.Debit.ToString();
       string debitTaxPostKey = ERSConsts.SAPPostingKeyEnum.DebitTax.ToString();
       // 預支金須沖銷整張發票含稅金額，稅金分錄需與費用分錄一併計入同 ref 的可沖銷額度
-      List<(string Ref, decimal Amt1, decimal Amt2)> refAmounts = defaultCarryDetails
+      List<CashCarrydetail> scopedLines = defaultCarryDetails
         .Where(c => c.CarryItem == detail.seq && (c.PostKey == debitPostKey || c.PostKey == debitTaxPostKey))
+        .ToList();
+      // 含稅發票先沖滿，差額留在無稅金的發票，避免拆開可抵扣稅額；同類型維持原本產生順序
+      List<(string Ref, decimal Amt1, decimal Amt2)> refAmounts = scopedLines
         .GroupBy(c => c.@ref ?? "")
+        .OrderByDescending(g => g.Any(c => c.PostKey == debitTaxPostKey && c.Actamt1 != 0m))
+        .ThenBy(g => scopedLines.FindIndex(c => (c.@ref ?? "") == g.Key))
         .Select(g => (Ref: g.Key, Amt1: g.Sum(c => c.Actamt1), Amt2: g.Sum(c => c.Actamt2)))
         .ToList();
 
@@ -2724,21 +2729,23 @@ namespace ERS.DomainServices
         BDExpenseSenario bdExpSenario = generalModel.ExpenseSenarios.FirstOrDefault(e => e.Id == detail.senarioid);
         // 找出明細對應的發票
         List<Invoice> detailInvoices = generalModel.Invoices.Where(i => i.rno == detail.rno && i.seq == detail.seq).ToList();
-        // 如果只有對應一張發票就取出來，否則給空的 Invoice 物件
-        Invoice invoice = detailInvoices.Count == 1 ? detailInvoices.First() : new Invoice();
         // 取 detail 明細 currency 轉 USD 的匯率（SG 固定用 USD 入帳；改為 CurrencyService 回傳確切匯率）
         var (actualRateSg, rawRateSg, _) = await _currencyDomainService.queryRate3(detail.basecurr, "USD");
-        // 根據發票取TaxCode
-        string taxCodeSG = invoice.invTypeCode == "INV330" ? "I1" : "MN";
+        // INV330 依發票各自使用 I1 並保留稅金分錄；一明細多張發票時不能整批當成 MN
+        List<string> gstRefs = detailInvoices
+          .Where(i => i.invTypeCode == "INV330")
+          .Select(i => TakeLastChars(string.IsNullOrEmpty(i.invno) ? detail.rno : i.invno, 16))
+          .Where(r => !string.IsNullOrWhiteSpace(r))
+          .Distinct()
+          .ToList();
 
         // 取此明細對應的所有 Default 分錄
         List<CashCarrydetail> detailCarries = generalModel.DefaultCarryDetails
         .Where(c => c.CarryItem == detail.seq)
         .ToList();
 
-        // 如果不可抵扣或 TaxCode 為 RN，使用共用方法合併未稅和稅金分錄
-        if (taxCodeSG == "MN")
-          MergeExpenseAndTaxLines(detailCarries);
+        // 非 INV330 才合併未稅與稅金；INV330 排除在外
+        MergeExpenseAndTaxLines(detailCarries, gstRefs);
 
         // 調整每個 Default 分錄
         foreach (CashCarrydetail carry in detailCarries)
@@ -2748,6 +2755,7 @@ namespace ERS.DomainServices
           bool isAdvance = generalModel.Head.formcode == ERSConsts.FormCode.CASH_3.ToString();
           bool isSalary = generalModel.Head.formcode == ERSConsts.FormCode.CASH_X.ToString();
           bool is50Line = carry.PostKey == ERSConsts.SAPPostingKeyEnum.Advance.ToString();
+          string taxCodeSG = gstRefs.Contains(carry.@ref) ? "I1" : "MN";
 
           // 根據 PostKey 類型設定欄位
           switch (carry.PostKey)

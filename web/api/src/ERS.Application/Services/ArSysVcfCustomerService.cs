@@ -2,7 +2,6 @@
 using System.Threading.Tasks;
 using ERS.DTO;
 using ERS.DTO.ArSysSdCustomer;
-using ERS.DTO.ArSysVcfCustomer;
 using ERS.IDomainServices;
 using Volo.Abp.Application.Services;
 

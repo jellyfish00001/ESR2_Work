@@ -111,7 +111,7 @@
 | 欄位 | 上限 | 可寫 PW 標記 |
 | --- | --- | --- |
 | 簽核意見 comment | 500 | **是** |
-| 入賬 custerCode／tradingPartner／lineText／asinmnt／costCenter／orderNo／profiCenter1 | 10／20／50／18／10／12／10 | **否**（勿寫；lineText 等可能拋 SAP） |
+| 入賬 postKey／acctCode／txtCode／custerCode／tradingPartner／lineText／asinmnt／costCenter／profiCenter1（另含日期／金額互算；Order 不可編） | 2／10／2／10／20／50／18／10／10 | **否**（勿寫；lineText 等可能拋 SAP） |
 | history_update | 200（後端截斷） | — |
 
 ---
@@ -140,7 +140,7 @@
 | ST-DRAFT | 無 | 可編輯／可取消 | 通常無 | 編輯 | 無 |
 | ST-S1-PENDING | 當前關簽核人 | 簽核中＋關卡名／可取消 | 已簽者可見 | 唯讀＋簽核 | 無（未到 F1） |
 | ST-S1-DONE-UNPAID | **無人** | 簽核中／關卡空白／**仍可取消** | 已簽者可見 | 唯讀無人簽 | 無 |
-| ST-S2-F1 | F1 待簽人 | 可取消 | 已簽者 | 唯讀＋簽核 | 管理角色且簽核人可見 |
+| ST-S2-F1 | F1 待簽人 | **不可取消**（Finance1 閘門） | 已簽者 | 唯讀＋簽核 | 管理角色且簽核人可見 |
 | ST-APPROVED | 無 | 不可編不可取消 | 已簽者 | 唯讀 | 同意後通常唯讀 |
 | ST-REJECTED | 無 | 可編輯 | 可見 | 編輯 | 無 |
 | ST-RETURNED | 無 | **無編輯連結**／下拉無 returned | 可見 | 編輯（直連） | 無 |

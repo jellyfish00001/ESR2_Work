@@ -17,7 +17,7 @@
 需要「超大檔」           ──► manifests/god-files.json（禁止無故全文讀）
 需要「本機起前後端」     ──► scripts/local-dev/（start-ui／start-api／start-all）
 新頁／新 API             ──► guides/scaffold-new-feature.md + 選 reference 頁
-編輯器 C# 擴充到期       ──► temp/dotnet-editor-plan.md（Cursor≠VS Code）
+編輯器 C# 擴充分工       ──► 本檔 §8（Cursor≠VS Code）
 需要「死碼清理／盤點」   ──► guides/code-cleanup.md → records/code-cleanup/（決策）+ temp/code-cleanup/（可重產）
 需要「讀／轉／看／驗文件」──► scripts/document/doc.ps1（read／convert／render／validate；Skill document-layer）
 ```
@@ -48,7 +48,7 @@
 | [records/code-cleanup/](records/code-cleanup/) | 雙方 | **長期**：已刪總帳、confirm、Hold、盤點快照（復原／續刪） |
 | [temp/code-cleanup/](temp/code-cleanup/) | Agent | 腳本執行期產物（可清、可重產） |
 | [temp/agent-runs/](temp/agent-runs/README.md) | 個人 | Personal Run 工作記憶（`current-run.md` 本機；非規格／非進度） |
-| [temp/](temp/README.md) | 雙方 | verify-log、截圖、pw-profile、office-work、DEV 測資（`test-data`／`db-write`）、降級查庫 `db-query`、Trial 提醒（清理前看 README 必留清單） |
+| [temp/](temp/README.md) | 雙方 | verify-log、截圖、pw-profile、office-work、DEV 測資（`test-data`／`db-write`）、降級查庫 `db-query`（清理前看 README 必留清單） |
 
 ---
 
@@ -136,4 +136,4 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File .cursor/scripts/cursor-scan/scan.p
 | **Cursor** | **`anysphere.csharp`**（目標態） | MS C# Dev Kit 在 Cursor 授權會失敗；ReSharper trial 粗估已於 **2026-08-20** 前後到期，勿再當長期方案 |
 | **VS Code** | 公司原版 Microsoft C# / Dev Kit | 與 Cursor 擴充目錄分離 |
 
-細節與切換清單：[temp/dotnet-editor-plan.md](temp/dotnet-editor-plan.md)
+Cursor 勿裝 MS `C#`／`C# Dev Kit`／ReSharper；`.vscode/extensions.json` 已列 recommend／unwanted；`launch.json` 用 `coreclr` 兩邊共用

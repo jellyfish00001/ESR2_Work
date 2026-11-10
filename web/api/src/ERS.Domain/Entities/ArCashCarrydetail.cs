@@ -35,7 +35,7 @@ namespace ERS.Entities
 
         [Required]
         [Column("carritem")]
-        [Comment("入賬項目")]
+        [Comment("區分不同 ar_payment_detail")]
         public int CarryItem { get; set; }
 
         [Required]
@@ -45,7 +45,7 @@ namespace ERS.Entities
 
         [Required]
         [Column("item")]
-        [Comment("項目序號")]
+        [Comment("所屬入賬頭內分錄流水號")]
         public int Item { get; set; }
 
         [Required]
@@ -54,6 +54,7 @@ namespace ERS.Entities
         [Comment("關聯繳款單號")]
         public string Rno { get; set; }
 
+        [Required]
         [Column("docdate")]
         [Comment("憑證日期")]
         public DateTime? DocDate { get; set; }
@@ -253,20 +254,20 @@ namespace ERS.Entities
         [Comment("表單代碼")]
         public string FormCode { get; set; }
 
-        [Required]
-        [Column("pstitem")]
-        [Comment("過賬項目")]
-        public int PstItem { get; set; }
+        [StringLength(256)]
+        [Column("pname")]
+        [Comment("SAP PNAME")]
+        public string Pname { get; set; }
 
         [StringLength(1)]
-        [Column("stat")]
-        [Comment("狀態")]
-        public string Stat { get; set; }
+        [Column("lieyi")]
+        [Comment("SAP LIEYI")]
+        public string Lieyi { get; set; }
 
-        [StringLength(20)]
-        [Column("excelline")]
-        [Comment("Excel行號")]
-        public string ExcelLine { get; set; }
+        [StringLength(10)]
+        [Column("zlhyd")]
+        [Comment("SAP ZLHYD")]
+        public string Zlhyd { get; set; }
 
         [StringLength(20)]
         [Column("acctant")]

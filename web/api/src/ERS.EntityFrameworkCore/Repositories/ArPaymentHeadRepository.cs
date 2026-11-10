@@ -1,8 +1,9 @@
-using ERS.Entities;
 using ERS.Dapper;
+using ERS.Entities;
 using ERS.EntityFrameworkCore;
 using ERS.IRepositories;
 using Microsoft.EntityFrameworkCore;
+using NetTopologySuite.Algorithm;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -73,12 +74,26 @@ namespace ERS.Repositories
             var resultRows = await dapper.ExecuteAsync(@"update ar_payment_head set status='posted' where rno=@rno", new { rno = rno });
             return resultRows > 0;
         }
-        public async Task<List<ArPaymentHead>> GetByCompaniesAndStatusAsyncList(List<string> companies, string checkStatus)
+        public async Task<List<ArPaymentHead>> GetByCompaniesAndStatusAsyncList(List<string> companies, List<string> checkStatus)
         {
             var dbContext = await GetDbContextAsync();
 
             return await dbContext.Set<ArPaymentHead>()
-                .Where(x => companies.Contains(x.company) && x.check_status.Equals(checkStatus))
+                .Where(x => companies.Contains(x.company) && checkStatus.Contains(x.check_status))
+                .ToListAsync();
+        }
+
+        public async Task<ArPaymentHead> GetByRno(string rno)
+        {
+            return (await GetDbSetAsync()).Where(x => x.rno == rno).FirstOrDefault();
+        }
+
+        public async Task<List<ArPaymentHead>> GetUserAndStatusAsyncList(string userid, string Status)
+        {
+            var dbContext = await GetDbContextAsync();
+
+            return await dbContext.Set<ArPaymentHead>()
+                .Where(x => x.cuser == userid && x.status == Status)
                 .ToListAsync();
         }
     }

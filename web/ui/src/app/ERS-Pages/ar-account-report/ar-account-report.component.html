@@ -165,7 +165,7 @@
             <td nzAlign="center">
               <a (click)="openDetailPlaceholder(data.rno)">{{ data.rno }}</a>
             </td>
-            <td nzAlign="center">{{ data.formType }}</td>
+            <td nzAlign="center">{{ data.formType | translate }}</td>
             <td nzAlign="left">{{ data.paymentSubject }}</td>
             <td nzAlign="center">{{ data.applicantEmplid }}</td>
             <td nzAlign="center">{{ data.applicantName }}</td>
@@ -180,7 +180,7 @@
             <td nzAlign="center">{{ data.acctant }}</td>
             <td nzAlign="center">{{ data.signTime }}</td>
             <td nzAlign="center">{{ data.company }}</td>
-            <td nzAlign="right">{{ data.amount | number:'1.2-2' }}</td>
+            <td nzAlign="right">{{ data.amount | number:formatService.numberPipeFormatByCurrency(data.baseCurr) }}</td>
             <td nzAlign="center">{{ data.baseCurr }}</td>
             <td nzAlign="center" nzRight>
               <button type="button" nz-button nzType="primary" class="default-button action-btn"
@@ -204,7 +204,10 @@
                 <tbody>
                   <tr *ngFor="let detail of data.detailRows">
                     <td *ngFor="let column of detailTableColumn" [nzAlign]="column.align">
-                      {{ detail[column.columnKey] }}
+                      <ng-container *ngIf="isDetailMoneyColumn(column.columnKey); else detailText">
+                        {{ detail[column.columnKey] | number:formatService.numberPipeFormatByCurrency(detail.baseCurr) }}
+                      </ng-container>
+                      <ng-template #detailText>{{ detail[column.columnKey] }}</ng-template>
                     </td>
                   </tr>
                 </tbody>

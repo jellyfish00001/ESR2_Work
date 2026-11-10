@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using ERS.DTO;
 using ERS.DTO.ArSysSdCustomer;
 
-namespace ERS.DTO.ArSysVcfCustomer
+namespace ERS.IDomainServices
 {
     /// <summary>
     /// 客戶代碼主檔應用服務

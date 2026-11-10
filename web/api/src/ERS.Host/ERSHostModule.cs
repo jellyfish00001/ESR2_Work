@@ -6,16 +6,21 @@ using ERS.EntityFrameworkCore;
 using ERS.Filter;
 using ERS.Middleware;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.OpenApi.Models;
+using Microsoft.IdentityModel.Protocols;
+using Microsoft.IdentityModel.Protocols.OpenIdConnect;
+using Microsoft.IdentityModel.Tokens;
 using StackExchange.Redis;
 using Volo.Abp;
 using Volo.Abp.AspNetCore.Mvc;
@@ -124,7 +129,33 @@ public class ERSHostModule : AbpModule
     private void ConfigureAuthentication(ServiceConfigurationContext context, IConfiguration configuration)
     {
         context.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-            .AddScheme<JwtBearerOptions, AzureADAuthenticationHandler>(JwtBearerDefaults.AuthenticationScheme, options => { });
+            .AddScheme<JwtBearerOptions, AzureADAuthenticationHandler>(JwtBearerDefaults.AuthenticationScheme, options =>
+            {
+                // 在預設驗證階段轉送，避免 DSP 請求先執行 AzureAD 驗證。
+                options.ForwardDefaultSelector = httpContext =>
+                    httpContext.GetEndpoint()?.Metadata.GetOrderedMetadata<IAuthorizeData>()
+                        .Any(data => data.AuthenticationSchemes?.Split(',')
+                            .Any(scheme => scheme.Trim() == "DSP") == true) == true
+                        ? "DSP"
+                        : null;
+            })
+            .AddScheme<JwtBearerOptions, AuthorizationAttribute>("DSP", options =>
+            {
+                var tenantId = configuration["Entra:TenantId"];
+                var clientId = configuration["Entra:ClientId"];
+                options.ConfigurationManager = new ConfigurationManager<OpenIdConnectConfiguration>(
+                    $"https://login.microsoftonline.com/{tenantId}/v2.0/.well-known/openid-configuration",
+                    new OpenIdConnectConfigurationRetriever());
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    // Preserve the v1 issuer required by the existing IAM integration.
+                    ValidIssuer = $"https://sts.windows.net/{tenantId}/",
+                    ValidateAudience = true,
+                    ValidAudiences = new[] { clientId, $"api://{clientId}" },
+                    ValidateLifetime = true
+                };
+            });
     }
 
     private static void ConfigureSwaggerServices(ServiceConfigurationContext context, IConfiguration configuration)
@@ -133,6 +164,17 @@ public class ERSHostModule : AbpModule
         context.Services.AddSwaggerGen(c =>
         {
             c.SwaggerDoc("v1", new OpenApiInfo { Title = "ers", Version = "v1" });
+            c.SwaggerDoc("DSP", new OpenApiInfo { Title = "ers DSP", Version = "v1" });
+            // DSP 文件只收 GroupName == "DSP" 的 action；其餘文件維持 Swashbuckle 預設行為（GroupName 為 null 或等於文件名稱才收錄）
+            c.DocInclusionPredicate((docName, apiDesc) =>
+            {
+                if (docName == "DSP")
+                {
+                    return apiDesc.GroupName == "DSP";
+                }
+                return apiDesc.GroupName == null || apiDesc.GroupName == docName;
+            });
+            //c.IncludeXmlComments(xmlPath, true);
             var security = new OpenApiSecurityRequirement()
                 {
                     { new OpenApiSecurityScheme
@@ -223,7 +265,11 @@ public class ERSHostModule : AbpModule
         }
         if (context.GetConfiguration()["ShowSwagger"]?.ToString() == "true")
         {
-            app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "ers v1"));
+            app.UseSwaggerUI(c =>
+            {
+                c.SwaggerEndpoint("/swagger/v1/swagger.json", "ers v1");
+                c.SwaggerEndpoint("/swagger/DSP/swagger.json", "ers DSP");
+            });
         }
         var configuration = context.GetConfiguration();
 
@@ -248,4 +294,3 @@ public class ERSHostModule : AbpModule
         app.UseConfiguredEndpoints();
     }
 }
-

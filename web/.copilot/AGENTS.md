@@ -64,7 +64,7 @@
 | CashCarry 表 | `shared-components.json`；flow-cashcarry-sign |
 | BD 基礎資料 | `guides/api.md`；`BD*Controller` / Domain |
 | API URL | `ui/src/app/shared/const/url.const.ts` |
-| C# 擴充 Trial／編輯器 | `temp/dotnet-editor-plan.md` |
+| C# 擴充／編輯器分工 | `MAP.md` §8 |
 | 死碼清理／移除註解程式 | `guides/code-cleanup.md` → `records/code-cleanup/`（決策／復原）+ `temp/code-cleanup/`（腳本產物） |
 | Word／Excel／PPT／PDF 讀轉驗 | `scripts/document/README.md`（`doc.ps1 read／convert／render／validate`）；編輯見 `guides/office-docs-edit.md` |
 領域：`guides/ui.md`、`api.md`、`domain-glossary.md`

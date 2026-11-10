@@ -1244,9 +1244,9 @@ export class CashCarryTableComponent implements OnInit, OnChanges, OnDestroy {
     this.refreshCheckedStatus();
   }
   /**
-   * 驗證 postkey 分錄金額邏輯 (外幣需要取 actamt1)
-   * postkey=31/39 的 actamt2 應等於 (postkey=40 的 actamt2 - postkey=50 的 actamt2)
-   * 且 postkey=31/39 的金額不能高於實際報銷總金額 actamt
+   * 驗證 postkey 分錄金額邏輯 (外幣取 actamt1)
+   * 一般：31/39 = 40 − 50；折讓：21 = 50
+   * 與實際報銷比較用 Σ(31/39) − Σ(21)，與簽核頁折讓單金額比較一致
    */
   private validatePostkeyAmounts(): { isValid: boolean, errorMessage?: string } {
     const rows = this.tableData || [];
@@ -1286,19 +1286,11 @@ export class CashCarryTableComponent implements OnInit, OnChanges, OnDestroy {
       }
     }
 
-    // 檢查所有貸方匯總行（31/39/21）金額不能高於實際報銷總金額
+    // 淨貸方 = 31/39 合計 − 21 合計，不可高於實際報銷總金額
     const actualAmount = new Decimal(this.actamt || 0);
-    const creditLines = rows.filter((r: any) => CashCarryTableComponent.isCreditLinePostkey(r?.postkey));
-    let totalCredit = sumActAmt1(creditLines);
-
-    // 若為 CASH_5 (廠商)單據，且存在任何明細幣別非 TWD，則改用 actamt1 (外幣)的合計做比較
-    if (rows.length > 0) {
-      const firstFormCode = rows[0].formcode;
-      const firstBaseCurr = rows[0].basecurr;
-      if (firstFormCode == "CASH_5" && firstBaseCurr != "TWD") {
-        totalCredit = sumActAmt1(creditLines);
-      }
-    }
+    const items31Or39All = rows.filter((r: any) => r?.postkey === '31' || r?.postkey === '39');
+    const items21All = rows.filter((r: any) => r?.postkey === '21');
+    const totalCredit = sumActAmt1(items31Or39All).minus(sumActAmt1(items21All));
 
     if (totalCredit.greaterThan(actualAmount)) {
       return { isValid: false, errorMessage: this.translate.instant('Postkey31AmountExceedsActualAmount') };

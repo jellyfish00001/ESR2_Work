@@ -77,5 +77,31 @@ namespace ERS.EntityFrameworkCore.Repositories.Bank
                            (string.IsNullOrEmpty(payerName) || (x.counterName ?? "").Contains(payerName)))
                 .ToListAsync();
         }
+
+        public async Task<HashSet<string>> GetExistingTxnTimeBalanceKeysAsync(List<ArBankStmtIcbc> items)
+        {
+            var requestedKeys = items.Select(ArBankStmtKeyBuilder.Icbc).Where(k => k != null).ToHashSet();
+            if (!requestedKeys.Any())
+                return new HashSet<string>();
+
+            var candidates = items.Where(x => ArBankStmtKeyBuilder.Icbc(x) != null).ToList();
+            var minTime = candidates.Min(x => x.txnTime.Value);
+            minTime = new DateTime(minTime.Year, minTime.Month, minTime.Day, minTime.Hour, minTime.Minute, 0);
+            var maxTime = candidates.Max(x => x.txnTime.Value);
+            var upperTime = new DateTime(maxTime.Year, maxTime.Month, maxTime.Day, maxTime.Hour, maxTime.Minute, 0).AddMinutes(1);
+            var balances = candidates.Select(x => x.balance.Value).Distinct().ToList();
+
+            var dbContext = await GetDbContextAsync();
+            var existing = await dbContext.ArBankStmtIcbc
+                .Where(x => !x.isdeleted &&
+                            x.txnTime >= minTime && x.txnTime < upperTime &&
+                            x.balance.HasValue && balances.Contains(x.balance.Value))
+                .ToListAsync();
+
+            return existing
+                .Select(ArBankStmtKeyBuilder.Icbc)
+                .Where(k => k != null && requestedKeys.Contains(k))
+                .ToHashSet();
+        }
     }
 }

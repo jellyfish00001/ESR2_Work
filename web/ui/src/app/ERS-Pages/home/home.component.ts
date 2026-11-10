@@ -82,7 +82,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
         { nzDuration: 6000 }
       );
     }
-    console.log('current user:',this.userInfo,this.applicantCompany,this.companyList);
+    console.log('current user:', this.userInfo, this.applicantCompany, this.companyList);
     this.QueryToDoList();
     this.queryAppliedWithParam();
     this.queryContactWithParam(true);
@@ -94,7 +94,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
     this.calculateRow3Height();
     let announcement = await this.GetAnnouncementByCompany(this.applicantCompany);
     this.announcementDataList = announcement?.body?.data;
-    console.log('this.announcementDataList',this.announcementDataList)
+    console.log('this.announcementDataList', this.announcementDataList)
   }
 
   @HostListener('window:resize', [])
@@ -103,8 +103,8 @@ export class HomeComponent extends BaseComponent implements OnInit {
   }
 
   //这里通过屏幕高度减去表头以及第一第二行高度得出第三行高度，48是表头的高度
-  calculateRow3Height(){
-    this.row3Height = window.innerHeight - 48 -this.row1.nativeElement.offsetHeight - this.row2.nativeElement.offsetHeight;
+  calculateRow3Height() {
+    this.row3Height = window.innerHeight - 48 - this.row1.nativeElement.offsetHeight - this.row2.nativeElement.offsetHeight;
   }
 
   openFlowModal() {
@@ -113,7 +113,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
   closeFlowModal() {
     this.showFlowModal = false;
   }
-  redirectToSignForm(key: string = 'form101'){
+  redirectToSignForm(key: string = 'form101') {
 
     switch (key) {
       case 'form101':
@@ -136,11 +136,11 @@ export class HomeComponent extends BaseComponent implements OnInit {
     }
   }
 
-  redirectToAppliedForm(){
+  redirectToAppliedForm() {
     this.router.navigateByUrl('ers/report-applied-form-query');
   }
 
-  redirectToHelp(){
+  redirectToHelp() {
     this.router.navigateByUrl('ers/help');
   }
 
@@ -176,7 +176,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
             return 0;
           });
           this.displayContactList = this.contactList;
-          console.log('this.contactList',this.contactList)
+          console.log('this.contactList', this.contactList)
           this.siteITContact = res.body.data.find(x => x.rolekey === 'IT');
           this.siteFinaceContact = res.body.data.find(x => x.rolekey === 'Finace');
         }
@@ -197,7 +197,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
         if (res && res.status === 200 && res.body != null) {
 
           this.companyList = res.body.data?.map(o => o.companyCategory);
-          console.log('res.body.data',res.body.data,this.companyList)
+          console.log('res.body.data', res.body.data, this.companyList)
           res.body.data?.map((o) => {
             companyList.push({
               companyCategory: o.companyCategory,
@@ -243,14 +243,14 @@ export class HomeComponent extends BaseComponent implements OnInit {
         if (res.body.status == 1) {
           // 设置总数（确保不为空）
           this.toDoListTotal = res.body.total || 0;
-          }
         }
+      }
     ),
       error => {
         // 发生错误时也要关闭加载状态
         this.message.error(this.translate.instant('server-error'), { nzDuration: 6000 });
       }
-    ;
+      ;
   }
 
   queryAppliedWithParam() {
@@ -271,7 +271,6 @@ export class HomeComponent extends BaseComponent implements OnInit {
           // "temporary",
           "pending_approval",
           "approved",
-          "rejected",
           // "canceled",
           "posted",
           "returned",
@@ -283,7 +282,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
         formcode: [],
         company: this.companyList,
         scenarioTypeName: null,
-        paper:  []
+        paper: []
       }
     }
     this.service.Post(this.environmentConfig.authConfig.ersUrl + URLConst.QueryAppliedForm4HomePage, queryParam)
@@ -318,10 +317,10 @@ export class HomeComponent extends BaseComponent implements OnInit {
       }
 
     }),
-    error => {
-      // 发生错误时也要关闭加载状态
-      this.message.error(this.translate.instant('server-error'), { nzDuration: 6000 });
-    };
+      error => {
+        // 发生错误时也要关闭加载状态
+        this.message.error(this.translate.instant('server-error'), { nzDuration: 6000 });
+      };
 
     this.isSpinning = false;
   }
@@ -394,13 +393,13 @@ export class HomeComponent extends BaseComponent implements OnInit {
         formcode: [],
         company: [],
         bank: [],
-        signAccount:  null,
+        signAccount: null,
         startdate: null,
         enddate: null,
         rno: null,
         signType: ERSConstants.FlowStep.ReverseReview,
         carryStatus: [ERSConstants.PostStatus.Reversing]
-        }
+      }
     }
     this.service.Post(this.environmentConfig.authConfig.ersUrl + URLConst.QueryAccountHeadReport, queryParam).subscribe((res) => {
 
@@ -421,10 +420,10 @@ export class HomeComponent extends BaseComponent implements OnInit {
         this.isSpinning = false;
       }
     }),
-    error => {
-      // 发生错误时也要关闭加载状态
-      this.message.error(this.translate.instant('server-error'), { nzDuration: 6000 });
-    };
+      error => {
+        // 发生错误时也要关闭加载状态
+        this.message.error(this.translate.instant('server-error'), { nzDuration: 6000 });
+      };
   }
 
   download(path: string, url: string) {
@@ -449,7 +448,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
     a.click();
   }
 
-  showAnnouncement(data: any){
+  showAnnouncement(data: any) {
     this.showAnnouncementModal = true;
     this.selectedAnnouncement = data;
   }
@@ -506,7 +505,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
     });
   }
 
-  showFlowChartImg(){
+  showFlowChartImg() {
     if (this.selectedArea === ERSConstants.Area.TW) {
       return 'assets/image/flowchart_tcn.png';
     }

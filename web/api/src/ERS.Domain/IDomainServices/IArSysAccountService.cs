@@ -1,9 +1,13 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Http;
+using ERS.DTO;
+using ERS.DTO.ArSysAccount;
 
-namespace ERS.DTO.ArSysAccount
+namespace ERS.IDomainServices
 {
+    /// <summary>
+    /// 繳款帳號主檔應用服務
+    /// </summary>
     public interface IArSysAccountService
     {
         Task<Result<List<QueryArSysAccountDto>>> GetPageArSysAccount(Request<ArSysAccountParamDto> request);

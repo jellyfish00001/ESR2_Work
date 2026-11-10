@@ -1,13 +1,14 @@
 import { Component, Injector, OnInit } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
-import { NzUploadFile } from 'ng-zorro-antd/upload';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { NzShowUploadList, NzUploadChangeParam, NzUploadFile } from 'ng-zorro-antd/upload';
+import { BehaviorSubject, Observable, Observer } from 'rxjs';
 import { catchError, debounceTime, filter, map, switchMap } from 'rxjs/operators';
 import lodashIsEmpty from 'lodash-es/isEmpty';
 import lodashTrim from 'lodash-es/trim';
 import { format } from 'date-fns';
 import { Approver } from 'src/app/shared/models/assign-step';
 import { URLConst } from 'src/app/shared/const/url.const';
+import { FormatService } from 'src/app/shared/service/format.service';
 import { BaseComponent } from '../base.component';
 import { PendingListItem } from './classes/data-item';
 import { PendingTableColumn } from './classes/table-column';
@@ -27,6 +28,7 @@ export class ArPaymentReportPendingApprovalComponent extends BaseComponent imple
   isDownloading = false;
   isUploading = false;
   showUploadModal = false;
+  uploadErrors: string[] = [];
   showTable = false;
   total = 0;
   pageIndex = 1;
@@ -40,10 +42,18 @@ export class ArPaymentReportPendingApprovalComponent extends BaseComponent imple
   isEmployeeLoading = false;
   searchChange$ = new BehaviorSubject('');
   batchUploadList: NzUploadFile[] = [];
+  /** 分攤上傳清單：檔名可點預覽／下載 */
+  uploadIcons: NzShowUploadList = {
+    showPreviewIcon: true,
+    showRemoveIcon: true,
+    showDownloadIcon: false,
+  };
   queryForm: UntypedFormGroup;
+  formatService: FormatService;
 
   constructor(protected injector: Injector) {
     super(injector);
+    this.formatService = injector.get(FormatService);
   }
 
   /**
@@ -123,8 +133,12 @@ export class ArPaymentReportPendingApprovalComponent extends BaseComponent imple
     }
     const data = {
       rno: this.crypto.encrypt(rno),
-      preUrl: this.crypto.encrypt('ar-payment-report-pending-approval')
+      preUrl: 'ar-payment-report-pending-approval'
     };
+
+    // const url = `ers/ar-payment-slip?data=${encodeURIComponent(JSON.stringify(data))}&preUrl=ar-payment-report-pending-approval`;
+    // window.open(url, '_blank', 'noopener');
+
     this.router.navigate(['/ers/ar-payment-slip'], { queryParams: { data: JSON.stringify(data) } });
   }
 
@@ -150,7 +164,9 @@ export class ArPaymentReportPendingApprovalComponent extends BaseComponent imple
    * 開啟上傳分攤
    */
   openUpload(): void {
+    this.revokeBatchUploadUrls();
     this.batchUploadList = [];
+    this.uploadErrors = [];
     this.showUploadModal = true;
   }
 
@@ -159,16 +175,90 @@ export class ArPaymentReportPendingApprovalComponent extends BaseComponent imple
    */
   closeUpload(): void {
     this.showUploadModal = false;
+    this.revokeBatchUploadUrls();
     this.batchUploadList = [];
+    this.uploadErrors = [];
   }
 
   /**
-   * 上傳前攔截（僅保留檔案清單）
+   * 上傳前：僅允許單一 Excel；已有檔則先清掉再接受新檔
    */
-  beforeUpload = (file: NzUploadFile): boolean => {
-    this.batchUploadList = [file];
-    return false;
+  beforeUpload = (_file: NzUploadFile, _fileList: NzUploadFile[]) => {
+    return new Observable((observer: Observer<boolean>) => {
+      if (this.batchUploadList.length > 0) {
+        this.revokeBatchUploadUrls();
+        this.batchUploadList = [];
+      }
+      observer.next(true);
+      observer.complete();
+    });
   };
+
+  /**
+   * 同步檔案清單並補 blob url，檔名才會是可點開的藍色連結
+   */
+  handleFileChange(info: NzUploadChangeParam): void {
+    if (info.file.status === 'removed') {
+      if (info.file.url?.startsWith('blob:')) {
+        URL.revokeObjectURL(info.file.url);
+      }
+      this.batchUploadList = this.batchUploadList.filter((item) => item.uid !== info.file.uid);
+      return;
+    }
+    const fileList = info.fileList.slice(-1).map((file) => {
+      file.status = 'done';
+      this.assignLocalFileUrl(file);
+      return file;
+    });
+    this.batchUploadList = fileList;
+  }
+
+  /**
+   * 點檔名／預覽：下載本機暫存 Excel
+   */
+  handlePreview = async (file: NzUploadFile): Promise<void> => {
+    const raw = file.originFileObj || (file as unknown as File);
+    if (!raw) {
+      return;
+    }
+    const objectUrl = URL.createObjectURL(raw);
+    const link = document.createElement('a');
+    document.body.appendChild(link);
+    link.setAttribute('style', 'display:none');
+    link.setAttribute('href', objectUrl);
+    link.setAttribute('download', file.name || 'ar-payment-allocate.xlsx');
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(objectUrl);
+  };
+
+  /**
+   * 本機檔補 blob 網址，檔名才是可點開的連結
+   */
+  private assignLocalFileUrl(file: NzUploadFile): void {
+    if (file.url && file.url !== '...') {
+      return;
+    }
+    const raw = file.originFileObj || (file as unknown as File);
+    if (!raw) {
+      return;
+    }
+    if (!file.originFileObj) {
+      file.originFileObj = raw as File;
+    }
+    file.url = URL.createObjectURL(raw);
+  }
+
+  /**
+   * 釋放分攤上傳暫存的 blob URL
+   */
+  private revokeBatchUploadUrls(): void {
+    this.batchUploadList.forEach((file) => {
+      if (file.url?.startsWith('blob:')) {
+        URL.revokeObjectURL(file.url);
+      }
+    });
+  }
 
   /**
    * 確認上傳分攤
@@ -178,8 +268,15 @@ export class ArPaymentReportPendingApprovalComponent extends BaseComponent imple
       this.message.warning(this.translate.instant('ar-payment-pending.upload-required'));
       return;
     }
+    const selected = this.batchUploadList[0];
+    const raw = selected.originFileObj || (selected as unknown as File);
+    if (!raw) {
+      this.message.warning(this.translate.instant('ar-payment-pending.upload-required'));
+      return;
+    }
     const formData = new FormData();
-    formData.append('excelFile', this.batchUploadList[0] as any);
+    formData.append('excelFile', raw, selected.name || 'ar-payment-allocate.xlsx');
+    this.uploadErrors = [];
     this.isUploading = true;
     this.service.Post(URLConst.UploadArPaymentAllocate, formData).subscribe((res) => {
       this.isUploading = false;
@@ -188,12 +285,21 @@ export class ArPaymentReportPendingApprovalComponent extends BaseComponent imple
         this.closeUpload();
         this.queryResultWithParam();
       } else {
-        this.message.error(res?.body?.message || this.translate.instant('ar-payment-pending.upload-fail'));
+        this.uploadErrors = this.splitUploadErrors(res?.body?.message);
       }
     }, () => {
       this.isUploading = false;
-      this.message.error(this.translate.instant('ar-payment-pending.upload-fail'));
+      this.uploadErrors = [this.translate.instant('ar-payment-pending.upload-fail')];
     });
+  }
+
+  /**
+   * 上傳失敗訊息拆成清單（後端以換行或分號分隔多筆）
+   */
+  splitUploadErrors(message: string): string[] {
+    const text = (message || this.translate.instant('ar-payment-pending.upload-fail')).trim();
+    const parts = text.split(/\r?\n|；/).map((item) => item.trim()).filter((item) => item.length > 0);
+    return parts.length ? parts : [text];
   }
 
   /**
@@ -266,7 +372,7 @@ export class ArPaymentReportPendingApprovalComponent extends BaseComponent imple
    * 載入公司別下拉
    */
   private loadCompanies(): void {
-    this.service.doGet(URLConst.GetArPaymentPendingCompanies, null).subscribe((res) => {
+    this.service.doGet(URLConst.GetArSignCompanyListByUserId, null).subscribe((res) => {
       if (res && res.status === 200 && res.body?.data) {
         this.companyList = res.body.data;
       }

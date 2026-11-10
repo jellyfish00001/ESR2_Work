@@ -9,7 +9,7 @@ import { 開啟開立頁, 開啟既有開立頁, 填寫開立表頭, 挑選含�
 import { 以API駁回, 待簽核點進並同意, 查詢單據簽核流程, 讀取單據待簽核人, 讀取繳款單狀態 } from '../../../steps/ar/approval';
 import { seedFinance1Pending, seedPendingApproval, SeededSlip } from '../../../steps/ar/seed';
 import {
-    新增已繳款對帳單明細, 啟動第二階段簽核, 簽核至會計一關, 斷言入帳借貸平衡, 編輯入帳明細,
+    新增已繳款對帳單明細, 啟動第二階段簽核, 簽核至會計一關, 斷言入帳借貸平衡, 編輯入帳明細, 存檔入帳明細, 重產入帳明細,
 } from '../../../steps/ar/carry';
 import type { 入帳主檔, 入帳明細列 } from '../../../steps/ar/carry';
 
@@ -23,6 +23,8 @@ const FIXTURE_SOURCE = 'CRY group10 carry fixture';
 const SUBMITTED_SOURCE = `${FIXTURE_SOURCE} submitted`;
 /** Consumable fixture statements, oldest first; each run that builds a fixture binds one for good */
 const STATEMENT_CANDIDATES: { date: string; keyword: string }[] = [
+    ...['CRY-001', 'CRY-002', 'CRY-003', 'CRY-004']
+        .map((suffix) => ({ date: '2026-11-03', keyword: `AGENT-TEST-QR-20261103-B2-${suffix}` })),
     ...['CRY-001', 'CRY-002', 'CRY-003', 'CRY-005', 'CRY-006']
         .map((suffix) => ({ date: '2026-10-12', keyword: `AGENT-TEST-QR-20261012-${suffix}` })),
     ...['CRY-001', 'CRY-002', 'CRY-003', 'CRY-004']
@@ -34,12 +36,17 @@ const FINANCE1_STEP = /^finance\s*1$/i;
 const MANAGE_ROLES = ['Admin', 'AR_Finance', 'AR_FinanceAdmin'];
 /** Column order of ArCarryDetailTableColumn, used to locate modal inputs */
 const COLUMN_KEYS = [
-    'item', 'postKey', 'acctCode', 'specGl', 'actamt1', 'actamt2', 'taxAmt1', 'taxAmt2', 'txtCode', 'payTyp',
-    'costCenter', 'orderNo', 'profiCenter1', 'lineText', 'asinmnt', 'custerCode', 'tradingPartner',
-    'ref1', 'ref2', 'ref3',
+    'carryNo', 'seq', 'carryItem', 'postStatus', 'docNo', 'sapMessage',
+    'docDate', 'postDate', 'companySap', 'baseCurr', 'rate', 'ref', 'docTyp',
+    'postKey', 'acctCode', 'specGl', 'actamt1', 'actamt2', 'payTerm', 'payTyp',
+    'basLinDate', 'txtCode', 'taxAmt1', 'taxAmt2', 'costCenter', 'orderNo',
+    'lineText', 'asinmnt', 'profiCenter1', 'custerCode', 'tradingPartner',
+    'ref1', 'ref2', 'ref3', 'pname', 'lieyi', 'zlhyd',
 ];
+/** String whitelist maxlength（金額／日期無 maxlength） */
 const EDITABLE_MAX_LENGTH: Record<string, number> = {
-    custerCode: 10, tradingPartner: 20, lineText: 50, asinmnt: 18, costCenter: 10, orderNo: 12, profiCenter1: 10,
+    postKey: 2, acctCode: 10, txtCode: 2,
+    custerCode: 10, tradingPartner: 20, lineText: 50, asinmnt: 18, costCenter: 10, profiCenter1: 10,
 };
 
 let fixture: CarryFixture | null = null;
@@ -124,11 +131,11 @@ function editModal(page: Page) {
     }) }).locator('.ant-modal').first();
 }
 
-/** Input of an editable column in a modal row */
+/** Input of an editable column in a modal row（第 0 欄為操作：複製／刪除） */
 function modalInput(page: Page, rowIndex: number, key: string) {
     const column = COLUMN_KEYS.indexOf(key);
     expect(column, `Known column ${key}`).toBeGreaterThanOrEqual(0);
-    return editModal(page).locator('tbody tr.ant-table-row').nth(rowIndex).locator('td').nth(column).locator('input');
+    return editModal(page).locator('tbody tr.ant-table-row').nth(rowIndex).locator('td').nth(column + 1).locator('input');
 }
 
 /** Open the edit modal from the carry section */
@@ -188,8 +195,9 @@ async function createFixture(page: Page, persona: string): Promise<CarryFixture>
     await 填寫開立表頭(page, header);
     let picked = '';
     for (const candidate of STATEMENT_CANDIDATES) {
+        // 幣別常已預設 NTD；再開下拉常無 nz-option（WHQ），略過 currency 選取
         if (await 新增已繳款對帳單明細(page, {
-            paymentDate: candidate.date, rowKeyword: candidate.keyword, payerName: 'AGENT-TEST CRY', currency: 'NTD',
+            paymentDate: candidate.date, rowKeyword: candidate.keyword, payerName: 'AGENT-TEST CRY',
         })) {
             picked = candidate.keyword;
             break;
@@ -254,7 +262,7 @@ async function carryFixture(page: Page, persona: string): Promise<CarryFixture> 
             return fixture;
         }
     }
-    fixture = await createFixture(page, persona);
+    fixture = await createFixtureViaApi(page, persona);
     return fixture;
 }
 
@@ -289,6 +297,55 @@ async function findCry01Statement(page: Page): Promise<string | null> {
     expect(response.ok() && body?.status === 1, `Query CRY-01 statement: ${body?.message}`).toBeTruthy();
     const rows = (body?.data?.arBankStmtQr || []) as { id?: string; icbcOrderNo?: string }[];
     return rows.find((row) => row.icbcOrderNo === CRY01_STATEMENT.slipCode && !!row.id)?.id || null;
+}
+
+/** 找一筆未綁定的 fixture QR 對帳單 id（API，避開 UI 下拉） */
+async function findUnpostedFixtureStatement(page: Page): Promise<string | null> {
+    for (const candidate of STATEMENT_CANDIDATES) {
+        const response = await page.request.post(`${apiBase}/api/ArBankStmt/query-paid-documents`, {
+            headers: { ...(await apiSessionHeaders(page)), 'Content-Type': 'application/json' },
+            data: {
+                paymentMethod: 'QR', paymentDate: candidate.date, payerName: '', company: COMPANY,
+                slipCode: candidate.keyword,
+            },
+        });
+        const body = await response.json().catch(() => null);
+        if (!response.ok() || body?.status !== 1) {
+            continue;
+        }
+        const rows = (body?.data?.arBankStmtQr || []) as { id?: string; merchantOrderNo?: string; icbcOrderNo?: string }[];
+        const hit = rows.find((row) => {
+            const merchant = String(row.merchantOrderNo || '');
+            const icbc = String(row.icbcOrderNo || '');
+            return !!row.id && (merchant.includes(candidate.keyword) || icbc.includes(candidate.keyword));
+        });
+        if (hit?.id) {
+            return hit.id;
+        }
+    }
+    return null;
+}
+
+/** API Paid＋stmt 開單並簽到 Finance1，取得可編輯 Unposted 入賬 */
+async function createFixtureViaApi(page: Page, persona: string): Promise<CarryFixture> {
+    await switchTo(page, persona);
+    const stmtId = await findUnpostedFixtureStatement(page);
+    缺測資則略過(!stmtId, 'DATA_NOT_AVAILABLE：無未綁定 AGENT-TEST-QR CRY 對帳單；請 gen+SUP-01 上傳');
+    const seed = await seedPendingApproval(page, {
+        company: COMPANY,
+        paymentSubject: 'CPBG NB/DT',
+        paymentMethod: 'QR',
+        checkStatus: 'Paid',
+        requireFinance1: true,
+        customerCode: '0000680013',
+        stmtId: stmtId!,
+    });
+    recordRno({
+        rno: seed.rno, source: SUBMITTED_SOURCE, expectedStatus: 'pending_approval',
+        nextStage: nextStageForStatus('pending_approval'), persona, company: COMPANY, checkStatus: 'Paid',
+        notes: `API seed with stmt ${stmtId}`,
+    });
+    return await signToFinance1(page, seed.rno, persona, `API stmt ${stmtId}`);
 }
 
 /** Applicant cancel closes open flows and releases the bound statement back to unposted */
@@ -385,7 +442,7 @@ test.describe('carry view and edit group10 cases', () => {
             await expect(carrySection(page)).toHaveCount(0);
         });
 
-    test('[CRY-03] Finance 1 assignee without a manager role cannot view carry',
+    test('[CRY-03] Finance 1 assignee without a manager role can view and operate carry',
         { tag: ['@ar', '@carry'] }, async ({ page }) => {
             await startLocal(page);
             const item = await pickItemByFinance1(page, async (finance1) => {
@@ -401,10 +458,14 @@ test.describe('carry view and edit group10 cases', () => {
                 await switchTo(page, seed.assigneeEmplid);
                 expect(await isManager(page), 'Precondition: Finance 1 assignee has no manager role').toBe(false);
                 const view = await carryView(page, seed.rno);
-                expect(view.data).toMatchObject({ canView: false, canEdit: false, canRegenerate: false });
+                expect(view.data.canView).toBe(true);
+                expect(
+                    view.data.canEdit || view.data.canRegenerate,
+                    'Finance 1 pending may edit existing carry or regenerate when empty',
+                ).toBe(true);
                 const ui = await openSlip(page, seed.rno);
-                expect(ui.data.canView).toBe(false);
-                await expect(carrySection(page)).toHaveCount(0);
+                expect(ui.data.canView).toBe(true);
+                await expect(carrySection(page)).toBeVisible();
             } finally {
                 await rejectRemaining(page, seed, 'CRY-03');
             }
@@ -420,34 +481,36 @@ test.describe('carry view and edit group10 cases', () => {
                     `DATA_NOT_AVAILABLE：Finance 1 ${seed.assigneeEmplid} lacks a manager role; apply 04-finance1-manager-role.sql`);
                 const view = await carryView(page, seed.rno);
                 缺測資則略過((view.data.heads || []).length > 0,
-                    `DATA_NOT_AVAILABLE：stub Finance 1 slip ${seed.rno} unexpectedly generated carry`);
+                    `DATA_NOT_AVAILABLE：stub Finance 1 slip ${seed.rno} auto-generated carry on open`);
                 expect(view.data.canView).toBe(true);
                 expect(view.data.canEdit, 'Nothing to edit without carry').toBe(false);
                 await openSlip(page, seed.rno);
                 await expect(carrySection(page)).toBeVisible();
-                await expect(carrySection(page).locator('nz-empty')).toContainText(tRegex('ar-carry-detail.not-generated'));
+                // 空狀態改為有表頭的空表，文案在 nzNoResult／表格內
+                await expect(carrySection(page)).toContainText(tRegex('ar-carry-detail.not-generated'));
+                await expect(carrySection(page).locator('thead th').first()).toBeVisible();
                 await expect(carrySection(page).getByRole('button', { name: caption('button.edit') })).toHaveCount(0);
             } finally {
                 await rejectRemaining(page, seed, 'CRY-07');
             }
         });
 
-    test('[CRY-04] manager Finance 1 assignee can edit and regenerate',
+    test('[CRY-04] manager Finance 1 assignee can edit; regenerate hidden when carry exists',
         { tag: ['@ar', '@carry'] }, async ({ page }) => {
             const persona = await startLocal(page);
             const carry = await carryFixture(page, persona);
             await switchTo(page, carry.finance1);
             const view = await carryView(page, carry.rno);
-            expect(view.data).toMatchObject({ canView: true, canEdit: true, canRegenerate: true });
+            expect(view.data).toMatchObject({ canView: true, canEdit: true, canRegenerate: false });
             expect(flatRows(view.data).length).toBeGreaterThan(0);
             await openSlip(page, carry.rno);
             await expect(carrySection(page)).toBeVisible();
             await expect(carrySection(page).getByRole('button', { name: caption('button.edit') })).toBeVisible();
             await expect(carrySection(page).getByRole('button', { name: caption('button.regeneratedCarryDetail') }))
-                .toBeVisible();
+                .toHaveCount(0);
         });
 
-    test('[CRY-10] edit dialog enforces the seven whitelist field lengths',
+    test('[CRY-10] edit dialog enforces whitelist string field lengths',
         { tag: ['@ar', '@carry'] }, async ({ page }) => {
             const persona = await startLocal(page);
             const carry = await carryFixture(page, persona);
@@ -455,8 +518,6 @@ test.describe('carry view and edit group10 cases', () => {
             const before = flatRows((await carryView(page, carry.rno)).data);
             await openSlip(page, carry.rno);
             await openEditModal(page);
-            const row = editModal(page).locator('tbody tr.ant-table-row').first();
-            await expect(row.locator('input')).toHaveCount(Object.keys(EDITABLE_MAX_LENGTH).length);
             for (const [key, max] of Object.entries(EDITABLE_MAX_LENGTH)) {
                 await expect(modalInput(page, 0, key), `${key} maxlength`).toHaveAttribute('maxlength', String(max));
             }
@@ -587,12 +648,19 @@ test.describe('carry view and edit group10 cases', () => {
             }
         });
 
-    test('[CRY-20] regenerate asks for confirmation before running',
+    test('[CRY-20] regenerate confirm appears after clearing all details',
         { tag: ['@ar', '@carry'] }, async ({ page }) => {
             const persona = await startLocal(page);
             const carry = await carryFixture(page, persona);
             await switchTo(page, carry.finance1);
-            const before = (await carryView(page, carry.rno)).data.heads!.map((head) => head.carryNo);
+            const before = (await carryView(page, carry.rno)).data;
+            const ids = flatRows(before).map((row) => String(row.id));
+            expect(ids.length, 'fixture must have carry rows to clear').toBeGreaterThan(0);
+            const cleared = await 存檔入帳明細(page, carry.rno, { deletes: ids });
+            expect(cleared.status, `clear all: ${cleared.message}`).toBe(1);
+            const empty = (await carryView(page, carry.rno)).data;
+            expect(empty.canRegenerate, 'empty carry shows regenerate').toBe(true);
+            expect((empty.heads || []).length, 'heads cleared with details').toBe(0);
             await openSlip(page, carry.rno);
             const regenerations: string[] = [];
             page.on('request', (request) => {
@@ -606,15 +674,19 @@ test.describe('carry view and edit group10 cases', () => {
             await popover.locator('button:not(.ant-btn-primary)').first().click();
             await expect(popover).toHaveCount(0);
             expect(regenerations, 'Cancelling the confirm must not regenerate').toEqual([]);
-            expect((await carryView(page, carry.rno)).data.heads!.map((head) => head.carryNo)).toEqual(before);
+            expect(((await carryView(page, carry.rno)).data.heads || []).length).toBe(0);
         });
 
-    test('[CRY-21] confirmed regenerate rebuilds balanced Unposted carry',
+    test('[CRY-21] clear all then confirmed regenerate rebuilds balanced Unposted carry',
         { tag: ['@ar', '@carry'] }, async ({ page }) => {
             const persona = await startLocal(page);
             const carry = await carryFixture(page, persona);
             await switchTo(page, carry.finance1);
             const before = (await carryView(page, carry.rno)).data;
+            const ids = flatRows(before).map((row) => String(row.id));
+            expect(ids.length).toBeGreaterThan(0);
+            const cleared = await 存檔入帳明細(page, carry.rno, { deletes: ids });
+            expect(cleared.status, `clear all: ${cleared.message}`).toBe(1);
             await openSlip(page, carry.rno);
             await carrySection(page).getByRole('button', { name: caption('button.regeneratedCarryDetail') }).click();
             const popover = page.locator('.ant-popover:visible');
@@ -626,7 +698,8 @@ test.describe('carry view and edit group10 cases', () => {
             expect(body.status, `Regenerate: ${body.message}`).toBe(1);
             await expect(page.locator('.ant-message')).toContainText(tRegex('operate-successfully'));
             const after = (await carryView(page, carry.rno)).data;
-            expect(after.heads!.length).toBe(before.heads!.length);
+            expect(after.canRegenerate, 'regenerate hidden again after rebuild').toBe(false);
+            expect(after.heads!.length).toBeGreaterThan(0);
             for (const head of after.heads!) {
                 expect(head.postStatus).toBe('Unposted');
                 expect((head.carryDetails || []).length).toBeGreaterThan(0);
@@ -638,6 +711,35 @@ test.describe('carry view and edit group10 cases', () => {
                 type: 'ids',
                 description: `before=${flatRows(before).map((row) => row.id).join(',')} ` +
                     `after=${flatRows(after).map((row) => row.id).join(',')}`,
+            });
+        });
+
+    test('[CRY-25] @ar @carry clear all details succeeds and exposes regenerate',
+        { tag: ['@ar', '@carry'] }, async ({ page }) => {
+            const persona = await startLocal(page);
+            // API 綁 stmt，避開開立頁對帳單／幣別下拉
+            const carry = await createFixtureViaApi(page, persona);
+            fixture = carry;
+            await switchTo(page, carry.finance1);
+            const before = (await carryView(page, carry.rno)).data;
+            expect(before.canRegenerate, '有明細時應隱藏重產').toBe(false);
+            const ids = flatRows(before).map((row) => String(row.id));
+            expect(ids.length, '需有入賬明細可刪').toBeGreaterThan(0);
+            const cleared = await 存檔入帳明細(page, carry.rno, { deletes: ids });
+            expect(cleared.status, `clear all: ${cleared.message}`).toBe(1);
+            expect(cleared.message || '', 'must not block clear-all')
+                .not.toMatch(/CannotClearAllDetails|不可刪除全部/i);
+            const empty = (await carryView(page, carry.rno)).data;
+            expect((empty.heads || []).length).toBe(0);
+            expect(empty.canEdit).toBe(false);
+            expect(empty.canRegenerate).toBe(true);
+            await openSlip(page, carry.rno);
+            await expect(carrySection(page).getByRole('button', { name: caption('button.regeneratedCarryDetail') }))
+                .toBeVisible();
+            const shotDir = 'd:/ERS2.0/web/.cursor/temp/screenshots';
+            await page.screenshot({
+                path: `${shotDir}/CRY-25-empty-regen-${carry.rno}.png`,
+                fullPage: true,
             });
         });
 

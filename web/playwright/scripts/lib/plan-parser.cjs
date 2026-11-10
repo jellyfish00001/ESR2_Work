@@ -8,7 +8,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '../..');
 const PLANS_DIR = path.join(ROOT, 'plans');
 const STATUSES = ['draft', 'approved', 'scripted', 'known-gap', 'blocked', 'dropped'];
-const ID_RE = /^[A-Z]{2,4}-\d{2,3}$/;
+const ID_RE = /^[A-Z]{2,4}-\d{2,3}C?$/;
 const SKIP_FILES = new Set(['README.md', 'INDEX.md', '_TEMPLATE.md', 'TEST-MATRIX.md']);
 
 function walk(dir, acc = []) {

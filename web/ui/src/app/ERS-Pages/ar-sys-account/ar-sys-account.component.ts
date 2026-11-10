@@ -59,10 +59,12 @@ export class ArSysAccountComponent extends BaseComponent implements OnInit {
     this.getCompanyData();
   }
 
-  getCompanyData() {
-    this.commonSrv.getAuthCompanys().subscribe(res => {
-      this.companyList = res;
-      this.isSpinning = false;
+  protected getCompanyData(): void {
+    this.service.doGet(URLConst.GetArCategoryListByUserId, null).subscribe((res) => {
+      if (res && res.status === 200 && res.body?.data) {
+        this.companyList = res.body.data;
+        this.isSpinning = false;
+      }
     });
   }
 

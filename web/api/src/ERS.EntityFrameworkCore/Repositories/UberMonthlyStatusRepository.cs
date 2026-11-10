@@ -37,5 +37,21 @@ namespace ERS.Repositories
                 w.cuser != ERSConsts.Job_Name_MonthyJob
             ).FirstOrDefaultAsync();
         }
+
+        /// <summary>
+        /// 過濾單據狀態
+        /// </summary>
+        /// <param name="fileRno"></param>
+        /// <param name="signStatus"></param>
+        /// <param name="islist"></param>
+        /// <returns></returns>
+        public async Task<List<UberMonthlyStatusDetail>> GetUberMonthlyDetailFilterUnrecognized(string fileRno, bool islist)
+        {
+            return await (await GetDbSetAsync()).Where(w => 
+                w.fileRno == fileRno && 
+                w.isdeleted == false &&
+                w.islist != islist
+            ).ToListAsync();
+        }
     }
 }

@@ -30,14 +30,18 @@ namespace ERS.DomainServices
         public static readonly string StepPersonInCharge2nd =
             ERSConsts.FinanceSignType.PersonInCharge2nd.ToValue();
         private const string AllocateHint =
-            "如無需分攤或無需壓project_code請刪除整行，分攤欄位不可為空";
+            "如無需分攤或無需壓project_code請刪除整行，分攤欄位不可為空；標 * 的黃底欄位為必填，上傳後會更新分攤資料";
+        private const string RequiredHeaderMark = "*";
+        private static readonly int[] AllocateRequiredColumns = { 12, 13, 14 };
 
         private readonly IRepository<ArApprovalFlow, Guid> _arApprovalFlowRepository;
         private readonly IRepository<ArPaymentHead, Guid> _arPaymentHeadRepository;
         private readonly IRepository<ArPaymentDetail, Guid> _arPaymentDetailRepository;
         private readonly IRepository<ArPaymentProject, Guid> _arPaymentProjectRepository;
         private readonly IRepository<ArSysPaymentType, Guid> _paymentTypeRepository;
+        private readonly IRepository<ArSysPaymentItem, Guid> _paymentItemRepository;
         private readonly IPmcsPjcodeRepository _pmcsPjcodeRepository;
+        private readonly IArBankStmtDomainService _bankStmtDomainService;
 
         public ArPaymentPendingDomainService(
             IRepository<ArApprovalFlow, Guid> arApprovalFlowRepository,
@@ -45,14 +49,18 @@ namespace ERS.DomainServices
             IRepository<ArPaymentDetail, Guid> arPaymentDetailRepository,
             IRepository<ArPaymentProject, Guid> arPaymentProjectRepository,
             IRepository<ArSysPaymentType, Guid> paymentTypeRepository,
-            IPmcsPjcodeRepository pmcsPjcodeRepository)
+            IRepository<ArSysPaymentItem, Guid> paymentItemRepository,
+            IPmcsPjcodeRepository pmcsPjcodeRepository,
+            IArBankStmtDomainService bankStmtDomainService)
         {
             _arApprovalFlowRepository = arApprovalFlowRepository;
             _arPaymentHeadRepository = arPaymentHeadRepository;
             _arPaymentDetailRepository = arPaymentDetailRepository;
             _arPaymentProjectRepository = arPaymentProjectRepository;
             _paymentTypeRepository = paymentTypeRepository;
+            _paymentItemRepository = paymentItemRepository;
             _pmcsPjcodeRepository = pmcsPjcodeRepository;
+            _bankStmtDomainService = bankStmtDomainService;
         }
 
         /// <summary>
@@ -68,7 +76,10 @@ namespace ERS.DomainServices
                 int total = all.Count;
                 int pageIndex = request?.pageIndex > 0 ? request.pageIndex : 1;
                 int pageSize = request?.pageSize > 0 ? request.pageSize : 10;
+
                 List<ArPaymentPendingListDto> page = all
+                    .OrderByDescending(x => x.applyDate)
+                    .ThenByDescending(x => x.rno)
                     .Skip((pageIndex - 1) * pageSize)
                     .Take(pageSize)
                     .ToList();
@@ -168,19 +179,32 @@ namespace ERS.DomainServices
             ISheet sheet = workbook.CreateSheet("allocate");
             string[] headers = GetAllocateHeaders();
             IRow headerRow = sheet.CreateRow(0);
+            ICellStyle requiredHeaderStyle = CreateRequiredHeaderStyle(workbook);
             for (int i = 0; i < headers.Length; i++)
             {
-                headerRow.CreateCell(i).SetCellValue(headers[i]);
+                ICell headerCell = headerRow.CreateCell(i);
+                if (AllocateRequiredColumns.Contains(i))
+                {
+                    headerCell.SetCellValue(RequiredHeaderMark + headers[i]);
+                    headerCell.CellStyle = requiredHeaderStyle;
+                }
+                else
+                {
+                    headerCell.SetCellValue(headers[i]);
+                }
             }
 
             IRow hintRow = sheet.CreateRow(1);
             hintRow.CreateCell(0).SetCellValue(AllocateHint);
 
+            ICellStyle amountStyle = workbook.CreateCellStyle();
+            amountStyle.DataFormat = workbook.CreateDataFormat().GetFormat("#,##0.00");
+
             int rowIndex = 2;
             foreach (AllocateExcelRow item in rows)
             {
                 IRow dataRow = sheet.CreateRow(rowIndex);
-                WriteAllocateRow(dataRow, item);
+                WriteAllocateRow(dataRow, item, amountStyle);
                 rowIndex++;
             }
 
@@ -235,27 +259,27 @@ namespace ERS.DomainServices
 
                     if (string.IsNullOrWhiteSpace(rno) || string.IsNullOrWhiteSpace(lineNo))
                     {
-                        errors.Add($"第 {rowNo} 列：申請單號／line item 不可為空");
+                        errors.Add($"第 {rowNo} 列：申請單號與項次不可空白");
                         continue;
                     }
 
                     if (string.IsNullOrWhiteSpace(projectCode) || string.IsNullOrWhiteSpace(amountText) || string.IsNullOrWhiteSpace(netText))
                     {
-                        errors.Add($"第 {rowNo} 列：分攤欄位不可為空（Project code／含稅／未稅）；無需分攤請刪除整行");
+                        errors.Add($"申請單 {rno}、項次 {lineNo}：分攤欄位不可空白。Project code、含稅金額、未稅金額都要填；不需要分攤請刪除整行");
                         continue;
                     }
 
                     if (!decimal.TryParse(amountText, NumberStyles.Any, CultureInfo.InvariantCulture, out decimal amount)
                         || !decimal.TryParse(netText, NumberStyles.Any, CultureInfo.InvariantCulture, out decimal netAmount))
                     {
-                        errors.Add($"第 {rowNo} 列：分攤金額格式錯誤");
+                        errors.Add($"申請單 {rno}、項次 {lineNo}：分攤金額不是有效數字");
                         continue;
                     }
 
                     bool pjOk = await _pmcsPjcodeRepository.CheckPjcode(projectCode);
                     if (!pjOk)
                     {
-                        errors.Add($"第 {rowNo} 列：Project code 不存在（{projectCode}）");
+                        errors.Add($"申請單 {rno}、項次 {lineNo}：Project code「{projectCode}」不存在");
                         continue;
                     }
 
@@ -273,10 +297,10 @@ namespace ERS.DomainServices
                 {
                     if (errors.Count > 0)
                     {
-                        return ResultHelper.Error(result, string.Join("；", errors));
+                        return ResultHelper.Error(result, string.Join("\n", errors));
                     }
 
-                    return ResultHelper.Error(result, "未讀到有效分攤列；若無需分攤請刪除整行後仍需至少一筆有效分攤資料");
+                    return ResultHelper.Error(result, "沒有讀到可上傳的分攤列。不需要分攤請刪除整行；若要分攤，請至少留下一列完整資料");
                 }
 
                 List<string> rnoList = parsed.Select(x => x.Rno).Distinct().ToList();
@@ -299,25 +323,28 @@ namespace ERS.DomainServices
                         ArPaymentDetail detail = details.FirstOrDefault(d => d.rno == byRno.Key && d.line_no == byLine.Key);
                         if (detail == null)
                         {
-                            errors.Add($"{byRno.Key}/{byLine.Key}：找不到對應明細 line item");
+                            errors.Add($"申請單 {byRno.Key}、項次 {byLine.Key}：找不到這一列繳款明細");
                             continue;
                         }
 
-                        decimal expectNet = detail.amount ?? 0;
-                        decimal expectTaxInclusive = expectNet + (detail.tax_amount ?? 0);
+                        // detail.amount 為繳款金額（含稅）；未稅＝含稅 − 稅額（與簽核畫面未稅金額一致）
+                        decimal expectTaxInclusive = detail.amount ?? 0;
+                        decimal expectNet = expectTaxInclusive - (detail.tax_amount ?? 0);
                         decimal sumNet = byLine.Sum(x => x.NetAmount);
                         decimal sumTax = byLine.Sum(x => x.Amount);
                         if (sumNet != expectNet || sumTax != expectTaxInclusive)
                         {
                             errors.Add(
-                                $"{byRno.Key}/{byLine.Key}：分攤金額加總不符（含稅 {sumTax}/{expectTaxInclusive}，未稅 {sumNet}/{expectNet}）");
+                                $"申請單 {byRno.Key}、項次 {byLine.Key}：分攤合計和這一列的繳款金額不一致。"
+                                + $"含稅：填寫合計 {FormatMoney(sumTax)}，應為 {FormatMoney(expectTaxInclusive)}。"
+                                + $"未稅：填寫合計 {FormatMoney(sumNet)}，應為 {FormatMoney(expectNet)}");
                         }
                     }
                 }
 
                 if (errors.Count > 0)
                 {
-                    return ResultHelper.Error(result, string.Join("；", errors));
+                    return ResultHelper.Error(result, string.Join("\n", errors));
                 }
 
                 DateTime now = DateTime.Now;
@@ -522,7 +549,7 @@ namespace ERS.DomainServices
                 bool hasHead = heads.Any(h => h.rno == rno);
                 if (!hasFlow || !hasHead)
                 {
-                    throw new Exception($"{rno}：須為 AR04 內部銷售且待簽關卡為「{StepPersonInCharge2nd}」（簽核人須為目前登入者）");
+                    throw new Exception($"{rno}：這張單必須是內部銷售，而且要輪到你做承辦人二次簽核，才能上傳分攤");
                 }
             }
         }
@@ -549,6 +576,11 @@ namespace ERS.DomainServices
                 .AsNoTracking()
                 .Where(p => !p.isdeleted && rnoList.Contains(p.rno))
                 .ToList();
+            List<string> companies = heads.Select(h => h.company).Where(c => !string.IsNullOrWhiteSpace(c)).Distinct().ToList();
+            List<ArSysPaymentItem> paymentItems = (await _paymentItemRepository.WithDetailsAsync())
+                .AsNoTracking()
+                .Where(i => companies.Contains(i.company))
+                .ToList();
 
             foreach (ArPaymentDetail detail in details)
             {
@@ -562,8 +594,13 @@ namespace ERS.DomainServices
                     .Where(p => p.rno == detail.rno && p.line_no == detail.line_no)
                     .ToList();
 
-                decimal taxInclusive = (detail.amount ?? 0) + (detail.tax_amount ?? 0);
-                decimal net = detail.amount ?? 0;
+                // 對齊繳款單簽核：Payable＝繳款金額、Paid＝實際繳款、Amount excluding tax＝未稅
+                decimal payableAmount = detail.amount ?? 0;
+                decimal amountExcludingTax = payableAmount - (detail.tax_amount ?? 0);
+                decimal paidAmount = await ResolvePaidAmountAsync(detail);
+                string responsible = ResolveResponsible(paymentItems, head);
+                string checkStatus = FormatCheckStatus(
+                    string.IsNullOrWhiteSpace(detail.check_status) ? head.check_status : detail.check_status);
 
                 if (lineProjects.Count == 0)
                 {
@@ -577,14 +614,15 @@ namespace ERS.DomainServices
                         Applicant = head.cuser,
                         Name = head.applicant_name,
                         Product = detail.product_name,
-                        TotalAmount = head.total_amount ?? taxInclusive,
-                        PayableAmount = taxInclusive,
-                        Paid = taxInclusive,
-                        AmountExcludingTax = net,
+                        Responsible = responsible,
+                        TotalAmount = head.total_amount ?? payableAmount,
+                        PayableAmount = payableAmount,
+                        Paid = paidAmount,
+                        AmountExcludingTax = amountExcludingTax,
                         ProjectCode = "",
                         AllocatedTaxInclusive = null,
                         AllocatedExcludingTax = null,
-                        Difference = "",
+                        Difference = checkStatus,
                         Remark = detail.description,
                         PrintPaperInvoice = head.print_invoice
                     });
@@ -602,14 +640,15 @@ namespace ERS.DomainServices
                         Applicant = head.cuser,
                         Name = head.applicant_name,
                         Product = detail.product_name,
-                        TotalAmount = head.total_amount ?? taxInclusive,
-                        PayableAmount = taxInclusive,
-                        Paid = taxInclusive,
-                        AmountExcludingTax = net,
+                        Responsible = responsible,
+                        TotalAmount = head.total_amount ?? payableAmount,
+                        PayableAmount = payableAmount,
+                        Paid = paidAmount,
+                        AmountExcludingTax = amountExcludingTax,
                         ProjectCode = project.project_code,
                         AllocatedTaxInclusive = project.amount,
                         AllocatedExcludingTax = project.net_amount,
-                        Difference = "Even",
+                        Difference = checkStatus,
                         Remark = detail.description,
                         PrintPaperInvoice = head.print_invoice
                     });
@@ -617,6 +656,43 @@ namespace ERS.DomainServices
             }
 
             return rows;
+        }
+
+        /// <summary>
+        /// 實際繳款金額：已繳款查對帳單；未繳款為 0（對齊簽核畫面）
+        /// </summary>
+        private async Task<decimal> ResolvePaidAmountAsync(ArPaymentDetail detail)
+        {
+            string status = detail.check_status ?? "";
+            if (!string.Equals(status, ERSConsts.ArPaymentCheckStatus.Paid.ToValue(), StringComparison.OrdinalIgnoreCase))
+            {
+                return 0m;
+            }
+
+            ArPaymentDetailDto dto = new ArPaymentDetailDto
+            {
+                stmt_id = detail.stmt_id,
+                bank_account = detail.bank_account,
+                check_status = detail.check_status
+            };
+            Result<string> actualResult = await _bankStmtDomainService.GetActialAmount(dto);
+            string raw = actualResult?.data;
+            if (actualResult.status != 1)
+            {
+                return 0m;
+            }
+
+            // 富邦可能回傳逗號分隔多筆，加總後寫入 Excel
+            decimal sum = 0m;
+            foreach (string part in raw.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                if (decimal.TryParse(part, NumberStyles.Any, CultureInfo.InvariantCulture, out decimal value))
+                {
+                    sum += value;
+                }
+            }
+
+            return sum;
         }
 
         private static string[] GetAllocateHeaders()
@@ -644,7 +720,21 @@ namespace ERS.DomainServices
             };
         }
 
-        private static void WriteAllocateRow(IRow dataRow, AllocateExcelRow item)
+        /// <summary>
+        /// 必填／上傳會更新的表頭樣式：黃底粗體
+        /// </summary>
+        private static ICellStyle CreateRequiredHeaderStyle(XSSFWorkbook workbook)
+        {
+            ICellStyle style = workbook.CreateCellStyle();
+            style.FillForegroundColor = IndexedColors.Yellow.Index;
+            style.FillPattern = FillPattern.SolidForeground;
+            IFont font = workbook.CreateFont();
+            font.IsBold = true;
+            style.SetFont(font);
+            return style;
+        }
+
+        private static void WriteAllocateRow(IRow dataRow, AllocateExcelRow item, ICellStyle amountStyle)
         {
             dataRow.CreateCell(0).SetCellValue(item.Rno ?? "");
             dataRow.CreateCell(1).SetCellValue(item.LineNo ?? "");
@@ -654,20 +744,24 @@ namespace ERS.DomainServices
             dataRow.CreateCell(5).SetCellValue(item.Name ?? "");
             dataRow.CreateCell(6).SetCellValue(item.Product ?? "");
             dataRow.CreateCell(7).SetCellValue(item.Responsible ?? "");
-            SetDecimalCell(dataRow.CreateCell(8), item.TotalAmount);
-            SetDecimalCell(dataRow.CreateCell(9), item.PayableAmount);
-            SetDecimalCell(dataRow.CreateCell(10), item.Paid);
-            SetDecimalCell(dataRow.CreateCell(11), item.AmountExcludingTax);
+            SetDecimalCell(dataRow.CreateCell(8), item.TotalAmount, amountStyle);
+            SetDecimalCell(dataRow.CreateCell(9), item.PayableAmount, amountStyle);
+            SetDecimalCell(dataRow.CreateCell(10), item.Paid, amountStyle);
+            SetDecimalCell(dataRow.CreateCell(11), item.AmountExcludingTax, amountStyle);
             dataRow.CreateCell(12).SetCellValue(item.ProjectCode ?? "");
-            SetDecimalCell(dataRow.CreateCell(13), item.AllocatedTaxInclusive);
-            SetDecimalCell(dataRow.CreateCell(14), item.AllocatedExcludingTax);
+            SetDecimalCell(dataRow.CreateCell(13), item.AllocatedTaxInclusive, amountStyle);
+            SetDecimalCell(dataRow.CreateCell(14), item.AllocatedExcludingTax, amountStyle);
             dataRow.CreateCell(15).SetCellValue(item.Difference ?? "");
             dataRow.CreateCell(16).SetCellValue(item.Remark ?? "");
             dataRow.CreateCell(17).SetCellValue(item.PrintPaperInvoice ?? "");
         }
 
-        private static void SetDecimalCell(ICell cell, decimal? value)
+        /// <summary>
+        /// 金額寫入數字並套千分位格式；空值留白
+        /// </summary>
+        private static void SetDecimalCell(ICell cell, decimal? value, ICellStyle amountStyle)
         {
+            cell.CellStyle = amountStyle;
             if (value == null)
             {
                 cell.SetCellValue("");
@@ -675,6 +769,66 @@ namespace ERS.DomainServices
             }
 
             cell.SetCellValue((double)value.Value);
+        }
+
+        /// <summary>
+        /// 繳款事項承辦人工號，多位以分號串接
+        /// </summary>
+        private static string ResolveResponsible(List<ArSysPaymentItem> items, ArPaymentHead head)
+        {
+            ArSysPaymentItem item = items.FirstOrDefault(i =>
+                i.company == head.company
+                && i.payment_type_code == head.payment_type
+                && i.payment_subject == head.payment_subject);
+            List<string> ids = StringHelper.SplitIds(item?.person_in_charge);
+            return string.Join(";", ids);
+        }
+
+        /// <summary>
+        /// 繳款狀態代碼轉成畫面上的中文
+        /// </summary>
+        private static string FormatCheckStatus(string status)
+        {
+            if (string.Equals(status, ERSConsts.ArPaymentCheckStatus.Paid.ToValue(), StringComparison.OrdinalIgnoreCase))
+            {
+                return "已繳款";
+            }
+
+            if (string.Equals(status, ERSConsts.ArPaymentCheckStatus.Unpaid.ToValue(), StringComparison.OrdinalIgnoreCase)
+                || string.Equals(status, ERSConsts.ArPaymentDetailCheckStatus.Unpaid.ToValue(), StringComparison.OrdinalIgnoreCase))
+            {
+                return "未繳款";
+            }
+
+            if (string.Equals(status, ERSConsts.ArPaymentCheckStatus.IncorrectAmount.ToValue(), StringComparison.OrdinalIgnoreCase))
+            {
+                return "金額有誤";
+            }
+
+            if (string.Equals(status, ERSConsts.ArPaymentDetailCheckStatus.Even.ToValue(), StringComparison.OrdinalIgnoreCase))
+            {
+                return "金額一致";
+            }
+
+            if (string.Equals(status, ERSConsts.ArPaymentDetailCheckStatus.Overpaid.ToValue(), StringComparison.OrdinalIgnoreCase))
+            {
+                return "溢繳";
+            }
+
+            if (string.Equals(status, ERSConsts.ArPaymentDetailCheckStatus.Shortfall.ToValue(), StringComparison.OrdinalIgnoreCase))
+            {
+                return "短缺";
+            }
+
+            return status ?? "";
+        }
+
+        /// <summary>
+        /// 金額千分位、固定兩位小數
+        /// </summary>
+        private static string FormatMoney(decimal value)
+        {
+            return value.ToString("#,##0.00", CultureInfo.InvariantCulture);
         }
 
         private static string GetCell(System.Data.DataRow row, int index)

@@ -1,5 +1,6 @@
 /** 原中文檔名：讀取單據待簽核人 — 讀取單據待簽核人與簽核流程 */
 import { Page, test } from '@playwright/test';
+import { apiSessionHeaders } from '../../../utils/api-session';
 import { getApiBaseUrl } from '../../../utils/env';
 
 export type 單據待簽核人 = {
@@ -20,6 +21,7 @@ type ArApprovalFlowRow = {
   approveremplid?: string;
   approvername?: string;
   approvedate?: string;
+  comment?: string;
   count?: number;
 };
 
@@ -58,26 +60,12 @@ export async function 讀取單據待簽核人(page: Page, rno: string): Promise
 
 /**
  * 呼叫 GET /api/ArPaymentApproval/flows?rno=
- * 優先帶瀏覽器 Bearer；本機 DEBUG AllowAnonymous 時亦可無 token
+ * Bearer 取自畫面實際 API 請求（MSAL 下 localStorage accessToken 常為空）；本機 DEBUG 亦可無 token
  */
 export async function 查詢單據簽核流程(page: Page, rno: string): Promise<ArApprovalFlowRow[]> {
   const apiBase = getApiBaseUrl().replace(/\/$/, '');
   const url = `${apiBase}/api/ArPaymentApproval/flows?rno=${encodeURIComponent(rno)}`;
-
-  const session = await page
-    .evaluate(() => ({
-      token: localStorage.getItem('accessToken') || sessionStorage.getItem('accessToken') || '',
-      mockUserId: localStorage.getItem('MockUserId') || localStorage.getItem('userId') || '',
-    }))
-    .catch(() => ({ token: '', mockUserId: '' }));
-
-  const headers: Record<string, string> = { Accept: 'application/json' };
-  if (session.token) {
-    headers.Authorization = `Bearer ${session.token}`;
-  }
-  if (session.mockUserId) {
-    headers.MockUserId = session.mockUserId;
-  }
+  const headers = await apiSessionHeaders(page);
 
   const res = await page.request.get(url, { headers });
   if (!res.ok()) {

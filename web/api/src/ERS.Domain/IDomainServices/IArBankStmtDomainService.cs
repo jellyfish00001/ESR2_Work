@@ -1,7 +1,9 @@
 ﻿using ERS.DTO;
 using ERS.DTO.ArBankStmt;
 using ERS.DTO.ArPayment;
+using Microsoft.AspNetCore.Http;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace ERS.IDomainServices
@@ -24,7 +26,7 @@ namespace ERS.IDomainServices
         /// <summary>
         /// 上傳對賬單
         /// </summary>
-        Task<Result<string>> UploadAsync(ArBankStmtUploadParamDto input, string userId);
+        Task<Result<List<ArBankStmtUploadErrorDto>>> UploadAsync(ArBankStmtUploadParamDto input, string userId);
 
         /// <summary>
         /// 下載對賬單 Excel
@@ -53,5 +55,26 @@ namespace ERS.IDomainServices
         Task<Result<string>> UnbindPaymentSlipRnoAsync(string rno);
         
         Task<Result<string>> GetActialAmount(ArPaymentDetailDto detailDto);
+
+        /// <summary>
+        /// 依對帳單所在資料表回傳非 TW 銀行名稱
+        /// </summary>
+        Task<string> ResolveMatchedBankName(Guid stmtId);
+
+
+        /// <summary>
+        /// 依對帳單所在資料表回傳非 TW 收款帳號（寫入 d.bank_account）
+        /// </summary>
+        Task<string> ResolveMatchedBankAccount(Guid stmtId);
+
+        /// <summary>
+        /// Ar_Paymeny_Detail 富邦入帳金額加總
+        /// </summary>
+        Task<decimal> GetFubonAmount(List<string> bankList);
+
+        /// <summary>
+        /// 上傳富邦帳號金額 (DEV)
+        /// </summary>
+        Task<Result<string>> fubonUpload(IFormFile file, string userid);
     }
 }

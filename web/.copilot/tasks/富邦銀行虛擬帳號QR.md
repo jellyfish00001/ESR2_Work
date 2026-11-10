@@ -1,6 +1,6 @@
 # 富邦銀行虛擬帳號產生QR code 相關功能
 
-> 來源：`ERS 2.0 線上繳款需求規格書.docx` · Word 章節：`富邦銀行虛擬帳號產生QR code 相關功能` · 同步：`2026-10-13`
+> 來源：`ERS 2.0 線上繳款需求規格書.docx` · Word 章節：`富邦銀行虛擬帳號產生QR code 相關功能` · 同步：`2026-11-05`
 > 欄位總表旁證：[`DB Table 規格文件.md`](./DB%20Table%20規格文件.md)
 
 ### 富邦虛擬帳號產生邏輯
@@ -88,12 +88,12 @@ ABP 會依 `IFubonDomainService` 慣例注入。各 API／DomainService **只注
 
 Service 名稱用 **Fubon**（英文），不綁死「虛擬帳號 QR」——後續富邦收款對帳、FTP 明細比對等可再加方法。本規格對應方法如下。
 
-### 常數（本系統）
+### 常數／設定（本系統）
 
-| 常數 | 值 | 說明 |
+| 名稱 | 值／來源 | 說明 |
 | --- | --- | --- |
-| `EntrustedUnitCode` | `10942` | 委託單位代號 |
-| `BankCode` | `012` | TWQRP `D5` 富邦銀行代碼 |
+| `EntrustedUnitCode` | `10942`（常數） | 委託單位代號 |
+| `BankCode`／`BankName` | `appsettings` `Fubon:BankCode`／`Fubon:BankName`（缺省 `012`／`台北富邦銀行`） | TWQRP `D5`、寫入 `d.bank_name`、畫面／QR 彈窗；`IFubonDomainService` 屬性，開立 Options 一併回傳 |
 | `VirtualAccountAmountLimit` | `30000` | 單組虛擬帳號金額上限（簽核拆帳） |
 | `BankAccountSeparator` | `;` | `ar_payment_detail.bank_account` 多帳號分隔 |
 | `VirtualAccountLength` | `16` | 本系統固定總長 |
@@ -110,7 +110,7 @@ Service 名稱用 **Fubon**（英文），不綁死「虛擬帳號 QR」——�
 | `ParseBankAccounts` | 讀出 `d.bank_account` | 以 `;` 拆開、去空白 |
 | `ComputeCheckDigit` | 組帳號／檢核 | 規則 M；個位數 `0` 時檢查碼為 `0` |
 | `IsValidVirtualAccount` | 對帳、重送前檢核 | 長度 14～16、純數字、檢查碼相符 |
-| `BuildTwqrpPayload` | 已知單筆金額＋帳號 | `TWQRP://個人轉帳/158/02/V1?D1={amount}&D6={VA}&D5=012` |
+| `BuildTwqrpPayload` | 已知單筆金額＋帳號 | `TWQRP://個人轉帳/158/02/V1?D1={元×100}&D6={VA}&D5=012` |
 | `BuildTwqrpItems` | 發信／畫面（帳號已存） | 用明細金額再拆 3 萬，對齊已存帳號後組 TWQRP |
 | `GenerateQrCodePng` | 信件／畫面要圖 | UTF-8 QR PNG |
 | `NextBankAcctSeq` | 簽核產號前取流水 | `SELECT nextval('bank_acct_seq')`（EF `BankAcctSeqRepository`；Domain 不直接碰 Dapper） |
@@ -133,7 +133,8 @@ Service 名稱用 **Fubon**（英文），不綁死「虛擬帳號 QR」——�
 
 ### 實作決定（Word 未寫死處）
 
-- **QR `D1` 金額**：Word 寫 `D1={d.amount}`。逾 3 萬會拆多組帳號，若每張 QR 都帶明細總額會超收。實作改為 **拆帳後的單筆金額**（例 `70000` → 三張 QR 分別 `30000`／`30000`／`10000`）。`BuildTwqrpItems` 以同一套拆帳規則還原，不另存拆帳金額
+- **QR `D1` 金額**：Word 寫 `D1={d.amount}`。逾 3 萬會拆多組帳號，若每張 QR 都帶明細總額會超收。實作改為 **拆帳後的單筆金額**（例 `70000` → 三張 QR 分別 `30000`／`30000`／`10000`）。`BuildTwqrpItems` 以同一套拆帳規則還原，不另存拆帳金額。掃碼實測少 100 倍：TWQRP `D1` 以分為單位，`FormatTwqrpAmount` 改為元 × 100（`578` → `D1=57800`）
+- **虛擬帳號信金額**：`TrySendArVirtualAccountMail` 金額加千分位（`#,##0.##`）
 - **`MMDD`**：用呼叫端傳入的 `generateDate`，未傳則 `DateTime.Now`；同一批多組帳號共用同一天
 - **TWQRP 中文**：依規格原文組字串，QR 以 UTF-8 編碼，不做 URL encode
 - **錯誤**：參數不合法丟 `ArgumentException`／`ArgumentOutOfRangeException`；已存帳號筆數與拆帳筆數不符丟 `InvalidOperationException`。HTTP API 層再轉 `Result<T>`

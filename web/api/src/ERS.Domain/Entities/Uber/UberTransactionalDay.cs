@@ -122,6 +122,11 @@ namespace ERS.Entities.Uber
         public string Invoices { get; set; }
 
         [StringLength(200)]
+        [Column("orgin_program")]
+        [Comment("原方案")]
+        public string OrginProgram { get; set; }
+
+        [StringLength(200)]
         [Column("program")]
         [Comment("方案")]
         public string Program { get; set; }

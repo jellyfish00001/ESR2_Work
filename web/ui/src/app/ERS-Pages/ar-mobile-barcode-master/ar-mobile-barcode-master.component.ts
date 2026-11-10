@@ -207,8 +207,10 @@ export class ArMobileBarcodeMasterComponent implements OnInit {
           }
           this.message.success(successMsg);
           this.loadMine();
-          // 傳出更新後的表單資料（getRawValue 包含 disabled 欄位）
-          this.saved.emit(this.mainForm.getRawValue());
+          // 傳出更新後的表單資料（getRawValue 包含 disabled 欄位）與愛心碼說明
+          const rawValue = this.mainForm.getRawValue();
+          const loveCodeDescr = this.loveCodeList.find(item => item.code === rawValue.loveCode)?.name ?? '';
+          this.saved.emit({ ...rawValue, loveCodeDescr });
         } else {
           let errMsg = '';
           if (res.body.message != null) {
@@ -246,15 +248,30 @@ export class ArMobileBarcodeMasterComponent implements OnInit {
   };
 
   /**
+   * 本機檔補 blob 網址，檔名才是可點開的連結
+   */
+  private assignLocalFileUrl(file: NzUploadFile): void {
+    if (file.url && file.url !== '...') {
+      return;
+    }
+    const raw = file.originFileObj || (file as unknown as File);
+    if (!raw) {
+      return;
+    }
+    if (!file.originFileObj) {
+      file.originFileObj = raw as File;
+    }
+    file.url = URL.createObjectURL(raw);
+  }
+
+  /**
    * 同步上傳檔案至表單列表
    */
   handleFileChange(info: NzUploadChangeParam): void {
     let fileList = [...info.fileList];
     fileList = fileList.map(file => {
       file.status = 'done';
-      if (!file.url) {
-        file.url = '...';
-      }
+      this.assignLocalFileUrl(file);
       return file;
     });
     this.batchUploadList = fileList;
@@ -370,20 +387,24 @@ export class ArMobileBarcodeMasterComponent implements OnInit {
   }
 
   /**
-   * 依捐贈發票選項切換愛心碼必填與 enable 狀態
+   * 依捐贈發票選項切換愛心碼必填與 enable 狀態；捐贈時列印發票強制 N 且不可維護
    */
   private onDonateChange(value: string): void {
     const loveCodeCtrl = this.mainForm.get('loveCode');
-    if (!loveCodeCtrl) {
+    const printInvoiceCtrl = this.mainForm.get('printInvoice');
+    if (!loveCodeCtrl || !printInvoiceCtrl) {
       return;
     }
     if (value === 'Y') {
-      // 捐贈：開放選擇愛心碼
+      // 捐贈：開放選擇愛心碼，列印發票改 N 並鎖定
       loveCodeCtrl.enable({ emitEvent: false });
+      printInvoiceCtrl.setValue('N', { emitEvent: false });
+      printInvoiceCtrl.disable({ emitEvent: false });
     } else {
-      // 不捐贈：清空並鎖定
+      // 不捐贈：清空並鎖定愛心碼，列印發票開放維護
       loveCodeCtrl.setValue(null, { emitEvent: false });
       loveCodeCtrl.disable({ emitEvent: false });
+      printInvoiceCtrl.enable({ emitEvent: false });
     }
   }
 }

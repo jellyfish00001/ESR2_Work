@@ -1,6 +1,9 @@
 using ERS.DTO;
 using ERS.DTO.Application;
+using ERS.DTO.ArApprovalFlow;
 using ERS.DTO.ArPayment;
+using ERS.IDomainServices;
+using ERS.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
@@ -35,7 +38,7 @@ namespace ERS.Controllers
         }
 
         [HttpPost("receipt/preview")]
-        public async Task<IActionResult> PreviewReceipt([FromBody] ArPaymentSlipDto request)
+        public async Task<IActionResult> PreviewReceipt([FromBody] ArPaymentPriviewDto request)
         {
             var image = await _service.PreviewReceipt(request);
             return File(image, "image/png", "receipt-preview.png");
@@ -44,7 +47,7 @@ namespace ERS.Controllers
         [HttpPost("query")]
         public async Task<Result<ArPaymentSlipDto>> GetByRno([FromBody] Query data)
         {
-            return await _service.GetByRno(data.rno);
+            return await _service.GetByRno(data.rno, userId);
         }
 
         [HttpPost("save")]
@@ -77,6 +80,15 @@ namespace ERS.Controllers
         public async Task<Result<List<ArPaymentPendingOptionDto>>> GetTypes()
         {
             return await _service.GetPaymentTypes();
+        }
+
+        /// <summary>
+        /// 繳款狀態修正為已繳款
+        /// </summary>
+        [HttpGet("checkStatusPaid")]
+        public async Task<Result<string>> uploadStatus([FromQuery] string rno)
+        {
+            return await _service.uploadStatus(rno,this.userId);
         }
     }
 }

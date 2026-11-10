@@ -9,8 +9,8 @@ export { 啟動第二階段簽核, 簽核至會計一關, 簽核至指定關卡 
 export { 查詢入帳明細, 查詢入帳主檔清單 } from './query-carry-detail';
 export type { 入帳主檔, 入帳明細列 } from './query-carry-detail';
 export { 斷言入帳借貸平衡 } from './assert-carry-balanced';
-export { 重產入帳明細, 檢核入帳明細, 編輯入帳明細 } from './carry-actions';
-export type { 入帳API結果, 入帳明細編輯 } from './carry-actions';
+export { 重產入帳明細, 檢核入帳明細, 編輯入帳明細, 存檔入帳明細 } from './carry-actions';
+export type { 入帳API結果, 入帳明細編輯, 入帳明細存檔, 入帳明細新增 } from './carry-actions';
 export {
   會計一關測資來源,
   取得會計一關入帳測資,

@@ -86,7 +86,6 @@ export function toDetailItem(dto: any): AccountReportDetailItem {
     eCuster: toText(d.eCuster),
     sapMessage: toText(d.sapMessage),
     carryItem: d.carryItem ?? null,
-    pstItem: d.pstItem ?? null,
     ref1: toText(d.ref1),
     ref2: toText(d.ref2),
     ref3: toText(d.ref3),
@@ -94,8 +93,6 @@ export function toDetailItem(dto: any): AccountReportDetailItem {
     salsDiv: toText(d.salsDiv),
     tradingPartner: toText(d.tradingPartner),
     formCode: toText(d.formCode),
-    stat: toText(d.stat),
-    excelLine: toText(d.excelLine),
     acctant: toText(d.acctant),
     company: toText(d.company)
   };

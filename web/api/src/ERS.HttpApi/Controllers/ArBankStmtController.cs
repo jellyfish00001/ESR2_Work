@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using ERS.DTO;
 using ERS.DTO.ArBankStmt;
+using ERS.IDomainServices;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -43,7 +44,7 @@ namespace ERS.Controllers
         /// 上傳銀行對賬單
         /// </summary>
         [HttpPost("upload")]
-        public async Task<Result<string>> Upload([FromForm] ArBankStmtUploadParamDto request)
+        public async Task<Result<List<ArBankStmtUploadErrorDto>>> Upload([FromForm] ArBankStmtUploadParamDto request)
         {
             return await _arBankStmtService.UploadAsync(request, this.userId);
         }
@@ -74,6 +75,16 @@ namespace ERS.Controllers
         public async Task<Result<ArBankStmtDto>> QueryPaidDocuments([FromBody] ArBankStmtPaidDocumentsQueryDto queryParam)
         {
             return await _arBankStmtService.QueryPaidDocumentsAsync(queryParam);
+        }
+
+
+        /// <summary>
+        /// 上傳富邦帳號金額 (DEV)
+        /// </summary>
+        [HttpPost("fubonUpload")]
+        public async Task<Result<string>> fubonUpload([FromForm] IFormFile file)
+        {
+            return await _arBankStmtService.fubonUpload(file, this.userId);
         }
     }
 }

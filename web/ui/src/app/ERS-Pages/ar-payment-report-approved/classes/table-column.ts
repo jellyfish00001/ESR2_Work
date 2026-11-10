@@ -10,9 +10,6 @@ const compareText = (left: string, right: string): number => {
   return a.localeCompare(b);
 };
 
-const numberFormatter = (value: number): string =>
-  value == null ? '' : Number(value).toLocaleString('en-US');
-
 /**
  * 已簽核列表欄位定義
  */
@@ -107,6 +104,5 @@ export const ApprovedTableColumn: TableColumnModel[] = [
     align: 'right',
     sortFn: (a: ApprovedListItem, b: ApprovedListItem) =>
       (a.totalAmount ?? 0) - (b.totalAmount ?? 0),
-    formatter: numberFormatter,
   },
 ];

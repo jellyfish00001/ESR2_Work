@@ -533,7 +533,7 @@ namespace ERS.DomainServices
                                         <td style='width:80px;'>{L["remarks"]}</td>
                                         {taxIdHeaderCell}
                                         <td style='width:70px;'>{L["DownloadInvList-InvNo"]}</td>
-                                        <td style='width:60px;'>{L["Invoice-Amount-BeforeTax"]}</td>
+                                        <td style='width:60px;'>{L["Download-amount-before-tax"]}</td>
                                         <td style='width:60px;'>{L["Business-Tax"]}</td>
                                     </tr>";
                 //费用表格数据
@@ -1273,7 +1273,7 @@ namespace ERS.DomainServices
                             {
                                 feecontent.Append(L["more"]);
                             }
-                        } 
+                        }
                         else
                         {
                             feecontent.Append("");

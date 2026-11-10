@@ -1,5 +1,6 @@
 /** 原中文檔名：挑選含承辦之開立表頭 — 挑選含承辦之開立表頭 */
 import { Page } from '@playwright/test';
+import { apiSessionHeaders } from '../../../utils/api-session';
 import { getApiBaseUrl, ArPaymentSlipHeaderInput } from '../../../utils/env';
 
 type PaymentItemRow = {
@@ -36,16 +37,8 @@ export async function 挑選含承辦之開立表頭(
   preferred: ArPaymentSlipHeaderInput = {},
 ): Promise<ArPaymentSlipHeaderInput> {
   const apiBase = getApiBaseUrl().replace(/\/$/, '');
-  const token = await page
-    .evaluate(() => localStorage.getItem('accessToken') || sessionStorage.getItem('accessToken') || '')
-    .catch(() => '');
-  const headers: Record<string, string> = {
-    Accept: 'application/json',
-    'Content-Type': 'application/json',
-  };
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
-  }
+  const headers = await apiSessionHeaders(page);
+  headers['Content-Type'] = 'application/json';
 
   let rows = await queryPaymentItems(page, apiBase, headers);
   let withPic = rows.filter((r) => String(r.person_in_charge || '').trim().length > 0);
@@ -121,7 +114,8 @@ export async function 挑選含承辦之開立表頭(
   return {
     ...preferred,
     company: preferred.company || picked.company,
-    paymentType: preferred.paymentType || typeLabel || picked.payment_type_code,
+    // 開立下拉要顯示名；preferred.paymentType 可為 code 供篩選
+    paymentType: typeLabel || preferred.paymentType || picked.payment_type_code,
     paymentSubject: preferred.paymentSubject || picked.payment_subject,
     paymentMethod: preferred.paymentMethod || picked.payment_method,
     checkStatus: preferred.checkStatus || 'Unpaid',

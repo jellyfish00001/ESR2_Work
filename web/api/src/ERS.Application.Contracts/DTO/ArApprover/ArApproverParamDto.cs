@@ -14,5 +14,9 @@ namespace ERS.DTO.ArApprover
         public string step_name { get; set; }
         public string signlevel { get; set; }
         public List<string> companyList { get; set; }
+
+        public List<string> stepnameList { get; set; }
+
+        public List<string> signlevelList { get; set; }
     }
 }

@@ -19,16 +19,22 @@ namespace ERS.DomainServices
     {
         private readonly IArApproverRepository _arApproverRepository;
         private readonly IObjectMapper _objectMapper;
-
+        private readonly IEmployeeInfoRepository _EmployeeInfoRepository; 
+        private readonly IEmpOrgRepository _EmpOrgRepository;
+        
         /// <summary>
         /// 建構子
         /// </summary>
         public ArApproverDomainService(
             IArApproverRepository arApproverRepository,
-            IObjectMapper objectMapper)
+            IObjectMapper objectMapper,
+            IEmployeeInfoRepository employeeInfoRepository,
+            IEmpOrgRepository empOrgRepository)
         {
             _arApproverRepository = arApproverRepository;
             _objectMapper = objectMapper;
+            _EmployeeInfoRepository = employeeInfoRepository;
+            _EmpOrgRepository = empOrgRepository;
         }
 
         /// <summary>
@@ -45,12 +51,7 @@ namespace ERS.DomainServices
                     return ResultHelper.Error(result, L["IllegalRequest"]);
                 }
 
-                var query = (await _arApproverRepository.GetQueryByConditionAsync(request.data))
-                    .OrderBy(w => w.company)
-                    .ThenBy(w => w.step_name)
-                    .ThenBy(w => w.approver_emplid)
-                    .ToList();
-
+                var query = await _arApproverRepository.GetQueryByConditionAsync(request.data);
                 var mapped = _objectMapper.Map<List<ArApprover>, List<ArApproverDto>>(query);
                 var pageIndex = request.pageIndex > 0 ? request.pageIndex : 1;
                 var pageSize = request.pageSize > 0 ? request.pageSize : 10;
@@ -152,6 +153,46 @@ namespace ERS.DomainServices
             catch (Exception ex)
             {
                 return ResultHelper.SystemError(result, ex.Message);
+            }
+        }
+        public async Task<Result<List<ArApproverDto>>> GetPostReviewApprover(string company, string category, string dept, string type)
+        {
+            try
+            {
+                Result<List<ArApproverDto>> result = new Result<List<ArApproverDto>>();
+                ArApprover tmp1 = null;
+
+                var deptPlant = await _EmpOrgRepository.GetPlantByDeptid(dept);
+                if (string.IsNullOrWhiteSpace(deptPlant))
+                {
+                    deptPlant = "ALL";
+                }
+                var Reviews = await _arApproverRepository.GetFinanceApprover(company, deptPlant, category, type);
+                if (Reviews.Any())
+                {
+                    tmp1 = Reviews.FirstOrDefault();
+                }
+                else
+                {
+                    var allReviews = await _arApproverRepository.GetFinanceApprover(company, "ALL", category, type);
+                    tmp1 = allReviews.FirstOrDefault();
+                }
+                if (tmp1 != null)
+                {
+                    var mappedResult = _objectMapper.Map<ArApprover, ArApproverDto>(tmp1);
+                    result.data = new List<ArApproverDto> { mappedResult };
+                }
+                else
+                {
+                    result.data = new List<ArApproverDto>();
+                }
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Exception: {ex.Message}");
+                throw;
             }
         }
     }

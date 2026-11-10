@@ -4,6 +4,7 @@ using ERS.DTO.ArPayment;
 using ERS.DTO.BDCompanyCategory;
 using ERS.DTO.Fubon;
 using ERS.Entities;
+using ERS.Entities.Approval;
 using ERS.IDomainServices;
 using ERS.IRepositories;
 using ERS.Minio;
@@ -12,6 +13,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Minio.DataModel;
 using Newtonsoft.Json;
+using ERS.Pdf;
 using PdfSharpCore.Drawing;
 using PdfSharpCore.Pdf.IO;
 using PDFtoImage;
@@ -22,6 +24,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.ObjectMapping;
+using NPOI.OpenXmlFormats.Dml;
 
 namespace ERS.DomainServices
 {
@@ -44,7 +47,11 @@ namespace ERS.DomainServices
         private readonly IArPaymentProjectRepository _arPaymentProjectRepository;
         private readonly IArBankStmtDomainService _bankStmtDomainService;
         private readonly IFubonDomainService _fubonDomainService;
+        private readonly IBDCompanyCategoryRepository _companyCategoryRepository;
+        private readonly IAuthDomainService _authDomainService;
+        private readonly IArApprovalFlowRepository _approvalFlowRepository;
         private readonly IRepository<ArSysSdCustomer, Guid> _customerRepository;
+        private readonly IRepository<ArSysCharity, Guid> _charityRepository;
 
         public ArPaymentSlipDomainService(
             IArPaymentHeadRepository headRepository,
@@ -64,9 +71,17 @@ namespace ERS.DomainServices
             IArBankStmtDomainService bankStmtDomainService,
             IFubonDomainService fubonDomainService,
             IHttpContextAccessor httpContextAccessor,
-            IRepository<ArSysSdCustomer, Guid> customerRepository)
+            IRepository<ArSysSdCustomer, Guid> customerRepository,
+            IBDCompanyCategoryRepository companyCategoryRepository,
+            IAuthDomainService authDomainService,
+            IArApprovalFlowRepository approvalFlowRepository,
+            IRepository<ArSysCharity, Guid> charityRepository)
         {
+            _charityRepository = charityRepository;
             _customerRepository = customerRepository;
+            _companyCategoryRepository = companyCategoryRepository;
+            _authDomainService = authDomainService;
+            _approvalFlowRepository = approvalFlowRepository;
             _headRepository = headRepository;
             _detailRepository = detailRepository;
             _fileRepository = fileRepository;
@@ -96,7 +111,7 @@ namespace ERS.DomainServices
                     return ResultHelper.Error(result, "User ID is required.");
 
                 // 確認是否有隸屬 company ，同請款公司別清單
-                var companyResult = await _companyCategoryService.GetCategoryListByUserId(userId);
+                var companyResult = await _companyCategoryService.GetArCategoryListByUserIdForm(userId);
                 if (companyResult.status != 1)
                     return ResultHelper.Error(result, companyResult.message);
 
@@ -111,6 +126,10 @@ namespace ERS.DomainServices
                     .OrderBy(x => x)
                     .ToList();
 
+                // TW 銀行代碼／名稱：與簽核產號、QR 彈窗同一組設定
+                result.data.fubon_bank_code = _fubonDomainService.BankCode;
+                result.data.fubon_bank_name = _fubonDomainService.BankName;
+
                 // 如果獲取不到 company 直接 return
                 if (companies.Count == 0)
                     return ResultHelper.Success(result.data);
@@ -124,13 +143,6 @@ namespace ERS.DomainServices
                     .Where(x => !string.IsNullOrWhiteSpace(x))
                     .Distinct()
                     .ToList();
-
-                // 過濾出 company 比較 companies
-                //var itemCompanies = items
-                //    .Select(x => x.company)
-                //    .Where(x => !string.IsNullOrWhiteSpace(x))
-                //    .Distinct()
-                //    .ToHashSet();
 
                 // 繳款識別代碼 多語言
                 var types = await _typeRepository.GetActiveByCodesAsync(paymentTypeCodes);
@@ -154,7 +166,10 @@ namespace ERS.DomainServices
                         module = item.payment_subject_module,
                         customerCode = item.customer_code,
                         costCenter = item.cost_center,
-                        sop_path_url = string.Empty
+                        sop_path_url = string.Empty,
+                        tax_gl_account = item.tax_gl_account,
+                        tax_rate = item.tax_rate,
+                        comments = item.comments,
                     };
 
                     if (!string.IsNullOrEmpty(item.sop_path))
@@ -170,8 +185,6 @@ namespace ERS.DomainServices
 
                 // 公司別
                 result.data.companies = companyList;
-                    //.Where(x => itemCompanies.Contains(x.CompanyCategory))
-                    //.ToList();
 
                 return ResultHelper.Success(result.data);
             }
@@ -214,27 +227,27 @@ namespace ERS.DomainServices
         /// <param name="request"></param>
         /// <returns></returns>
         /// <exception cref="ArgumentException"></exception>
-        public Task<byte[]> PreviewReceipt(ArPaymentSlipDto request)
+        public Task<byte[]> PreviewReceipt(ArPaymentPriviewDto request)
         {
-            if (request?.head == null || string.IsNullOrWhiteSpace(request.head.company))
+            if (request == null || string.IsNullOrWhiteSpace(request.company))
                 throw new ArgumentException("Receipt preview requires a company.");
 
-            var receiptNo = string.IsNullOrWhiteSpace(request.head.rno)
+            var receiptNo = string.IsNullOrWhiteSpace(request.rno)
                 ? "PREVIEW"
-                : request.head.rno;
+                : $"{request.rno}-{request.detailCount}";
 
-            var applyDate = request.head.cdate.HasValue
-                ? request.head.cdate.Value.ToString("yyyy-MM-dd")
+            var applyDate = request.cdate.HasValue
+                ? request.cdate.Value.ToString("yyyy-MM-dd")
                 : DateTime.Now.ToString("yyyy-MM-dd");
 
-            var applicantName = request.head.applicant_name ?? string.Empty;
-            var paymentMatter = request.head.payment_subject ?? string.Empty;
+            var applicantName = request.applicant_name ?? string.Empty;
+            var paymentMatter = request.payment_subject ?? string.Empty;
 
-            decimal amount = request.details?.Sum(x => x.amount ?? 0m) ?? 0m;
+            decimal amount = (decimal)request.amount;
 
             // 調用統一的 PDF 生成方法
             var pdfBytes = GenerateReceiptPdf(
-                request.head.company,
+                request.company,
                 receiptNo,
                 applyDate,
                 applicantName,
@@ -250,12 +263,17 @@ namespace ERS.DomainServices
 
             return Task.FromResult(imageData.ToArray());
         }
-        public async Task<Result<ArPaymentSlipDto>> GetByRno(string rno)
+        public async Task<Result<ArPaymentSlipDto>> GetByRno(string rno, string userId)
         {
             var result = new Result<ArPaymentSlipDto> { data = new ArPaymentSlipDto() };
             try
             {
                 if (string.IsNullOrWhiteSpace(rno)) return ResultHelper.Error(result, L["ArPaymentSlip-RnoRequired"]);
+
+                if (!await CanViewAsync(rno.Trim(), userId))
+                {
+                    return ResultHelper.Error(result, L["ArPaymentSlip-NoViewPermission"]);
+                }
 
                 return ResultHelper.Success(await BuildResponse(rno));
             }
@@ -263,6 +281,38 @@ namespace ERS.DomainServices
             {
                 return ResultHelper.SystemError(result, ex.Message);
             }
+        }
+
+        /// <summary>
+        /// 檢視權限：繳款管理角色、申請人本人或任一輪簽核流程上的人員；查無單據時交由後續回應處理
+        /// </summary>
+        private async Task<bool> CanViewAsync(string rno, string userId)
+        {
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                return false;
+            }
+
+            ArPaymentHead head = await _headRepository.GetByRnoAsync(rno);
+            if (head == null)
+            {
+                return true;
+            }
+
+            if (string.Equals(head.cuser?.Trim(), userId.Trim(), StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            if (await _authDomainService.IsArManageRole(userId))
+            {
+                return true;
+            }
+
+            List<ArApprovalFlow> flows = await _approvalFlowRepository.GetByRno(rno);
+            return flows.Any(f =>
+                StringHelper.ContainsId(f.aassignedemplid, userId)
+                || StringHelper.ContainsId(f.approveremplid, userId));
         }
 
         public Task<Result<string>> Save(ArPaymentSlipDto request, string userId) => Persist(request, userId, false);
@@ -288,14 +338,6 @@ namespace ERS.DomainServices
                 string customerError = await ValidateCustomerCode(request.head);
                 if (!string.IsNullOrEmpty(customerError)) return ResultHelper.Error(result, customerError);
 
-                // 已繳款金額只能由已繳款單據帶入，送出時每筆明細都要綁對帳單
-                if (submit
-                    && IsPaidCheckStatus(request.head.check_status)
-                    && request.details.Any(d => !d.stmt_id.HasValue || d.stmt_id.Value == Guid.Empty))
-                {
-                    return ResultHelper.Error(result, L["ArPaymentSlip-PaidStatementRequired"]);
-                }
-
                 var now = DateTime.Now;
                 var newrno = string.Empty;
                 var isNew = string.IsNullOrWhiteSpace(request.head.rno);
@@ -319,6 +361,13 @@ namespace ERS.DomainServices
                 ArPaymentHead arpaymentHead = _objectMapper.Map<ArPaymentHeadDto, ArPaymentHead>(request.head);
                 List<ArPaymentDetail> arpaymentDetail = _objectMapper.Map<List<ArPaymentDetailDto>, List<ArPaymentDetail>>(request.details);
                 List<ArPaymentFile> arpaymentFile = _objectMapper.Map<List<ArPaymentFileDto>, List<ArPaymentFile>>(request.files ?? new List<ArPaymentFileDto>());
+                List<ArPaymentFile> receiptFile = new List<ArPaymentFile>();
+
+                // 捐贈發票為 Y 時列印發票一律 N
+                if (string.Equals(arpaymentHead.donate_invoice, "Y", StringComparison.OrdinalIgnoreCase))
+                {
+                    arpaymentHead.print_invoice = "N";
+                }
 
                 // 判斷是否為新單據
                 if (isNew)
@@ -339,37 +388,78 @@ namespace ERS.DomainServices
                 arpaymentHead.cdate = now;
                 arpaymentHead.cuser = userId;
 
+                var bDCompanyCategory = await _companyCategoryRepository.QueryCompany(arpaymentHead.company);
+
+                // 紀錄 detail 行數
+                int index = 1;
+
                 // 設定 Detail
                 foreach (var det in arpaymentDetail)
                 {
+                    // 開立單據所需要檔案路徑
+                    string filePath = string.Empty;
+
+                    // 稅額 後端統一計算
+                    decimal taxRate = bDCompanyCategory?.IncomeTaxRate ?? 0m;
+
+                    var taxAmount = taxRate > 0
+                        ? det.amount * taxRate / (1 + taxRate)
+                        : 0m;
+
+                    det.tax_amount =
+                        bDCompanyCategory.Area == ERSConsts.InvoiceArea.TW.ToString()
+                            ? Math.Round((decimal)taxAmount, 0, MidpointRounding.AwayFromZero)
+                            : Math.Round((decimal)taxAmount, 2, MidpointRounding.AwayFromZero);
+
                     det.rno = newrno;
                     det.cdate = now;
                     det.cuser = userId;
-                    det.check_status = arpaymentHead.check_status;
+                    det.check_status = ArPaymentCheckStatusHelper.MapDetailFromHead(arpaymentHead.check_status);
 
                     // 開立收據
-                    if (det.issue_receipt == "Y")
+                    if (det.issue_receipt == "Y" && submit)
                     {
                         try
                         {
                             // 生成收據PDF
                             var receiptPdfBytes = GenerateReceiptPdf(
                                 arpaymentHead.company,
-                                arpaymentHead.rno,
+                                 $"{arpaymentHead.rno}-{index}",
                                 arpaymentHead.cdate.Value.ToString("yyyy-MM-dd"),
                                 arpaymentHead.applicant_name,
                                 arpaymentHead.payment_subject,
                                 (decimal)det.amount);
 
-                            await SaveReceiptPdfAsync(receiptPdfBytes, "receipt", arpaymentHead.rno, arpaymentHead.company, userId);
+                            var receiptPath = await SaveReceiptPdfAsync(receiptPdfBytes, "receipt.pdf", arpaymentHead.rno, arpaymentHead.company, userId);
+
+                            // 記錄收據
+                            var receipt = new ArPaymentFile
+                            {
+                                rno = newrno,
+                                seq = 1,
+                                item = index,
+                                category = "receipt",
+                                filetype = "pdf",
+                                path = receiptPath,
+                                filename = "receipt.pdf",
+                                tofn = "receipt.pdf",
+                                status = "A",
+                                ishead = "N",
+                                cuser = userId,
+                                cdate = now,
+                                company = arpaymentHead.company
+                            };
+
+                            receiptFile.Add(receipt);
                         }
                         catch (Exception ex)
                         {
                             // 記錄錯誤但不中斷流程
                             System.Diagnostics.Debug.WriteLine($"Failed to generate receipt for detail: {ex.Message}");
                         }
-
                     }
+
+                    index++;
                 }
 
                 // 設定並保存 File - 關聯 uploadedFiles[i] 與 files[i]
@@ -418,7 +508,7 @@ namespace ERS.DomainServices
                     }
 
                     // Paid：送出時將 rno 回寫對帳單，stmt_id 由前端選已繳款單據帶入
-                    if (IsPaidCheckStatus(arpaymentHead.check_status))
+                    if (IsPaidCheckStatus(arpaymentHead.check_status, arpaymentHead.payment_method))
                     {
                         foreach (ArPaymentDetail detail in arpaymentDetail)
                         {
@@ -433,6 +523,12 @@ namespace ERS.DomainServices
                                 return ResultHelper.Error(result, bindResult.message);
                             }
                         }
+                    }
+
+                    // 收據儲存到 Cash_File
+                    if (receiptFile != null && receiptFile.Count > 0)
+                    {
+                        await _fileRepository.InsertManyAsync(receiptFile);
                     }
                 }
 
@@ -597,6 +693,50 @@ namespace ERS.DomainServices
         }
 
         /// <summary>
+        /// 更改單據繳款狀態為已繳款
+        /// </summary>
+        /// <param name="rno"></param>
+        /// <returns></returns>
+        public async Task<Result<string>> uploadStatus(string rno , string userid)
+        {
+            Result<string> result = new Result<string>();
+
+            if (string.IsNullOrWhiteSpace(rno))
+            {
+                return ResultHelper.Error(result);
+            }
+
+            try
+            {
+                var paymenthead = await _headRepository.GetByRnoAsync(rno);
+                var paymentdetail = await _detailRepository.GetByRnoAsync(rno);
+
+                // 更改 head 跟 detail 繳款狀態
+                if (paymenthead != null && paymentdetail != null && paymentdetail.Count() > 0)
+                {
+                    DateTime Now = DateTime.Now;
+                    paymenthead.check_status = ERSConsts.ArPaymentCheckStatus.Paid.ToValue();
+                    paymenthead.mdate = Now;
+                    paymenthead.muser = userid;
+                    await _headRepository.UpdateAsync(paymenthead);
+
+                    paymentdetail.ForEach(x =>
+                    {
+                        x.check_status = ERSConsts.ArPaymentCheckStatus.Even.ToValue();
+                        x.mdate = Now;
+                        x.muser = userid;
+                    });
+                    await _detailRepository.UpdateManyAsync(paymentdetail,true);
+                }
+
+                return ResultHelper.Success(result.data);
+            }
+            catch {
+                return ResultHelper.SystemError(result);
+            };
+        }
+
+        /// <summary>
         /// 開立頁可編輯狀態守門，對齊 UI／規格 temporary／returned／rejected／canceled
         /// </summary>
         private static bool IsEditableStatus(string status)
@@ -617,18 +757,16 @@ namespace ERS.DomainServices
         }
 
         /// <summary>
-        /// head.check_status=Paid 時才回寫對帳單 rno
+        /// head.check_status=Paid 時才回寫對帳單 rno， 繳款方式現金排除
         /// </summary>
-        private static bool IsPaidCheckStatus(string checkStatus)
+        private static bool IsPaidCheckStatus(string checkStatus, string paymentMethod)
         {
-            return string.Equals(
-                checkStatus,
-                ERSConsts.ArPaymentCheckStatus.Paid.ToValue(),
-                StringComparison.OrdinalIgnoreCase);
+            return string.Equals(checkStatus, ERSConsts.ArPaymentCheckStatus.Paid.ToValue(),StringComparison.OrdinalIgnoreCase) && 
+                paymentMethod != ERSConsts.ArPaymentMethod.CASH.ToString();
         }
 
         /// <summary>
-        /// 客戶代碼檢核：Employee 且由繳款事項帶入者不檢核，其餘須存在於 ar_sys_sd_customer 且未凍結
+        /// 客戶代碼檢核：Employee 且由繳款事項帶入者不檢核，其餘須存在於該公司 company_sap 的 ar_sys_sd_customer 且未凍結
         /// </summary>
         private async Task<string> ValidateCustomerCode(ArPaymentHeadDto head)
         {
@@ -653,10 +791,17 @@ namespace ERS.DomainServices
                 }
             }
 
+            string companySap = (await _companyCategoryRepository.QueryCompanySap(head.company?.Trim()))?.Trim();
+            if (string.IsNullOrEmpty(companySap))
+            {
+                return L["ArSysPaymentItem-CustomerCodeNotFound"];
+            }
+
             List<ArSysSdCustomer> matched = (await _customerRepository.WithDetailsAsync())
                 .Where(w => w.isdeleted == false
                     && w.customer_code != null
-                    && w.customer_code.ToUpper() == code)
+                    && w.customer_code.ToUpper() == code
+                    && w.company_code == companySap)
                 .ToList();
             if (matched.Count == 0)
             {
@@ -762,6 +907,27 @@ namespace ERS.DomainServices
                 files = _objectMapper.Map<List<ArPaymentFile>, List<ArPaymentFileDto>>(files),
                 projects = _objectMapper.Map<List<ArPaymentProject>, List<ArPaymentProjectDto>>(projects),
             };
+            data.head.area = area;
+            // 繳款事項查詢
+            var paymentOptions = new ArPaymentOptionDto();
+            var module = await _itemRepository.GetModuleByCompanyAndSubjectAsync(data.head.company, data.head.payment_subject);
+            paymentOptions.module = module?.payment_subject_module ?? string.Empty;
+            paymentOptions.tax_gl_account = module?.tax_gl_account ?? string.Empty;
+            paymentOptions.tax_rate = module?.tax_rate ?? 0;
+
+            data.option = paymentOptions;
+
+            // 愛心碼說明：沒有愛心碼（未捐贈）時不查詢
+            if (!string.IsNullOrWhiteSpace(data.head.charity_id))
+            {
+                var charity = await _charityRepository.FirstOrDefaultAsync(x => x.status == "A" && x.charity_id == data.head.charity_id);
+                data.head.charity_name = $"{data.head.charity_id} : ({charity?.descr ?? string.Empty})";
+            }
+            else
+            {
+                data.head.charity_name = string.Empty;
+            }
+
             if (data.files.Count > 0)
             {
                 // 抓取完整的 Minio 路徑檔案
@@ -772,23 +938,105 @@ namespace ERS.DomainServices
                 }
             }
 
-            // 對帳單實際繳款金額
+            await FillNonTwBankNamesForView(data);
+
+            // 對帳單實際繳款金額（Even／舊 Paid：現金用應繳、其餘走對帳單；溢／短／舊 IncorrectAmount 走富邦）
             foreach (ArPaymentDetailDto detail in data.details)
             {
-                // 已付款需查詢
-                if (detail.check_status == ERSConsts.ArPaymentCheckStatus.Paid.ToValue())
+                detail.check_status = ArPaymentCheckStatusHelper.NormalizeDetailStatus(detail.check_status);
+
+                if (ArPaymentCheckStatusHelper.UseFubonActualAmount(detail.check_status))
                 {
-                    var actialAmount = await _bankStmtDomainService.GetActialAmount(detail);
-                    detail.actual_amount = actialAmount.data;
+                    List<string> bankList = (detail.bank_account ?? string.Empty)
+                        .Split(';', StringSplitOptions.RemoveEmptyEntries)
+                        .Select(x => x.Trim())
+                        .Where(x => x.Length > 0)
+                        .ToList();
+                    var amount = await _bankStmtDomainService.GetFubonAmount(bankList);
+                    detail.actual_amount = amount.ToString();
+                }
+                else if (ArPaymentCheckStatusHelper.IsDetailEven(detail.check_status))
+                {
+                    if (head.payment_method == ERSConsts.ArPaymentMethod.CASH.ToString())
+                    {
+                        detail.actual_amount = detail.amount?.ToString() ?? "0";
+                    }
+                    else
+                    {
+                        var actualAmount = await _bankStmtDomainService.GetActialAmount(detail);
+                        detail.actual_amount = actualAmount.status == 1
+                            ? actualAmount.data
+                            : "0";
+                    }
                 }
                 else
                 {
-                    // 未付款
                     detail.actual_amount = "0";
                 }
             }
 
             return data;
+        }
+
+        /// <summary>
+        /// 非 TW：有承辦關需承辦已同意；無承辦關則任一關已同意後，依對帳單補銀行名稱／收款帳號供畫面顯示
+        /// </summary>
+        private async Task FillNonTwBankNamesForView(ArPaymentSlipDto data)
+        {
+            if (data?.head == null || data.details == null || string.IsNullOrWhiteSpace(data.head.rno))
+            {
+                return;
+            }
+
+            string area = await _companyCategoryRepository.QueryAreaByCompany(data.head.company) ?? string.Empty;
+            if (string.Equals(area, ERSConsts.InvoiceArea.TW.ToString(), StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            List<ArApprovalFlow> flows = await _approvalFlowRepository.GetByRno(data.head.rno);
+            string personInCharge = ERSConsts.FinanceSignType.PersonInCharge.ToValue();
+            string approved = ERSConsts.FormStatus.Approved.ToValue();
+            bool hasPicStep = flows.Any(flow =>
+                string.Equals(flow.stepname, personInCharge, StringComparison.Ordinal));
+            if (hasPicStep)
+            {
+                bool handlerApproved = flows.Any(flow =>
+                    string.Equals(flow.stepname, personInCharge, StringComparison.Ordinal)
+                    && string.Equals(flow.status, approved, StringComparison.OrdinalIgnoreCase));
+                if (!handlerApproved)
+                {
+                    return;
+                }
+            }
+            else
+            {
+                // CN 等常無承辦關：Stage1 任一關同意後即可顯示
+                bool anyApproved = flows.Any(flow =>
+                    string.Equals(flow.status, approved, StringComparison.OrdinalIgnoreCase));
+                if (!anyApproved)
+                {
+                    return;
+                }
+            }
+
+            foreach (ArPaymentDetailDto detail in data.details)
+            {
+                if (detail.stmt_id is not Guid stmtId || stmtId == Guid.Empty)
+                {
+                    continue;
+                }
+
+                if (string.IsNullOrWhiteSpace(detail.bank_name))
+                {
+                    detail.bank_name = await _bankStmtDomainService.ResolveMatchedBankName(stmtId);
+                }
+
+                if (string.IsNullOrWhiteSpace(detail.bank_account))
+                {
+                    detail.bank_account = await _bankStmtDomainService.ResolveMatchedBankAccount(stmtId);
+                }
+            }
         }
 
         /// <summary>
@@ -936,14 +1184,16 @@ namespace ERS.DomainServices
                     "Receipt PDF template was not found.",
                     templatePath);
 
+            PdfFontResolver.EnsureRegistered();
+
             byte[] pdfBytes;
 
             using (var templateStream = File.OpenRead(templatePath))
             using (var document = PdfReader.Open(templateStream, PdfDocumentOpenMode.Modify))
             using (var graphics = XGraphics.FromPdfPage(document.Pages[0]))
             {
-                var font = new XFont("Arial", 8, XFontStyle.Regular);
-                var boldFont = new XFont("Arial", 8, XFontStyle.Bold);
+                var font = new XFont(PdfFontResolver.CjkFamily, 8, XFontStyle.Regular);
+                var boldFont = new XFont(PdfFontResolver.CjkFamily, 8, XFontStyle.Bold);
                 var brush = XBrushes.Black;
 
                 // 單據編號
@@ -960,9 +1210,7 @@ namespace ERS.DomainServices
                 graphics.DrawString(amount.ToString("N2"), boldFont, brush, layout.Amount);
 
                 using var output = new MemoryStream();
-
                 document.Save(output, false);
-
                 pdfBytes = output.ToArray();
             }
 

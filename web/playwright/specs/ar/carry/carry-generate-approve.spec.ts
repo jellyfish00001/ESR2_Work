@@ -293,10 +293,14 @@ test.describe.serial('carry generate and Finance 1 approve group11 cases', () =>
                 if (taxAmount > 0) {
                     expect(tax.length, `Tax credit for detail ${carryItem}`).toBe(gl.length);
                     expect(sum(tax, 'actamt1'), 'Tax credits add up to the detail tax').toBe(taxAmount);
-                    for (const line of tax) {
+                    for (let i = 0; i < tax.length; i++) {
+                        const line = tax[i];
                         expect(text(line.txtCode)).toBe(text(item.tax_code));
                         expect(text(line.ref1), 'Tax credit ref1 is blank').toBe('');
-                        expect(Number(line.taxAmt1), 'TW tax credit carries taxamt1').toBe(Number(line.actamt1));
+                        // Tax Base＝未稅淨額（對應 50 會科 actamt），≠稅額 actamt1
+                        expect(Number(line.taxAmt1), 'TW tax credit Tax Base is net amount').toBe(Number(gl[i].actamt1));
+                        expect(Number(line.taxAmt2), 'LC Tax Base follows Tax Base').toBe(Number(gl[i].actamt2));
+                        expect(Number(line.taxAmt1), 'Tax Base is not the tax amount').not.toBe(Number(line.actamt1));
                     }
                 } else {
                     expect(tax, `No tax credit for untaxed detail ${carryItem}`).toHaveLength(0);

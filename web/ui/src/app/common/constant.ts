@@ -47,6 +47,7 @@ export const ERSConstants = {
     CorpFuncBG: 'Corp. Func./BG',
     BDCorpFuncII: 'B.D./Corp. Func. II',
     Finance1: 'Finance 1',
+    Fund: 'Fund',
     Division: 'Division',
     Payee: 'Payee',
     Section: 'Section',

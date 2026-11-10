@@ -6,10 +6,12 @@ using ERS.IDomainServices;
 using ERS.IRepositories;
 using Microsoft.AspNetCore.Mvc.Filters;
 using NPOI.OpenXmlFormats.Dml;
+using SharpCifs.Util.Sharpen;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Dynamic.Core;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Volo.Abp.ObjectMapping;
 using static ERS.DTO.BDCompanyCategory.BDCompanyCategorySiteDto;
@@ -18,17 +20,24 @@ namespace ERS.DomainServices
 {
     public class BDCompanyCategoryDomainService : CommonDomainService, IBDCompanyCategoryDomainService
     {
+        private sealed class LocationControlRule
+        {
+            public string CompanyCategory { get; set; }
+            public List<string> Locations { get; set; }
+        }
+
         public IBDCompanyCategoryRepository _bDCompanyCategoryRepository;
         public IBDCompanySiteRepository _bDCompanySiteRepository;
         private IObjectMapper _objectMapper;
         private IEmployeeInfoRepository _employeeInfoRepository;
         private IAuthUserCompanyRepository _authUserCompanyRepository;
+        private IAppConfigRepository _appConfigRepository;
         private IDSPCompanyRepository _dSPCompanyRepository;
         private IVCFCodeRepository _vCFCodeRepository;
         private IBDVenderDomainService _bDVenderDomainService;
         private IBDVenderRepository _iBDVenderRepository;
         private IAuthUserRoleRepository _authuserRoleRepository;
-        private IAppConfigRepository _appConfigRepository;
+        private IArApprovalFlowRepository _arApprovalFlowRepository;
 
         public BDCompanyCategoryDomainService(
             IBDCompanyCategoryRepository bDCompanyCategoryRepository,
@@ -36,11 +45,12 @@ namespace ERS.DomainServices
             IObjectMapper objectMapper,
             IEmployeeInfoRepository employeeInfoRepository,
             IAuthUserCompanyRepository authUserCompanyRepository,
+            IAppConfigRepository appConfigRepository,
             IDSPCompanyRepository dSPCompanyRepository,
             IVCFCodeRepository vCFCodeRepository,
             IBDVenderDomainService bDVenderDomainService,
             IBDVenderRepository bDVenderRepository,
-            IAppConfigRepository appConfigRepository,
+            IArApprovalFlowRepository arApprovalFlowRepository,
             IAuthUserRoleRepository authUserRoleRepository)
         {
             _bDCompanyCategoryRepository = bDCompanyCategoryRepository;
@@ -48,12 +58,13 @@ namespace ERS.DomainServices
             _objectMapper = objectMapper;
             _employeeInfoRepository = employeeInfoRepository;
             _authUserCompanyRepository = authUserCompanyRepository;
+            _appConfigRepository = appConfigRepository;
             _dSPCompanyRepository = dSPCompanyRepository;
             _vCFCodeRepository = vCFCodeRepository;
             _bDVenderDomainService = bDVenderDomainService;
             _iBDVenderRepository = bDVenderRepository;
             _authuserRoleRepository = authUserRoleRepository;
-            _appConfigRepository = appConfigRepository;
+            _arApprovalFlowRepository = arApprovalFlowRepository;
         }
 
         public async Task<Result<List<BDCompanyCategoryParamDto>>> Search(Request<BDCompanyCategoryParamDto> request)
@@ -72,7 +83,7 @@ namespace ERS.DomainServices
                 .WhereIf(!string.IsNullOrEmpty(request.data.Area), e => e.Area == request.data.Area)
                 .OrderBy(e => e.CompanyCategory)
                 .ToList();
-           
+
             List<BDCompanySite> companySites = (await _bDCompanySiteRepository.WithDetailsAsync()).ToList();
 
             List<BDCompanyCategoryParamDto> res = _objectMapper.Map<IList<BDCompanyCategory>, IList<BDCompanyCategoryParamDto>>(ls).ToList();
@@ -253,12 +264,43 @@ namespace ERS.DomainServices
                 // 取得使用者公司資料
                 var employyInfo = await _employeeInfoRepository.QueryByEmplid(userId);
 
+                List<LocationControlRule> locationControlRules = new();
+                var locationControlConfig = await _appConfigRepository.GetValue("LocationControl");
+                if (!string.IsNullOrWhiteSpace(locationControlConfig?.value))
+                {
+                    try
+                    {
+                        var parsedRules = JsonSerializer.Deserialize<List<LocationControlRule>>(locationControlConfig.value);
+                        if (parsedRules != null && parsedRules.Count > 0
+                            && parsedRules.All(rule => !string.IsNullOrWhiteSpace(rule?.CompanyCategory) && rule.Locations != null))
+                        {
+                            locationControlRules = parsedRules;
+                        }
+                    }
+                    catch
+                    {
+                        locationControlRules = new();
+                    }
+                }
+
                 // 取得公司 site 資料，篩選符合使用者所屬的 site 公司類別
                 List<BDCompanySite> companySites = new List<BDCompanySite>();
                 if (employyInfo != null)
                 {
                     companySites = (await _bDCompanySiteRepository.WithDetailsAsync())
                         .Where(w => w.Company == employyInfo.company && w.Site == employyInfo.site)
+                    .ToList()
+                    .Where(site =>
+                    {
+                        if (locationControlRules.Count == 0)
+                        {
+                            return true;
+                        }
+
+                        var rule = locationControlRules.FirstOrDefault(item =>
+                            string.Equals(item.CompanyCategory, site.CompanyCategory, StringComparison.OrdinalIgnoreCase));
+                        return rule == null || rule.Locations.Contains(employyInfo.location, StringComparer.OrdinalIgnoreCase);
+                    })
                         .ToList();
                 }
 
@@ -295,9 +337,7 @@ namespace ERS.DomainServices
                     }
                     else
                     {
-                        var companySitMapDefault = companyAllsite
-                            .Where(w => w.CompanyCategory == company.CompanyCategory)
-                            .FirstOrDefault();
+                        var companySitMapDefault = companyAllsite.Where(w => w.CompanyCategory == company.CompanyCategory).FirstOrDefault();
                         if (companySitMapDefault != null)
                         {
                             mappedDto.Site = companySitMapDefault.Site;
@@ -306,7 +346,9 @@ namespace ERS.DomainServices
                     }
 
                     return mappedDto;
-                }).OrderByDescending(dto => dto.Primary).ToList();
+                })
+                .OrderByDescending(dto => dto.Primary)
+                .ToList();
 
                 return new Result<List<BDCompanyCategoryParamDto>>()
                 {
@@ -425,7 +467,7 @@ namespace ERS.DomainServices
             // 取供應商清單
            List<string> accountNumberList = vcfCodeList.Select(x => x.AccountNumber.Trim().ToUpper()).ToList();
 
-            List<BDVender> venderList = (await _iBDVenderRepository.WithDetailsAsync()).Where(x => 
+            List<BDVender> venderList = (await _iBDVenderRepository.WithDetailsAsync()).Where(x =>
                     x.VenderCode.ToLower().Contains(vendorCode.ToLower()) || x.VenderName.ToLower().Contains(vendorCode.ToLower())
                    )
                      .OrderBy(e => e.VenderName)
@@ -572,6 +614,30 @@ namespace ERS.DomainServices
             return result;
         }
 
+        public async Task<Result<string>> GetCompanySap(string company)
+        {
+            Result<string> result = new Result<string>();
+
+            if (string.IsNullOrWhiteSpace(company))
+            {
+                return ResultHelper.Error(result);
+            }
+
+            return ResultHelper.Success(await _bDCompanyCategoryRepository.QueryCompanySap(company) ?? string.Empty);
+        }
+
+        public async Task<Result<string>> GetBaseCurry(string company)
+        {
+            Result<string> result = new Result<string>();
+
+            if (string.IsNullOrWhiteSpace(company))
+            {
+                return ResultHelper.Error(result);
+            }
+
+            return ResultHelper.Success(await _bDCompanyCategoryRepository.QueryBaseCurrencyCompany(company) ?? string.Empty);
+        }
+
         public async Task<Result<List<string>>> GetArCategoryListByUserId(string userid)
         {
             Result<List<string>> result = new Result<List<string>>();
@@ -625,6 +691,149 @@ namespace ERS.DomainServices
                     .OrderBy(x => x).ToList();
 
                 return ResultHelper.Success(result.data, L["RequestSuccess"], companies.Count);
+            }
+            catch (Exception ex)
+            {
+                return ResultHelper.SystemError(result, ex.Message);
+            }
+        }
+
+        public async Task<Result<List<string>>> GetArApprovedCategoryListByUserId(string userId)
+        {
+            Result<List<string>> result = new Result<List<string>>();
+
+            try
+            {
+                var approverEmplidCompany = await _arApprovalFlowRepository.GetCompanyListByEmplid(userId);
+
+                HashSet<string> companies = new HashSet<string>(
+                    approverEmplidCompany,
+                    StringComparer.OrdinalIgnoreCase
+                );
+
+                // 角色權限
+                var roleList = await _authuserRoleRepository.GetUserRole(userId);
+                bool isManage = roleList?.Any(role => ManageRoles.Contains(role)) ?? false;
+
+                if (isManage)
+                {
+                    List<string> roleCompanies =
+                        await _authuserRoleRepository.GetUserRoleCompanys(userId, ManageRoles);
+                    if (roleCompanies != null)
+                    {
+                        foreach (string code in roleCompanies)
+                        {
+                            if (!string.IsNullOrWhiteSpace(code))
+                            {
+                                companies.Add(code.Trim());
+                            }
+                        }
+                    }
+                }
+
+                var companyList = (await _appConfigRepository.GetValue("ar_companys")).value
+                    .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                    .Select(x => x.Trim())
+                    .ToList();
+
+                result.data = companies
+                    .Where(x => companyList.Contains(x))
+                    .OrderBy(x => x).ToList();
+
+                return ResultHelper.Success(result.data, L["RequestSuccess"], companies.Count);
+            }
+            catch (Exception ex)
+            {
+                return ResultHelper.SystemError(result, ex.Message);
+            }
+        }
+
+        public async Task<Result<List<string>>> GetArSignCategoryListByUserId(string userId)
+        {
+            Result<List<string>> result = new Result<List<string>>();
+
+            try
+            {
+                // 可簽核人並且簽核中的單據
+                var assignedemplidCompany = await _arApprovalFlowRepository.GetCompanyListByEmplidAndStatus(userId, new List<string>{ERSConsts.FormStatus.PendingApproval.ToValue()});
+
+                HashSet<string> companies = new HashSet<string>(
+                    assignedemplidCompany,
+                    StringComparer.OrdinalIgnoreCase
+                );
+
+                // 角色權限
+                var roleList = await _authuserRoleRepository.GetUserRole(userId);
+                bool isManage = roleList?.Any(role => ManageRoles.Contains(role)) ?? false;
+
+                if (isManage)
+                {
+                    List<string> roleCompanies =
+                        await _authuserRoleRepository.GetUserRoleCompanys(userId, ManageRoles);
+                    if (roleCompanies != null)
+                    {
+                        foreach (string code in roleCompanies)
+                        {
+                            if (!string.IsNullOrWhiteSpace(code))
+                            {
+                                companies.Add(code.Trim());
+                            }
+                        }
+                    }
+                }
+
+                var companyList = (await _appConfigRepository.GetValue("ar_companys")).value
+                    .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                    .Select(x => x.Trim())
+                    .ToList();
+
+                result.data = companies
+                    .Where(x => companyList.Contains(x))
+                    .OrderBy(x => x).ToList();
+
+                return ResultHelper.Success(result.data, L["RequestSuccess"], companies.Count);
+            }
+            catch (Exception ex)
+            {
+                return ResultHelper.SystemError(result, ex.Message);
+            }
+        }
+
+        public async Task<Result<List<BDCompanyCategoryParamDto>>> GetArCategoryListByUserIdForm(string userid)
+        {
+            Result<List<BDCompanyCategoryParamDto>> result = new Result<List<BDCompanyCategoryParamDto>>();
+
+            try
+            {
+                Result<List<BDCompanyCategoryParamDto>> fillable = await GetCategoryListByUserId(userid);
+
+                // 角色權限
+                var roleList = await _authuserRoleRepository.GetUserRole(userid);
+                bool isManage = roleList?.Any(role => ManageRoles.Contains(role)) ?? false;
+
+                if (isManage)
+                {
+                    List<string> roleCompanies = await _authuserRoleRepository.GetUserRoleCompanys(userid, ManageRoles);
+
+                    var bDCompanyCategoryParamDtos = await _bDCompanyCategoryRepository.QueryTimeZoneByCompanyList(roleCompanies);
+                    List<BDCompanyCategoryParamDto> isManageCompanyList = _objectMapper.Map<IList<BDCompanyCategory>, IList<BDCompanyCategoryParamDto>>(bDCompanyCategoryParamDtos).ToList();
+
+
+                    fillable.data.AddRange(isManageCompanyList);
+                    fillable.data = fillable.data
+                        .DistinctBy(x => x.CompanyCategory)
+                        .ToList();
+                }
+
+                var companyList = (await _appConfigRepository.GetValue("ar_companys")).value
+                    .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                    .Select(x => x.Trim())
+                    .ToList();
+
+                result.data = fillable.data.Where(x => companyList.Contains(x.CompanyCategory))
+                    .OrderBy(x => x.CompanyCategory).ToList();
+
+                return ResultHelper.Success(result.data, L["RequestSuccess"], fillable.data.Count);
             }
             catch (Exception ex)
             {

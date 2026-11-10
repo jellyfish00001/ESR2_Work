@@ -29,25 +29,56 @@
       </div>
     </div>
 
-    <nz-empty
-      *ngIf="loaded && heads.length === 0"
-      nzNotFoundImage="simple"
-      [nzNotFoundContent]="'ar-carry-detail.not-generated' | translate"
-    ></nz-empty>
+    <!-- 尚未產生：仍顯示表頭＋空表，避免整區空白 -->
+    <div *ngIf="loaded && heads.length === 0" class="ar-carry-head">
+      <nz-table
+        class="ar-carry-table"
+        nzBordered
+        nzSize="small"
+        [nzData]="emptyRows"
+        [nzFrontPagination]="false"
+        [nzShowPagination]="false"
+        [nzScroll]="{ x: tableScrollX, y: '200px' }"
+        [nzNoResult]="emptyCarryTpl"
+      >
+        <thead>
+          <tr>
+            <th
+              nzAlign="center"
+              *ngFor="let col of columns"
+              [nzWidth]="col.columnWidth"
+            >
+              {{ col.title | translate }}
+            </th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </nz-table>
+      <ng-template #emptyCarryTpl>
+        <span>{{ 'ar-carry-detail.not-generated' | translate }}</span>
+      </ng-template>
+    </div>
 
     <div *ngFor="let head of heads" class="ar-carry-head">
       <nz-table
         #carryTable
+        class="ar-carry-table"
         nzBordered
         nzSize="small"
+        nzShowPagination
+        nzShowSizeChanger
         [nzData]="head.carryDetails"
-        [nzFrontPagination]="false"
-        [nzShowPagination]="false"
-        [nzScroll]="{ x: '2400px' }"
+        [nzPageSize]="50"
+        [nzScroll]="{ x: tableScrollX, y: '400px' }"
       >
         <thead>
           <tr>
-            <th nzAlign="center" *ngFor="let col of columns" [nzWidth]="col.columnWidth">
+            <th
+              nzAlign="center"
+              *ngFor="let col of columns"
+              [nzWidth]="col.columnWidth"
+              [nzSortFn]="col.sortFn"
+            >
               {{ col.title | translate }}
             </th>
           </tr>
@@ -59,10 +90,28 @@
               [nzAlign]="col.align"
               [class.ar-carry-missing]="isPartnerMissing(row, col.columnKey)"
             >
-              <ng-container *ngIf="isAmountColumn(col.columnKey); else textCell">
-                {{ row[col.columnKey] | number: '1.0-4' }}
+              <ng-container *ngIf="col.columnKey === 'postStatus'; else amountCell">
+                <nz-tag [nzColor]="statusColor(head, row)">
+                  {{ cellValue(head, row, col.columnKey) }}
+                </nz-tag>
               </ng-container>
-              <ng-template #textCell>{{ row[col.columnKey] }}</ng-template>
+              <ng-template #amountCell>
+                <ng-container *ngIf="isMoneyColumn(col.columnKey); else rateCell">
+                  {{ amountValue(head, row, col.columnKey)
+                    | number:formatService.numberPipeFormatByCurrency(row.baseCurr || head.baseCurr) }}
+                </ng-container>
+                <ng-template #rateCell>
+                  <ng-container *ngIf="col.columnKey === 'rate'; else dateCell">
+                    {{ amountValue(head, row, col.columnKey) | number: '1.0-4' }}
+                  </ng-container>
+                </ng-template>
+              </ng-template>
+              <ng-template #dateCell>
+                <ng-container *ngIf="isDateColumn(col.columnKey); else textCell">
+                  {{ formatDate(cellValue(head, row, col.columnKey)) }}
+                </ng-container>
+              </ng-template>
+              <ng-template #textCell>{{ cellValue(head, row, col.columnKey) }}</ng-template>
             </td>
           </tr>
         </tbody>
@@ -72,11 +121,11 @@
         <ng-container *ngIf="totalsOf(head) as totals">
           <span>
             <b>{{ 'ar-carry-detail.debit-total' | translate }}：</b>
-            {{ totals.debit1 | number: '1.0-4' }} / {{ totals.debit2 | number: '1.0-4' }}
+            {{ totals.debit1 | number:formatService.numberPipeFormatByCurrency(head.baseCurr) }} / {{ totals.debit2 | number:formatService.numberPipeFormatByCurrency(head.baseCurr) }}
           </span>
           <span>
             <b>{{ 'ar-carry-detail.credit-total' | translate }}：</b>
-            {{ totals.credit1 | number: '1.0-4' }} / {{ totals.credit2 | number: '1.0-4' }}
+            {{ totals.credit1 | number:formatService.numberPipeFormatByCurrency(head.baseCurr) }} / {{ totals.credit2 | number:formatService.numberPipeFormatByCurrency(head.baseCurr) }}
           </span>
           <span class="ar-carry-hint">{{ 'ar-carry-detail.totals-hint' | translate }}</span>
         </ng-container>
@@ -97,44 +146,89 @@
   (nzOnCancel)="cancelEdit()"
 >
   <ng-container *nzModalContent>
-    <div class="ar-carry-hint ar-carry-modal-hint">{{ 'ar-carry-detail.partner-hint' | translate }}</div>
+    <div *ngIf="showPartnerHint" class="ar-carry-hint ar-carry-modal-hint">{{ 'ar-carry-detail.partner-hint' | translate }}</div>
     <nz-table
       #editTable
+      class="ar-carry-table"
       nzBordered
       nzSize="small"
       [nzData]="editRows"
       [nzFrontPagination]="false"
       [nzShowPagination]="false"
-      [nzScroll]="{ x: '2400px', y: '60vh' }"
+      [nzScroll]="{ x: tableScrollX, y: '60vh' }"
     >
       <thead>
         <tr>
           <th nzAlign="center" *ngFor="let col of columns" [nzWidth]="col.columnWidth">
             {{ col.title | translate }}
           </th>
+          <th nzAlign="center" nzWidth="140px" nzRight>{{ 'ar-carry-detail.actions' | translate }}</th>
         </tr>
       </thead>
       <tbody>
         <tr *ngFor="let row of editTable.data">
           <td *ngFor="let col of columns" [nzAlign]="col.align">
             <ng-container *ngIf="isEditableColumn(col.columnKey); else readonlyCell">
-              <input
-                nz-input
-                nzSize="small"
-                [(ngModel)]="row[col.columnKey]"
-                [ngModelOptions]="{ standalone: true }"
-                [attr.maxlength]="maxLengthOf(col.columnKey)"
-                [class.highlight-input]="isPartnerMissing(row, col.columnKey)"
-              />
+              <ng-container *ngIf="isDateEditColumn(col.columnKey); else amountOrText">
+                <nz-date-picker
+                  nzSize="small"
+                  [(ngModel)]="row[col.columnKey]"
+                  [ngModelOptions]="{ standalone: true }"
+                  [nzShowTime]="false"
+                  nzFormat="yyyy/MM/dd"
+                ></nz-date-picker>
+              </ng-container>
+              <ng-template #amountOrText>
+                <ng-container *ngIf="isAmountEditColumn(col.columnKey); else textEdit">
+                  <input
+                    nz-input
+                    nzSize="small"
+                    type="number"
+                    [ngModel]="row[col.columnKey]"
+                    [ngModelOptions]="{ standalone: true }"
+                    (ngModelChange)="onAmountEdit(row, col.columnKey, $event)"
+                  />
+                </ng-container>
+              </ng-template>
+              <ng-template #textEdit>
+                <input
+                  nz-input
+                  nzSize="small"
+                  [ngModel]="row[col.columnKey]"
+                  [ngModelOptions]="{ standalone: true }"
+                  (ngModelChange)="onTextEdit(row, col.columnKey, $event)"
+                  [attr.maxlength]="maxLengthOf(col.columnKey)"
+                  [class.highlight-input]="isPartnerMissing(row, col.columnKey)"
+                />
+              </ng-template>
             </ng-container>
             <ng-template #readonlyCell>
               <span class="ar-carry-readonly">
-                <ng-container *ngIf="isAmountColumn(col.columnKey); else textCell">
-                  {{ row[col.columnKey] | number: '1.0-4' }}
+                <ng-container *ngIf="isMoneyColumn(col.columnKey); else editRateCell">
+                  {{ row[col.columnKey] | number:formatService.numberPipeFormatByCurrency(row.baseCurr) }}
                 </ng-container>
-                <ng-template #textCell>{{ row[col.columnKey] }}</ng-template>
+                <ng-template #editRateCell>
+                  <ng-container *ngIf="col.columnKey === 'rate'; else editDateCell">
+                    {{ row[col.columnKey] | number: '1.0-4' }}
+                  </ng-container>
+                </ng-template>
+                <ng-template #editDateCell>
+                  <ng-container *ngIf="isDateColumn(col.columnKey); else editTextCell">
+                    {{ formatDate(row[col.columnKey]) }}
+                  </ng-container>
+                </ng-template>
+                <ng-template #editTextCell>{{ row[col.columnKey] }}</ng-template>
               </span>
             </ng-template>
+          </td>
+          <td nzAlign="center" nzRight class="ar-carry-actions-cell">
+            <a (click)="copyRow(row)">{{ 'button.copy' | translate }}</a>
+            <a
+              class="ar-carry-action-delete"
+              nz-popconfirm
+              [nzPopconfirmTitle]="'ar-carry-detail.delete-confirm' | translate"
+              (nzOnConfirm)="deleteRow(row)"
+            >{{ 'button.delete' | translate }}</a>
           </td>
         </tr>
       </tbody>

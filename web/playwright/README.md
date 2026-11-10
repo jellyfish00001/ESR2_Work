@@ -36,8 +36,10 @@ copy .env.example .env   # 可選
 npm run auth
 ```
 
-會開啟固定的 Playwright Chromium 視窗；完成 SSO／MFA 後寫入本機 `.auth/user.json`。
-Playwright CLI 與 UI Mode 都從這份 state 啟動，測試間不共用頁面，但會共用登入狀態；重開機後檔案仍在，不需每個案例重登。超過 24 小時時 `preflight` 會 fail-fast，先執行一次 `npm run auth` 再跑測試。
+會開啟**本機 Google Chrome**（非 Playwright 內建 Chromium；Azure AD／MSAL 較穩），並使用 `.auth/chrome-profile` 持久 profile。完成 SSO／MFA 後寫入 `.auth/user.json`。
+若 `user.json` 仍有效會直接刷新時間戳、**不再開登入窗**。Playwright CLI／UI Mode 共用這份 state；重開機後檔案仍在。超過 24 小時時 `preflight` 會 fail-fast，再執行一次 `npm run auth`。
+
+**注意**：預設 `npx playwright test` **只跑 chromium 專案**，不會再開登入窗。只有 `npm run auth` 才會觸發人工 MFA。本機需已安裝 Google Chrome。
 
 UI/API 固定使用 `http://localhost:4200` 與 `http://localhost:5000`（可由 `.env` 覆寫，但僅允許 localhost）；編輯器內 Browser 是獨立 session，不會自動替 Playwright CLI 登入。
 

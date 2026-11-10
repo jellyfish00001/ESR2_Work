@@ -3,6 +3,8 @@ import { Validators } from '@angular/forms';
 import { URLConst } from 'src/app/shared/const/url.const';
 import { format } from 'date-fns';
 import { AuthService } from 'src/app/shared/service/auth.service';
+import { ERSConstants } from 'src/app/common/constant';
+import { FormatService } from 'src/app/shared/service/format.service';
 import { BaseComponent } from '../base.component';
 import { ArBankStmt_TAG_COLORS } from 'src/app/shared/classes/status-Tag';
 import {
@@ -15,7 +17,8 @@ import {
   ArBankStmtQrTableColumn,
   ArBankStmtIcbcTableColumn,
   ArBankStmtCcbTableColumn,
-  ArBankStmtUnifiedTableColumn
+  ArBankStmtUnifiedTableColumn,
+  arBankStmtAmountKeys
 } from './classes/table-column';
 
 @Component({
@@ -26,6 +29,8 @@ import {
 })
 export class ArBankStmtComponent extends BaseComponent implements OnInit {
   readonly tagColors = ArBankStmt_TAG_COLORS;
+  readonly amountColumnKeys = arBankStmtAmountKeys;
+  formatService: FormatService;
 
   // ====== 基本狀態 ======
   isSpinning = false;
@@ -72,11 +77,12 @@ export class ArBankStmtComponent extends BaseComponent implements OnInit {
     private authService: AuthService
   ) {
     super(injector);
+    this.formatService = injector.get(FormatService);
   }
 
   ngOnInit(): void {
     this.isSpinning = true;
-    this.authService.CheckPermissionByRoleAndRedirect(['Admin', 'FinanceAdmin']);
+    this.authService.CheckPermissionByRoleAndRedirect(['Admin', 'AR_FinanceAdmin', 'AR_Treasure']);
     this.initializeForms();
     this.getCompanyData();
     this.getCurrency();
@@ -110,11 +116,13 @@ export class ArBankStmtComponent extends BaseComponent implements OnInit {
   }
 
   // ====== 獲取公司列表 ======
-  getCompanyData() {
-    this.commonSrv.getAuthCompanys().subscribe(res => {
-      this.companyList = res;
-      this.queryForm.controls.company.setValue(this.companyList[0] ?? '');
-      this.isSpinning = false;
+  protected getCompanyData(): void {
+    this.service.doGet(URLConst.GetArCategoryListByUserId, null).subscribe((res) => {
+      if (res && res.status === 200 && res.body?.data) {
+        this.companyList = res.body.data;
+        this.queryForm.controls.company.setValue(this.companyList[0] ?? '');
+        this.isSpinning = false;
+      }
     });
   }
 
@@ -422,7 +430,13 @@ export class ArBankStmtComponent extends BaseComponent implements OnInit {
       (res) => {
         this.uploadLoading = false;
         if (res && res.status === 200 && res.body != null && res.body.status === 1) {
-          this.message.success(this.translate.instant('save-successfully'), { nzDuration: 6000 });
+          // 有未成功儲存的資料列（重複或格式錯誤）時，提示後端回傳的訊息（含 Excel 列號）
+          const failedCount = res.body.data?.length ?? 0;
+          if (failedCount > 0) {
+            this.message.warning(res.body.message, { nzDuration: 10000 });
+          } else {
+            this.message.success(this.translate.instant('save-successfully'), { nzDuration: 6000 });
+          }
           this.queryForm.controls.stmtType.setValue(uploadValue.stmtType);
           this.queryForm.controls.company.setValue(uploadValue.company);
           this.showUploadModal = false;
@@ -488,10 +502,8 @@ export class ArBankStmtComponent extends BaseComponent implements OnInit {
     const data = {
       rno: this.crypto.encrypt(item.rno), // 使用加密工具处理 rno
     };
-    // 动态确定目标页面路径
-    const target = item.apid ? item.apid.toLowerCase() : 'default';
     // 构造完整目标 URL
-    const url = `ers/${target}?data=${encodeURIComponent(JSON.stringify(data))}&preUrl=form104`;
+    const url = `ers/ar-payment-slip?data=${encodeURIComponent(JSON.stringify(data))}&preUrl=app-ar-bank-stmt`;
     window.open(url, '_blank', 'noopener');
   }
 

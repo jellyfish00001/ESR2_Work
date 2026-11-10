@@ -34,11 +34,16 @@ namespace ERS.IRepositories
         /// <summary>
         /// 查詢已支付銀行單據（按日期和公司查詢，只取 unposted 狀態 ）
         /// </summary>
-        Task<List<ArBankStmtQr>> QueryPaidDocumentsAsync(DateTime paymentDate, string slipCode);
+        Task<List<ArBankStmtQr>> QueryPaidDocumentsAsync(DateTime paymentDate, string slipCode, string company);
 
         /// <summary>
         /// 依據 ID 查詢
         /// </summary>
         Task<ArBankStmtQr> GetByidAsync(Guid id);
+
+        /// <summary>
+        /// 檔案上傳 Key Value 查詢：回傳資料庫中已存在的工行訂單號
+        /// </summary>
+        Task<HashSet<string>> GetExistingOrderNosAsync(List<string> orderNos);
     }
 }

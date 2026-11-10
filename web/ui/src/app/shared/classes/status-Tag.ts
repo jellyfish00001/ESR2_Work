@@ -61,7 +61,11 @@ export const ArBankStmt_TAG_COLORS: Record<string, string> = {
 };
 
 export const ArCheckStatus_TAG_COLORS: Record<string, string> = {
-  Unpaid: 'default',          // 未繳款
-  Paid: presetColors[5],          // 已繳款
-  IncorrectAmount: presetColors[3],   // 金額不正確
+  Unpaid: 'default',              // 未繳款（表頭／明細）
+  Paid: presetColors[5],          // 已繳款（表頭）
+  IncorrectAmount: presetColors[3], // 金額不符（表頭；舊明細相容）
+  Even: presetColors[5],          // 金額一致（明細）
+  Overpaid: presetColors[4],      // 溢繳（明細）
+  Shortfall: presetColors[3],     // 短缺（明細）
+  Underpaid: presetColors[3],     // 舊別名→同 Shortfall
 };

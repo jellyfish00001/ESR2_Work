@@ -10,6 +10,7 @@ namespace ERS.DTO.ArBankStmt
         public DateTime? stmtDate { get; set; }
         public DateTime? txnTime { get; set; }
         public string terminalId { get; set; }
+        [Required]
         public string icbcOrderNo { get; set; }
         public string thirdPartyOrderNo { get; set; }
         public string merchantOrderNo { get; set; }
@@ -18,6 +19,7 @@ namespace ERS.DTO.ArBankStmt
         public string payMethod { get; set; }
         public string merchantExtra { get; set; }
         public string payerBank { get; set; }
+        public string currency { get; set; }
         public string dcFlag { get; set; }
         public string cardNo { get; set; }
         public string merchantCustomData { get; set; }

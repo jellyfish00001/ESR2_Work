@@ -138,10 +138,10 @@ export const AccountDetailTableColumn: TableColumnModel[] = [
   },
   {
     title: 'Item',
-    columnKey: 'item',
+    columnKey: 'carryItem',
     columnWidth: '80px',
     align: 'center',
-    sortFn: (a: AccountDetailItem, b: AccountDetailItem) => (a.item ?? 0) - (b.item ?? 0),
+    sortFn: (a: AccountDetailItem, b: AccountDetailItem) => (a.carryItem ?? 0) - (b.carryItem ?? 0),
   },
   {
     title: 'DocNo',

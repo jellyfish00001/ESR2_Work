@@ -29,6 +29,7 @@ import { CashHeadEmployeeinfoComponent } from './components/common/cash-head-emp
 import { FuzzySearcNameComponent } from './components/common/fuzzy-searc-name/fuzzy-searc-name.component';
 import { NumberInputComponent } from './components/common/UIUX/number-input/number-input.component';
 import { UploadComponent } from './components/common/UIUX/upload/upload.component';
+import { FubonUploadComponent } from './components/common/fubon-upload/fubon-upload.component';
 
 @NgModule({
   imports: [
@@ -40,6 +41,7 @@ import { UploadComponent } from './components/common/UIUX/upload/upload.componen
     NgxEchartsModule.forRoot({
       echarts: () => import('echarts'),
     }),
+    FubonUploadComponent,
   ],
   declarations: [
     DatePickerRangeComponent,
@@ -88,6 +90,7 @@ import { UploadComponent } from './components/common/UIUX/upload/upload.componen
     FuzzySearcNameComponent,
     NumberInputComponent,
     UploadComponent,
+    FubonUploadComponent,
   ],
   providers: [ChartOptions],
 })

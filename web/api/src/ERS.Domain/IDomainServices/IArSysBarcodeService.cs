@@ -1,9 +1,10 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using ERS.DTO;
+using ERS.DTO.ArSysBarcode;
 using Microsoft.AspNetCore.Http;
 
-namespace ERS.DTO.ArSysBarcode
+namespace ERS.IDomainServices
 {
     /// <summary>
     /// 手機條碼主檔應用服務

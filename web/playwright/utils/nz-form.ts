@@ -51,13 +51,25 @@ export async function selectNzOption(
   if (optionText) {
     chosen = options.filter({ hasText: optionText }).first();
     await scrollVirtualListUntilVisible(dropdown, chosen);
-    await expect(chosen).toBeVisible({ timeout: 10_000 });
+    const visible = await chosen.isVisible().catch(() => false);
+    if (!visible) {
+      const labels = (await options.allInnerTexts()).map((label) => label.trim()).filter((label) => label.length > 0);
+      throw new Error(`下拉「${String(labelText)}」找不到「${String(optionText)}」。目前選項：${labels.join(' | ')}`);
+    }
   } else {
     chosen = options.first();
   }
 
   const text = (await chosen.innerText()).trim();
-  await chosen.click();
+  const alreadySelected = await chosen
+    .evaluate((el) => el.classList.contains('ant-select-item-option-selected'))
+    .catch(() => false);
+  if (alreadySelected) {
+    await page.keyboard.press('Escape');
+    return text;
+  }
+
+  await chosen.click({ timeout: 8_000 });
   return text;
 }
 

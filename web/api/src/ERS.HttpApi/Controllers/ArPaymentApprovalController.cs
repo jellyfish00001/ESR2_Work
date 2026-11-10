@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using ERS.DTO;
 using ERS.DTO.ArApprovalFlow;
 using ERS.DTO.ArPayment;
-using ERS.DTO.ArPaymentApproval;
+using ERS.IDomainServices;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -68,6 +68,15 @@ namespace ERS.Controllers
         public async Task<Result<string>> Return([FromBody] ArApprovalFlowDto request)
         {
             return await _arPaymentApprovalService.Return(request, this.userId);
+        }
+
+        /// <summary>
+        /// 承辦二次補繳（PIC2＋Shortfall）
+        /// </summary>
+        [HttpPost("makeup")]
+        public async Task<Result<string>> Makeup([FromBody] ArApprovalFlowDto request)
+        {
+            return await _arPaymentApprovalService.Makeup(request, this.userId);
         }
 
         /// <summary>

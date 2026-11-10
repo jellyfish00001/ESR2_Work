@@ -8,13 +8,13 @@
 | 中文名稱 | 自建單第二階段核准與 AR01 系統結案 |
 | APV-11 | 第二次承辦、會計一、會計二依序同意至核准 |
 | APV-12 | 現金第二階段資金關產生並可同意（停在會計一） |
-| APV-14 | AR01 第二階段由 system 結案且無入帳主檔 |
+| APV-14 | AR01 承辦人二次由真人同意，會計初審才由 system 以 NoNeedPost 結案 |
 
 ## Exact Test Titles
 
 - `[APV-11] @ar @scenario stage2 chain PIC2 Finance1 Finance2 to approved`
 - `[APV-12] @ar @scenario CASH stage2 Fund approval`
-- `[APV-14] @ar @scenario AR01 system closes stage2 NoNeedPost without carry`
+- `[APV-14] @ar @scenario AR01 PIC2 approves then system closes finance NoNeedPost`
 
 ## 步驟與斷言
 
@@ -26,16 +26,16 @@
 3. APV-12：AR03＋`CASH`，沿用 `seedPendingApproval`＋stub Paid＋`/stage2`
    - WHQ 無 Fund／Treasury／Treasure 簽核人時，以 `/api/ArApprover/add` 暫加 `Treasure`（AGENT-TEST，finally 刪除；殘留的 AGENT-TEST 列下次自動回收）
    - 斷言 Stage2 含 `Fund` 關，Fund、PIC2 經實際指派人 UI 同意，Finance 1 轉 pending；之後 finally 駁回清理
-4. APV-14：AR01，人工同意 Stage1；Stage2 全由 `system` 以 `NoNeedPost` 結案、head approved
-   - 入帳檢視限本單簽核人，system 結案無人可看：`canView=false` 時加 `manual-check` 註記，以唯讀 DB 確認 `ar_cash_carryhead` 無資料
+4. APV-14（UI 主路徑）：畫面開立 Unpaid AR01（挑選含承辦表頭 → 填表頭 → 新增明細 → 送出）→ stub Paid＋`POST stage2`（模擬 Job，非表單；無對帳單）→ UI 同意 Stage1／PIC2 → 初審一／初審二由 `system` 以 `NoNeedPost` 結案、head approved；不查入賬。缺 AR01＋PIC／Finance1 主檔 → `DATA_NOT_AVAILABLE`（用 DEV DB 補基本資料後重跑）
 5. `/api/ArApprover/query` 的 `category`／`step_name` 未帶會被當成精確 null 比對，查全部需帶 `-1`
 
 ## Own Seed 與清理
 
-- 每案 try/finally，只處理本案 save 捕捉或送出回傳的 rno
-- 未完成 pending 單：換至目前 pending 關實際指派人，以 reject API 駁回並確認 rejected
-- 已 approved：保留，ledger notes 登錄 `ST-APPROVED` 與 `checksComplete`
+- 每案 try/finally，只處理本案 UI 送出或 save 捕捉的 rno
+- APV-14 未完成 pending：換至目前 pending 關實際指派人，以 **UI 駁回** 並確認 rejected；APV-12 仍可用 reject API
+- 已 approved：保留，ledger notes 登錄 `ST-APPROVED`／`ST-AR01-CLOSED` 與 `checksComplete`
 - AGENT-TEST 事項（APV-11）保留供重跑與已核准單引用；暫加簽核人（APV-12）一律移除
+- 讀 flows／head 僅作斷言，Bearer 取自畫面實際 API 請求（勿依賴 localStorage accessToken）
 
 ## 執行方式
 

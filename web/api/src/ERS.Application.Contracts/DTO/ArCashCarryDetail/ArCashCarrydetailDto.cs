@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel.DataAnnotations;
 
 namespace ERS.DTO.ArCashCarryDetail
 {
@@ -23,7 +24,7 @@ namespace ERS.DTO.ArCashCarryDetail
         public Guid CashCarryHeadId { get; set; }
 
         /// <summary>
-        /// 入賬項目
+        /// 入賬項目，區分不同 ar_payment_detail
         /// </summary>
         public int CarryItem { get; set; }
 
@@ -45,6 +46,7 @@ namespace ERS.DTO.ArCashCarryDetail
         /// <summary>
         /// 憑證日期
         /// </summary>
+        [Required]
         public DateTime? DocDate { get; set; }
 
         /// <summary>
@@ -243,19 +245,19 @@ namespace ERS.DTO.ArCashCarryDetail
         public string FormCode { get; set; }
 
         /// <summary>
-        /// 過賬項目
+        /// SAP PNAME
         /// </summary>
-        public int PstItem { get; set; }
+        public string Pname { get; set; }
 
         /// <summary>
-        /// 狀態
+        /// SAP LIEYI
         /// </summary>
-        public string Stat { get; set; }
+        public string Lieyi { get; set; }
 
         /// <summary>
-        /// Excel行號
+        /// SAP ZLHYD
         /// </summary>
-        public string ExcelLine { get; set; }
+        public string Zlhyd { get; set; }
 
         /// <summary>
         /// 會計人員

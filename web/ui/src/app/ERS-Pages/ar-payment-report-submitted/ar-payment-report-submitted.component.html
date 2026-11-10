@@ -42,6 +42,7 @@
         </nz-form-control>
       </nz-form-item>
 
+      <!-- 申請人 -->
       <nz-form-item class="formItem">
         <nz-form-label>{{ 'ar-payment-submitted.applicant' | translate }}</nz-form-label>
         <nz-form-control>
@@ -49,15 +50,13 @@
             [placeholder]="'ar-payment-submitted.applicant-placeholder' | translate" />
         </nz-form-control>
       </nz-form-item>
+    </div>
 
-      <nz-form-item class="formItem">
-        <nz-form-label>{{ 'ar-payment-submitted.check-status' | translate }}</nz-form-label>
-        <nz-form-control>
-          <nz-select formControlName="checkStatus" nzAllowClear style="min-width: 140px;"
-            [nzPlaceHolder]="'ar-payment-submitted.select-placeholder' | translate">
-            <nz-option *ngFor="let item of checkStatusList" [nzValue]="item.value"
-              [nzLabel]="item.label"></nz-option>
-          </nz-select>
+    <div class="formInline">
+      <nz-form-item>
+        <nz-form-label style="width: 110px;">{{ 'ar-payment-submitted.check-status' | translate }}</nz-form-label>
+        <nz-form-control class="checkboxGroup">
+          <nz-checkbox-group [nzOptions]="checkStatusList" formControlName="checkStatus"></nz-checkbox-group>
         </nz-form-control>
       </nz-form-item>
     </div>
@@ -141,11 +140,14 @@
               <ng-container *ngSwitchCase="'category'">
                   {{ getCategoryLabel(data.category) }}
               </ng-container>
+              <ng-container *ngSwitchCase="'totalAmount'">
+                  {{ data.totalAmount | number:formatService.numberPipeFormatByCurrency(data.currency) }}
+              </ng-container>
               <ng-container *ngSwitchCase="'actions'">
                      <a *ngIf="canEdit(data.status)" class="action-link"
                         (click)="openDetailPlaceholder(data.rno)">{{ 'ar-payment-submitted.edit' | translate }}</a>
-                     <a *ngIf="canCancel(data.status)" class="action-link"
-                        (click)="onCancel(data)">{{ 'ar-payment-submitted.cancel-action' | translate }}</a>
+                     <a *ngIf="canCancel(data.status , data.stepName)" class="action-link"
+                        (click)="handleCancel(data)">{{ 'ar-payment-submitted.cancel-action' | translate }}</a>
               </ng-container>
               <ng-container *ngSwitchDefault>
                   {{ column.formatter ? column.formatter(data[column.columnKey], data) : data[column.columnKey] }}
@@ -155,6 +157,24 @@
         </tr>
       </tbody>
     </nz-table>
+
+    <!-- 取消原因弹窗 -->
+    <nz-modal [(nzVisible)]="cancelModalVisible" nzTitle="{{'cancelReason'|translate}}"
+      (nzOnCancel)="handleCancelModalCancel()" (nzOnOk)="handleCancelModalOk()" [nzWidth]="1000"
+      nzWrapClassName="custom-cancel-modal"
+      [nzBodyStyle]="{height: '20vh', overflowY: 'auto', width:'30vw', backgroundColor:'#f5f6f9'}">
+      <ng-container *nzModalContent>
+        <form [formGroup]="cancelForm">
+          <nz-form-item>
+            <nz-form-label nzRequired>{{'cancelReason'|translate}}</nz-form-label>
+            <nz-form-control>
+              <textarea nz-input formControlName="cancelReason" placeholder="{{'inputcancelReason'|translate}}"
+                rows="3" style="width: 100%;"></textarea>
+            </nz-form-control>
+          </nz-form-item>
+        </form>
+      </ng-container>
+    </nz-modal>
 
     <ng-template #totalTemplate>
       <span style="color: #555757;">{{ 'total' | translate }} {{ total }} {{'itemData'|translate}}</span>

@@ -53,7 +53,7 @@ async function openPaidDocuments(detailModal: Awaited<ReturnType<typeof openPaid
 
 test('[ISS-50] @ar @issue Paid amount is disabled and statement selector is visible', async ({ page }) => {
     const { detailModal } = await openPaidDetail(page, 'REMIT');
-    await expect(detailModal.locator('[formcontrolname="amount"]')).toBeDisabled();
+    await expect(detailModal.locator('[formcontrolname="amount"] input')).toBeDisabled();
     await expect(detailModal.getByRole('button', { name: tRegex('select-paid-documents') })).toBeVisible();
     await page.keyboard.press('Escape');
 });

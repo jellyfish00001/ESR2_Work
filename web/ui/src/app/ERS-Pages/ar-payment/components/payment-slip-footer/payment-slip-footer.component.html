@@ -14,6 +14,7 @@
         [showButton]="true"
         [buttonLabel]="'upload' | translate"
         [showUploadButton]="false"
+        [showMessageButton]="false"
         [beforeUpload]="beforeUploadHandler('attachmentList')"
         (fileListChange)="onFileListChange($event, 'attachmentList')"
         (fileRemove)="onFileRemove($event, 'attachmentList')">

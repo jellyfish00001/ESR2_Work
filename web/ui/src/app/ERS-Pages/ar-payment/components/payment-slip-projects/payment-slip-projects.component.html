@@ -20,7 +20,18 @@
     <tbody>
       <tr *ngFor="let project of projectsTable.data">
         <td nzAlign="center" *ngFor="let col of visibleColumns">
-          <span>{{ col.formatter ? col.formatter(project[col.columnKey]) : project[col.columnKey] }}</span>
+          <ng-container [ngSwitch]="col.columnKey">
+            <span *ngSwitchCase="'amount'">
+              {{ project.amount | number:formatService.numberPipeFormatByCurrency(baseCurrency) }}
+            </span>
+            <span *ngSwitchCase="'tax_amount'">
+              {{ project.tax_amount | number:formatService.numberPipeFormatByCurrency(baseCurrency) }}
+            </span>
+            <span *ngSwitchCase="'net_amount'">
+              {{ project.net_amount | number:formatService.numberPipeFormatByCurrency(baseCurrency) }}
+            </span>
+            <span *ngSwitchDefault>{{ col.formatter ? col.formatter(project[col.columnKey], project) : project[col.columnKey] }}</span>
+          </ng-container>
         </td>
       </tr>
     </tbody>

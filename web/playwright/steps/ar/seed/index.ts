@@ -24,10 +24,24 @@ type PaymentItemRow = {
     payment_method?: string;
     person_in_charge?: string;
     finance1_pic?: string;
+    customer_code?: string;
 };
 
 type PaymentMethod = {
     code?: string;
+};
+
+type CompanyOption = {
+    companyCategory?: string;
+    baseCurrency?: string;
+    area?: string;
+};
+
+type PaidStatement = {
+    id: string;
+    amount: number;
+    currency?: string;
+    slipCode?: string;
 };
 
 type SeedOptions = {
@@ -38,6 +52,8 @@ type SeedOptions = {
     paymentMethod?: string;
     paymentType?: string;
     paymentSubject?: string;
+    /** 入賬產製必填；WHQ QR fixture 常用 0000680013 */
+    customerCode?: string;
     skipIfMissingDepartmentManager?: boolean;
     /** Paid 送出必填：明細綁定的未過帳對帳單 id */
     stmtId?: string;
@@ -68,6 +84,12 @@ export async function seedPendingApproval(page: Page, options: SeedOptions = {})
     const applicantName = await page.locator('[formcontrolname="applicant_name"]').inputValue();
     const applicantDept = await page.locator('[formcontrolname="applicant_dept"]').inputValue();
     const detail = loadIssueDetailFromEnv();
+    const checkStatus = options.checkStatus || 'Unpaid';
+    const companyMeta = await resolveCompanyMeta(page, header.company);
+    const customerCode = await resolveCustomerCode(page, header.company, options.customerCode || header.customerCode);
+    const statement = await resolvePaidStatement(page, header, companyMeta.isTw, checkStatus, options.stmtId);
+    const amount = statement?.amount || detail.amount;
+    const stmtId = options.stmtId || statement?.id;
     const head = {
         formcode: 'AR_1',
         company: header.company,
@@ -75,26 +97,27 @@ export async function seedPendingApproval(page: Page, options: SeedOptions = {})
         payment_type: header.paymentType,
         payment_subject: header.paymentSubject,
         category: 'Employee',
-        customer_code: '',
+        customer_code: customerCode,
         applicant_dept: applicantDept || process.env.ERS_AR_APPLICANT_DEPT || 'MLH810',
         applicant_name: applicantName || persona,
         donate_invoice: 'N',
         print_invoice: 'N',
-        total_amount: detail.amount,
-        check_status: options.checkStatus || 'Unpaid',
+        total_amount: amount,
+        check_status: checkStatus,
     };
     const details = [
         {
             line_no: '1',
             item_desc: detail.description || 'Playwright test payment',
             payee_dept: head.applicant_dept,
-            amount: detail.amount,
+            amount,
             payer_name: detail.payerName,
             issue_receipt: 'N',
             check_status: head.check_status,
-            currency: detail.currency || 'NTD',
+            currency: statement?.currency || detail.currency || companyMeta.baseCurrency,
             description: detail.description || 'Playwright test payment',
-            ...(options.stmtId ? { stmt_id: options.stmtId } : {}),
+            ...(statement?.slipCode ? { slip_code: statement.slipCode } : {}),
+            ...(stmtId ? { stmt_id: stmtId } : {}),
         },
     ];
     const apiBase = getApiBaseUrl().replace(/\/$/, '');
@@ -252,12 +275,22 @@ export async function seedPic2AllocationPending(page: Page, options: SeedOptions
 
 /**
  * 從 Finance1 待簽狀態連續同意至 approved
+ * paidAtSubmit：開立即 Paid，送出時同產 Stage2（遠端 DEV 無 stub 時使用）
  */
-export async function seedApproved(page: Page, options: SeedOptions = {}): Promise<SeededSlip> {
-    const seeded = await seedPendingApproval(page, { ...options, checkStatus: 'Unpaid' });
+export async function seedApproved(
+    page: Page,
+    options: SeedOptions & { paidAtSubmit?: boolean } = {},
+): Promise<SeededSlip> {
+    const { paidAtSubmit, ...seedOptions } = options;
     const runId = createRunId();
-    await 以Stub設定收款狀態(page, seeded.rno, 'Paid');
-    await 呼叫產生第二階段(page, seeded.rno);
+    let seeded: SeededSlip;
+    if (paidAtSubmit) {
+        seeded = await seedPendingApproval(page, { ...seedOptions, checkStatus: 'Paid' });
+    } else {
+        seeded = await seedPendingApproval(page, { ...seedOptions, checkStatus: 'Unpaid' });
+        await 以Stub設定收款狀態(page, seeded.rno, 'Paid');
+        await 呼叫產生第二階段(page, seeded.rno);
+    }
     const status = await 連續同意至核准(page, seeded.rno, 6, `[PW SEED ${runId}] 核准`);
     expect(status).toBe('approved');
     recordRno({
@@ -326,6 +359,7 @@ async function resolveStage1Header(
     paymentMethod: string;
     paymentType: string;
     paymentSubject: string;
+    customerCode: string;
 }> {
     const apiBase = getApiBaseUrl().replace(/\/$/, '');
     const headers = await apiSessionHeaders(page);
@@ -370,7 +404,133 @@ async function resolveStage1Header(
         paymentMethod,
         paymentType: item!.payment_type_code!,
         paymentSubject: item!.payment_subject!,
+        customerCode: String(item!.customer_code || '').trim(),
     };
+}
+
+/**
+ * 公司區域與本位幣，比照開立頁：TW 明細固定 NTD，其餘取公司本位幣
+ */
+async function resolveCompanyMeta(page: Page, company: string): Promise<{ isTw: boolean; baseCurrency: string }> {
+    const apiBase = getApiBaseUrl().replace(/\/$/, '');
+    const headers = await apiSessionHeaders(page);
+    const response = await page.request.get(`${apiBase}/api/ArPaymentSlip/options`, { headers });
+    const body = await response.json().catch(() => null);
+    const companies = (body?.data?.companies || []) as CompanyOption[];
+    const option = companies.find((row) => row.companyCategory === company);
+    缺測資則略過(!option, `DATA_NOT_AVAILABLE：開立選項無公司別 ${company}`);
+    const isTw = option!.area === 'TW';
+    if (isTw) {
+        return { isTw, baseCurrency: 'NTD' };
+    }
+    缺測資則略過(!option!.baseCurrency, `DATA_NOT_AVAILABLE：${company} 無本位幣`);
+    return { isTw, baseCurrency: option!.baseCurrency! };
+}
+
+/**
+ * 客戶代碼為開立頁必填且入賬產製必填：指定值 → 事項預設 → 客戶主檔第一筆
+ */
+async function resolveCustomerCode(page: Page, company: string, preferred?: string): Promise<string> {
+    if (preferred) {
+        return preferred;
+    }
+    const apiBase = getApiBaseUrl().replace(/\/$/, '');
+    const headers = await apiSessionHeaders(page);
+    const response = await page.request.get(
+        `${apiBase}/api/ArSysPaymentItem/customers?company=${encodeURIComponent(company)}&keyword=`,
+        { headers },
+    );
+    const body = await response.json().catch(() => null);
+    const rows = (body?.data || []) as Array<{ customer_code?: string }>;
+    const customerCode = String(rows.find((row) => !!String(row.customer_code || '').trim())?.customer_code || '').trim();
+    缺測資則略過(!customerCode, `DATA_NOT_AVAILABLE：${company} 客戶主檔無可用客戶代碼`);
+    return customerCode;
+}
+
+/**
+ * 非 TW 非現金的 Paid 單比照開立頁「選取已繳款單據」，自動綁一筆未過帳對帳單
+ */
+async function resolvePaidStatement(
+    page: Page,
+    header: { company: string; paymentMethod: string },
+    isTw: boolean,
+    checkStatus: string,
+    stmtId?: string,
+): Promise<PaidStatement | null> {
+    if (stmtId || isTw || checkStatus !== 'Paid' || header.paymentMethod === 'CASH') {
+        return null;
+    }
+    let stmtTypes: string[] = [];
+    if (header.paymentMethod === 'QR') {
+        stmtTypes = ['qr'];
+    } else if (header.paymentMethod === 'REMIT') {
+        stmtTypes = ['icbc', 'ccb', 'unified'];
+    }
+    const apiBase = getApiBaseUrl().replace(/\/$/, '');
+    const headers = { ...(await apiSessionHeaders(page)), 'Content-Type': 'application/json' };
+    for (const stmtType of stmtTypes) {
+        const response = await page.request.post(`${apiBase}/api/ArBankStmt/query`, {
+            headers,
+            data: {
+                pageIndex: 1,
+                pageSize: 20,
+                data: { stmtType, status: 'unposted', companyList: [header.company], rno: '' },
+            },
+        });
+        const body = await response.json().catch(() => null);
+        const rows = pickStatementRows(stmtType, body?.data);
+        const row = rows.find((item) => !!item.id && statementAmount(stmtType, item) > 0);
+        if (row) {
+            return {
+                id: String(row.id),
+                amount: statementAmount(stmtType, row),
+                currency: row.currency || undefined,
+                slipCode: stmtType === 'qr' ? row.icbcOrderNo || undefined : undefined,
+            };
+        }
+    }
+    缺測資則略過(
+        true,
+        `DATA_NOT_AVAILABLE：${header.company} ${header.paymentMethod} 無未過帳對帳單，Paid 單無法產生入賬資料`,
+    );
+    return null;
+}
+
+/**
+ * 對帳單查詢結果依類型取對應陣列
+ */
+function pickStatementRows(stmtType: string, data: any): any[] {
+    switch (stmtType) {
+        case 'qr':
+            return data?.arBankStmtQr || [];
+        case 'icbc':
+            return data?.arBankStmtIcbe || [];
+        case 'ccb':
+            return data?.arBankStmtCc || [];
+        case 'unified':
+            return data?.arBankStmtUnified || [];
+        default:
+            return [];
+    }
+}
+
+/**
+ * 對帳單金額欄位比照開立頁：QR 取 totalAmount，Unified 取 amount，其餘取 creditAmount
+ */
+function statementAmount(stmtType: string, row: any): number {
+    let value: unknown;
+    if (stmtType === 'qr') {
+        value = row.totalAmount;
+    } else if (stmtType === 'unified') {
+        value = row.amount;
+    } else {
+        value = row.creditAmount;
+    }
+    const amount = Number(value);
+    if (Number.isFinite(amount)) {
+        return amount;
+    }
+    return 0;
 }
 
 function createRunId(): string {

@@ -41,7 +41,7 @@ namespace ERS.IRepositories
         /// <summary>
         /// 判斷指定繳款單號的 Head 資料是否全部已過帳
         /// </summary>
-        Task<bool> IsPosted(string rno);
+        Task<bool> ArIsPosted(string rno);
         /// <summary>
         /// 調用 SAP 存儲過程 (DR)
         /// </summary>
@@ -50,6 +50,6 @@ namespace ERS.IRepositories
         /// <summary>
         /// 調用 SAP 存儲過程 (SA)
         /// </summary>
-        Task<bool> CallInsertToSAPProcedure_SA(string rno, string approver,string reference);
+        Task<bool> CallInsertToSAPProcedure_SA(string rno, string approver);
     }
 }

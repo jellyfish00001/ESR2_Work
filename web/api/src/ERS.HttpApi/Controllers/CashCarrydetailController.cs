@@ -1,5 +1,7 @@
 
 using ERS.DTO;
+using ERS.Entities;
+using ERS.IRepositories;
 using ERS.DTO.CashCarryDetail;
 using ERS.IDomainServices;
 using ERS.DTO.CashFile;
@@ -20,17 +22,27 @@ namespace ERS.Controllers
         private ICashCarryHeadDetailDomainService _CashCarryHeadDetailDomainService;
         private IOutSapMessageDomainService _OutSapMessageDomainService;
         private IOutArSapMessageDomainService _OutArSapMessageDomainService;
+        private IInsapErsSaPostDomainService _InsapErsSaPostDomainService;
+        private IArPaymentApprovalDomainService _arPaymentApprovalDomainService;
+        private IArPaymentHeadRepository _ArPaymentHeadRepository;
+
         public CashCarrydetailController(
             ICashCarryDetailDomainService CashCarrydetailDomainService,
             ICashCarryHeadDetailDomainService CashCarryHeadAndDetailDomainService,
             IOutSapMessageDomainService OutSapMessageDomainService,
-            IOutArSapMessageDomainService OutArSapMessageDomainService
+            IOutArSapMessageDomainService OutArSapMessageDomainService,
+            IInsapErsSaPostDomainService InsapErsSaPostDomainService,
+            IArPaymentApprovalDomainService arPaymentApprovalDomainService,
+            IArPaymentHeadRepository ArPaymentHeadRepository
             )
         {
             _CashCarrydetailDomainService = CashCarrydetailDomainService;
             _CashCarryHeadDetailDomainService = CashCarryHeadAndDetailDomainService;
             _OutSapMessageDomainService = OutSapMessageDomainService;
             _OutArSapMessageDomainService = OutArSapMessageDomainService;
+            _InsapErsSaPostDomainService = InsapErsSaPostDomainService;
+            _arPaymentApprovalDomainService = arPaymentApprovalDomainService;
+            _ArPaymentHeadRepository = ArPaymentHeadRepository;
         }
 
         [HttpPost("UpdateCashCarrydetailData")]
@@ -77,6 +89,18 @@ namespace ERS.Controllers
         /// </summary>
         [HttpPost("HandleSapData")]
         public async Task HandleSapData() => await _OutArSapMessageDomainService.HandleArSapDataJob_DR();
+
+        [HttpPost("HandleSapData2")]
+        public async Task HandleSapData2()
+        {
+            ArPaymentHead arHead = await _ArPaymentHeadRepository.GetByRnoAsync("202610050000185");
+
+            var result = await _arPaymentApprovalDomainService.AddARPostReviewer(arHead, "post", ERSConsts.FinanceSignType.PostReview.ToValue());
+        }
+
+        [HttpPost("HandleSapData_SA")]
+        public async Task HandleSapData_SA() => await _InsapErsSaPostDomainService.HandleArSapDataJob_SA();
+       
         /// <summary>
         /// Job測試用
         /// </summary>

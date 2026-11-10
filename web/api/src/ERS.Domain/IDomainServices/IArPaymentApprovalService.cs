@@ -4,7 +4,7 @@ using ERS.DTO;
 using ERS.DTO.ArApprovalFlow;
 using ERS.DTO.ArPayment;
 
-namespace ERS.DTO.ArPaymentApproval
+namespace ERS.IDomainServices
 {
     /// <summary>
     /// 繳款簽核應用服務
@@ -35,6 +35,11 @@ namespace ERS.DTO.ArPaymentApproval
         /// 返回申請人
         /// </summary>
         Task<Result<string>> Return(ArApprovalFlowDto request, string userId);
+
+        /// <summary>
+        /// 承辦二次補繳
+        /// </summary>
+        Task<Result<string>> Makeup(ArApprovalFlowDto request, string userId);
 
         /// <summary>
         /// 查詢流程

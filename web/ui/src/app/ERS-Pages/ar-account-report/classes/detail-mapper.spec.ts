@@ -24,13 +24,11 @@ describe('ar-account-report detail-mapper', () => {
     costCenter: 'HQMLLF00',
     lineText: 'AGENT-TEST N5 39595',
     carryItem: 1,
-    pstItem: 2,
     ref1: '1',
     ref2: '10050000182',
     ref3: '202610050000182',
     mtrlDiv: null,
     formCode: 'CASH_AR',
-    stat: 'Y',
     acctant: '9904208',
     company: 'WHQ'
   };
@@ -54,12 +52,10 @@ describe('ar-account-report detail-mapper', () => {
   it('帶出補充業務欄位，空值為空字串', () => {
     const item = toDetailItem(dto);
     expect(item.carryItem).toBe(1);
-    expect(item.pstItem).toBe(2);
     expect(item.ref1).toBe('1');
     expect(item.ref2).toBe('10050000182');
     expect(item.ref3).toBe('202610050000182');
     expect(item.formCode).toBe('CASH_AR');
-    expect(item.stat).toBe('Y');
     expect(item.acctant).toBe('9904208');
     expect(item.company).toBe('WHQ');
     expect(item.mtrlDiv).toBe('');
@@ -67,8 +63,8 @@ describe('ar-account-report detail-mapper', () => {
   });
 
   it('識別欄位排在明細欄位最前面', () => {
-    const leadingKeys = AccountReportDetailTableColumn.slice(0, 5).map((column) => column.columnKey);
-    expect(leadingKeys).toEqual(['carryNo', 'carryItem', 'seq', 'item', 'pstItem']);
+    const leadingKeys = AccountReportDetailTableColumn.slice(0, 4).map((column) => column.columnKey);
+    expect(leadingKeys).toEqual(['carryNo', 'seq', 'carryItem', 'rno']);
   });
 
   it('日期格式化為 yyyy-MM-dd，空值為空字串', () => {

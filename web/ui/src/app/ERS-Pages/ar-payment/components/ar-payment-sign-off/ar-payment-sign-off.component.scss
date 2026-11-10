@@ -26,3 +26,26 @@
 .highlight-input {
   border-color: #ff4d4f !important;
 }
+
+/* 駁回按鈕 - 保持自定義樣式 */
+.reject-button {
+  margin-right: 20px;
+  position: relative;
+  z-index: 1;
+  background: #fff !important;
+  border-color: #ff4d4f !important;
+  color: #ff4d4f !important;
+}
+
+.reject-button:hover {
+  background: #fff1f0 !important;
+  border-color: #ff4d4f !important;
+  color: #ff4d4f !important;
+}
+
+.reject-button:active,
+.reject-button:focus {
+  background: #ffd8d6 !important;
+  border-color: #ff4d4f !important;
+  color: #ff4d4f !important;
+}

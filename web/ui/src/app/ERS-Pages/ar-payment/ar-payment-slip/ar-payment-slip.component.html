@@ -1,6 +1,8 @@
 <nz-spin [nzSpinning]="isSpinning">
-
-  <form *ngIf="headForm && isDataLoaded" [formGroup]="headForm">
+  <form *ngIf="headForm" [formGroup]="headForm">
+    <div class="cont-title" style="display: flex;align-items: center;justify-content: space-between;">
+       <div class="title">{{ (editable ? 'menu.ar-payment-slip' : 'menu.ar-payment-slip-sign') | translate }}</div>
+    </div>
 
     <!-- ===== 表頭（公司／方式／類別／事項等） ===== -->
     <app-payment-slip-head
@@ -13,12 +15,15 @@
       [hasDetails]="hasDetails"
       (companyChange)="clearDetailsByHeaderChange()"
       (paymentTypeChange)="clearDetailsByHeaderChange()"
+      (paymentItemChange)="onPaymentItemChange($event)"
+      (loadingChange)="isSpinning = $event"
     >
     </app-payment-slip-head>
 
     <!-- ===== 明細列表／新增編輯 ===== -->
     <app-payment-slip-body
       [details]="details"
+      [files]="files"
       (detailsChange)="details = $event"
       [detailForm]="detailForm"
       [headForm]="headForm"
@@ -26,6 +31,7 @@
       [editable]="editable"
       [currList]="currList"
       [paymentSubjectModule]="currentPaymentSubjectModule"
+      [paymentOption]="selectedPaymentOption ?? option"
       [applicantDepartment]="headForm.get('applicant_dept')?.value || ''"
       [paymentItemCostCenter]="currentPaymentItemCostCenter"
       [isTwCompany]="isTwCompany"
@@ -40,6 +46,7 @@
       [paymentProjects]="paymentProjects"
       [shouldShow]="shouldShowPaymentProjects"
       [editable]="editable"
+      [baseCurrency]="currentBaseCurrency"
     >
     </app-payment-slip-projects>
 
@@ -48,14 +55,14 @@
       [status]="status"
       [editable]="editable"
       [hasDetails]="hasDetails"
-      [fileList]="files"
+      [fileList]="attachmentFiles"
       [rno]="rno"
       [paymentSubjectModule]="currentPaymentSubjectModule"
       [canUploadAttachment]="editable"
       [isSignMember]="true"
       (saveDraft)="saveDraft()"
       (submit)="submit()"
-      (fileListChange)="files = $event"
+      (fileListChange)="onAttachmentFilesChange($event)"
     >
     </app-payment-slip-footer>
 
@@ -73,6 +80,9 @@
       [rno]="rno"
       [currentEmplid]="userInfo?.emplid || ''"
       [refreshKey]="signRefreshKey"
+      [paymentStatus]="paymentStatus"
+      [paymentMethod]="paymentMethod"
+      [hasShortfall]="hasShortfallDetail"
       (signed)="onSigned()"
     >
     </app-ar-payment-sign-off>

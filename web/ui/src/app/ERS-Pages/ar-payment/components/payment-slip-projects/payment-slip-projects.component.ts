@@ -1,4 +1,5 @@
 import { Component, Input } from '@angular/core';
+import { FormatService } from 'src/app/shared/service/format.service';
 import { ArPaymentProjectDto } from '../../classes/data-item';
 import { arPaymentProjectDetailTableColumns } from '../../classes/table-column';
 
@@ -12,11 +13,16 @@ export class PaymentSlipProjectsComponent {
   /** Payment project allocation details to display */
   @Input() paymentProjects: ArPaymentProjectDto[] = [];
 
-  /** Controls whether the payment project section is shown. Determined by payment_type = AR04 and project count > 1 */
+  /** 是否顯示分攤區：由父層以 payment_type 代碼 AR04 且分攤列數 > 1 決定 */
   @Input() shouldShow = true;
 
   /** Document mode: determines if the section is editable */
   @Input() editable = true;
 
+  /** 分攤金額依公司本位幣取位 */
+  @Input() baseCurrency = 'NTD';
+
   visibleColumns = arPaymentProjectDetailTableColumns;
+
+  constructor(public formatService: FormatService) {}
 }

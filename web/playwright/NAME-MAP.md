@@ -68,7 +68,7 @@
 | `steps/ar/carry/query-carry-detail.ts` | 查詢入帳明細 | GET /api/ArCashCarry/detail 取入帳主檔與明細（`查詢入帳主檔清單` 回 DR／SA 全部，`查詢入帳明細` 取第一筆） |
 | `steps/ar/carry/assert-carry-balanced.ts` | 斷言入帳借貸平衡 | postkey 50 為貸方，actamt1／actamt2 各自平衡 |
 | `steps/ar/carry/carry-actions.ts` | 重產／檢核／編輯入帳明細 | 呼叫 regenerate、validate、update-detail，回傳 status／message 不拋錯 |
-| `steps/ar/seed/index.ts` | API seed | 以本機 DEV API 建立 pending／Finance1 pending／AR04 PIC2 pending（`seedPic2AllocationPending`）／approved／rejected／returned 測試單；Paid 送出可帶 `stmtId` 綁對帳單 |
+| `steps/ar/seed/index.ts` | API seed | 以本機 DEV API 建立 pending／Finance1 pending／AR04 PIC2 pending（`seedPic2AllocationPending`）／approved／rejected／returned 測試單；Paid 送出可帶 `stmtId` 綁對帳單；未帶時非 TW 非現金自動綁一筆未過帳對帳單；客戶代碼與明細幣別比照開立頁自動帶入 |
 
 ## specs（可執行案例；說明見 plans/ 群組計畫 MD 的「腳本」欄）
 
@@ -79,7 +79,8 @@
 | `specs/ar/scenario/paid-select-statement-then-cancel.spec.ts` | Paid選對帳單送出後取消 | ISS-59 專用 QR statement → 正常送出 → 取消並確認該列不再 unposted |
 | `specs/ar/scenario/stage1-unpaid-idle.spec.ts` | Unpaid 第一階段中間態 | APV-01 TW Unpaid 承辦同意後仍 pending 且無後續待簽人 |
 | `specs/ar/scenario/stage1-peer-auto-approve.spec.ts` | 同關承辦互簽 | APV-04 多承辦同關由一人同意後 peer auto-approve |
-| `specs/ar/scenario/stage1-manager-required.spec.ts` | 部級主管簽核 | APV-02／03 驗證遺失賠償及非 TW 主管簽核鏈 |
+| `specs/ar/scenario/stage1-manager-required.spec.ts` | 部級主管簽核 | APV-02／03 驗證遺失賠償（AR02）及非 TW 主管簽核鏈 |
+| `specs/ar/scenario/cash-fund-approver-required.spec.ts` | 現金需資金關人員 | APV-09／17／18 CASH 查無資金關人員時送出與第二階段皆擋下、不產流程 |
 | `specs/ar/scenario/approval-invite-negative.spec.ts` | 邀簽無效員工 | APV-23 無效員工邀簽拒絕與清理 |
 | `specs/ar/scenario/approval-invite-before.spec.ts` | 邀簽流程與紀錄 | APV-20／21／22 before／after 與邀簽人已簽核列表 |
 | `specs/ar/partial/stage2-generation-approved.spec.ts` | 第二階段產生與冪等性 | APV-13 IncorrectAmount、APV-15 完整 flow ID 與內容不變 |
@@ -90,6 +91,8 @@
 | `specs/ar/scenario/list-detail-navigation.spec.ts` | 列表詳情導頁 | 各列表點單號導到詳情頁 |
 | `specs/ar/scenario/approved-list-and-qr.spec.ts` | 同意後已簽核與QR | 同意後已簽核查詢唯讀與開立頁 QR 預覽 |
 | `specs/ar/scenario/cancel-pending-slip.spec.ts` | 已申請取消審核中單 | 已申請頁取消審核中單 |
+| `specs/ar/scenario/cancel-finance1-blocked.spec.ts` | Finance1 不可取消 | QRY-42 Finance1 pending UI／API 皆不可取消 |
+| `specs/ar/scenario/cancel-pending-writes-flow.spec.ts` | 取消寫入 canceled 簽核列 | QRY-43 審核中取消寫入 canceled 列與原因 |
 | `specs/ar/scenario/cancel-then-reissue-edit.spec.ts` | 已申請取消後再開立編輯 | 已申請取消後再開立編輯 |
 | `specs/ar/scenario/cancel-draft-slip.spec.ts` | 已申請取消暫存單 | 已申請頁取消暫存單 |
 | `specs/ar/scenario/edit-draft-and-resave.spec.ts` | 已申請暫存單編輯再暫存 | 已申請暫存單編輯再暫存 |
@@ -111,6 +114,9 @@
 | `specs/ar/partial/upload-whq-qr-statement.spec.ts` | 上傳WHQ_QR對帳單 | 半套：上傳 WHQ QR 銀行對帳單（入帳明細測資） |
 | `specs/ar/partial/generate-carry-on-finance1.spec.ts` | 進入會計一關產生入帳明細 | 半套：Paid 選對帳單 → 簽到 Finance 1 產生入帳明細並驗平衡、同意後回壓 acctant |
 | `specs/ar/partial/carry-negative-cases.spec.ts` | 入帳明細負向案例 | 半套：N2 SA、N3 AR01、N6 查無交易時間、N1／N5 鎖定、N5 白名單 |
+| `specs/ar/partial/cry-08-ar04-allocation-visible.spec.ts` | AR04 分攤區可見 | CRY-08 唯讀詳情在 projects>1 時顯示專案分攤 |
+| `specs/ar/partial/apv-50-53-makeup-mail-overpaid.spec.ts` | 多簽核信／補繳／溢繳入帳 | APV-50～53 |
+| `specs/ar/partial/detail-check-status-four-states.spec.ts` | 明細四態 stub | APV-61 Even／Overpaid／Shortfall 明細與表頭彙總 |
 | `specs/ar/query/submitted-reset-and-rno-priority.spec.ts` | 已申請重設與單號優先 | 查詢條件：已申請重設與單號優先 |
 | `specs/ar/query/approved-approver-and-reset.spec.ts` | 已簽核簽核人與重設 | 查詢條件：已簽核簽核人與重設 |
 | `specs/ar/query/pending-by-filters.spec.ts` | 待簽核依條件 | 查詢條件：待簽核依條件與重設 |
@@ -147,7 +153,7 @@
 | `[QRY-12] @ar @scenario cancel draft slip` | 已申請取消暫存單 |
 | `[QRY-30] @ar @scenario edit draft and resave` | 已申請暫存單編輯再暫存 |
 | `[QRY-06] @ar @scenario pending list shows submitted slip` | 待簽核列表出現送出單 |
-| `[QRY-05] @ar @scenario pending allocation download and upload` | 待簽核分攤下載與開啟上傳 |
+| `[QRY-05] @ar @scenario pending allocation download and upload` | 待簽核分攤下載、欄位與上傳錯誤 |
 | `[APV-30] @ar @scenario VA after approve: TW without manager` | 簽核同意後TW虛擬帳號_無主管 |
 | `[APV-30] @ar @scenario VA after approve: TW with manager` | 簽核同意後TW虛擬帳號_有主管 |
 | `[APV-34] @ar @scenario VA after approve: non-TW none` | 簽核同意後非TW無虛擬帳號 |
@@ -168,7 +174,7 @@
 | `[SUP-01] @ar @partial @carry upload WHQ QR statement` | 半套：上傳WHQ QR對帳單 |
 | `[CRY-40] @ar @partial @carry generate carry on entering Finance 1` | 進入會計一關產生入帳明細 |
 | `[CRY-32] @ar @partial @carry cross-month slip generates SA` | 跨月單產生 SA 入帳明細 |
-| `[CRY-22] @ar @partial @carry negative: AR01 closes without carry` | 負向：AR01 結案不產生 |
+| `[CRY-22] @ar @partial @carry AR01 closes with NoNeedPost carry` | AR01 結案產生 NoNeedPost 入賬 |
 | `[CRY-24] @ar @partial @carry negative: no txn_time keeps existing carry` | 負向：查無交易時間回錯且保留既有明細 |
 | `[CRY-23] @ar @partial @carry negative: posted carry is locked` | 負向：已入帳不可重產／編輯 |
 | `[CRY-16] @ar @partial @carry negative: update-detail whitelist only` | 負向：編輯只改白名單欄位 |

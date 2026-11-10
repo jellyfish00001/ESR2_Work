@@ -90,8 +90,26 @@ namespace ERS.Controllers
         [HttpGet("vatRate")]
         public async Task<Result<decimal>> GetVatRateByCompanyCategoryAndArea(string category, string area) => await _iBDCompanyCategoryService.GetVatRateByCompanyCategoryAndArea(category, area);
 
+        /// <summary>
+        /// 繳款單 公司別 (填單)
+        /// </summary>
+        /// <returns></returns>
         [HttpGet("ArCompanyList")]
         public async Task<Result<List<string>>> GetArCategoryListByUserId() => await _iBDCompanyCategoryService.GetArCategoryListByUserId(this.userId);
+
+        /// <summary>
+        /// 繳款單 公司別 (已簽核)
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet("ArApprovedCompanyList")]
+        public async Task<Result<List<string>>> GetArApprovedCategoryListByUserId() => await _iBDCompanyCategoryService.GetArApprovedCategoryListByUserId(this.userId);
+
+        /// <summary>
+        /// 繳款單 公司別 (待簽核)
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet("ArSignCompanyList")]
+        public async Task<Result<List<string>>> GetArSignCategoryListByUserId() => await _iBDCompanyCategoryService.GetArSignCategoryListByUserId(this.userId);
 
     }
 }

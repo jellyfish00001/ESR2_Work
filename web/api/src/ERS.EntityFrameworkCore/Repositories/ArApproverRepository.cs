@@ -50,14 +50,25 @@ namespace ERS.Repositories
         /// <summary>
         /// 依查詢條件取得簽核人查詢（分頁由呼叫端決定，便於日後列印全量等需求）
         /// </summary>
-        public async Task<IQueryable<ArApprover>> GetQueryByConditionAsync(ArApproverParamDto condition)
+        public async Task<List<ArApprover>> GetQueryByConditionAsync(ArApproverParamDto condition)
         {
             var dbSet = await GetDbSetAsync();
 
             return dbSet
-                .WhereIf(!string.IsNullOrWhiteSpace(condition?.company), w => w.company == condition.company.Trim())
-                .WhereIf(condition.category != "-1", w => w.category == condition.category)
-                .WhereIf(condition.step_name != "-1", w => w.step_name == condition.step_name);
+                .WhereIf(condition.companyList?.Any() == true,
+                    w => condition.companyList.Contains(w.company))
+                .WhereIf(condition.stepnameList?.Any() == true,
+                    w => condition.stepnameList.Contains(w.step_name))
+                .WhereIf(
+                    condition.signlevelList?.Any() == true,
+                    w => condition.signlevelList
+                        .Select(x => x.ToLower())
+                        .Contains(w.category.ToLower())
+                )
+                .OrderBy(w => w.company)
+                .ThenBy(w => w.step_name)
+                .ThenBy(w => w.approver_emplid)
+                .ToList();
         }
 
         /// <summary>
@@ -102,6 +113,17 @@ namespace ERS.Repositories
             return await dbContext
                 .Where(x => guidIds.Contains(x.Id))
                 .ToListAsync();
+        }
+        /// <summary>
+        /// 取得財務簽核人員
+        /// </summary>
+        public async Task<IList<ArApprover>> GetFinanceApprover(string company, string plant, string category, string stepName)
+        {
+            return await (await GetDbSetAsync()).
+               Where(w => w.company == company && w.category == category
+                  && w.plant.Trim().ToLower() == plant.ToLower()
+                   && w.step_name == stepName)
+                .AsNoTracking().ToListAsync();
         }
     }
 }

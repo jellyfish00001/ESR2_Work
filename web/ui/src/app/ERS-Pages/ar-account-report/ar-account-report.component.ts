@@ -9,6 +9,7 @@ import { Approver } from 'src/app/shared/models/assign-step';
 import { URLConst } from 'src/app/shared/const/url.const';
 import { CashCarry_TAG_COLORS, RNO_STATUS_TAG_COLORS } from 'src/app/shared/classes/status-Tag';
 import { cashcarryStatus } from 'src/app/shared/constants/formData.constans';
+import { FormatService } from 'src/app/shared/service/format.service';
 import { BaseComponent } from '../base.component';
 import { AccountReportListItem } from './classes/data-item';
 import { toDetailItem, toFormStatusLabel } from './classes/detail-mapper';
@@ -27,6 +28,9 @@ export class ArAccountReportComponent extends BaseComponent implements OnInit {
   readonly tagColors = CashCarry_TAG_COLORS;
   readonly formStatusColors = RNO_STATUS_TAG_COLORS;
   readonly postStatusOptions = cashcarryStatus;
+  private readonly detailMoneyColumns = new Set([
+    'actamt1', 'actamt2', 'taxAmt1', 'taxAmt2', 'wTaxAmt1', 'wTaxAmt2',
+  ]);
 
   isSpinning = false;
   isQueryLoading = false;
@@ -59,8 +63,18 @@ export class ArAccountReportComponent extends BaseComponent implements OnInit {
     reverseDocno: new UntypedFormControl('', [Validators.maxLength(this.reverseDocnoMaxLength)])
   });
 
+  formatService: FormatService;
+
   constructor(protected injector: Injector) {
     super(injector);
+    this.formatService = injector.get(FormatService);
+  }
+
+  /**
+   * 入賬明細金額欄（依列上本位幣取位）
+   */
+  isDetailMoneyColumn(columnKey: string): boolean {
+    return this.detailMoneyColumns.has(columnKey);
   }
 
   /**

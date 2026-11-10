@@ -367,3 +367,5 @@ web/api/**/obj/
 **/.angular/
 **/logs/
 **/Logs/
+
+web/playwright/.auth/chrome-profile/

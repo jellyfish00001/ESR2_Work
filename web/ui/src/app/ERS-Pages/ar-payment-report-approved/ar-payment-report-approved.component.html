@@ -57,15 +57,13 @@
             [placeholder]="'ar-payment-approved.approver-placeholder' | translate" />
         </nz-form-control>
       </nz-form-item>
+    </div>
 
-      <nz-form-item class="formItem">
-        <nz-form-label>{{ 'ar-payment-approved.check-status' | translate }}</nz-form-label>
-        <nz-form-control>
-          <nz-select formControlName="checkStatus" nzAllowClear style="min-width: 140px;"
-            [nzPlaceHolder]="'ar-payment-approved.select-placeholder' | translate">
-            <nz-option *ngFor="let item of checkStatusList" [nzValue]="item.value"
-              [nzLabel]="item.label"></nz-option>
-          </nz-select>
+    <div class="formInline">
+      <nz-form-item>
+        <nz-form-label style="width: 110px;">{{ 'ar-payment-submitted.check-status' | translate }}</nz-form-label>
+        <nz-form-control class="checkboxGroup">
+          <nz-checkbox-group [nzOptions]="checkStatusList" formControlName="checkStatus"></nz-checkbox-group>
         </nz-form-control>
       </nz-form-item>
     </div>
@@ -145,6 +143,9 @@
               </ng-container>
               <ng-container *ngSwitchCase="'rno'">
                      <a (click)="openDetailPlaceholder(data.rno)">{{ data.rno }}</a>
+              </ng-container>
+              <ng-container *ngSwitchCase="'totalAmount'">
+                  {{ data.totalAmount | number:formatService.numberPipeFormatByCurrency(data.currency) }}
               </ng-container>
               <ng-container *ngSwitchCase="'category'">
                   {{ getCategoryLabel(data.category) }}

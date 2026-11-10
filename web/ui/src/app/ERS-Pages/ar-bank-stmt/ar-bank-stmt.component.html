@@ -170,7 +170,12 @@
                 </ng-container>
                 <!-- 預設模板 -->
                 <ng-template #defaultTemplate>
-                  <span>{{ col.formatter ? col.formatter(data[col.columnKey]) : data[col.columnKey] }}</span>
+                  <span *ngIf="amountColumnKeys.has(col.columnKey); else plainCell">
+                    {{ data[col.columnKey] | number:formatService.numberPipeFormatByCurrency(data.currency) }}
+                  </span>
+                  <ng-template #plainCell>
+                    <span>{{ col.formatter ? col.formatter(data[col.columnKey], data) : data[col.columnKey] }}</span>
+                  </ng-template>
                 </ng-template>
               </ng-container>
               <!-- rno 模板 -->
@@ -243,8 +248,8 @@
           </nz-form-item>
 
           <!-- 幣別 -->
-          <nz-form-item *ngIf="uploadForm.get('stmtType')?.value !== 'qr' && uploadForm.get('stmtType')?.value !== 'icbc'">
-            <nz-form-label [nzRequired]="uploadForm.get('stmtType')?.value !== 'qr' && uploadForm.get('stmtType')?.value !== 'icbc'">{{ 'currency' | translate }}</nz-form-label>
+          <nz-form-item>
+            <nz-form-label nzRequired>{{ 'currency' | translate }}</nz-form-label>
             <nz-form-control [nzErrorTip]="'Please select currency'">
               <nz-select
                 formControlName="currency"

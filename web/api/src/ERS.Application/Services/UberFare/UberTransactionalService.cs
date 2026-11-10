@@ -140,6 +140,11 @@ namespace ERS.Services.UberFare
         {
             return await _uberDomainService.GetProgramList();
         }
+
+        public async Task<Result<string>> UberUpdateProgram(UberWitravelDto requestData)
+        {
+            return await _uberDomainService.UberUpdateProgram(requestData);
+        }
     }
 }
 

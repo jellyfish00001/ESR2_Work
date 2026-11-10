@@ -11,5 +11,6 @@ namespace ERS.IDomainServices
         Task<Result<string>> AddArApprover(ArApproverParamDto request, string userId);
         Task<Result<string>> EditArApprover(ArApproverParamDto request, string userId);
         Task<Result<string>> DeleteArApprover(List<string> request);
+        Task<Result<List<ArApproverDto>>> GetPostReviewApprover(string company, string category, string dept, string type);
     }
 }

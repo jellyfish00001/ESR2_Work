@@ -112,11 +112,13 @@ export class ArApproverComponent extends BaseComponent implements OnInit {
     });
   }
 
-  getCompanyData() {
-    this.commonSrv.getAuthCompanys().subscribe((res) => {
-      this.companyList = res || [];
-      this.queryCompanyList = res || [];
-      this.isSpinning = false;
+  protected getCompanyData(): void {
+    this.service.doGet(URLConst.GetArCategoryListByUserId, null).subscribe((res) => {
+      if (res && res.status === 200 && res.body?.data) {
+        this.companyList = res.body.data || [];
+        this.queryCompanyList = res.body.data || [];
+        this.isSpinning = false;
+      }
     });
   }
 
@@ -250,9 +252,15 @@ export class ArApproverComponent extends BaseComponent implements OnInit {
       pageSize: this.pageSize,
       data: {
         id: null,
-        company: paramValue.company == '' ? '' : paramValue.company,
-        category: paramValue.category == null ? '-1' : paramValue.category,
-        step_name: paramValue.step_name == null ? '-1' : paramValue.step_name,
+        companyList: paramValue.company
+          ? this.companyList.filter(company => company === paramValue.company)
+          : this.companyList,
+        stepnameList: this.stepnameList
+          .filter(item => !paramValue.step_name || item.value === paramValue.step_name)
+          .map(item => item.name),
+        signlevelList: this.categoryList
+          .filter(item => !paramValue.category || item.value === paramValue.category)
+          .map(item => item.name)
       }
     };
 

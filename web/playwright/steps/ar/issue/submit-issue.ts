@@ -16,15 +16,25 @@ export async function 送出開立(page: Page): Promise<string> {
       { timeout: 60_000 },
     );
 
-    await page.getByRole('button', { name: '確認送出' }).click();
+    await page.getByRole('button', { name: '確認送出' }).click({ timeout: 15_000 });
 
-    const submitRes = await submitResponsePromise.catch(() => null);
+    const toastLocator = page
+      .locator('.ant-message-error, .ant-message-warning, .ant-notification-notice')
+      .first();
+    const responseResult = submitResponsePromise
+      .then((res) => ({ res, toast: '' }))
+      .catch(() => null);
+    const toastResult = toastLocator
+      .waitFor({ state: 'visible', timeout: 60_000 })
+      .then(async () => {
+        const toast = await toastLocator.innerText({ timeout: 3_000 }).catch(() => '');
+        return { res: null, toast };
+      })
+      .catch(() => null);
+    const raced = await Promise.race([responseResult, toastResult]);
+    const submitRes = raced?.res ?? null;
     if (!submitRes) {
-      const toast = await page
-        .locator('.ant-message-error, .ant-message-warning, .ant-notification-notice')
-        .first()
-        .innerText()
-        .catch(() => '');
+      const toast = raced?.toast || '';
       const headDump = await dumpHeadForm(page);
       throw new Error(
         `送出未發出／未完成 ArPaymentSlip/submit。toast=${toast || '(無)'} head=${headDump}`,
@@ -37,7 +47,7 @@ export async function 送出開立(page: Page): Promise<string> {
       const toast = await page
         .locator('.ant-message-error, .ant-notification-notice-error')
         .first()
-        .innerText()
+        .innerText({ timeout: 3_000 })
         .catch(() => '');
       throw new Error(
         `送出失敗 HTTP ${status} apiStatus=${body?.status} message=${body?.message || toast || '(無)'}`,
@@ -112,6 +122,7 @@ async function dumpHeadForm(page: Page): Promise<string> {
     'payment-item',
     'payment-subject',
     'payee-type',
+    'customer-code',
     'ar-payment-submitted.check-status',
   ];
   const parts: string[] = [];
@@ -119,7 +130,7 @@ async function dumpHeadForm(page: Page): Promise<string> {
     const text = await formItemByI18nKey(page, key)
       .locator('.ant-select-selection-item')
       .first()
-      .innerText()
+      .innerText({ timeout: 3_000 })
       .catch(() => '');
     if (text.trim()) {
       parts.push(`${key}=${text.trim()}`);

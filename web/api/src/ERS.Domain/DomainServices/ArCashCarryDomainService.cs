@@ -20,6 +20,7 @@ namespace ERS.DomainServices
     {
         private readonly IArCashCarryheadRepository _carryHeadRepository;
         private readonly IArCashCarryDetailRepository _carryDetailRepository;
+        private readonly IArPaymentHeadRepository _paymentHeadRepository;
         private readonly IBDCompanyCategoryRepository _companyCategoryRepository;
         private readonly IArApprovalFlowRepository _arApprovalFlowRepository;
         private readonly IArCashCarryHeadDetailDomainService _generateDomainService;
@@ -32,6 +33,7 @@ namespace ERS.DomainServices
         public ArCashCarryDomainService(
             IArCashCarryheadRepository carryHeadRepository,
             IArCashCarryDetailRepository carryDetailRepository,
+            IArPaymentHeadRepository paymentHeadRepository,
             IBDCompanyCategoryRepository companyCategoryRepository,
             IArApprovalFlowRepository arApprovalFlowRepository,
             IArCashCarryHeadDetailDomainService generateDomainService,
@@ -40,6 +42,7 @@ namespace ERS.DomainServices
         {
             _carryHeadRepository = carryHeadRepository;
             _carryDetailRepository = carryDetailRepository;
+            _paymentHeadRepository = paymentHeadRepository;
             _companyCategoryRepository = companyCategoryRepository;
             _arApprovalFlowRepository = arApprovalFlowRepository;
             _generateDomainService = generateDomainService;
@@ -60,31 +63,37 @@ namespace ERS.DomainServices
 
             rno = rno.Trim();
             (bool canView, bool canOperate) = await ResolveAccessAsync(rno, userId);
-            ArCashCarryViewDto view = new ArCashCarryViewDto { CanView = canView };
+            bool noNeedPostManage = await CanManageNoNeedPostAsync(rno, userId);
+            ArCashCarryViewDto view = new ArCashCarryViewDto { CanView = canView || noNeedPostManage };
             if (!view.CanView)
             {
                 return ResultHelper.Success(view, "OK");
             }
 
             List<ArCashCarryhead> heads = await QueryHeads(rno);
-            bool allUnposted = heads.All(ArCashCarryHeadDetailDomainService.IsUnposted);
-            view.CanRegenerate = canOperate && allUnposted;
+            // 空狀態不在讀取時自動補產（簽到 Finance1 已產；刪光後應露出重產鈕由會計手動重產）
+            bool allUnposted = heads.Count == 0 || heads.All(ArCashCarryHeadDetailDomainService.IsUnposted);
             view.CanEdit = canOperate && allUnposted && heads.Count > 0;
+            ArPaymentHead paymentHead = await _paymentHeadRepository.GetByRnoAsync(rno);
+            view.CustomerCode = paymentHead?.customer_code?.Trim();
+            // 有入賬主檔／明細時隱藏重產；僅空狀態可重產（可先刪光再重產）
             if (heads.Count == 0)
             {
+                view.CanRegenerate = canOperate || noNeedPostManage;
                 return ResultHelper.Success(view, L["ArCashCarry-NotGenerated", rno]);
             }
 
+            view.CanRegenerate = false;
             List<ArCashCarrydetail> details = await QueryDetails(heads);
             view.Heads = ArCashCarryHeadDetailDomainService.ToHeadDtos(_objectMapper, heads, details);
             return ResultHelper.Success(view, "Success", details.Count);
         }
 
         /// <summary>
-        /// 會計編輯白名單欄位（權限、Unposted、欄寬檢核後就地更新並寫 history_update）
+        /// 會計編輯／複製新增／刪除（權限、Unposted、欄寬、借貸平衡；日期異動同步 ch）
         /// </summary>
         public async Task<Result<string>> UpdateDetailsAsync(
-            string rno, List<ArCashCarrydetailEditDto> edits, string userId)
+            string rno, ArCashCarrydetailSaveDto save, string userId)
         {
             Result<string> result = new Result<string>();
             if (string.IsNullOrWhiteSpace(rno))
@@ -92,7 +101,10 @@ namespace ERS.DomainServices
                 return ResultHelper.Error(result, L["ArPaymentSlip-RnoRequired"]);
             }
 
-            if (edits == null || edits.Count == 0)
+            List<ArCashCarrydetailEditDto> updates = save?.Updates ?? new List<ArCashCarrydetailEditDto>();
+            List<ArCashCarrydetailInsertDto> inserts = save?.Inserts ?? new List<ArCashCarrydetailInsertDto>();
+            List<Guid> deletes = (save?.Deletes ?? new List<Guid>()).Distinct().ToList();
+            if (updates.Count == 0 && inserts.Count == 0 && deletes.Count == 0)
             {
                 return ResultHelper.Error(result, L["ArCashCarry-EditEmpty"]);
             }
@@ -103,37 +115,87 @@ namespace ERS.DomainServices
                 return ResultHelper.Error(result, L["ArCashCarry-EditForbidden"]);
             }
 
-            // 編輯的 cd 必須全部存在
-            List<Guid> ids = edits.Select(e => e.Id).Distinct().ToList();
-            List<ArCashCarrydetail> details = await _carryDetailRepository.GetListAsync(d => ids.Contains(d.Id));
-            if (details.Count != ids.Count)
+            List<ArCashCarryhead> heads = await QueryHeads(rno);
+            if (heads.Count == 0)
             {
-                return ResultHelper.Error(result, L["ArCashCarry-DetailIdNotFound"]);
+                return ResultHelper.Error(result, L["ArCashCarry-NotGenerated", rno]);
             }
 
-            // 所屬 ch 必須存在且仍為 Unposted
-            List<Guid> headIds = details.Select(d => d.CashCarryHeadId).Distinct().ToList();
-            List<ArCashCarryhead> heads = await _carryHeadRepository.GetListAsync(h => headIds.Contains(h.Id));
             ArCashCarryhead locked = heads.FirstOrDefault(h => !ArCashCarryHeadDetailDomainService.IsUnposted(h));
-            if (heads.Count != headIds.Count || locked != null)
+            if (locked != null)
             {
-                return ResultHelper.Error(result, L["ArCashCarry-NotEditable", locked?.Rno ?? rno]);
+                return ResultHelper.Error(result, L["ArCashCarry-NotEditable", rno]);
             }
 
-            // 同一張單、白名單欄寬
-            List<(string Key, object[] Args)> errors = CollectEditErrors(rno, edits, details);
+            List<ArCashCarrydetail> allDetails = await QueryDetails(heads);
+            Dictionary<Guid, ArCashCarrydetail> detailById = allDetails.ToDictionary(d => d.Id);
+            HashSet<Guid> deleteSet = new HashSet<Guid>(deletes);
+
+            foreach (Guid deleteId in deletes)
+            {
+                if (!detailById.ContainsKey(deleteId)
+                    || !string.Equals(detailById[deleteId].Rno, rno, StringComparison.Ordinal))
+                {
+                    return ResultHelper.Error(result, L["ArCashCarry-DetailIdNotFound"]);
+                }
+            }
+
+            List<(string Key, object[] Args)> errors = new List<(string Key, object[] Args)>();
+            if (updates.Count > 0)
+            {
+                List<ArCashCarrydetail> updateTargets = updates
+                    .Select(e => detailById.TryGetValue(e.Id, out ArCashCarrydetail d) ? d : null)
+                    .Where(d => d != null)
+                    .ToList();
+                errors.AddRange(CollectEditErrors(rno, updates, updateTargets));
+            }
+
+            foreach (ArCashCarrydetailInsertDto insert in inserts)
+            {
+                if (!detailById.TryGetValue(insert.SourceId, out ArCashCarrydetail source)
+                    || !string.Equals(source.Rno, rno, StringComparison.Ordinal)
+                    || deleteSet.Contains(insert.SourceId))
+                {
+                    errors.Add(("ArCashCarry-DetailIdNotFound", Array.Empty<object>()));
+                    continue;
+                }
+
+                errors.AddRange(CollectInsertFieldErrors(insert, source.Item));
+            }
+
             if (errors.Count > 0)
             {
                 IEnumerable<string> messages = errors.Select(e => L[e.Key, e.Args].Value).Distinct();
                 return ResultHelper.Error(result, string.Join(CarryConsts.ErrorSeparator, messages));
             }
 
-            // 只套用白名單欄位，有異動才寫 history_update
-            DateTime now = DateTime.Now;
-            foreach (ArCashCarrydetailEditDto edit in edits)
+            // 允許刪光全部入賬明細（empty heads 於下方一併刪除）；Finance1 同意時再檢核須有明細
+            string company = heads[0].CompanyCode;
+            int? amountDecimals = await ResolveCompanyAmountDecimals(company);
+            if (!amountDecimals.HasValue)
             {
-                ArCashCarrydetail detail = details.First(d => d.Id == edit.Id);
+                return ResultHelper.Error(result, L["ArCashCarry-CompanyNotSupported", company]);
+            }
+
+            ArPaymentHead paymentHead = await _paymentHeadRepository.GetByRnoAsync(rno);
+            string customerCode = paymentHead?.customer_code?.Trim();
+
+            DateTime now = DateTime.Now;
+            List<ArCashCarrydetail> toDelete = allDetails.Where(d => deleteSet.Contains(d.Id)).ToList();
+            List<ArCashCarrydetail> working = allDetails.Where(d => !deleteSet.Contains(d.Id)).ToList();
+            List<ArCashCarrydetail> toInsert = new List<ArCashCarrydetail>();
+            HashSet<Guid> headIdsToTouch = new HashSet<Guid>();
+
+            foreach (ArCashCarrydetailEditDto edit in updates)
+            {
+                if (deleteSet.Contains(edit.Id))
+                {
+                    continue;
+                }
+
+                ArCashCarrydetail detail = working.First(d => d.Id == edit.Id);
                 List<string> changed = ApplyEdit(detail, edit);
+                ApplyCusterCodeFromHead(detail, customerCode);
                 if (changed.Count == 0)
                 {
                     continue;
@@ -142,9 +204,88 @@ namespace ERS.DomainServices
                 detail.HistoryUpdate = AppendHistory(detail.HistoryUpdate, now, userId, changed);
                 detail.muser = userId;
                 detail.mdate = now;
+                if (changed.Contains("docdate") || changed.Contains("postdate"))
+                {
+                    headIdsToTouch.Add(detail.CashCarryHeadId);
+                }
             }
 
-            await _carryDetailRepository.UpdateManyAsync(details, true);
+            foreach (ArCashCarrydetailInsertDto insert in inserts)
+            {
+                ArCashCarrydetail source = detailById[insert.SourceId];
+                ArCashCarrydetail clone = CloneForInsert(source, now, userId);
+                ApplyEdit(clone, ToEditDto(insert));
+                ApplyCusterCodeFromHead(clone, customerCode);
+                working.Add(clone);
+                toInsert.Add(clone);
+                headIdsToTouch.Add(clone.CashCarryHeadId);
+            }
+
+            foreach (ArCashCarrydetail detail in working)
+            {
+                ApplyCusterCodeFromHead(detail, customerCode);
+            }
+
+            foreach (IGrouping<Guid, ArCashCarrydetail> group in working.GroupBy(d => d.CashCarryHeadId))
+            {
+                ResequenceItems(group.OrderBy(d => d.Item).ThenBy(d => d.cdate).ToList());
+            }
+
+            List<(string Key, object[] Args)> balanceErrors = new List<(string Key, object[] Args)>();
+            foreach (ArCashCarryhead head in heads)
+            {
+                List<ArCashCarrydetail> ofHead = working.Where(d => d.CashCarryHeadId == head.Id).ToList();
+                if (ofHead.Count == 0)
+                {
+                    continue;
+                }
+
+                (string balanceKey, object[] balanceArgs) = ArCashCarryHeadDetailDomainService.CheckHeadBalance(
+                    rno, head, ofHead, amountDecimals.Value);
+                if (balanceKey != null)
+                {
+                    balanceErrors.Add((balanceKey, balanceArgs));
+                }
+            }
+
+            if (balanceErrors.Count > 0)
+            {
+                IEnumerable<string> messages = balanceErrors.Select(e => L[e.Key, e.Args].Value).Distinct();
+                return ResultHelper.Error(result, string.Join(CarryConsts.ErrorSeparator, messages));
+            }
+
+            if (toDelete.Count > 0)
+            {
+                await _carryDetailRepository.DeleteManyAsync(toDelete, true);
+            }
+
+            List<ArCashCarrydetail> toUpdate = working.Where(d => !toInsert.Contains(d)).ToList();
+            if (toUpdate.Count > 0)
+            {
+                await _carryDetailRepository.UpdateManyAsync(toUpdate, true);
+            }
+
+            if (toInsert.Count > 0)
+            {
+                await _carryDetailRepository.InsertManyAsync(toInsert, true);
+            }
+
+            List<ArCashCarryhead> emptyHeads = heads
+                .Where(h => !working.Any(d => d.CashCarryHeadId == h.Id))
+                .ToList();
+            if (emptyHeads.Count > 0)
+            {
+                await _carryHeadRepository.DeleteManyAsync(emptyHeads, true);
+            }
+
+            List<ArCashCarryhead> remainHeads = heads.Except(emptyHeads).ToList();
+            if (headIdsToTouch.Count > 0 && remainHeads.Count > 0)
+            {
+                SyncHeadDatesFromDetails(remainHeads, working, headIdsToTouch, now, userId);
+                await _carryHeadRepository.UpdateManyAsync(
+                    remainHeads.Where(h => headIdsToTouch.Contains(h.Id)).ToList(), true);
+            }
+
             return ResultHelper.Success("OK");
         }
 
@@ -159,7 +300,8 @@ namespace ERS.DomainServices
                 return ResultHelper.Error(result, L["ArPaymentSlip-RnoRequired"]);
             }
 
-            if (!await HasPermissionAsync(rno.Trim(), userId))
+            if (!await HasPermissionAsync(rno.Trim(), userId)
+                && !await CanManageNoNeedPostAsync(rno.Trim(), userId))
             {
                 return ResultHelper.Error(result, L["ArCashCarry-RegenerateForbidden"]);
             }
@@ -253,7 +395,27 @@ namespace ERS.DomainServices
         }
 
         /// <summary>
-        /// 編輯／重產權限：具繳款管理角色且為最新一輪 Finance1 待簽人
+        /// AR01 已結案且入賬全為 NoNeedPost 時，繳款管理角色可檢視與重產
+        /// </summary>
+        private async Task<bool> CanManageNoNeedPostAsync(string rno, string userId)
+        {
+            if (string.IsNullOrWhiteSpace(userId) || !await _authDomainService.IsArManageRole(userId))
+            {
+                return false;
+            }
+
+            List<ArCashCarryhead> heads = await QueryHeads(rno);
+            if (heads.Count == 0)
+            {
+                return false;
+            }
+
+            return heads.All(h =>
+                StringHelper.EqualsEnum(h.PostStatus, ERSConsts.CashCarryDetailStatusEnum.NoNeedPost));
+        }
+
+        /// <summary>
+        /// 編輯／重產權限：Finance1 待簽人，或繳款管理角色且為本單簽核流程成員
         /// </summary>
         private async Task<bool> HasPermissionAsync(string rno, string userId)
         {
@@ -262,7 +424,7 @@ namespace ERS.DomainServices
         }
 
         /// <summary>
-        /// 依繳款管理角色與最新一輪簽核流程計算檢視／操作權
+        /// 計算入賬明細檢視／操作權：Finance1 待簽人可操作；其餘需繳款管理角色且為本單簽核人
         /// </summary>
         private async Task<(bool CanView, bool CanOperate)> ResolveAccessAsync(string rno, string userId)
         {
@@ -271,17 +433,25 @@ namespace ERS.DomainServices
                 return (false, false);
             }
 
+            List<ArApprovalFlow> currentFlows = await _arApprovalFlowRepository.GetCurrentCountByRno(rno);
+            (bool canView, bool canOperate) = ResolveCarryAccess(currentFlows, userId);
+
+            // Finance1 待簽人：即使未掛繳款管理角色也可檢視／編輯／重產
+            if (canOperate)
+            {
+                return (true, true);
+            }
+
             if (!await _authDomainService.IsArManageRole(userId))
             {
                 return (false, false);
             }
 
-            List<ArApprovalFlow> currentFlows = await _arApprovalFlowRepository.GetCurrentCountByRno(rno);
-            return ResolveCarryAccess(currentFlows, userId);
+            return (canView, canOperate);
         }
 
         /// <summary>
-        /// 入賬明細存取權（對齊請款 rq804 流程判斷；呼叫端須先確認繳款管理角色）：
+        /// 入賬明細存取權（對齊請款 rq804 流程判斷）：
         /// 檢視＝最新一輪已到 Finance1（非 future）＋本單簽核人；操作＝檢視＋Finance1 待簽人
         /// </summary>
         internal static (bool CanView, bool CanOperate) ResolveCarryAccess(
@@ -316,7 +486,7 @@ namespace ERS.DomainServices
         }
 
         /// <summary>
-        /// Finance 1 同意前檢核：ch 存在、借貸平衡（SA 除外）、42180000 必填、欄寬
+        /// Finance 1 同意前檢核：ch 存在、借貸平衡、42180000 必填、欄寬
         /// </summary>
         internal static List<(string Key, object[] Args)> CollectFinance1Errors(
             string rno,
@@ -395,14 +565,106 @@ namespace ERS.DomainServices
             return new ArCashCarrydetailEditDto
             {
                 Id = edit.Id,
-                CusterCode = edit.CusterCode?.Trim(),
-                TradingPartner = edit.TradingPartner?.Trim(),
+                DocDate = edit.DocDate,
+                PostDate = edit.PostDate,
+                PostKey = edit.PostKey?.Trim(),
+                AcctCode = edit.AcctCode?.Trim(),
+                Actamt1 = edit.Actamt1,
+                Actamt2 = edit.Actamt2,
+                TxtCode = edit.TxtCode?.Trim(),
+                TaxAmt1 = edit.TaxAmt1,
+                TaxAmt2 = edit.TaxAmt2,
+                CostCenter = edit.CostCenter?.Trim(),
                 LineText = edit.LineText?.Trim(),
                 Asinmnt = edit.Asinmnt?.Trim(),
-                CostCenter = edit.CostCenter?.Trim(),
-                OrderNo = edit.OrderNo?.Trim(),
                 ProfiCenter1 = edit.ProfiCenter1?.Trim(),
+                CusterCode = edit.CusterCode?.Trim(),
+                TradingPartner = edit.TradingPartner?.Trim(),
             };
+        }
+
+        /// <summary>
+        /// 複製新增欄寬檢核（以來源行號提示）
+        /// </summary>
+        internal static List<(string Key, object[] Args)> CollectInsertFieldErrors(
+            ArCashCarrydetailInsertDto insert, int sourceItem)
+        {
+            ArCashCarrydetailEditDto asEdit = ToEditDto(insert);
+            asEdit.Id = Guid.Empty;
+            List<KeyValuePair<string, int>> exceeded =
+                FieldLengthHelper.FindExceeded(TrimEdit(asEdit), CarryConsts.EditableFieldLengths);
+            return exceeded
+                .Select(limit => ("ArCashCarry-FieldTooLong", new object[] { sourceItem, limit.Key, limit.Value }))
+                .ToList();
+        }
+
+        /// <summary>
+        /// InsertDto 轉白名單編輯 DTO（Id 空白）
+        /// </summary>
+        internal static ArCashCarrydetailEditDto ToEditDto(ArCashCarrydetailInsertDto insert)
+        {
+            return new ArCashCarrydetailEditDto
+            {
+                DocDate = insert.DocDate,
+                PostDate = insert.PostDate,
+                PostKey = insert.PostKey,
+                AcctCode = insert.AcctCode,
+                Actamt1 = insert.Actamt1,
+                Actamt2 = insert.Actamt2,
+                TxtCode = insert.TxtCode,
+                TaxAmt1 = insert.TaxAmt1,
+                TaxAmt2 = insert.TaxAmt2,
+                CostCenter = insert.CostCenter,
+                LineText = insert.LineText,
+                Asinmnt = insert.Asinmnt,
+                ProfiCenter1 = insert.ProfiCenter1,
+                CusterCode = insert.CusterCode,
+                TradingPartner = insert.TradingPartner,
+            };
+        }
+
+        /// <summary>
+        /// 自來源列複製：新 Id、清空 DocNo／SapMessage、標記 NEW
+        /// </summary>
+        internal static ArCashCarrydetail CloneForInsert(ArCashCarrydetail source, DateTime now, string userId)
+        {
+            ArCashCarrydetail clone = (ArCashCarrydetail)source.Clone();
+            clone.SetId(Guid.NewGuid());
+            clone.DocNo = null;
+            clone.SapMessage = string.Empty;
+            clone.HistoryUpdate = "[\"NEW\"]";
+            clone.cuser = userId;
+            clone.cdate = now;
+            clone.muser = userId;
+            clone.mdate = now;
+            return clone;
+        }
+
+        /// <summary>
+        /// 所屬 head 內依目前順序重編 Item 為 1..n
+        /// </summary>
+        internal static void ResequenceItems(IReadOnlyList<ArCashCarrydetail> orderedDetails)
+        {
+            for (int i = 0; i < orderedDetails.Count; i++)
+            {
+                orderedDetails[i].Item = i + 1;
+            }
+        }
+
+        /// <summary>
+        /// acctcode=42180000 且 CusterCode 空時帶入表頭客戶碼（不覆寫已填）
+        /// </summary>
+        internal static void ApplyCusterCodeFromHead(ArCashCarrydetail detail, string customerCode)
+        {
+            if (detail == null
+                || !string.Equals(detail.AcctCode, CarryConsts.AcctCodeRequireCustomer, StringComparison.Ordinal)
+                || !string.IsNullOrWhiteSpace(detail.CusterCode)
+                || string.IsNullOrWhiteSpace(customerCode))
+            {
+                return;
+            }
+
+            detail.CusterCode = customerCode.Trim();
         }
 
         /// <summary>
@@ -438,14 +700,56 @@ namespace ERS.DomainServices
         private static List<string> ApplyEdit(ArCashCarrydetail detail, ArCashCarrydetailEditDto edit)
         {
             List<string> changed = new List<string>();
-            detail.CusterCode = ApplyField(detail.CusterCode, edit.CusterCode, "custercode", changed);
-            detail.TradingPartner = ApplyField(detail.TradingPartner, edit.TradingPartner, "tradingpartner", changed);
+            detail.DocDate = ApplyDate(detail.DocDate, edit.DocDate, "docdate", changed);
+            detail.PostDate = ApplyDate(detail.PostDate, edit.PostDate, "postdate", changed);
+            detail.PostKey = ApplyField(detail.PostKey, edit.PostKey, "postkey", changed);
+            detail.AcctCode = ApplyField(detail.AcctCode, edit.AcctCode, "acctcode", changed);
+            detail.Actamt1 = ApplyAmount(detail.Actamt1, edit.Actamt1, "actamt1", changed);
+            detail.Actamt2 = ApplyAmount(detail.Actamt2, edit.Actamt2, "actamt2", changed);
+            detail.TxtCode = ApplyField(detail.TxtCode, edit.TxtCode, "txtcode", changed);
+            detail.TaxAmt1 = ApplyNullableAmount(detail.TaxAmt1, edit.TaxAmt1, "taxamt1", changed);
+            detail.TaxAmt2 = ApplyNullableAmount(detail.TaxAmt2, edit.TaxAmt2, "taxamt2", changed);
+            detail.CostCenter = ApplyField(detail.CostCenter, edit.CostCenter, "costcenter", changed);
             detail.LineText = ApplyField(detail.LineText, edit.LineText, "linetext", changed);
             detail.Asinmnt = ApplyField(detail.Asinmnt, edit.Asinmnt, "asinmnt", changed);
-            detail.CostCenter = ApplyField(detail.CostCenter, edit.CostCenter, "costcenter", changed);
-            detail.OrderNo = ApplyField(detail.OrderNo, edit.OrderNo, "order", changed);
             detail.ProfiCenter1 = ApplyField(detail.ProfiCenter1, edit.ProfiCenter1, "proficenter1", changed);
+            detail.CusterCode = ApplyField(detail.CusterCode, edit.CusterCode, "custercode", changed);
+            detail.TradingPartner = ApplyField(detail.TradingPartner, edit.TradingPartner, "tradingpartner", changed);
             return changed;
+        }
+
+        /// <summary>
+        /// 明細日期異動後，以該 head 下第一筆有值的日期回寫 ch（畫面 fallback 用）
+        /// </summary>
+        private static void SyncHeadDatesFromDetails(
+            List<ArCashCarryhead> heads,
+            List<ArCashCarrydetail> details,
+            HashSet<Guid> headIds,
+            DateTime now,
+            string userId)
+        {
+            foreach (Guid headId in headIds)
+            {
+                ArCashCarryhead head = heads.FirstOrDefault(h => h.Id == headId);
+                if (head == null)
+                {
+                    continue;
+                }
+
+                List<ArCashCarrydetail> ofHead = details.Where(d => d.CashCarryHeadId == headId).ToList();
+                DateTime? doc = ofHead.Select(d => d.DocDate).FirstOrDefault(d => d.HasValue);
+                DateTime? post = ofHead.Select(d => d.PostDate).FirstOrDefault(d => d.HasValue);
+                if (doc.HasValue)
+                {
+                    head.DocDate = doc;
+                }
+                if (post.HasValue)
+                {
+                    head.PostDate = post;
+                }
+                head.muser = userId;
+                head.mdate = now;
+            }
         }
 
         /// <summary>
@@ -466,6 +770,64 @@ namespace ERS.DomainServices
 
             changed.Add(fieldName);
             return value;
+        }
+
+        /// <summary>
+        /// 日期：null 表示不變更
+        /// </summary>
+        private static DateTime? ApplyDate(DateTime? current, DateTime? edited, string fieldName, List<string> changed)
+        {
+            if (!edited.HasValue)
+            {
+                return current;
+            }
+
+            DateTime next = edited.Value.Date;
+            if (current.HasValue && current.Value.Date == next)
+            {
+                return current;
+            }
+
+            changed.Add(fieldName);
+            return next;
+        }
+
+        /// <summary>
+        /// 金額：null 表示不變更
+        /// </summary>
+        private static decimal ApplyAmount(decimal current, decimal? edited, string fieldName, List<string> changed)
+        {
+            if (!edited.HasValue)
+            {
+                return current;
+            }
+
+            if (current == edited.Value)
+            {
+                return current;
+            }
+
+            changed.Add(fieldName);
+            return edited.Value;
+        }
+
+        /// <summary>
+        /// 可空金額：null 表示不變更（無法透過編輯清空）
+        /// </summary>
+        private static decimal? ApplyNullableAmount(decimal? current, decimal? edited, string fieldName, List<string> changed)
+        {
+            if (!edited.HasValue)
+            {
+                return current;
+            }
+
+            if (current.HasValue && current.Value == edited.Value)
+            {
+                return current;
+            }
+
+            changed.Add(fieldName);
+            return edited.Value;
         }
 
         /// <summary>

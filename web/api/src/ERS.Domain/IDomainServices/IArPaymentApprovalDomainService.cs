@@ -38,9 +38,20 @@ namespace ERS.IDomainServices
         Task<Result<string>> Return(ArApprovalFlowDto request, string userId);
 
         /// <summary>
+        /// 承辦二次補繳：通過 PIC2、關閉後續關、寄短缺補繳信；不產 Stage2（待 Job 確認補繳入帳後再 GenerateStage2）
+        /// </summary>
+        Task<Result<string>> Makeup(ArApprovalFlowDto request, string userId);
+
+        /// <summary>
         /// 查詢單據簽核流程
         /// </summary>
         Task<Result<List<ArApprovalFlowDto>>> GetFlowList(string rno);
+
+        /// <summary>
+        /// 依 AR 簽核人設定追加入帳／沖帳覆核；PostReviewBypass 時不寄待簽通知。
+        /// </summary>
+        Task<Result<string>> AddARPostReviewer(
+            ArPaymentHead arPayment, string category, string type);
 
         /// <summary>
         /// 【暫存手測・串接後刪】建立最小繳款單 head（見 Controller stub TODO）

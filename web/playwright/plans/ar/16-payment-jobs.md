@@ -23,6 +23,7 @@
 |---|---|---|---|---|---|---|---|
 | JOB-01 | 富邦收款檔案抓取、逐行去重與欄位解析 | 可控 DEV input → 手動觸發同步 → 核對新增行 | 只處理當日檔；line_content 去重；txn_time／bank_account／amount 正確 | 富邦收款資料抓取Job#頻率<br>富邦收款資料抓取Job#功能說明 | `blocked` | | Job 無 DEV 手動 trigger；上游 SFTP 需替代 fixture 入口 |
 | JOB-02 | 繳款單金額比對並回寫 Detail／Header 狀態 | 正常送出 Unpaid 單 → 注入 DEV 收款資料 → 觸發比對 | 多帳號加總；逐筆 Paid/IncorrectAmount；head 狀態符合規則 | 繳款單金額比對#頻率<br>繳款單金額比對#功能說明 | `blocked` | | #21 Job 未註冊；不可直接寫入簽核狀態 |
+| JOB-07 | 金額比對 Job 產生第二階段失敗寫 error_log | CASH 單、查無資金關人員 → 注入 DEV 收款資料 → 觸發 `UpdateCheckStatus` | 不產第二階段；`error_log` 新增 `name=ArPaymentCheckStatusSync`、`error_msg` 含 rno 與資金關錯誤訊息 | 簽核流程#2026-10-15 調整：現金資金關必填、遺失賠償改代碼<br>繳款單金額比對#功能說明 | `blocked` | | Job 無 DEV 手動 trigger；`GenerateStage2` 回錯部分由 APV-18 覆蓋；error_log 寫入需唯讀查庫確認 |
 | JOB-03 | 收款狀態異常通知 | 今日 Unpaid/IncorrectAmount 單 → 觸發通知 | 收件角色、主旨、內文符合規格 | 收款狀態比對#頻率<br>收款狀態比對#功能說明<br>Job共用規格 | `blocked` | | #22 Job 未註冊；無 DEV SMTP test sink |
 | JOB-04 | 客戶主碼同步欄位與 KUNNR upsert | 可控 DEV source fixture → 執行同步 → 查詢主表 | account group 過濾、KUNNR 補零、欄位 mapping/upsert 正確 | 客戶主碼kafka資料抓取#頻率<br>客戶主碼kafka資料抓取#功能說明<br>客戶代碼主檔#操作-同步資料： | `blocked` | | Kafka/HTTP source 尚無本機 fixture trigger；基本設定資料另依 7.1 |
 | JOB-05 | 新到職員工載具通知 | 準備上月到職 DEV HR fixture → 手動觸發 | L600 site 篩選、收件人與信件文案正確 | 通知新到職員工維護手機載具#頻率<br>通知新到職員工維護手機載具#功能說明 | `blocked` | | Job 無 DEV 手動 trigger；無郵件 sink |

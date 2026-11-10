@@ -2151,9 +2151,9 @@
             主鍵
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArBankFubon.ArBankFubonDto.file_name">
+        <member name="P:ERS.DTO.ArBankFubon.ArBankFubonDto.line_content">
             <summary>
-            FTP檔名
+            字串內容
             </summary>
         </member>
         <member name="P:ERS.DTO.ArBankFubon.ArBankFubonDto.txn_time">
@@ -2262,6 +2262,32 @@
             帳單類型 (qr/icbc/ccb/unified)
             </summary>
         </member>
+        <member name="T:ERS.DTO.ArBankStmt.ArBankStmtUploadErrorDto">
+            <summary>
+            對賬單 Excel 上傳未儲存的資料列說明
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArBankStmt.ArBankStmtUploadErrorDto.rowNumber">
+            <summary>
+            Excel 列號（與 Excel 左側列號一致，標題列為 1）
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArBankStmt.ArBankStmtUploadErrorDto.errorType">
+            <summary>
+            錯誤類型：DuplicateInFile（檔案內 Key 重複）、DuplicateInDb（資料庫已存在相同 Key）、
+            InvalidFieldCount（欄位數不足）、ParseError（資料無法解析）
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArBankStmt.ArBankStmtUploadErrorDto.keyValue">
+            <summary>
+            重複的 Key 值（僅 Key 重複類型有值）
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArBankStmt.ArBankStmtUploadErrorDto.duplicateOfRowNumber">
+            <summary>
+            與之重複的檔案內第一筆 Excel 列號（僅 DuplicateInFile 有值）
+            </summary>
+        </member>
         <member name="P:ERS.DTO.ArBankStmt.ArBankStmtUploadParamDto.company">
             <summary>
             公司別
@@ -2280,47 +2306,6 @@
         <member name="P:ERS.DTO.ArBankStmt.ArBankStmtUploadParamDto.file">
             <summary>
             上傳的 Excel 文件
-            </summary>
-        </member>
-        <member name="T:ERS.DTO.ArBankStmt.IArBankStmtService">
-            <summary>
-            ArBankStmt Service Interface
-            </summary>
-        </member>
-        <member name="M:ERS.DTO.ArBankStmt.IArBankStmtService.QueryPageArBankStmt(ERS.DTO.Request{ERS.DTO.ArBankStmt.ArBankStmtQueryParamDto})">
-            <summary>
-            查詢對賬單分頁
-            </summary>
-        </member>
-        <member name="M:ERS.DTO.ArBankStmt.IArBankStmtService.UpdateStatusAsync(ERS.DTO.ArBankStmt.ArBankStmtUpdateStatusParamDto,System.String)">
-            <summary>
-            更新狀態
-            </summary>
-        </member>
-        <member name="M:ERS.DTO.ArBankStmt.IArBankStmtService.UploadAsync(ERS.DTO.ArBankStmt.ArBankStmtUploadParamDto,System.String)">
-            <summary>
-            上傳對賬單
-            </summary>
-        </member>
-        <member name="M:ERS.DTO.ArBankStmt.IArBankStmtService.GetArBankStmtExcel(ERS.DTO.Request{ERS.DTO.ArBankStmt.ArBankStmtQueryParamDto})">
-            <summary>
-            下載對賬單 Excel
-            </summary>
-        </member>
-        <member name="M:ERS.DTO.ArBankStmt.IArBankStmtService.GetArBankStmtExcelData(ERS.DTO.Request{ERS.DTO.ArBankStmt.ArBankStmtQueryParamDto})">
-            <summary>
-            取得 Excel 匯入數據
-            </summary>
-        </member>
-        <member name="M:ERS.DTO.ArBankStmt.IArBankStmtService.QueryPaidDocumentsAsync(ERS.DTO.ArBankStmt.ArBankStmtPaidDocumentsQueryDto)">
-            <summary>
-            查詢已支付銀行單據（用於支付單據編輯）
-            根據支付方式查詢相應的已支付銀行單據
-            </summary>
-        </member>
-        <member name="M:ERS.DTO.ArBankStmt.IArBankStmtService.BindPaymentSlipRnoAsync(System.Guid,System.String)">
-            <summary>
-            將繳款單號寫入對帳單 rno
             </summary>
         </member>
         <member name="T:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailDto">
@@ -2345,7 +2330,7 @@
         </member>
         <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailDto.CarryItem">
             <summary>
-            入賬項目
+            入賬項目，區分不同 ar_payment_detail
             </summary>
         </member>
         <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailDto.Seq">
@@ -2563,19 +2548,19 @@
             表單代碼
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailDto.PstItem">
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailDto.Pname">
             <summary>
-            過賬項目
+            SAP PNAME
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailDto.Stat">
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailDto.Lieyi">
             <summary>
-            狀態
+            SAP LIEYI
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailDto.ExcelLine">
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailDto.Zlhyd">
             <summary>
-            Excel行號
+            SAP ZLHYD
             </summary>
         </member>
         <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailDto.Acctant">
@@ -2633,14 +2618,54 @@
             入賬明細 Id
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailEditDto.CusterCode">
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailEditDto.DocDate">
             <summary>
-            客戶代碼
+            文件日期
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailEditDto.TradingPartner">
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailEditDto.PostDate">
             <summary>
-            交易夥伴
+            過帳日期
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailEditDto.PostKey">
+            <summary>
+            記帳碼
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailEditDto.AcctCode">
+            <summary>
+            會計科目
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailEditDto.Actamt1">
+            <summary>
+            原幣金額
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailEditDto.Actamt2">
+            <summary>
+            本位幣金額
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailEditDto.TxtCode">
+            <summary>
+            稅碼
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailEditDto.TaxAmt1">
+            <summary>
+            稅基（原幣）
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailEditDto.TaxAmt2">
+            <summary>
+            稅基（本位幣）
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailEditDto.CostCenter">
+            <summary>
+            成本中心
             </summary>
         </member>
         <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailEditDto.LineText">
@@ -2653,19 +2678,124 @@
             指派
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailEditDto.CostCenter">
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailEditDto.ProfiCenter1">
+            <summary>
+            利潤中心
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailEditDto.CusterCode">
+            <summary>
+            客戶代碼
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailEditDto.TradingPartner">
+            <summary>
+            交易夥伴
+            </summary>
+        </member>
+        <member name="T:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailInsertDto">
+            <summary>
+            自既有入賬明細複製新增（SourceId 必填；其餘白名單欄位同編輯，null 表示沿用來源）
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailInsertDto.SourceId">
+            <summary>
+            複製來源明細 Id
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailInsertDto.DocDate">
+            <summary>
+            文件日期
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailInsertDto.PostDate">
+            <summary>
+            過帳日期
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailInsertDto.PostKey">
+            <summary>
+            記帳碼
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailInsertDto.AcctCode">
+            <summary>
+            會計科目
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailInsertDto.Actamt1">
+            <summary>
+            原幣金額
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailInsertDto.Actamt2">
+            <summary>
+            本位幣金額
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailInsertDto.TxtCode">
+            <summary>
+            稅碼
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailInsertDto.TaxAmt1">
+            <summary>
+            稅基（原幣）
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailInsertDto.TaxAmt2">
+            <summary>
+            稅基（本位幣）
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailInsertDto.CostCenter">
             <summary>
             成本中心
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailEditDto.OrderNo">
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailInsertDto.LineText">
             <summary>
-            內部訂單
+            行項目文字
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailEditDto.ProfiCenter1">
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailInsertDto.Asinmnt">
+            <summary>
+            指派
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailInsertDto.ProfiCenter1">
             <summary>
             利潤中心
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailInsertDto.CusterCode">
+            <summary>
+            客戶代碼
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailInsertDto.TradingPartner">
+            <summary>
+            交易夥伴
+            </summary>
+        </member>
+        <member name="T:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailSaveDto">
+            <summary>
+            會計入賬明細存檔（白名單更新／自來源列複製新增／刪除）
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailSaveDto.Updates">
+            <summary>
+            既有列白名單欄位更新（null 欄位表示不變更）
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailSaveDto.Inserts">
+            <summary>
+            自來源列複製新增
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarrydetailSaveDto.Deletes">
+            <summary>
+            要 soft-delete 的明細 Id
             </summary>
         </member>
         <member name="T:ERS.DTO.ArCashCarryDetail.ArCashCarryheadDto">
@@ -2811,6 +2941,11 @@
         <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarryViewDto.CanRegenerate">
             <summary>
             是否可重產入賬明細
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArCashCarryDetail.ArCashCarryViewDto.CustomerCode">
+            <summary>
+            表頭客戶代碼（acctcode=42180000 時帶入 custercode 用）
             </summary>
         </member>
         <member name="T:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto">
@@ -3015,12 +3150,7 @@
         </member>
         <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.CarryItem">
             <summary>
-            入賬項次
-            </summary>
-        </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.PstItem">
-            <summary>
-            過賬項次
+            入賬項次，區分不同 ar_payment_detail
             </summary>
         </member>
         <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.Ref1">
@@ -3058,14 +3188,19 @@
             表單代碼
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.Stat">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.Pname">
             <summary>
-            狀態
+            SAP PNAME
             </summary>
         </member>
-        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.ExcelLine">
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.Lieyi">
             <summary>
-            Excel 行號
+            SAP LIEYI
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.Zlhyd">
+            <summary>
+            SAP ZLHYD
             </summary>
         </member>
         <member name="P:ERS.DTO.ArFinancePendingAccount.ArFinancePendingAccountDetailDto.Acctant">
@@ -3208,46 +3343,6 @@
             繳款事項（精確）
             </summary>
         </member>
-        <member name="T:ERS.DTO.ArPaymentApproval.IArPaymentApprovalService">
-            <summary>
-            繳款簽核應用服務
-            </summary>
-        </member>
-        <member name="M:ERS.DTO.ArPaymentApproval.IArPaymentApprovalService.GenerateStage2(System.String,System.String)">
-            <summary>
-            產生第二階段簽核
-            </summary>
-        </member>
-        <member name="M:ERS.DTO.ArPaymentApproval.IArPaymentApprovalService.Approve(ERS.DTO.ArApprovalFlow.ArApprovalFlowDto,System.String)">
-            <summary>
-            同意
-            </summary>
-        </member>
-        <member name="M:ERS.DTO.ArPaymentApproval.IArPaymentApprovalService.Reject(ERS.DTO.ArApprovalFlow.ArApprovalFlowDto,System.String)">
-            <summary>
-            駁回
-            </summary>
-        </member>
-        <member name="M:ERS.DTO.ArPaymentApproval.IArPaymentApprovalService.Return(ERS.DTO.ArApprovalFlow.ArApprovalFlowDto,System.String)">
-            <summary>
-            返回申請人
-            </summary>
-        </member>
-        <member name="M:ERS.DTO.ArPaymentApproval.IArPaymentApprovalService.GetFlowList(System.String)">
-            <summary>
-            查詢流程
-            </summary>
-        </member>
-        <member name="M:ERS.DTO.ArPaymentApproval.IArPaymentApprovalService.SeedHead(ERS.DTO.ArPayment.ArPaymentHeadDto,System.String,System.String,System.String,System.String)">
-            <summary>
-            【暫存手測・串接後刪】seed head（見 Controller stub TODO）
-            </summary>
-        </member>
-        <member name="M:ERS.DTO.ArPaymentApproval.IArPaymentApprovalService.UpdateCheckStatus(System.String,System.String,System.String)">
-            <summary>
-            【暫存手測・串接後刪】更新 check_status（見 Controller stub TODO）
-            </summary>
-        </member>
         <member name="T:ERS.DTO.ArPayment.ArPaymentApprovedQueryDto">
             <summary>
             繳款已簽核查詢條件
@@ -3290,7 +3385,7 @@
         </member>
         <member name="P:ERS.DTO.ArPayment.ArPaymentApprovedQueryDto.checkStatus">
             <summary>
-            繳款狀態（Unpaid／Paid／IncorrectAmount）
+            繳款狀態複選（Unpaid／Paid／IncorrectAmount）
             </summary>
         </member>
         <member name="P:ERS.DTO.ArPayment.ArPaymentApprovedQueryDto.status">
@@ -3435,7 +3530,7 @@
         </member>
         <member name="P:ERS.DTO.ArPayment.ArPaymentDetailDto.amount">
             <summary>
-            未稅金額
+            繳款金額
             </summary>
         </member>
         <member name="P:ERS.DTO.ArPayment.ArPaymentDetailDto.tax_amount">
@@ -3540,7 +3635,7 @@
         </member>
         <member name="P:ERS.DTO.ArPayment.ArPaymentDetailDto.check_status">
             <summary>
-            繳款狀態
+            繳款狀態（Unpaid／Even／Overpaid／Shortfall）
             </summary>
         </member>
         <member name="P:ERS.DTO.ArPayment.ArPaymentDetailDto.currency">
@@ -3708,6 +3803,11 @@
             公司
             </summary>
         </member>
+        <member name="P:ERS.DTO.ArPayment.ArPaymentHeadDto.companysap">
+            <summary>
+            公司 SAP
+            </summary>
+        </member>
         <member name="P:ERS.DTO.ArPayment.ArPaymentHeadDto.payment_method">
             <summary>
             繳款方式
@@ -3763,6 +3863,11 @@
             愛心碼（TW）
             </summary>
         </member>
+        <member name="P:ERS.DTO.ArPayment.ArPaymentHeadDto.charity_name">
+            <summary>
+            愛心碼名稱
+            </summary>
+        </member>
         <member name="P:ERS.DTO.ArPayment.ArPaymentHeadDto.total_amount">
             <summary>
             繳款總金額
@@ -3775,7 +3880,7 @@
         </member>
         <member name="P:ERS.DTO.ArPayment.ArPaymentHeadDto.check_status">
             <summary>
-            繳款狀態
+            繳款狀態（Unpaid／Paid／IncorrectAmount）
             </summary>
         </member>
         <member name="P:ERS.DTO.ArPayment.ArPaymentHeadDto.cdate">
@@ -3948,6 +4053,46 @@
             指定單號（空則依查詢條件下載可分攤單據）
             </summary>
         </member>
+        <member name="P:ERS.DTO.ArPayment.ArPaymentPriviewDto.rno">
+            <summary>
+            繳款單號
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArPayment.ArPaymentPriviewDto.company">
+            <summary>
+            公司
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArPayment.ArPaymentPriviewDto.payment_subject">
+            <summary>
+            繳款事項（FormData 以 JSON 字串傳 head，勿用 Required 以免綁定階段誤判）
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArPayment.ArPaymentPriviewDto.applicant_name">
+            <summary>
+            申請人姓名
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArPayment.ArPaymentPriviewDto.check_status">
+            <summary>
+            繳款狀態
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArPayment.ArPaymentPriviewDto.cdate">
+            <summary>
+            建立時間（申請日期）
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArPayment.ArPaymentPriviewDto.amount">
+            <summary>
+            未稅金額
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArPayment.ArPaymentPriviewDto.detailCount">
+            <summary>
+            明細行數
+            </summary>
+        </member>
         <member name="T:ERS.DTO.ArPayment.ArPaymentProjectDto">
             <summary>
             繳款單專案分攤 Dto
@@ -4078,6 +4223,16 @@
             修改人
             </summary>
         </member>
+        <member name="P:ERS.DTO.ArPayment.ArPaymentSlipOptionsDto.fubon_bank_code">
+            <summary>
+            TW 富邦銀行代碼（appsettings Fubon:BankCode）
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArPayment.ArPaymentSlipOptionsDto.fubon_bank_name">
+            <summary>
+            TW 富邦銀行名稱（appsettings Fubon:BankName）
+            </summary>
+        </member>
         <member name="T:ERS.DTO.ArPayment.ArPaymentSubmittedListDto">
             <summary>
             繳款已申請列表列
@@ -4205,7 +4360,7 @@
         </member>
         <member name="P:ERS.DTO.ArPayment.ArPaymentSubmittedQueryDto.checkStatus">
             <summary>
-            繳款狀態（Unpaid／Paid／IncorrectAmount）
+            繳款狀態複選（Unpaid／Paid／IncorrectAmount）
             </summary>
         </member>
         <member name="P:ERS.DTO.ArPayment.ArPaymentSubmittedQueryDto.status">
@@ -4261,6 +4416,11 @@
         <member name="P:ERS.DTO.ArSysBarcode.ArSysBarcodeDto.charity_id">
             <summary>
             愛心碼ID
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArSysBarcode.ArSysBarcodeDto.charity_descr">
+            <summary>
+            愛心碼 Name
             </summary>
         </member>
         <member name="P:ERS.DTO.ArSysBarcode.ArSysBarcodeDto.print_indicator">
@@ -4331,36 +4491,6 @@
         <member name="P:ERS.DTO.ArSysBarcode.ArSysCharityOptionDto.descr">
             <summary>
             慈善機構名稱
-            </summary>
-        </member>
-        <member name="T:ERS.DTO.ArSysBarcode.IArSysBarcodeService">
-            <summary>
-            手機條碼主檔應用服務
-            </summary>
-        </member>
-        <member name="M:ERS.DTO.ArSysBarcode.IArSysBarcodeService.GetMine(System.String)">
-            <summary>
-            查詢登入者手機條碼
-            </summary>
-        </member>
-        <member name="M:ERS.DTO.ArSysBarcode.IArSysBarcodeService.GetByEmplid(System.String)">
-            <summary>
-            根據工號查詢手機條碼列表
-            </summary>
-        </member>
-        <member name="M:ERS.DTO.ArSysBarcode.IArSysBarcodeService.GetCharities">
-            <summary>
-            愛心碼下拉
-            </summary>
-        </member>
-        <member name="M:ERS.DTO.ArSysBarcode.IArSysBarcodeService.Save(ERS.DTO.ArSysBarcode.ArSysBarcodeSaveDto,System.String)">
-            <summary>
-            儲存登入者手機條碼
-            </summary>
-        </member>
-        <member name="M:ERS.DTO.ArSysBarcode.IArSysBarcodeService.BatchUpload(Microsoft.AspNetCore.Http.IFormFile,System.String)">
-            <summary>
-            大量上傳
             </summary>
         </member>
         <member name="T:ERS.DTO.ArSysCharity.ArSysCharityDto">
@@ -4551,6 +4681,11 @@
         <member name="P:ERS.DTO.ArSysPaymentItem.ArSysPaymentItemDto.tax_gl_account">
             <summary>
             稅金科目
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.ArSysPaymentItem.ArSysPaymentItemDto.tax_rate">
+            <summary>
+            稅率
             </summary>
         </member>
         <member name="P:ERS.DTO.ArSysPaymentItem.ArSysPaymentItemDto.tax_code">
@@ -4861,11 +4996,6 @@
         <member name="P:ERS.DTO.ArSysSdCustomer.ArSysSdCustomerDto.muser">
             <summary>
             修改人
-            </summary>
-        </member>
-        <member name="T:ERS.DTO.ArSysVcfCustomer.IArSysVcfCustomerService">
-            <summary>
-            客戶代碼主檔應用服務
             </summary>
         </member>
         <member name="T:ERS.DTO.Auditor.AuditorDto">
@@ -6686,6 +6816,26 @@
         <member name="P:ERS.DTO.UberFare.UberExcelDTO.transaction_amt_TW">
             <summary>
             Excel AV
+            </summary>
+        </member>
+        <member name="T:ERS.DTO.UberFare.UberWitravelDto">
+            <summary>
+            Witravel 更新 Uber 行程方案請求資料
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.UberFare.UberWitravelDto.TripId">
+            <summary>
+            Uber 行程編號（Trip ID），對應 Uber 日結行程資料
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.UberFare.UberWitravelDto.Program">
+            <summary>
+            方案名稱，須為系統定義的 Uber 方案之一（可由 GET /api/Uber/getProgramList 取得），例如：一般車資、夜間加班
+            </summary>
+        </member>
+        <member name="P:ERS.DTO.UberFare.UberWitravelDto.userid">
+            <summary>
+            申請人工號，將記錄為此筆資料的修改人
             </summary>
         </member>
         <member name="P:ERS.Application.Contracts.DTO.Application.CashResult.ElecInvStat">

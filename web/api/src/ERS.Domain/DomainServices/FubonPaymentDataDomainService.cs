@@ -47,11 +47,11 @@ namespace ERS.Data
                 //  "port": 22,
                 var todayLineContents = await _iARBankFubonRepository.GetTodayLineContents();
 
-                string hostAddress = this._configuration.GetSection("FubonSFTP:hostAddress").Value;
-                int port =  int.Parse(_configuration.GetSection("FubonSFTP:port").Value);
-                string privateKeyPath =  _configuration.GetSection("FubonSFTP:privateKeyPath").Value;
-                string username =  _configuration.GetSection("FubonSFTP:userAccount").Value;
-                string pwd =  _configuration.GetSection("FubonSFTP:password").Value;
+                string hostAddress = _configuration["hangfire:FubonSFTP:hostAddress"];
+                int port =  int.Parse(_configuration["hangfire:FubonSFTP:port"]);
+                string privateKeyPath =  _configuration["hangfire:FubonSFTP:privateKeyPath"];
+                string username =  _configuration["hangfire:FubonSFTP:userAccount"];
+                string pwd =  _configuration["hangfire:FubonSFTP:password"];
                 Console.WriteLine("get param :hostAddress=" + hostAddress + "port=" + port + "privateKeyPath=" + privateKeyPath + "username=" + username + "pwd=" + pwd);
                 using var client = new SftpClient(
                     hostAddress,

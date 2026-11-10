@@ -11,13 +11,24 @@ export type 入帳API結果<T = unknown> = {
 
 export type 入帳明細編輯 = {
   id: string;
-  custerCode?: string;
-  tradingPartner?: string;
+  docDate?: string | Date;
+  postDate?: string | Date;
+  postKey?: string;
+  acctCode?: string;
+  actamt1?: number;
+  actamt2?: number;
+  txtCode?: string;
+  taxAmt1?: number;
+  taxAmt2?: number;
+  costCenter?: string;
   lineText?: string;
   asinmnt?: string;
-  costCenter?: string;
-  orderNo?: string;
   profiCenter1?: string;
+  custerCode?: string;
+  tradingPartner?: string;
+  /** 非白名單（腳本用來確認被忽略） */
+  orderNo?: string;
+  ref1?: string;
   [key: string]: unknown;
 };
 
@@ -39,12 +50,51 @@ export async function 檢核入帳明細(page: Page, rno: string): Promise<入�
   });
 }
 
+export type 入帳明細新增 = {
+  sourceId: string;
+  docDate?: string | Date;
+  postDate?: string | Date;
+  postKey?: string;
+  acctCode?: string;
+  actamt1?: number;
+  actamt2?: number;
+  txtCode?: string;
+  taxAmt1?: number;
+  taxAmt2?: number;
+  costCenter?: string;
+  lineText?: string;
+  asinmnt?: string;
+  profiCenter1?: string;
+  custerCode?: string;
+  tradingPartner?: string;
+  [key: string]: unknown;
+};
+
+export type 入帳明細存檔 = {
+  updates?: 入帳明細編輯[];
+  inserts?: 入帳明細新增[];
+  deletes?: string[];
+};
+
 /**
- * POST /api/ArCashCarry/update-detail?rno=（僅白名單欄位生效）
+ * POST /api/ArCashCarry/update-detail?rno=（updates／inserts／deletes；僅白名單欄位生效）
  */
 export async function 編輯入帳明細(page: Page, rno: string, edits: 入帳明細編輯[]): Promise<入帳API結果> {
   return await test.step(`update carry detail ${rno}`, async () => {
-    return postCarryApi(page, `update-detail?rno=${encodeURIComponent(rno)}`, edits);
+    return 存檔入帳明細(page, rno, { updates: edits, inserts: [], deletes: [] });
+  });
+}
+
+/**
+ * POST /api/ArCashCarry/update-detail 完整存檔（複製／刪除／更新）
+ */
+export async function 存檔入帳明細(page: Page, rno: string, save: 入帳明細存檔): Promise<入帳API結果> {
+  return await test.step(`save carry detail ${rno}`, async () => {
+    return postCarryApi(page, `update-detail?rno=${encodeURIComponent(rno)}`, {
+      updates: save.updates ?? [],
+      inserts: save.inserts ?? [],
+      deletes: save.deletes ?? [],
+    });
   });
 }
 

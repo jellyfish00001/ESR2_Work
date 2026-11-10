@@ -457,7 +457,7 @@ namespace ERS.Domain.DomainServices
             int pageSize = request.pageSize > 0 ? request.pageSize : 10;  // 每頁大小
             var normalizedRno = request.data.rno?.Trim().ToUpper();
 
-            // signStatus、rno 需以查表後的實際狀態/單號為準，這裡先不過濾，避免用尚未回填的舊值過濾掉資料
+            // 狀態與單號以日結資料為準。
             var query = (await _UberTransactionalDayRepository.WithDetailsAsync())
                 .WhereIf(request.data.startDate.HasValue, q => q.RequestDate >= request.data.startDate.Value.Date)
                 .WhereIf(request.data.endDate.HasValue, q => q.RequestDate <= request.data.endDate.Value.Date)
@@ -477,6 +477,7 @@ namespace ERS.Domain.DomainServices
             // 將資料從實體轉換為 DTO
             List<UberTransactionalDayDto> uberTransactionalDayList = _objectMapper.Map<List<UberTransactionalDay>, List<UberTransactionalDayDto>>(matchedEntities);
 
+            /*
             // 適用一般車資/夜間加班/交通車無法搭乘方案的資料，狀態來自 CashHead (以 rno 對應)
             var cashHeadPrograms = new List<string>
             {
@@ -527,7 +528,9 @@ namespace ERS.Domain.DomainServices
                 }
             }
 
-            // 查表回填完成後，才依實際 signStatus、rno 過濾
+            */
+
+            // 依日結資料的 signStatus、rno 過濾
             var filteredList = uberTransactionalDayList
                 .WhereIf(!request.data.signStatus.IsNullOrEmpty(), i => request.data.signStatus.Contains(i.SignStatus))
                 .WhereIf(!string.IsNullOrEmpty(normalizedRno), i => (i.rno ?? string.Empty).ToUpper().Contains(normalizedRno))
@@ -862,7 +865,8 @@ namespace ERS.Domain.DomainServices
         public async Task<FileResult> UberMonthTransformation(string fileRno, string userid, string selectedUberId)
         {
 
-            var uberMonths = await _uberMonthlyStatusDetailRepository.GetUberMonthlyDetailByFileRno(fileRno);
+            var uberMonths = await _uberMonthlyStatusDetailRepository.GetUberMonthlyDetailFilterUnrecognized(fileRno, false);
+
             using var newStream = new MemoryStream();
             var newWorkbook = new XSSFWorkbook(); // 創建新工作簿
             var newSheet = newWorkbook.CreateSheet("ProcessedData");
@@ -944,11 +948,7 @@ namespace ERS.Domain.DomainServices
                         newRow.CreateCell(2).SetCellValue(uberdata.EmployeeId ?? string.Empty);
                         newRow.CreateCell(3).SetCellValue(ERSConsts.Uber_Tax_No);
                         newRow.CreateCell(4).SetCellValue(
-                            (
-                                !string.IsNullOrWhiteSpace(cashDetail?.summary)
-                                    ? $"{employeeData?.name}{cashDetail.summary}"
-                                    : $"{employeeData?.name}{ExtractStreetName(uberdata.PickupAddress)}-{ExtractStreetName(uberdata.DropOffAddress)}"
-                            ).Replace(" ", string.Empty)
+                            $"{employeeData?.name}-{uberdata.Program}".Replace(" ", string.Empty)
                         );
                         newRow.CreateCell(5).SetCellValue(string.Empty);
                         newRow.CreateCell(6).SetCellValue(!string.IsNullOrEmpty(selectedUberId) ? selectedUberId : string.Empty);
@@ -1733,13 +1733,14 @@ namespace ERS.Domain.DomainServices
                         detail.SetId(GuidGenerator.Create());
                         detail.fileRno = fileRno;
 
+                        // 如果存在於 上傳不認列清單，強制改成不認列
                         if (!string.IsNullOrEmpty(detail.MonthTripId) && fileTripIdSet.Contains(detail.MonthTripId))
                         {
-                            detail.islist = true;
+                            detail.islist = false;
+                            detail.signStatus = ERSConsts.FormStatus.Unrecognized.ToValue();
+                            detail.muser = userId;
+                            detail.mdate = DateTime.Now;
                         }
-
-                        detail.muser = null;
-                        detail.mdate = null;
                     }
 
                     // newmonthly、newMonthlyDetailList 皆為既有資料，這裡是更新而非新增
@@ -2537,6 +2538,47 @@ namespace ERS.Domain.DomainServices
             return ResultHelper.Success(ls);
         }
 
+        public async Task<Result<string>> UberUpdateProgram(UberWitravelDto requestData)
+        {
+            Result<string> result = new Result<string>();
+
+            try
+            {
+                // 確認方案名稱是否有匹配 Uber 方案名
+                var programList = Enum.GetValues(typeof(ERSConsts.UberProgram))
+                    .Cast<ERSConsts.UberProgram>()
+                    .Select(x => x.ToValue())
+                    .ToList();
+
+                if (!programList.Contains(requestData.Program))
+                {
+                    return ResultHelper.Error(result, L["NullProgram"]);
+                }
+
+                // 查詢是否有對應 TripId 資料
+                var uberData = await _UberTransactionalDayRepository.GetUberTransactionalDayList(requestData.TripId);
+                if (uberData == null)
+                {
+                    return ResultHelper.Error(result, L["NullUberDayTripId"]);
+                }
+
+                // 更新 ( 方案 & 申請人 [修改人] )  
+                uberData.ToList().ForEach(x =>
+                {
+                    x.Program = requestData.Program;
+                    x.muser = requestData.userid;
+                    x.mdate = DateTime.Now;
+                });
+
+                await _UberTransactionalDayRepository.UpdateManyAsync(uberData);
+
+                return ResultHelper.Success(result.data);
+            }
+            catch (Exception ex)
+            {
+                return ResultHelper.SystemError(result, ex.Message);
+            }
+        }
+
     }
 }
-

@@ -139,7 +139,6 @@ namespace ERS.DomainServices
               _logger.LogInformation("Sending email to department assistants: {count}", deptAssistants.Count);
               string sopPath="help/payment_sop/ALL/MobileBarcodeSOP.pdf";
               MemoryStream memoryStream = null;
-              byte[] sopBytes = null;
 
               try{
                 //去Minio取SOP檔案
@@ -160,10 +159,15 @@ namespace ERS.DomainServices
                   if(memoryStream == null)
                     _emailHelper.SendEmail("請協助至「ERS個人中心」上傳同仁電子發票載具資料", employeeInfo.email_address_a, "", mailBody);
                   else{
-                    sopBytes = memoryStream.ToArray();
+                    byte[] sopBytes = memoryStream.ToArray();
                     _logger.LogInformation("SOP 檔案大小：{size} bytes", sopBytes.Length);
-                    using var attachmentStream =  new MemoryStream(sopBytes, writable: false);
-                    _emailHelper.SendEmail("請協助至「ERS個人中心」上傳同仁電子發票載具資料", employeeInfo.email_address_a, "", mailBody, file: attachmentStream, fileName: "批次上傳SOP.pdf");                    
+                    MemoryStream attachmentStream =  new MemoryStream(sopBytes);
+                    _logger.LogInformation("SendEmail收件者 {email}", employeeInfo.email_address_a);
+                    try{ 
+                      _emailHelper.SendEmail("請協助至「ERS個人中心」上傳同仁電子發票載具資料", employeeInfo.email_address_a, "", mailBody, file: attachmentStream, fileName: "批次上傳SOP.pdf");                    
+                    }catch (Exception ex){
+                      _logger.LogError(ex,"寄送郵件失敗，收件者 {email}",employeeInfo.email_address_a);
+                    }
                   }
                 }
               }

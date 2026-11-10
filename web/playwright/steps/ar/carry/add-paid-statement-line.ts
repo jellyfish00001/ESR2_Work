@@ -68,7 +68,7 @@ export async function 新增已繳款對帳單明細(page: Page, data: 已繳款
     await docModal.locator('.ant-modal-footer button.ant-btn-primary').click();
     await expect(docModal).toBeHidden({ timeout: 15_000 });
 
-    const amount = modal.locator('input[formcontrolname=amount]');
+    const amount = modal.locator('app-number-input[formcontrolname="amount"] input');
     await expect(amount, '選單後應帶入金額').not.toHaveValue(/^(0|)$/, { timeout: 10_000 });
 
     await modal.locator('.ant-modal-footer button.ant-btn-primary').last().click();

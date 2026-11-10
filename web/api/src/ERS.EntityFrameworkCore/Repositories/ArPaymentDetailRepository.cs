@@ -1,13 +1,14 @@
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using ERS.Entities;
 using ERS.EntityFrameworkCore;
 using ERS.IRepositories;
+using Microsoft.EntityFrameworkCore;
+using OracleInternal.Sharding;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using Volo.Abp.Domain.Repositories.EntityFrameworkCore;
 using Volo.Abp.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore;
-using System.Linq;
 
 namespace ERS.Repositories
 {
@@ -34,8 +35,14 @@ namespace ERS.Repositories
             var dbContext = await GetDbContextAsync();
             return await dbContext.Set<ArPaymentDetail>()
                 .Where(x => rnos.Contains(x.rno))
-                .OrderBy(x => x.line_no)
                 .ToListAsync();
+        }
+
+        public async Task<List<ArPaymentDetail>> IssueTwVirtualAccountsAndMail(ArPaymentHead head)
+        {
+            return (await GetDbSetAsync()).Where(d => d.rno == head.rno && !d.isdeleted)
+                .OrderBy(d => d.line_no)
+                .ToList();
         }
     }
 }

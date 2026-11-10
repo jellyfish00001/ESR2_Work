@@ -39,9 +39,9 @@ namespace ERS.DTO.ArPayment
         public string applicantEmplid { get; set; }
 
         /// <summary>
-        /// 繳款狀態（Unpaid／Paid／IncorrectAmount）
+        /// 繳款狀態複選（Unpaid／Paid／IncorrectAmount）
         /// </summary>
-        public string checkStatus { get; set; }
+        public List<string> checkStatus { get; set; }
 
         /// <summary>
         /// 單據狀態（FormStatus Description）

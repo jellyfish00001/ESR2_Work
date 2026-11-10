@@ -506,7 +506,7 @@ export class RQ201Component implements OnInit, OnDestroy {
           this.payeeInfo = res;
           this.commonSrv.getCompanyList(value).toPromise().then(
             (data) => {
-            this.payeeCompanyList = data
+              this.payeeCompanyList = data
             });
           let costDeptInfo = await this.getGetCostDeptid(this.applicantInfo?.deptid, this.applicantInfo?.company);
           if (costDeptInfo) this.applicantInfo.costdeptid = costDeptInfo?.body?.data;
@@ -740,6 +740,7 @@ export class RQ201Component implements OnInit, OnDestroy {
           let defaultUser: Approver = { emplid: this.userInfo?.emplid, name: this.userInfo?.cname, nameA: this.userInfo?.ename, display: this.userInfo?.ename };
           this.employeeInfoList.push(defaultUser);
           this.headForm.controls.selectedUser.setValue(this.employeeInfoList[0]);
+          this.headForm.controls.ext.setValue(this.userInfo?.phone);
           this.getEmployeeInfo();
         }
       }
@@ -793,7 +794,7 @@ export class RQ201Component implements OnInit, OnDestroy {
       this.headForm.controls.payee.setValue(headData?.payeeId);
       await this.commonSrv.getCompanyList(headData?.payeeId).toPromise().then(
         (data) => {
-        this.payeeCompanyList = data
+          this.payeeCompanyList = data
         });
       this.headForm.controls.payeeName.setValue(headData?.payeename); //申请人姓名
       this.curr = headData?.currency;
@@ -1080,7 +1081,6 @@ export class RQ201Component implements OnInit, OnDestroy {
       this.headForm.controls.applicantName.setValue(this.userInfo.cname);
       this.headForm.controls.dept.setValue(this.userInfo.deptid);
     }
-    this.headForm.controls.ext.setValue(this.applicantInfo.phone);
 
     this.costdeptid.deptId = this.applicantInfo.costdeptid;
     this.isaccount = this.applicantInfo.isaccount;
@@ -1102,7 +1102,7 @@ export class RQ201Component implements OnInit, OnDestroy {
     ).subscribe((res) => {
       if (res && res.status === 200 && !!res.body) {
         if (res.body.status == 1) {
-          this.companyList = res.body.data;
+          this.companyList = this.commonSrv.excludeWHKHFromFormCompanyList(res.body.data || []);
           if (
             !this.companyList.includes(this.headForm.controls.companyCode.value)
           )
@@ -2794,7 +2794,7 @@ export class RQ201Component implements OnInit, OnDestroy {
     this.Service.doGet(
       this.EnvironmentconfigService.authConfig.ersUrl + URLConst.QueryCategoryListByUserId, { userId: userId }).subscribe((res) => {
         if (res && res.status === 200 && res.body != null) {
-          this.companyList = res.body.data || [] as BDcompanyCategory[];
+          this.companyList = this.commonSrv.excludeWHKHFromFormCompanyList(res.body.data || [] as BDcompanyCategory[]);
           if (this.companyList.length > 0) {
             this.companyList.sort((a, b) => {
               // 按 primary 排序，true 的排在前面
@@ -2870,7 +2870,7 @@ export class RQ201Component implements OnInit, OnDestroy {
     this.Service.doGet(
       this.EnvironmentconfigService.authConfig.ersUrl + URLConst.QueryCategoryListByUserId, { userId: userId }).subscribe((res) => {
         if (res && res.status === 200 && res.body != null) {
-          this.companyList = res.body.data || [] as BDcompanyCategory[];
+          this.companyList = this.commonSrv.excludeWHKHFromFormCompanyList(res.body.data || [] as BDcompanyCategory[]);
           if (companyList.length > 0) {
             companyList.forEach(element => {
               if (element.primary) {

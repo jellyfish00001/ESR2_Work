@@ -33,6 +33,11 @@ namespace ERS.DTO.ArSysBarcode
         public string charity_id { get; set; }
 
         /// <summary>
+        /// 愛心碼 Name
+        /// </summary>
+        public string charity_descr { get; set; }
+
+        /// <summary>
         /// 打印標識 Y/N
         /// </summary>
         public string print_indicator { get; set; }

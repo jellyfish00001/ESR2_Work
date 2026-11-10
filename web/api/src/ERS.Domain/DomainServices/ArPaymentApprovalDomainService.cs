@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -31,9 +32,8 @@ namespace ERS.DomainServices
         private const string LegacyTreasuryStepName = "Treasure";
         private readonly IArApprovalFlowRepository _arApprovalFlowRepository;
         private readonly IArApproverRepository _arApproverRepository;
-        private readonly IRepository<ArPaymentHead, Guid> _arPaymentHeadRepository;
-        private readonly IRepository<ArSysPaymentItem, Guid> _paymentItemRepository;
-        private readonly IRepository<ArSysPaymentType, Guid> _paymentTypeRepository;
+        private readonly IArPaymentHeadRepository _arPaymentHeadRepository;
+        private readonly IArPaymentItemRepository _paymentItemRepository;
         private readonly IBDCompanyCategoryRepository _companyCategoryRepository;
         private readonly IEmpOrgRepository _empOrgRepository;
         private readonly IEmployeeInfoRepository _employeeInfoRepository;
@@ -42,18 +42,22 @@ namespace ERS.DomainServices
         private readonly ILogger<ArPaymentApprovalDomainService> _logger;
         private readonly IArMailDomainService _arMailDomainService;
         private readonly IFubonDomainService _fubonDomainService;
-        private readonly IRepository<ArPaymentDetail, Guid> _arPaymentDetailRepository;
+        private readonly IArBankStmtDomainService _bankStmtDomainService;
+        private readonly IArPaymentDetailRepository _arPaymentDetailRepository;
         private readonly IArCashCarryHeadDetailDomainService _arCashCarryHeadDetailDomainService;
         private readonly IArCashCarryDomainService _arCashCarryDomainService;
         private readonly IUnitOfWorkManager _unitOfWorkManager;
+        private readonly IAppConfigRepository _appConfigRepository;
+        private readonly IArApproverDomainService _arApproverDomainService;
+        private readonly IMailLogRepository _mailLogRepository;
+        private readonly Common.EmailHelper _emailHelper;
         private HashSet<string> _treeLevelNamesCache;
 
         public ArPaymentApprovalDomainService(
             IArApprovalFlowRepository arApprovalFlowRepository,
             IArApproverRepository arApproverRepository,
-            IRepository<ArPaymentHead, Guid> arPaymentHeadRepository,
-            IRepository<ArSysPaymentItem, Guid> paymentItemRepository,
-            IRepository<ArSysPaymentType, Guid> paymentTypeRepository,
+            IArPaymentHeadRepository arPaymentHeadRepository,
+            IArPaymentItemRepository paymentItemRepository,
             IBDCompanyCategoryRepository companyCategoryRepository,
             IEmpOrgRepository empOrgRepository,
             IEmployeeInfoRepository employeeInfoRepository,
@@ -62,16 +66,20 @@ namespace ERS.DomainServices
             ILogger<ArPaymentApprovalDomainService> logger,
             IArMailDomainService arMailDomainService,
             IFubonDomainService fubonDomainService,
-            IRepository<ArPaymentDetail, Guid> arPaymentDetailRepository,
+            IArBankStmtDomainService bankStmtDomainService,
+            IArPaymentDetailRepository arPaymentDetailRepository,
             IArCashCarryHeadDetailDomainService arCashCarryHeadDetailDomainService,
             IArCashCarryDomainService arCashCarryDomainService,
-            IUnitOfWorkManager unitOfWorkManager)
+            IUnitOfWorkManager unitOfWorkManager,
+            IAppConfigRepository appConfigRepository,
+            IArApproverDomainService arApproverDomainService,
+            IMailLogRepository mailLogRepository,
+            Common.EmailHelper emailHelper)
         {
             _arApprovalFlowRepository = arApprovalFlowRepository;
             _arApproverRepository = arApproverRepository;
             _arPaymentHeadRepository = arPaymentHeadRepository;
             _paymentItemRepository = paymentItemRepository;
-            _paymentTypeRepository = paymentTypeRepository;
             _companyCategoryRepository = companyCategoryRepository;
             _empOrgRepository = empOrgRepository;
             _employeeInfoRepository = employeeInfoRepository;
@@ -80,10 +88,15 @@ namespace ERS.DomainServices
             _logger = logger;
             _arMailDomainService = arMailDomainService;
             _fubonDomainService = fubonDomainService;
+            _bankStmtDomainService = bankStmtDomainService;
             _arPaymentDetailRepository = arPaymentDetailRepository;
             _arCashCarryHeadDetailDomainService = arCashCarryHeadDetailDomainService;
             _arCashCarryDomainService = arCashCarryDomainService;
             _unitOfWorkManager = unitOfWorkManager;
+            _appConfigRepository = appConfigRepository;
+            _arApproverDomainService = arApproverDomainService;
+            _mailLogRepository = mailLogRepository;
+            _emailHelper = emailHelper;
         }
 
         /// <summary>
@@ -124,7 +137,7 @@ namespace ERS.DomainServices
                 // 部級主管關
                 bool isTw = string.Equals(
                     area, ERSConsts.InvoiceArea.TW.ToString(), StringComparison.OrdinalIgnoreCase);
-                bool needDeptManager = await NeedDeptManagerStep(area, head.payment_type);
+                bool needDeptManager = NeedDeptManagerStep(area, head.payment_type);
                 if (needDeptManager)
                 {
                     ArPaymentFlowStepCandidate deptStep = await BuildDeptManagerStep(head);
@@ -151,9 +164,9 @@ namespace ERS.DomainServices
                     return ResultHelper.Error(result, L["ArPaymentApproval-TwPersonInChargeRequired", head.rno]);
                 }
 
-                // 已繳款則先組第二階段，失敗就不寫入
+                // 已繳款／金額有誤，或現金（無論繳款狀態）→ 同次產第二階段；失敗整筆不寫入
                 List<ArPaymentFlowStepCandidate> stage2Candidates = null;
-                if (IsStage2CheckStatusAllowed(head.check_status))
+                if (ShouldGenerateStage2OnSubmit(head.check_status, head.payment_method))
                 {
                     stage2Candidates = new List<ArPaymentFlowStepCandidate>();
                     string stage2Error = await BuildStage2Candidates(head, item, stage2Candidates);
@@ -213,7 +226,8 @@ namespace ERS.DomainServices
                         L["ArPaymentApproval-Stage2CheckStatusInvalid", head.check_status]);
                 }
 
-                if (await HasStage2Flows(rno))
+                // 已有進行中 Stage2 則不重產；補繳刪後續關後暫無 open Stage2，待 Job 再呼叫時可 append
+                if (await HasOpenStage2Flows(rno))
                 {
                     List<ArApprovalFlow> existing = await _arApprovalFlowRepository.GetCurrentCountByRno(rno);
                     List<ArApprovalFlow> stage2 = existing
@@ -251,12 +265,18 @@ namespace ERS.DomainServices
                     return ResultHelper.Success(_objectMapper.Map<List<ArApprovalFlow>, List<ArApprovalFlowDto>>(flows), "Success", flows.Count);
                 }
 
-                // AR01 由 system 結案
-                if (IsNoNeedPostPaymentType(head.payment_type))
+                // AR01 只有待簽關已是會計初審一時才結案；資金／承辦人二次仍待人簽
+                if (await TryCloseNoNeedPostStage2(head, rno, userId))
                 {
-                    await CloseStage2BySystem(head, flows);
                     await TrySendArApproveFollowUpMail(head);
-                    return ResultHelper.Success(_objectMapper.Map<List<ArApprovalFlow>, List<ArApprovalFlowDto>>(flows), "Success", flows.Count);
+                    List<ArApprovalFlow> closed = await _arApprovalFlowRepository.GetCurrentCountByRno(rno);
+                    List<ArApprovalFlow> stage2Closed = closed
+                        .Where(f => IsStage2Step(f.stepname))
+                        .ToList();
+                    return ResultHelper.Success(
+                        _objectMapper.Map<List<ArApprovalFlow>, List<ArApprovalFlowDto>>(stage2Closed),
+                        "Success",
+                        stage2Closed.Count);
                 }
 
                 // head 轉待簽並通知
@@ -340,6 +360,7 @@ namespace ERS.DomainServices
                         // After 視同當前關已同意
                         await RefreshHeadStatusAfterApprove(head, request.rno, approverId);
                         await TryIssueTwVirtualAccounts(head, current, false);
+                        await FillNonTwBankNames(head, current, approverId);
                         await TrySetCarryAcctant(isFinance1Approve, request.rno, approverId);
                         if (!isFinance1Approve)
                         {
@@ -381,13 +402,14 @@ namespace ERS.DomainServices
                     await _arApprovalFlowRepository.UpdateAsync(sibling, true);
                 }
 
-                // 推進下一關
+                // 推進下一關；AR01 走到會計初審一才由 system 結案
                 await ActivateNextStep(request.rno, current);
-                await TryCloseNoNeedPostStage2(head, request.rno);
+                await TryCloseNoNeedPostStage2(head, request.rno, approverId);
                 await RefreshHeadStatusAfterApprove(head, request.rno, approverId);
 
                 // 虛擬帳號、入賬明細與通知信
                 await TryIssueTwVirtualAccounts(head, current, false);
+                await FillNonTwBankNames(head, current, approverId);
                 await TrySetCarryAcctant(isFinance1Approve, request.rno, approverId);
                 if (!isFinance1Approve)
                 {
@@ -668,11 +690,127 @@ namespace ERS.DomainServices
                 head.muser = approverId;
                 head.mdate = now;
                 await _arPaymentHeadRepository.UpdateAsync(head, true);
-                // 本期無 ReturnApply 範本；不誤用 RejectApply
-                _logger.LogInformation(
-                    "ArPayment Return completed for {Rno} by {Approver}; no return mail template",
-                    request.rno,
-                    approverId);
+
+                MailParam returnMail = BuildArMailParam(head);
+                returnMail.remark = request.comment;
+                returnMail.signUser = approverId;
+                await TrySendArMail(head.rno, () => _arMailDomainService.ReturnEmail(returnMail));
+
+                return ResultHelper.Success("OK");
+            }
+            catch (Exception ex)
+            {
+                return ResultHelper.SystemError(result, ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// 承辦二次補繳：通過 PIC2、關閉後續關、寄短缺補繳信；不產 Stage2（待 Job 確認補繳入帳後再 GenerateStage2）
+        /// </summary>
+        public async Task<Result<string>> Makeup(ArApprovalFlowDto request, string userId)
+        {
+            Result<string> result = new Result<string>();
+            try
+            {
+                if (request == null || string.IsNullOrWhiteSpace(request.rno))
+                {
+                    return ResultHelper.Error(result, L["ArPaymentSlip-RnoRequired"]);
+                }
+
+                string approverId = string.IsNullOrWhiteSpace(request.approveremplid)
+                    ? userId
+                    : request.approveremplid.Trim();
+                if (string.IsNullOrWhiteSpace(approverId))
+                {
+                    return ResultHelper.Error(result, L["ArPaymentApproval-ApproverRequired"]);
+                }
+
+                ArPaymentHead head = await FindHeadByRno(request.rno);
+                if (head == null)
+                {
+                    return ResultHelper.Error(result, L["ArPaymentApproval-HeadNotFound", request.rno]);
+                }
+
+                List<ArApprovalFlow> currentFlows = await _arApprovalFlowRepository.GetCurrentCountByRno(request.rno);
+                ArApprovalFlow current = currentFlows.FirstOrDefault(f =>
+                    f.status == ERSConsts.FormStatus.PendingApproval.ToValue()
+                    && StringHelper.ContainsId(f.aassignedemplid, approverId));
+
+                if (current == null)
+                {
+                    return ResultHelper.Error(result, L["notTheCurrentSigner"]);
+                }
+
+                if (!string.Equals(
+                        current.stepname,
+                        ERSConsts.FinanceSignType.PersonInCharge2nd.ToValue(),
+                        StringComparison.Ordinal))
+                {
+                    return ResultHelper.Error(result, L["ArPaymentApproval-MakeupNotPic2"]);
+                }
+
+                List<ArPaymentDetail> details = await _arPaymentDetailRepository.GetByRnoAsync(request.rno);
+                List<ArPaymentDetail> shortfallDetails = (details ?? new List<ArPaymentDetail>())
+                    .Where(d => string.Equals(
+                        ArPaymentCheckStatusHelper.NormalizeDetailStatus(d.check_status),
+                        ERSConsts.ArPaymentDetailCheckStatus.Shortfall.ToValue(),
+                        StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+                if (shortfallDetails.Count == 0)
+                {
+                    return ResultHelper.Error(result, L["ArPaymentApproval-MakeupNoShortfall"]);
+                }
+
+                EmployeeInfo employee = await _employeeInfoRepository.QueryByEmplid(approverId);
+                DateTime now = DateTime.Now;
+                string makeupComment = ERSConsts.ArMakeupApproveComment;
+
+                current.status = ERSConsts.FormStatus.Approved.ToValue();
+                current.approveremplid = approverId;
+                current.approvername = employee?.name_a ?? employee?.name;
+                current.approverdeptid = employee?.deptid;
+                current.approvedate = now;
+                current.comment = makeupComment;
+                current.nextflowid = Guid.Empty;
+                current.muser = approverId;
+                current.mdate = now;
+                await _arApprovalFlowRepository.UpdateAsync(current, true);
+
+                List<ArApprovalFlow> sameStepPending = currentFlows
+                    .Where(f => f.Id != current.Id
+                        && f.step == current.step
+                        && f.status == ERSConsts.FormStatus.PendingApproval.ToValue())
+                    .ToList();
+                foreach (ArApprovalFlow sibling in sameStepPending)
+                {
+                    sibling.status = ERSConsts.FormStatus.Approved.ToValue();
+                    sibling.approveremplid = approverId;
+                    sibling.approvername = current.approvername;
+                    sibling.approverdeptid = current.approverdeptid;
+                    sibling.approvedate = now;
+                    sibling.comment = makeupComment;
+                    sibling.nextflowid = Guid.Empty;
+                    sibling.muser = approverId;
+                    sibling.mdate = now;
+                    await _arApprovalFlowRepository.UpdateAsync(sibling, true);
+                }
+
+                // 移除 PIC2 之後尚未完成的關卡；補繳入帳後由 Job UpdateCheckStatus 再 GenerateStage2
+                List<ArApprovalFlow> subsequentOpen = currentFlows
+                    .Where(f => f.order > current.order && IsOpenFlowStatus(f.status))
+                    .ToList();
+                foreach (ArApprovalFlow open in subsequentOpen)
+                {
+                    await _arApprovalFlowRepository.DeleteAsync(open, true);
+                }
+
+                // 維持審核中、暫無待簽關；等 Job 確認補繳入帳後才重啟 Stage2
+                head.status = ERSConsts.FormStatus.PendingApproval.ToValue();
+                head.muser = approverId;
+                head.mdate = now;
+                await _arPaymentHeadRepository.UpdateAsync(head, true);
+
+                await TrySendArMakeupShortfallMail(head, shortfallDetails);
 
                 return ResultHelper.Success("OK");
             }
@@ -856,7 +994,9 @@ namespace ERS.DomainServices
                 }
 
                 string status = (checkStatus ?? string.Empty).Trim();
-                if (!IsKnownCheckStatus(status))
+                bool isHeadStatus = IsKnownCheckStatus(status);
+                bool isDetailStatus = IsKnownDetailCheckStatus(status);
+                if (!isHeadStatus && !isDetailStatus)
                 {
                     return ResultHelper.Error(result, L["ArPaymentApproval-CheckStatusInvalid"]);
                 }
@@ -867,10 +1007,47 @@ namespace ERS.DomainServices
                     return ResultHelper.Error(result, L["ArPaymentApproval-HeadNotFound", rno]);
                 }
 
-                head.check_status = status;
+                DateTime now = DateTime.Now;
+                List<ArPaymentDetail> details = (await _arPaymentDetailRepository.WithDetailsAsync())
+                    .Where(d => !d.isdeleted && d.rno == head.rno)
+                    .ToList();
+
+                string detailStatus;
+                string headStatus;
+                if (isDetailStatus)
+                {
+                    detailStatus = ArPaymentCheckStatusHelper.NormalizeDetailStatus(status);
+                    foreach (ArPaymentDetail detail in details)
+                    {
+                        detail.check_status = detailStatus;
+                        detail.muser = userId;
+                        detail.mdate = now;
+                    }
+                    headStatus = ArPaymentCheckStatusHelper.AggregateHeadStatus(
+                        details.Select(d => d.check_status));
+                }
+                else
+                {
+                    headStatus = status;
+                    detailStatus = ArPaymentCheckStatusHelper.MapDetailFromHead(status);
+                    foreach (ArPaymentDetail detail in details)
+                    {
+                        detail.check_status = detailStatus;
+                        detail.muser = userId;
+                        detail.mdate = now;
+                    }
+                }
+
+                head.check_status = headStatus;
                 head.muser = userId;
-                head.mdate = DateTime.Now;
+                head.mdate = now;
                 await _arPaymentHeadRepository.UpdateAsync(head, true);
+
+                if (details.Count > 0)
+                {
+                    await _arPaymentDetailRepository.UpdateManyAsync(details, true);
+                }
+
                 return ResultHelper.Success("OK");
             }
             catch (Exception ex)
@@ -887,8 +1064,8 @@ namespace ERS.DomainServices
         /// </summary>
         private async Task<ArPaymentHead> FindHeadByRno(string rno)
         {
-            return await (await _arPaymentHeadRepository.GetQueryableAsync())
-                .FirstOrDefaultAsync(h => h.rno == rno);
+            return (await _arPaymentHeadRepository.GetByRno(rno));
+                
         }
 
         /// <summary>
@@ -1021,12 +1198,12 @@ namespace ERS.DomainServices
         }
 
         /// <summary>
-        /// 目前 count 是否已含 Stage2 關卡
+        /// 目前 count 是否仍有進行中（pending／future）的 Stage2 關卡
         /// </summary>
-        private async Task<bool> HasStage2Flows(string rno)
+        private async Task<bool> HasOpenStage2Flows(string rno)
         {
             List<ArApprovalFlow> flows = await _arApprovalFlowRepository.GetCurrentCountByRno(rno);
-            return flows.Any(f => IsStage2Step(f.stepname));
+            return flows.Any(f => IsStage2Step(f.stepname) && IsOpenFlowStatus(f.status));
         }
 
         /// <summary>
@@ -1125,7 +1302,7 @@ namespace ERS.DomainServices
         }
 
         /// <summary>
-        /// 是否為已知繳款狀態代碼
+        /// 是否為已知表頭繳款狀態代碼
         /// </summary>
         private static bool IsKnownCheckStatus(string checkStatus)
         {
@@ -1135,9 +1312,20 @@ namespace ERS.DomainServices
         }
 
         /// <summary>
+        /// 是否為已知明細繳款狀態代碼
+        /// </summary>
+        private static bool IsKnownDetailCheckStatus(string checkStatus)
+        {
+            return string.Equals(checkStatus, ERSConsts.ArPaymentDetailCheckStatus.Unpaid.ToValue(), StringComparison.OrdinalIgnoreCase)
+                || string.Equals(checkStatus, ERSConsts.ArPaymentDetailCheckStatus.Even.ToValue(), StringComparison.OrdinalIgnoreCase)
+                || string.Equals(checkStatus, ERSConsts.ArPaymentDetailCheckStatus.Overpaid.ToValue(), StringComparison.OrdinalIgnoreCase)
+                || string.Equals(checkStatus, ERSConsts.ArPaymentDetailCheckStatus.Shortfall.ToValue(), StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
         /// 是否需產生部級主管關
         /// </summary>
-        private async Task<bool> NeedDeptManagerStep(string area, string paymentTypeCode)
+        private static bool NeedDeptManagerStep(string area, string paymentTypeCode)
         {
             bool isTw = string.Equals(
                 area, ERSConsts.InvoiceArea.TW.ToString(), StringComparison.OrdinalIgnoreCase);
@@ -1146,39 +1334,34 @@ namespace ERS.DomainServices
                 return true;
             }
 
-            return await IsProjectLossPaymentType(paymentTypeCode);
+            return IsProjectLossPaymentType(paymentTypeCode);
         }
 
         /// <summary>
-        /// 繳款類別名稱是否含遺失賠償
+        /// 繳款類別是否為 AR02（專案遺失賠償）
         /// </summary>
-        private async Task<bool> IsProjectLossPaymentType(string paymentTypeCode)
+        private static bool IsProjectLossPaymentType(string paymentTypeCode)
         {
-            if (string.IsNullOrWhiteSpace(paymentTypeCode))
-            {
-                return false;
-            }
-
-            ArSysPaymentType type = await (await _paymentTypeRepository.GetQueryableAsync())
-                .FirstOrDefaultAsync(t => t.payment_type_code == paymentTypeCode);
-            if (type == null)
-            {
-                return false;
-            }
-
-            string keyword = "遺失賠償";
-            return ContainsKeyword(type.payment_type_name_zhtw, keyword)
-                || ContainsKeyword(type.payment_type_name_zhcn, keyword)
-                || ContainsKeyword(type.payment_type_name_en, keyword);
+            return string.Equals(
+                paymentTypeCode?.Trim(),
+                ERSConsts.ArPaymentType_ProjectLoss,
+                StringComparison.OrdinalIgnoreCase);
         }
 
         /// <summary>
-        /// 字串是否含關鍵字（忽略大小寫）
+        /// 付款方式是否為現金
         /// </summary>
-        private static bool ContainsKeyword(string text, string keyword)
+        private static bool IsCashPaymentMethod(string paymentMethod)
         {
-            return !string.IsNullOrWhiteSpace(text)
-                && text.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0;
+            return string.Equals(paymentMethod?.Trim(), "CASH", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// 送出時是否同產 Stage2：已繳／金額有誤，或現金（含未繳）
+        /// </summary>
+        internal static bool ShouldGenerateStage2OnSubmit(string checkStatus, string paymentMethod)
+        {
+            return IsStage2CheckStatusAllowed(checkStatus) || IsCashPaymentMethod(paymentMethod);
         }
 
         /// <summary>
@@ -1413,20 +1596,16 @@ namespace ERS.DomainServices
             ArSysPaymentItem item,
             List<ArPaymentFlowStepCandidate> candidates)
         {
-            // 現金才有資金關
-            if (string.Equals(head.payment_method, "CASH", StringComparison.OrdinalIgnoreCase))
+            // 現金才有資金關，查無人員即中止
+            if (IsCashPaymentMethod(head.payment_method))
             {
                 ArPaymentFlowStepCandidate fundStep = await BuildFundStep(head);
-                if (fundStep != null)
+                if (fundStep == null)
                 {
-                    candidates.Add(fundStep);
+                    return L["ArPaymentApproval-FundApproverRequired"];
                 }
-                else
-                {
-                    _logger.LogWarning(
-                        "Skip fund step for {Rno}: no Fund/Treasury approver for company={Company}",
-                        head.rno, head.company);
-                }
+
+                candidates.Add(fundStep);
             }
 
             // 承辦人二次關
@@ -1495,28 +1674,45 @@ namespace ERS.DomainServices
         }
 
         /// <summary>
-        /// AR01：第一階段結束後 Stage2 被推進待簽時，改由 system 結案剩餘 Stage2 關
+        /// AR01：待簽關已是會計初審一時，初審一與初審二由 system 結案並產生 NoNeedPost 入賬明細
         /// </summary>
-        private async Task TryCloseNoNeedPostStage2(ArPaymentHead head, string rno)
+        private async Task<bool> TryCloseNoNeedPostStage2(ArPaymentHead head, string rno, string userId)
         {
             if (!IsNoNeedPostPaymentType(head.payment_type))
             {
-                return;
+                return false;
             }
 
             List<ArApprovalFlow> flows = await _arApprovalFlowRepository.GetCurrentCountByRno(rno);
-            bool stage2Started = flows.Any(f =>
-                IsStage2Step(f.stepname)
-                && f.status == ERSConsts.FormStatus.PendingApproval.ToValue());
-            if (!stage2Started)
+            ArApprovalFlow pending = flows
+                .Where(f => IsStage2Step(f.stepname)
+                    && f.status == ERSConsts.FormStatus.PendingApproval.ToValue())
+                .OrderBy(f => f.order)
+                .FirstOrDefault();
+            if (pending == null
+                || !string.Equals(
+                    pending.stepname,
+                    ERSConsts.FinanceSignType.Finance1.ToValue(),
+                    StringComparison.Ordinal))
             {
-                return;
+                return false;
             }
 
-            List<ArApprovalFlow> openStage2 = flows
-                .Where(f => IsStage2Step(f.stepname) && IsOpenFlowStatus(f.status))
+            List<ArApprovalFlow> financeSteps = flows
+                .Where(f => IsFinanceSystemStep(f.stepname) && IsOpenFlowStatus(f.status))
                 .ToList();
-            await CloseStage2BySystem(head, openStage2);
+            await CloseStage2BySystem(head, financeSteps);
+            await TryGenerateNoNeedPostCarry(rno, userId);
+            return true;
+        }
+
+        /// <summary>
+        /// 是否為 AR01 要由 system 結掉的會計初審關
+        /// </summary>
+        private static bool IsFinanceSystemStep(string stepName)
+        {
+            return string.Equals(stepName, ERSConsts.FinanceSignType.Finance1.ToValue(), StringComparison.Ordinal)
+                || string.Equals(stepName, ERSConsts.FinanceSignType.Finance2.ToValue(), StringComparison.Ordinal);
         }
 
         /// <summary>
@@ -1529,7 +1725,7 @@ namespace ERS.DomainServices
         }
 
         /// <summary>
-        /// 繳款類別是否為 AR01（第二階段不需簽核、不入帳）
+        /// 繳款類別是否為 AR01（會計初審由 system 結案，入賬狀態 NoNeedPost）
         /// </summary>
         private static bool IsNoNeedPostPaymentType(string paymentType)
         {
@@ -1540,13 +1736,39 @@ namespace ERS.DomainServices
         }
 
         /// <summary>
-        /// 是否為需入帳的 Finance1 關（AR01 不入帳）
+        /// 是否為需產生 Unposted 入賬的 Finance1 關（AR01 改在結案時另產 NoNeedPost）
         /// </summary>
         private static bool IsCarryFinance1Step(ArPaymentHead head, ArApprovalFlow flow)
         {
             return flow != null
                 && string.Equals(flow.stepname, ERSConsts.FinanceSignType.Finance1.ToValue(), StringComparison.Ordinal)
                 && !IsNoNeedPostPaymentType(head.payment_type);
+        }
+
+        /// <summary>
+        /// AR01 結案時產生入賬明細（狀態由產生邏輯寫成 NoNeedPost；失敗只記 log）
+        /// </summary>
+        private async Task TryGenerateNoNeedPostCarry(string rno, string userId)
+        {
+            try
+            {
+                using (IUnitOfWork uow = _unitOfWorkManager.Begin(requiresNew: true, isTransactional: true))
+                {
+                    Result<List<ArCashCarryheadDto>> generated =
+                        await _arCashCarryHeadDetailDomainService.GenerateAsync(rno, userId);
+                    if (generated.status != 1)
+                    {
+                        _logger.LogWarning("ArCashCarry NoNeedPost generate skipped for {Rno}: {Message}", rno, generated.message);
+                        return;
+                    }
+
+                    await uow.CompleteAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "ArCashCarry NoNeedPost generate failed for {Rno}", rno);
+            }
         }
 
         /// <summary>
@@ -1609,7 +1831,7 @@ namespace ERS.DomainServices
         }
 
         /// <summary>
-        /// AR01：Stage2 各關由 system 直接同意並結案 head
+        /// 傳入的關卡由 system 同意，並將表頭結案
         /// </summary>
         private async Task CloseStage2BySystem(ArPaymentHead head, List<ArApprovalFlow> flows)
         {
@@ -1708,6 +1930,79 @@ namespace ERS.DomainServices
         }
 
         /// <summary>
+        /// 非 TW：有承辦關則承辦人同意後寫入；無承辦關則任一關同意後寫入（CN 常無承辦）
+        /// </summary>
+        private async Task FillNonTwBankNames(ArPaymentHead head, ArApprovalFlow approvedStep, string userId)
+        {
+            if (head == null || approvedStep == null)
+            {
+                return;
+            }
+
+            string area = await _companyCategoryRepository.QueryAreaByCompany(head.company) ?? string.Empty;
+            if (string.Equals(area, InvoiceArea.TW.ToString(), StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            string personInCharge = FinanceSignType.PersonInCharge.ToValue();
+            List<ArApprovalFlow> flows = await _arApprovalFlowRepository.GetByRno(head.rno);
+            bool hasPicStep = flows.Any(flow =>
+                string.Equals(flow.stepname, personInCharge, StringComparison.Ordinal));
+            if (hasPicStep
+                && !string.Equals(approvedStep.stepname, personInCharge, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            List<ArPaymentDetail> details = await _arPaymentDetailRepository.GetByRnoAsync(head.rno);
+            DateTime now = DateTime.Now;
+            foreach (ArPaymentDetail detail in details)
+            {
+                if (!detail.stmt_id.HasValue || detail.stmt_id.Value == Guid.Empty)
+                {
+                    continue;
+                }
+
+                bool needName = string.IsNullOrWhiteSpace(detail.bank_name);
+                bool needAccount = string.IsNullOrWhiteSpace(detail.bank_account);
+                if (!needName && !needAccount)
+                {
+                    continue;
+                }
+
+                Guid stmtId = detail.stmt_id.Value;
+                if (needName)
+                {
+                    string bankName = await _bankStmtDomainService.ResolveMatchedBankName(stmtId);
+                    if (!string.IsNullOrWhiteSpace(bankName))
+                    {
+                        detail.bank_name = bankName;
+                    }
+                }
+
+                if (needAccount)
+                {
+                    string bankAccount = await _bankStmtDomainService.ResolveMatchedBankAccount(stmtId);
+                    if (!string.IsNullOrWhiteSpace(bankAccount))
+                    {
+                        detail.bank_account = bankAccount;
+                    }
+                }
+
+                if (string.IsNullOrWhiteSpace(detail.bank_name)
+                    && string.IsNullOrWhiteSpace(detail.bank_account))
+                {
+                    continue;
+                }
+
+                detail.muser = userId;
+                detail.mdate = now;
+                await _arPaymentDetailRepository.UpdateAsync(detail, true);
+            }
+        }
+
+        /// <summary>
         /// TW 虛擬帳號產號時機（Stage1 無關卡立即產；否則等 VA 關 Approve）
         /// </summary>
         private async Task TryIssueTwVirtualAccounts(
@@ -1771,10 +2066,7 @@ namespace ERS.DomainServices
         /// </summary>
         private async Task IssueTwVirtualAccountsAndMail(ArPaymentHead head)
         {
-            List<ArPaymentDetail> details = await (await _arPaymentDetailRepository.GetQueryableAsync())
-                .Where(d => d.rno == head.rno && !d.isdeleted)
-                .OrderBy(d => d.line_no)
-                .ToListAsync();
+            List<ArPaymentDetail> details = (await _arPaymentDetailRepository.IssueTwVirtualAccountsAndMail(head));
 
             List<FubonVirtualAccountItemDto> mailItems = new List<FubonVirtualAccountItemDto>();
             DateTime generateDate = DateTime.Now;
@@ -1805,6 +2097,7 @@ namespace ERS.DomainServices
                 IReadOnlyList<FubonVirtualAccountItemDto> items = _fubonDomainService.GenerateVirtualAccounts(
                     amount, seqs, generateDate);
                 detail.bank_account = _fubonDomainService.JoinBankAccounts(items.Select(x => x.BankAccount));
+                detail.bank_name = _fubonDomainService.BankCode;
                 detail.muser = head.muser;
                 detail.mdate = now;
                 await _arPaymentDetailRepository.UpdateAsync(detail, true);
@@ -1820,39 +2113,33 @@ namespace ERS.DomainServices
         }
 
         /// <summary>
-        /// Stage1／Stage2 產生後寄 AR NextApply 給當前 Pending
+        /// Stage1／Stage2 產生後寄 AR NextApply 給當前 Pending（同關共簽全員）
         /// </summary>
         private async Task TrySendArNextMail(ArPaymentHead head, List<ArApprovalFlow> flows)
         {
-            ArApprovalFlow pending = flows?
-                .Where(f => f.status == FormStatus.PendingApproval.ToValue())
-                .OrderBy(f => f.order)
-                .FirstOrDefault();
-            if (pending == null || string.IsNullOrWhiteSpace(pending.aassignedemplid))
+            string nextSign = ResolvePendingNextSign(flows);
+            if (string.IsNullOrWhiteSpace(nextSign))
             {
                 return;
             }
 
             MailParam mailParam = BuildArMailParam(head);
-            mailParam.NextSign = pending.aassignedemplid;
+            mailParam.NextSign = nextSign;
             mailParam.finishToSign = false;
             await TrySendArMail(head.rno, () => _arMailDomainService.NextLevelApprovalEmail(mailParam));
         }
 
         /// <summary>
-        /// Approve 後：有下一關寄 NextApply；Stage2 結束寄 FinishApply
+        /// Approve 後：有下一關寄 NextApply（同關共簽全員）；Stage2 結束寄 FinishApply
         /// </summary>
         private async Task TrySendArApproveFollowUpMail(ArPaymentHead head)
         {
             List<ArApprovalFlow> flows = await _arApprovalFlowRepository.GetCurrentCountByRno(head.rno);
-            ArApprovalFlow pending = flows
-                .Where(f => f.status == FormStatus.PendingApproval.ToValue())
-                .OrderBy(f => f.order)
-                .FirstOrDefault();
-            if (pending != null && !string.IsNullOrWhiteSpace(pending.aassignedemplid))
+            string nextSign = ResolvePendingNextSign(flows);
+            if (!string.IsNullOrWhiteSpace(nextSign))
             {
                 MailParam nextMail = BuildArMailParam(head);
-                nextMail.NextSign = pending.aassignedemplid;
+                nextMail.NextSign = nextSign;
                 nextMail.finishToSign = false;
                 await TrySendArMail(head.rno, () => _arMailDomainService.NextLevelApprovalEmail(nextMail));
                 return;
@@ -1866,6 +2153,34 @@ namespace ERS.DomainServices
             MailParam finishMail = BuildArMailParam(head);
             finishMail.finishToSign = true;
             await TrySendArMail(head.rno, () => _arMailDomainService.NextLevelApprovalEmail(finishMail));
+        }
+
+        /// <summary>
+        /// 取當前最小 order 的全部 Pending 指派工號（;／,／「工號 姓名」正規化後以 ; 合併）
+        /// </summary>
+        private static string ResolvePendingNextSign(List<ArApprovalFlow> flows)
+        {
+            List<ArApprovalFlow> pendingList = (flows ?? new List<ArApprovalFlow>())
+                .Where(f => f.status == FormStatus.PendingApproval.ToValue())
+                .OrderBy(f => f.order)
+                .ToList();
+            if (pendingList.Count == 0)
+            {
+                return null;
+            }
+
+            decimal minOrder = pendingList[0].order;
+            List<string> ids = pendingList
+                .Where(f => f.order == minOrder)
+                .SelectMany(f => StringHelper.SplitIds(f.aassignedemplid))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            if (ids.Count == 0)
+            {
+                return null;
+            }
+
+            return string.Join(";", ids);
         }
 
         /// <summary>
@@ -1893,7 +2208,7 @@ namespace ERS.DomainServices
                 listHtml.Append("帳號 ")
                     .Append(item.BankAccount)
                     .Append("　金額 ")
-                    .Append(item.Amount)
+                    .Append(item.Amount.ToString("#,##0.##", CultureInfo.InvariantCulture))
                     .Append("<br/>");
                 byte[] png = _fubonDomainService.GenerateQrCodePng(item.TwqrpPayload);
                 files.Add(new MailFile
@@ -1907,6 +2222,124 @@ namespace ERS.DomainServices
             mailParam.remark = listHtml.ToString();
             mailParam.files = files;
             await TrySendArMail(head.rno, () => _arMailDomainService.VirtualAccountEmail(mailParam));
+        }
+
+        /// <summary>
+        /// 短缺補繳信：依富邦實繳算短缺額，QR 金額＝補繳金額
+        /// </summary>
+        private async Task TrySendArMakeupShortfallMail(
+            ArPaymentHead head,
+            List<ArPaymentDetail> shortfallDetails)
+        {
+            if (head == null || shortfallDetails == null || shortfallDetails.Count == 0)
+            {
+                return;
+            }
+
+            StringBuilder listHtml = new StringBuilder();
+            List<MailFile> files = new List<MailFile>();
+            foreach (ArPaymentDetail detail in shortfallDetails)
+            {
+                decimal expected = detail.amount ?? 0m;
+                List<string> bankList = _fubonDomainService.ParseBankAccounts(detail.bank_account).ToList();
+                decimal actual = 0m;
+                if (bankList.Count > 0)
+                {
+                    actual = await _bankStmtDomainService.GetFubonAmount(bankList);
+                }
+
+                decimal shortfall = expected - actual;
+                if (shortfall <= 0)
+                {
+                    continue;
+                }
+
+                IReadOnlyList<FubonVirtualAccountItemDto> items =
+                    BuildMakeupShortfallQrItems(shortfall, detail.bank_account);
+                if (items.Count == 0)
+                {
+                    listHtml.Append("明細 ")
+                        .Append(detail.line_no ?? "")
+                        .Append("　補繳金額 ")
+                        .Append(shortfall.ToString("#,##0.##", CultureInfo.InvariantCulture))
+                        .Append("（尚無虛擬帳號）<br/>");
+                    continue;
+                }
+
+                foreach (FubonVirtualAccountItemDto item in items)
+                {
+                    listHtml.Append("帳號 ")
+                        .Append(item.BankAccount)
+                        .Append("　補繳金額 ")
+                        .Append(item.Amount.ToString("#,##0.##", CultureInfo.InvariantCulture))
+                        .Append("<br/>");
+                    if (!string.IsNullOrWhiteSpace(item.TwqrpPayload))
+                    {
+                        byte[] png = _fubonDomainService.GenerateQrCodePng(item.TwqrpPayload);
+                        files.Add(new MailFile
+                        {
+                            file = new MemoryStream(png),
+                            fileName = "Makeup_" + item.BankAccount + ".png"
+                        });
+                    }
+                }
+            }
+
+            if (listHtml.Length == 0)
+            {
+                _logger.LogWarning("ArMakeupShortfall mail skipped: no positive shortfall for {Rno}", head.rno);
+                return;
+            }
+
+            MailParam mailParam = BuildArMailParam(head);
+            mailParam.remark = listHtml.ToString();
+            mailParam.files = files;
+            await TrySendArMail(head.rno, () => _arMailDomainService.MakeupShortfallEmail(mailParam));
+        }
+
+        /// <summary>
+        /// 以既有虛擬帳號組補繳金額的 TWQRP（依 3 萬拆帳對應帳號）
+        /// </summary>
+        private IReadOnlyList<FubonVirtualAccountItemDto> BuildMakeupShortfallQrItems(
+            decimal shortfallAmount,
+            string bankAccount)
+        {
+            IReadOnlyList<string> accounts = _fubonDomainService.ParseBankAccounts(bankAccount);
+            if (accounts.Count == 0 || shortfallAmount <= 0)
+            {
+                return Array.Empty<FubonVirtualAccountItemDto>();
+            }
+
+            IReadOnlyList<decimal> splits = _fubonDomainService.SplitPaymentAmounts(shortfallAmount);
+            // 帳號不足拆帳筆數時改以首帳號承載全額補繳 QR
+            if (accounts.Count < splits.Count)
+            {
+                string account = accounts[0];
+                return new List<FubonVirtualAccountItemDto>
+                {
+                    new FubonVirtualAccountItemDto
+                    {
+                        BankAccount = account,
+                        Amount = shortfallAmount,
+                        TwqrpPayload = _fubonDomainService.BuildTwqrpPayload(shortfallAmount, account)
+                    }
+                };
+            }
+
+            var items = new List<FubonVirtualAccountItemDto>();
+            for (int i = 0; i < splits.Count; i++)
+            {
+                string account = accounts[i];
+                decimal amount = splits[i];
+                items.Add(new FubonVirtualAccountItemDto
+                {
+                    BankAccount = account,
+                    Amount = amount,
+                    TwqrpPayload = _fubonDomainService.BuildTwqrpPayload(amount, account)
+                });
+            }
+
+            return items;
         }
 
         /// <summary>
@@ -1935,6 +2368,217 @@ namespace ERS.DomainServices
                 cdate = cdate
             };
         }
+        /// <summary>
+        /// 依 AR 簽核人設定追加入帳／沖帳覆核；PostReviewBypass 時不寄待簽通知。
+        /// </summary>
+        public async Task<Result<string>> AddARPostReviewer(ArPaymentHead arPayment, string category, string type)
+        {
+            ArApprovalFlow currentFlow = new ArApprovalFlow();
+            Result<string> result = new Result<string>();
+            ArApprovalFlow newFlow = new ArApprovalFlow();
+            List<EmployeeInfo> empInfo = new List<EmployeeInfo>();
+
+            string signstatus = ERSConsts.FormStatus.PendingApproval.ToValue();
+
+            var companyListRaw = await _appConfigRepository.GetValue("PostReviewBypass");
+            List<string> companyList = !string.IsNullOrEmpty(companyListRaw?.value)
+                ? companyListRaw.value.Split(',').ToList()
+                : new List<string>();
+            bool PostReviewBypass = companyList.Contains(arPayment.company);
+            string signer = (await _arApproverRepository.WithDetailsAsync()).Where(w => w.step_name == ERSConsts.FinanceSignType.Finance1.ToValue() && w.company == arPayment.company).Select(w => w.approver_emplid).AsNoTracking().FirstOrDefault();
+            string signfin1 = (await _arApprovalFlowRepository.WithDetailsAsync()).Where(w => w.rno == arPayment.rno && w.stepname == ERSConsts.FinanceSignType.Finance1.ToValue()).Select(w => w.approveremplid).AsNoTracking().FirstOrDefault();
+
+            EmployeeInfo empinfo = await _employeeInfoRepository.QueryByEmplid(signfin1);
+            if (empinfo != null)
+            {
+                signer = signfin1;
+            }
+
+            try
+            {
+                var ArApproverList = await _arApproverDomainService.GetPostReviewApprover(arPayment.company,
+                    category, arPayment.applicant_dept, type);
+                string level = "";
+                string allP = "";
+                if (ArApproverList.data == null || ArApproverList.data.Count == 0)
+                {
+                    EmployeeInfo employee = await _employeeInfoRepository.QueryByEmplid(signer);
+                    EmpOrg empOrg = await _empOrgRepository.GetDeptid(employee.deptid);
+                    while (empOrg != null && empOrg.tree_level >= 9)
+                    {
+                        allP = empOrg.manager_id;
+                        empOrg = await _empOrgRepository.GetDeptid(empOrg.uporg_code_a);
+                    }
+                }
+                else if ((ArApproverList.data != null || ArApproverList.data.Count > 0) && ArApproverList.data.Any(x => string.IsNullOrEmpty(x.approver_emplid) && !string.IsNullOrEmpty(x.signlevel)))
+                {
+                    EmployeeInfo employee = await _employeeInfoRepository.QueryByEmplid(signer);
+                    EmpOrg empOrg = await _empOrgRepository.GetDeptid(employee.deptid);
+                    allP = empOrg.manager_id;
+                    if (level == "7")
+                    {
+                        while (empOrg.tree_level >= 7)
+                        {
+                            if (empOrg != null)
+                            {
+                                allP = empOrg.manager_id;
+                            }
+                            empOrg = await _empOrgRepository.GetDeptid(empOrg.uporg_code_a);
+                        }
+                    }
+                    else
+                    {
+                        while (empOrg.tree_level >= 9)
+                        {
+                            if (empOrg != null)
+                            {
+                                allP = empOrg.manager_id;
+                            }
+                            empOrg = await _empOrgRepository.GetDeptid(empOrg.uporg_code_a);
+                        }
+                    }
+                }
+                else
+                {
+                    level = ArApproverList.data.FirstOrDefault().signlevel;
+                    allP = string.Join(";", ArApproverList.data.Select(f => f.approver_emplid));
+                }
+
+                decimal order = await GetMaxOrder(arPayment.rno) + 1;
+                decimal step = await GetMaxStep(arPayment.rno) + 1;
+                if (type == ERSConsts.FinanceSignType.ReverseReview.ToValue())
+                {
+                    step = await GetMaxStep(arPayment.rno) + 2;
+                    order = await GetMaxOrder(arPayment.rno) + 2;
+                }
+                Guid newId = Guid.NewGuid();
+                newFlow.SetId(newId);
+                newFlow.rno = arPayment.rno;
+                newFlow.step = step;
+                newFlow.order = order;
+                newFlow.stepname = type;
+                newFlow.aassignedemplid = allP;
+                var empList = await _employeeInfoRepository.QueryByEmplidOrEngName(allP);
+                var emp = empList.FirstOrDefault();
+                if (!string.IsNullOrEmpty(allP))
+                {
+                    newFlow.assignedname = emp?.name_a ?? "";
+                    newFlow.assigneddeptid = emp?.deptid ?? "";
+                }
+                else
+                {
+                    newFlow.assignedname = "";
+                    newFlow.assigneddeptid = "";
+                }
+                if (PostReviewBypass && newFlow.stepname == ERSConsts.FinanceSignType.PostReview.ToValue())
+                {
+                    newFlow.approvername = emp?.name_a ?? "";
+                    newFlow.approveremplid = allP;
+                    newFlow.comment = "Post Review By Pass";
+                    newFlow.approvedate = DateTime.Now;
+                    signstatus = ERSConsts.FormStatus.Approved.ToValue();
+                    arPayment.status = ERSConsts.FormStatus.ConfirmedPostedApproved.ToValue();
+                    await _arPaymentHeadRepository.UpdateAsync(arPayment, true);
+                }
+                newFlow.status = signstatus;
+                newFlow.company = arPayment.company;
+                newFlow.cdate = DateTime.Now;
+                newFlow.count = await _arApprovalFlowRepository.GetMaxCount(arPayment.rno);
+                currentFlow = newFlow;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Exception: {ex.Message}");
+                throw;
+            }
+
+            await _arApprovalFlowRepository.InsertAsync(newFlow, true);
+            result.status = 1;
+            result.message = "success";
+
+            int mailsigntype = 1;
+            if (type == ERSConsts.FinanceSignType.ReverseReview.ToValue())
+            {
+                mailsigntype = 2;
+            }
+            else if (type == ERSConsts.FinanceSignType.PostReview.ToValue())
+            {
+                mailsigntype = 1;
+            }
+
+            try
+            {
+                if (currentFlow != null && signstatus == ERSConsts.FormStatus.PendingApproval.ToValue())
+                {
+                    try
+                    {
+                        MailParam mailParam = new MailParam
+                        {
+                            company = arPayment.company,
+                            rno = arPayment.rno,
+                            cuser = arPayment.cuser,
+                            formcode = arPayment.formcode,
+                            NextSign = currentFlow.aassignedemplid,
+                            finishToSign = false,
+                            mailType = mailsigntype
+                        };
+                        await _arMailDomainService.NextLevelApprovalEmail(mailParam);
+                    }
+                    catch (Exception ex)
+                    {
+                        await sendMailExceptionLog(arPayment.rno, ex, arPayment.company, arPayment.formcode, currentFlow.aassignedemplid, "AddPostReviewer-入账签核通知", type);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Exception: {ex.Message}");
+                throw;
+            }
+
+            return result;
+        }
+
+        private async Task<decimal> GetMaxStep(string rno)
+        {
+            List<ArApprovalFlow> flows = await _arApprovalFlowRepository.GetByRno(rno);
+            return flows.Any() ? flows.Max(x => x.step) : 0;
+        }
+
+        private async Task<decimal> GetMaxOrder(string rno)
+        {
+            List<ArApprovalFlow> flows = await _arApprovalFlowRepository.GetByRno(rno);
+            return flows.Any() ? flows.Max(x => x.order) : 0;
+        }
+
+        private async Task sendMailExceptionLog(string rno, Exception ex, string company, string formcode, string aassignedemplid, string apiService, string apiRemark)
+        {
+            _logger.LogError(ex, $"Mail Error failed for RNO: {rno}");
+
+            MailLog mailLog = new MailLog();
+            mailLog.cdate = new DateTime();
+            mailLog.company = company;
+            mailLog.rno = rno;
+            mailLog.formcode = formcode;
+            mailLog.status = "N";
+            mailLog.mail = apiService;
+            mailLog.cuser = "API-LOG";
+            mailLog.remark = ex.ToString();
+            mailLog.mailContent = apiRemark;
+            mailLog.emplid = aassignedemplid;
+            mailLog.emailAddress = aassignedemplid;
+            mailLog.isdeleted = false;
+            await _mailLogRepository.InsertAsync(mailLog);
+
+            var mailTo = new List<string> { "K8SWHQERS@wistron.com" };
+            if (mailTo != null && mailTo.Any())
+            {
+                var primaryRecipient = mailTo.First();
+                var ccRecipients = string.Join(";", mailTo.Skip(1));
+                _emailHelper.SendEmail($"{apiService} {apiRemark} Failed for {rno}", primaryRecipient, ccRecipients, ex.ToString());
+            }
+        }
+
 
         /// <summary>
         /// 發信失敗只 log，不擋簽核

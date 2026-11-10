@@ -149,6 +149,103 @@ export function readXlsxRows(buffer: Buffer): string[][] {
   return rows;
 }
 
+/**
+ * 金額儲存格的數字格式（含內建 #,##0.00）；沒有套用格式的格子不列入
+ */
+export function readCellNumberFormats(buffer: Buffer): Array<{ row: number; column: number; format: string }> {
+  const entries = unzip(buffer);
+  const styles = entries.get('xl/styles.xml')?.toString('utf8') || '';
+  const customFormats = new Map<string, string>();
+  for (const match of styles.matchAll(/<numFmt\b([^>]*)\/?>/g)) {
+    const formatId = match[1].match(/\bnumFmtId="(\d+)"/)?.[1];
+    const formatCode = match[1].match(/\bformatCode="([^"]*)"/)?.[1];
+    if (formatId && formatCode) {
+      customFormats.set(formatId, decodeXml(formatCode));
+    }
+  }
+  const builtinFormats: Record<string, string> = { '4': '#,##0.00' };
+  const cellFormats: string[] = [];
+  const xfBody = styles.match(/<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/)?.[1] || '';
+  for (const xf of xfBody.matchAll(/<xf\b([^>]*)\/?>/g)) {
+    const formatId = xf[1].match(/\bnumFmtId="(\d+)"/)?.[1] || '0';
+    cellFormats.push(customFormats.get(formatId) || builtinFormats[formatId] || '');
+  }
+
+  const sheetXml = entries.get(firstSheetPath(entries))?.toString('utf8');
+  if (sheetXml === undefined) {
+    throw new Error('Worksheet not found in xlsx');
+  }
+  const found: Array<{ row: number; column: number; format: string }> = [];
+  for (const rowMatch of sheetXml.matchAll(/<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g)) {
+    for (const cellMatch of (rowMatch[2] || '').matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+      const attributes = cellMatch[1];
+      const reference = attributes.match(/\br="([A-Z]+)(\d+)"/i);
+      const styleIndex = attributes.match(/\bs="(\d+)"/)?.[1];
+      if (!reference || styleIndex === undefined) {
+        continue;
+      }
+      const format = cellFormats[Number(styleIndex)] || '';
+      if (!format) {
+        continue;
+      }
+      found.push({
+        row: Number(reference[2]) - 1,
+        column: columnIndex(reference[1]),
+        format,
+      });
+    }
+  }
+  return found;
+}
+
+/**
+ * 儲存格實心底色；回傳 `indexed:<n>` 或 `rgb:<ARGB>`，沒有底色的格子不列入
+ */
+export function readCellFills(buffer: Buffer): Array<{ row: number; column: number; fill: string }> {
+  const entries = unzip(buffer);
+  const styles = entries.get('xl/styles.xml')?.toString('utf8') || '';
+  const fills: string[] = [];
+  const fillsBody = styles.match(/<fills\b[^>]*>([\s\S]*?)<\/fills>/)?.[1] || '';
+  for (const fill of fillsBody.matchAll(/<fill\b[^>]*>([\s\S]*?)<\/fill>/g)) {
+    const solid = /patternType="solid"/.test(fill[1]);
+    const indexed = fill[1].match(/<fgColor\b[^>]*\bindexed="(\d+)"/)?.[1];
+    const rgb = fill[1].match(/<fgColor\b[^>]*\brgb="([0-9A-Fa-f]+)"/)?.[1];
+    let value = '';
+    if (solid && indexed) {
+      value = `indexed:${indexed}`;
+    } else if (solid && rgb) {
+      value = `rgb:${rgb.toUpperCase()}`;
+    }
+    fills.push(value);
+  }
+  const cellFills: string[] = [];
+  const xfBody = styles.match(/<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/)?.[1] || '';
+  for (const xf of xfBody.matchAll(/<xf\b([^>]*)\/?>/g)) {
+    const fillId = Number(xf[1].match(/\bfillId="(\d+)"/)?.[1] || '0');
+    cellFills.push(fills[fillId] || '');
+  }
+
+  const sheetXml = entries.get(firstSheetPath(entries))?.toString('utf8');
+  if (sheetXml === undefined) {
+    throw new Error('Worksheet not found in xlsx');
+  }
+  const found: Array<{ row: number; column: number; fill: string }> = [];
+  for (const cellMatch of sheetXml.matchAll(/<c\b([^>]*?)(?:\/>|>)/g)) {
+    const attributes = cellMatch[1];
+    const reference = attributes.match(/\br="([A-Z]+)(\d+)"/i);
+    const styleIndex = attributes.match(/\bs="(\d+)"/)?.[1];
+    if (!reference || styleIndex === undefined) {
+      continue;
+    }
+    const fill = cellFills[Number(styleIndex)] || '';
+    if (!fill) {
+      continue;
+    }
+    found.push({ row: Number(reference[2]) - 1, column: columnIndex(reference[1]), fill });
+  }
+  return found;
+}
+
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256);
   for (let n = 0; n < 256; n++) {

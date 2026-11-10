@@ -7,6 +7,7 @@ using ERS.DTO.Fubon;
 using ERS.IDomainServices;
 using ERS.IRepositories;
 using ERS.QRCodeScan;
+using Microsoft.Extensions.Configuration;
 
 namespace ERS.DomainServices
 {
@@ -19,11 +20,6 @@ namespace ERS.DomainServices
         /// 委託單位代號（本系統固定）
         /// </summary>
         public const string EntrustedUnitCode = "10942";
-
-        /// <summary>
-        /// 富邦銀行代碼（TWQRP D5）
-        /// </summary>
-        public const string BankCode = "012";
 
         /// <summary>
         /// 單組虛擬帳號金額上限
@@ -45,18 +41,56 @@ namespace ERS.DomainServices
         /// </summary>
         public const int BankAcctSeqLength = 6;
 
+        private const string DefaultBankCode = "012";
+        private const string DefaultBankName = "台北富邦銀行";
         private const int BankAcctSeqMax = 999999;
         private const int QrCodeSize = 300;
         private static readonly int[] CheckDigitWeights = { 3, 7, 1 };
 
         private readonly IBankAcctSeqRepository _bankAcctSeqRepository;
+        private readonly IConfiguration _configuration;
 
         /// <summary>
         /// 富邦相關領域服務
         /// </summary>
-        public FubonDomainService(IBankAcctSeqRepository bankAcctSeqRepository)
+        public FubonDomainService(IBankAcctSeqRepository bankAcctSeqRepository, IConfiguration configuration)
         {
             _bankAcctSeqRepository = bankAcctSeqRepository;
+            _configuration = configuration;
+        }
+
+        /// <summary>
+        /// 富邦銀行代碼（appsettings Fubon:BankCode；缺省 012）
+        /// </summary>
+        public string BankCode
+        {
+            get
+            {
+                string value = _configuration.GetSection("Fubon:BankCode").Value;
+                if (string.IsNullOrWhiteSpace(value))
+                {
+                    return DefaultBankCode;
+                }
+
+                return value.Trim();
+            }
+        }
+
+        /// <summary>
+        /// 富邦銀行名稱（appsettings Fubon:BankName；缺省台北富邦銀行）
+        /// </summary>
+        public string BankName
+        {
+            get
+            {
+                string value = _configuration.GetSection("Fubon:BankName").Value;
+                if (string.IsNullOrWhiteSpace(value))
+                {
+                    return DefaultBankName;
+                }
+
+                return value.Trim();
+            }
         }
 
         /// <summary>
@@ -318,16 +352,12 @@ namespace ERS.DomainServices
         }
 
         /// <summary>
-        /// TWQRP D1 金額格式（無千分位；整數不帶小數）
+        /// TWQRP D1 以分為單位（元 × 100），掃碼金額才與繳款金額一致
         /// </summary>
         private static string FormatTwqrpAmount(decimal amount)
         {
-            if (amount == decimal.Truncate(amount))
-            {
-                return decimal.Truncate(amount).ToString("0", CultureInfo.InvariantCulture);
-            }
-
-            return amount.ToString("0.##", CultureInfo.InvariantCulture);
+            decimal cents = decimal.Round(amount * 100m, 0, MidpointRounding.AwayFromZero);
+            return cents.ToString("0", CultureInfo.InvariantCulture);
         }
     }
 }

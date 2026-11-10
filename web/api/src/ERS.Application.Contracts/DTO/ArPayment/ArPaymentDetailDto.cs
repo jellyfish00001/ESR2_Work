@@ -39,7 +39,7 @@ namespace ERS.DTO.ArPayment
         public Guid? stmt_id { get; set; }
 
         /// <summary>
-        /// 未稅金額
+        /// 繳款金額
         /// </summary>
         public decimal? amount { get; set; }
 
@@ -145,7 +145,7 @@ namespace ERS.DTO.ArPayment
         public DateTime? payment_date { get; set; }
 
         /// <summary>
-        /// 繳款狀態
+        /// 繳款狀態（Unpaid／Even／Overpaid／Shortfall）
         /// </summary>
         public string check_status { get; set; }
 

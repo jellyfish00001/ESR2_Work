@@ -1,4 +1,4 @@
-
+﻿
 //  请求url路径配置
 export const URLConst = {
   // Portal API
@@ -10,6 +10,7 @@ export const URLConst = {
   GetCompanyByArea: '/api/area/companys',
   GetNetWorkStatus: '/api/Cash/intranet',
   GetExchangeRate: '/api/currency/rate',
+  GetExchangeRateByCompany: '/api/currency/company/rate',
   GetProjectCode: '/api/PjCodes',
   GetEmployeeInfo: '/api/EmployeeInfo',
   GetEmployeeInfoById: '/api/EmployeeInfo/',
@@ -17,6 +18,7 @@ export const URLConst = {
   GetArPaymentSlipOptions: '/api/ArPaymentSlip/options',
   GetArPaymentSlipMethods: '/api/ArPaymentSlip/methods',
   PreviewArPaymentReceipt: '/api/ArPaymentSlip/receipt/preview',
+  UpdateCheckStatusPaid: '/api/ArPaymentSlip/checkStatusPaid',
   GetArPaymentSlip: '/api/ArPaymentSlip/query',
   SaveArPaymentSlip: '/api/ArPaymentSlip/save',
   SubmitArPaymentSlip: '/api/ArPaymentSlip/submit',
@@ -165,6 +167,7 @@ export const URLConst = {
   GetArSysPaymentItemSubjectModules: '/api/ArSysPaymentItem/subject-modules',
   GetArSysBarcodeOptions: '/api/ArSysBarcode/getByEmplid',
   QueryPaidDocuments: '/api/ArBankStmt/query-paid-documents',
+  FubonUpload: '/api/ArBankStmt/fubonUpload',
   QueryArPaymentPendingList: '/api/ArPaymentPending/query',
   GetArPaymentPendingCompanies: '/api/ArPaymentPending/companies',
   GetArPaymentPendingTypes: '/api/ArPaymentPending/types',
@@ -174,6 +177,7 @@ export const URLConst = {
   ArPaymentApprovalApprove: '/api/ArPaymentApproval/approve',
   ArPaymentApprovalReject: '/api/ArPaymentApproval/reject',
   ArPaymentApprovalReturn: '/api/ArPaymentApproval/return',
+  ArPaymentApprovalMakeup: '/api/ArPaymentApproval/makeup',
   GetArCashCarryView: '/api/ArCashCarry/detail',
   UpdateArCashCarryDetail: '/api/ArCashCarry/update-detail',
   RegenerateArCashCarry: '/api/ArCashCarry/regenerate',
@@ -339,6 +343,8 @@ export const URLConst = {
   GetVCFList: '/api/BDCompanyCategory/vcfList',
   GetCompanyByCode: '/api/BDCompanyCategory/companyName',
   GetArCategoryListByUserId: '/api/BDCompanyCategory/ArCompanyList',
+  GetArApprovedCompanyListByUserId: '/api/BDCompanyCategory/ArApprovedCompanyList',
+  GetArSignCompanyListByUserId: '/api/BDCompanyCategory/ArSignCompanyList',
   GetSenarioByExpenseCode: '/api/bdexpensesenario/options',
   GetSenarioByCode: '/api/bdexpensesenario/GetSenarioByExpenseCode',
   GetSenarioById: '/api/bdexpensesenario/',

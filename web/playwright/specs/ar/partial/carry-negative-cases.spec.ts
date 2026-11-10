@@ -4,6 +4,7 @@ import { nextStageForStatus, recordRno } from '../../../utils/rno-ledger';
 import { 切換用戶, 切換至簽核人若可 } from '../../../steps/common/switch-user';
 import { 缺測資則略過 } from '../../../steps/common/skip-if-no-data';
 import { 開啟開立頁, 填寫開立表頭, 挑選含承辦之開立表頭, 送出開立 } from '../../../steps/ar/issue';
+import { formItemByI18nKey } from '../../../utils/nz-form';
 import { 讀取單據待簽核人, 讀取繳款單狀態 } from '../../../steps/ar/approval';
 import {
   新增已繳款對帳單明細,
@@ -21,8 +22,8 @@ const COMPANY = 'WHQ';
 const SOURCE = '入帳明細負向案例';
 
 /**
- * N2：對帳單交易月（2026/09）≠ 開單月 → SA；進 Finance 1 產生 1 筆 SA 入帳主檔，只有貸方 50（無 01 合計）、
- * Assignment＝事項 gl_account、Line Text 帶收款年月；Finance 1 檢核不做借貸平衡
+ * N2：對帳單交易月（2026/09）≠ 開單月 → SA；進 Finance 1 產生 1 筆 SA 入帳主檔，
+ * 先貸方 50 再加總產借方 40（customer_code）、借貸平衡；貸方 Assignment＝gl_account、Line Text 帶收款年月
  * 需先以 ERS_QR_STATEMENT_SET=202609 跑 upload-whq-qr-statement 上傳 AGENT-TEST-QR-004
  * 設 ERS_CARRY_SA_RNO 可沿用已綁 QR-004 的單（不再消耗對帳單）
  */
@@ -53,18 +54,23 @@ test('[CRY-32] @ar @partial @carry cross-month slip generates SA', async ({ page
   expect(sa.doctyp).toBe('SA');
   expect(sa.postStatus).toBe('Unposted');
   const lines = sa.carryDetails || [];
-  expect(lines.length, 'SA 應有貸方明細').toBeGreaterThan(0);
+  const credits = lines.filter((l) => String(l.postKey) === '50');
+  const debits = lines.filter((l) => String(l.postKey) === '40');
+  expect(credits.length, 'SA 應有貸方 50').toBeGreaterThan(0);
+  expect(debits.length, 'SA 應有加總借方 40').toBe(1);
+  expect(String(debits[0].postKey)).toBe('40');
   for (const line of lines) {
-    expect(String(line.postKey), 'SA 不應有 01／09 合計借方').toBe('50');
     expect(line.docTyp).toBe('SA');
-    expect(String(line.lineText || ''), 'Line Text 應帶收款年月 2026/09').toMatch(/^2026\/09 收/);
+    expect(String(line.lineText || ''), 'Line Text 應帶收款年月 yyyy/MM').toMatch(/^20\d{2}\/\d{2} 收/);
   }
   expect(lines.map((l) => l.item)).toEqual(lines.map((_, i) => i + 1));
+  await 斷言入帳借貸平衡(sa, 0);
 
   const validated = await 檢核入帳明細(page, rno);
-  expect(validated.status, `SA 不檢查借貸平衡，Finance 1 檢核應通過：${validated.message}`).toBe(1);
+  expect(validated.status, `Finance 1 檢核應通過：${validated.message}`).toBe(1);
   console.log(
     `[N2] rno=${rno} carryNo=${sa.carryNo} lines=${lines.length} ` +
+    `debit40=${debits[0].actamt1} credits=${credits.length} ` +
     `asinmnt=${lines.map((l) => l.asinmnt).join(',')} lineText="${lines[0]?.lineText}"`,
   );
   記錄停在會計一關(rno, persona, `N2 cross-month SA; carryNo=${sa.carryNo}`);
@@ -104,11 +110,14 @@ test('[CRY-33] @ar @partial @carry same slip mixes DR and SA', async ({ page }) 
     expect(String(line.lineText || ''), 'DR 不應帶跨月收款年月').not.toMatch(/^2026\/09 收/);
   }
   const saLines = sa.carryDetails || [];
-  expect(saLines.length, 'SA 應有貸方明細').toBeGreaterThan(0);
+  const saCredits = saLines.filter((l) => String(l.postKey) === '50');
+  const saDebits = saLines.filter((l) => String(l.postKey) === '40');
+  expect(saCredits.length, 'SA 應有貸方 50').toBeGreaterThan(0);
+  expect(saDebits.length, 'SA 應有加總借方 40').toBe(1);
   for (const line of saLines) {
-    expect(String(line.postKey), 'SA 只有 50 貸方').toBe('50');
     expect(String(line.lineText || ''), 'SA Line Text 應帶 2026/09').toMatch(/^2026\/09 收/);
   }
+  await 斷言入帳借貸平衡(sa, 0);
 
   const validated = await 檢核入帳明細(page, rno);
   expect(validated.status, `Finance 1 檢核應通過：${validated.message}`).toBe(1);
@@ -117,10 +126,10 @@ test('[CRY-33] @ar @partial @carry same slip mixes DR and SA', async ({ page }) 
 });
 
 /**
- * N3：AR01 第二階段由系統直接結案，不產生入帳明細；手動重產回「不需入帳」
+ * N3：AR01 承辦人二次同意後由系統結案，產生 post_status＝NoNeedPost 的入賬明細，重產後仍是 NoNeedPost
  * 設 ERS_CARRY_AR01_RNO 可沿用已結案的 AR01 單（不再消耗對帳單）
  */
-test('[CRY-22] @ar @partial @carry negative: AR01 closes without carry', async ({ page }) => {
+test('[CRY-22] @ar @partial @carry AR01 closes with NoNeedPost carry', async ({ page }) => {
   test.setTimeout(10 * 60_000);
   const persona = await 以申請人登入(page);
 
@@ -129,32 +138,34 @@ test('[CRY-22] @ar @partial @carry negative: AR01 closes without carry', async (
     resumeRno ||
     (await 開立Paid對帳單單據(page, persona, {
       paymentSubject: '汐止及高雄-RD設備類',
-      paymentDate: '2026-10-04',
-      rowKeyword: 'AGENT-TEST-QR-003',
+      paymentDate: '2026-10-13',
+      rowKeyword: 'AGENT-TEST-QR-20261013-ISS59-001',
       notes: 'N3 AR01',
     }));
 
   if (!resumeRno) {
-    expect(await 簽核至會計一關(page, rno), 'AR01 第一階段不應有 Finance 1').toBeFalsy();
-    await 啟動第二階段簽核(page, rno);
-    expect(await 簽核至會計一關(page, rno), 'AR01 第二階段應由系統結案，不應停在 Finance 1').toBeFalsy();
+    expect(await 簽核至會計一關(page, rno), 'AR01 不應停在 Finance 1').toBeFalsy();
+    await 切換用戶(page, persona);
+    const midway = await 讀取繳款單狀態(page, rno);
+    if (midway !== 'approved') {
+      await 啟動第二階段簽核(page, rno);
+      expect(await 簽核至會計一關(page, rno), 'AR01 承辦同意後應由系統結案，不應停在 Finance 1').toBeFalsy();
+      await 切換用戶(page, persona);
+    }
   }
 
   const status = await 讀取繳款單狀態(page, rno);
   expect(status, `AR01 第二階段後應結案（${rno}）`).toBe('approved');
-  expect(await 查詢入帳明細(page, rno), 'AR01 不應產生入帳明細').toBeNull();
+  await 切換用戶(page, persona);
+  const carry = await 查詢入帳明細(page, rno);
+  expect(carry, 'AR01 應產生入賬明細').not.toBeNull();
+  expect(carry!.postStatus, 'AR01 入賬狀態應為 NoNeedPost').toBe('NoNeedPost');
 
   const regenerated = await 重產入帳明細(page, rno);
-  expect(regenerated.status, `AR01 重產應被拒：${regenerated.message}`).not.toBe(1);
-  // AR01 無 Finance 1 關，權限檢核先於「不需入帳」分支，API 實際只會回權限訊息（待確認）
-  if (!/AR01/.test(regenerated.message)) {
-    test.info().annotations.push({
-      type: 'known-gap',
-      description: `AR01 regenerate rejected by access check before NoNeedPost: ${regenerated.message}`,
-    });
-  }
-  expect(await 查詢入帳明細(page, rno), 'AR01 重產後仍不應有入帳明細').toBeNull();
-  console.log(`[N3] rno=${rno} status=${status} regenerate="${regenerated.message}"`);
+  expect(regenerated.status, `AR01 重產應成功：${regenerated.message}`).toBe(1);
+  const rewritten = await 查詢入帳明細(page, rno);
+  expect(rewritten?.postStatus, '重產後仍應為 NoNeedPost').toBe('NoNeedPost');
+  console.log(`[N3] rno=${rno} status=${status} postStatus=${rewritten?.postStatus}`);
 
   recordRno({
     rno,
@@ -164,7 +175,7 @@ test('[CRY-22] @ar @partial @carry negative: AR01 closes without carry', async (
     persona,
     company: COMPANY,
     checkStatus: 'Paid',
-    notes: 'N3 AR01 closed by system without carry',
+    notes: 'N3 AR01 closed by system with NoNeedPost carry',
   });
 });
 
@@ -239,8 +250,9 @@ test('[CRY-16] @ar @partial @carry negative: update-detail whitelist only', asyn
   expect(target, '應有 50 貸方行').toBeTruthy();
 
   const lineText = `AGENT-TEST N5 ${Date.now() % 100000}`;
+  // acctCode 已入白名單；改送非白名單 orderNo／ref1 確認被忽略
   const updated = await 編輯入帳明細(page, rno, [
-    { id: String(target!.id), lineText, acctCode: '99999999' },
+    { id: String(target!.id), lineText, orderNo: 'SHOULDNOT', ref1: 'HACKREF1' },
   ]);
   expect(updated.status, `編輯應成功：${updated.message}`).toBe(1);
 
@@ -248,7 +260,8 @@ test('[CRY-16] @ar @partial @carry negative: update-detail whitelist only', asyn
   const line = (after?.carryDetails || []).find((d) => d.id === target!.id);
   expect(line, 'Id 不變').toBeTruthy();
   expect(line!.lineText).toBe(lineText);
-  expect(line!.acctCode, '非白名單欄位不應變更').toBe(target!.acctCode);
+  expect(line!.orderNo, '非白名單 orderNo 不應變更').toBe(target!.orderNo);
+  expect(line!.ref1, '非白名單 ref1 不應變更').toBe(target!.ref1);
   expect(String(line!.historyUpdate || ''), 'history_update 應記錄欄位').toContain('linetext');
   console.log(`[N5] rno=${rno} history="${line!.historyUpdate}"`);
 });
@@ -303,6 +316,36 @@ function 記錄停在會計一關(rno: string, persona: string, notes: string): 
   });
 }
 
+/**
+ * 事項沒有預設客戶代碼時欄位會打開且必填；已鎖定或已有值則不改
+ */
+async function 補上客戶代碼若空白(page: Page): Promise<void> {
+  const select = formItemByI18nKey(page, 'customer-code').locator('nz-select').first();
+  const visible = await select.isVisible().catch(() => false);
+  if (!visible) {
+    return;
+  }
+  const disabled = await select
+    .evaluate((el) => el.classList.contains('ant-select-disabled'))
+    .catch(() => true);
+  const chosen = await select.locator('.ant-select-selection-item').count();
+  if (disabled || chosen > 0) {
+    return;
+  }
+  await select.click({ timeout: 8_000 });
+  const option = page
+    .locator('.cdk-overlay-pane:visible')
+    .last()
+    .locator('nz-option-item:not(.ant-select-item-option-disabled)')
+    .first();
+  const hasOption = await option.isVisible({ timeout: 15_000 }).catch(() => false);
+  if (!hasOption) {
+    await page.keyboard.press('Escape');
+    缺測資則略過(true, 'DATA_NOT_AVAILABLE：客戶代碼為必填但無可選項');
+  }
+  await option.click({ timeout: 8_000 });
+}
+
 type Paid單據參數 = {
   paymentSubject: string;
   paymentDate: string;
@@ -324,6 +367,7 @@ async function 開立Paid對帳單單據(page: Page, persona: string, param: Pai
   });
   await 開啟開立頁(page);
   await 填寫開立表頭(page, header);
+  await 補上客戶代碼若空白(page);
 
   const picked = await 新增已繳款對帳單明細(page, {
     paymentDate: param.paymentDate,

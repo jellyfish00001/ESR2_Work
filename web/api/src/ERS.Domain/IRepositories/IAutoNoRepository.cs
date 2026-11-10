@@ -20,7 +20,7 @@ namespace ERS.IRepositories
         Task<string> CreateCashUberRNo();
         Task<string> CreateArRno();
         /// <summary>
-        /// 繳款入賬編號（payment_slip_seq 左補 0 至 7 碼）
+        /// 繳款入賬編號（payment_slip_seq 左補 0 至 5 碼）
         /// </summary>
         Task<string> CreateArCarryNo();
     }

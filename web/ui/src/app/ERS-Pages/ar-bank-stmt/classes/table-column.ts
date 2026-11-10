@@ -206,6 +206,14 @@ export const ArBankStmtQrTableColumn: TableColumnModel[] = [
     sortFn: (a: ArBankStmtQrDetail, b: ArBankStmtQrDetail) =>
       (a.couponAmount ?? 0) - (b.couponAmount ?? 0),
   },
+  {
+    title: 'currency',
+    columnKey: 'currency',
+    columnWidth: '80px',
+    align: 'center',
+    sortFn: (a: ArBankStmtQrDetail, b: ArBankStmtQrDetail) =>
+      (a.currency || '').localeCompare(b.currency || ''),
+  },
 ];
 
 // ====== ICBC 工行對賬單表格列定義 ======
@@ -338,6 +346,14 @@ export const ArBankStmtIcbcTableColumn: TableColumnModel[] = [
     align: 'center',
     sortFn: (a: ArBankStmtIcbcDetail, b: ArBankStmtIcbcDetail) =>
       (a.extraInfo || '').localeCompare(b.extraInfo || ''),
+  },
+  {
+    title: 'currency',
+    columnKey: 'currency',
+    columnWidth: '80px',
+    align: 'center',
+    sortFn: (a: ArBankStmtIcbcDetail, b: ArBankStmtIcbcDetail) =>
+      (a.currency || '').localeCompare(b.currency || ''),
   },
 ];
 
@@ -615,3 +631,8 @@ export const ArBankStmtUnifiedTableColumn: TableColumnModel[] = [
       (a.remark || '').localeCompare(b.remark || ''),
   },
 ];
+
+/** 對帳單金額欄，畫面用 numberPipeFormatByCurrency */
+export const arBankStmtAmountKeys = new Set([
+  'totalAmount', 'paidAmount', 'feeAmount', 'installmentFee', 'debitAmount', 'creditAmount', 'amount',
+]);

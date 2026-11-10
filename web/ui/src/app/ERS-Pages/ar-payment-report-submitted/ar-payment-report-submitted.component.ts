@@ -1,14 +1,17 @@
 import { Component, Injector, OnInit } from '@angular/core';
-import { UntypedFormGroup } from '@angular/forms';
+import { UntypedFormGroup,UntypedFormControl } from '@angular/forms';
 import { format } from 'date-fns';
 import { NzTableSortOrder } from 'ng-zorro-antd/table';
 import lodashTrim from 'lodash-es/trim';
 import { AuthService } from 'src/app/shared/service/auth.service';
 import { URLConst } from 'src/app/shared/const/url.const';
 import { RNO_STATUS_TAG_COLORS,ArCheckStatus_TAG_COLORS } from 'src/app/shared/classes/status-Tag';
+import { FormatService } from 'src/app/shared/service/format.service';
 import { BaseComponent } from '../base.component';
 import { SubmittedListItem } from './classes/data-item';
 import { SubmittedTableColumn } from './classes/table-column';
+import { ERSConstants } from 'src/app/common/constant';
+import { NzModalService } from 'ng-zorro-antd/modal';
 
 /**
  * 繳款已申請表單查詢
@@ -44,12 +47,24 @@ export class ArPaymentReportSubmittedComponent extends BaseComponent implements 
   stateList: Array<{ label: string; value: string }> = [];
   checkStatusList: Array<{ label: string; value: string }> = [];
   queryForm: UntypedFormGroup;
+
+  // 取消弹窗相关变量
+  cancelModalVisible = false;
+  cancelReason: string = '';
+  cancelRowData: any = null;
+  // 取消原因输入框 formControl
+  cancelForm = new UntypedFormGroup({
+    cancelReason: new UntypedFormControl('')
+  });
+
   private authService: AuthService;
+  formatService: FormatService;
   private rnoClearing = false;
 
-  constructor(protected injector: Injector) {
+  constructor(protected injector: Injector, private modal: NzModalService) {
     super(injector);
     this.authService = this.injector.get(AuthService);
+    this.formatService = this.injector.get(FormatService);
   }
 
   /**
@@ -193,43 +208,50 @@ export class ArPaymentReportSubmittedComponent extends BaseComponent implements 
   }
 
   /**
-   * 是否顯示取消
+   * 是否顯示取消（Finance1／Finance2 已進入待簽或之後不可取消，對齊後端閘門）
    */
-  canCancel(status: string): boolean {
-    return status === 'temporary' || status === 'pending_approval';
+  canCancel(status: string, stepName: string): boolean {
+    if (status === ERSConstants.FormStatus.Temporary) {
+      return true;
+    }
+    if (status !== ERSConstants.FormStatus.PendingApproval) {
+      return false;
+    }
+    const step = String(stepName || '').trim();
+    if (step === ERSConstants.FlowStep.Finance1 || step === ERSConstants.FlowStep.Finance2) {
+      return false;
+    }
+    return true;
   }
 
   /**
    * 導向開立頁檢視／編輯；rno 加密 query 對齊 base.getArRnoInfo 慣例
    */
   openDetailPlaceholder(rno?: string): void {
+
     if (!rno) {
       this.message.error(this.translate.instant('invalid-data'));
       return;
     }
+
     const data = {
-      rno: this.crypto.encrypt(rno),
-      preUrl: this.crypto.encrypt('ar-payment-report-submitted')
+      rno: this.crypto.encrypt(rno)
     };
-    this.router.navigate(['/ers/ar-payment-slip'], { queryParams: { data: JSON.stringify(data) } });
+
+    const url = `ers/ar-payment-slip?data=${encodeURIComponent(JSON.stringify(data))}&preUrl=ar-payment-report-submitted`;
+    window.open(url, '_blank', 'noopener');
   }
 
   /**
    * 取消繳款單：確認後呼叫 API，成功後刷新列表
    */
-  onCancel(row: SubmittedListItem): void {
-    if (!row?.rno || !this.canCancel(row.status)) {
-      return;
-    }
-    const confirmMsg = this.translate.instant('ar-payment-submitted.cancel-confirm', {
-      rno: row.rno
-    });
-    if (!window.confirm(confirmMsg)) {
+  onCancel(row: SubmittedListItem, reason: string): void {
+    if (!row?.rno) {
       return;
     }
 
     this.isSpinning = true;
-    const url = `${URLConst.CancelArPaymentSubmitted}?rno=${encodeURIComponent(row.rno)}`;
+    const url = `${URLConst.CancelArPaymentSubmitted}?rno=${encodeURIComponent(row.rno)}&reason=${encodeURIComponent(reason)}`;
     this.service.doPost(url, {}).subscribe({
       next: (res) => {
         this.isSpinning = false;
@@ -269,6 +291,33 @@ export class ArPaymentReportSubmittedComponent extends BaseComponent implements 
     }, () => {
       this.isDownloading = false;
     });
+  }
+
+  
+  handleCancel(item: any): void {
+    this.cancelRowData = item;
+    this.cancelReason = '';
+    this.cancelForm.reset();
+    this.cancelModalVisible = true;
+  }
+
+  /**
+   * 弹窗点击确定
+   */
+  handleCancelModalOk(): void {
+    const reason = this.cancelForm.get('cancelReason')?.value;
+    if (!reason || reason.trim() === '') {
+      this.message.warning(this.translate.instant('inputcancelReason'));
+      return;
+    }
+    this.cancelModalVisible = false;
+    this.onCancel(this.cancelRowData, reason);
+  }
+  // 弹窗点击取消
+  handleCancelModalCancel(): void {
+    this.cancelModalVisible = false;
+    this.cancelReason = '';
+    this.cancelRowData = null;
   }
 
   /**
@@ -329,6 +378,7 @@ export class ArPaymentReportSubmittedComponent extends BaseComponent implements 
     const raw = this.queryForm.getRawValue();
     const companies = Array.isArray(raw.company) ? raw.company : [];
     const statuses = Array.isArray(raw.state) ? raw.state : [];
+    const checkStatuses = Array.isArray(raw.checkStatus) ? raw.checkStatus : [];
     return {
       startDate: raw.startDate || null,
       endDate: raw.endDate || null,
@@ -336,7 +386,7 @@ export class ArPaymentReportSubmittedComponent extends BaseComponent implements 
       paymentType: raw.paymentType || null,
       paymentSubject: lodashTrim(raw.paymentSubject || '') || null,
       applicantEmplid: lodashTrim(raw.applicantEmplid || '') || null,
-      checkStatus: raw.checkStatus || null,
+      checkStatus: checkStatuses,
       status: statuses,
       company: companies.length > 0
         ? companies
@@ -356,8 +406,8 @@ export class ArPaymentReportSubmittedComponent extends BaseComponent implements 
       rno: [null],
       paymentType: [null],
       paymentSubject: [null],
-      applicantEmplid: [{ value: null, disabled: true }],
-      checkStatus: [null],
+      applicantEmplid: [null],
+      checkStatus: [[]],
       state: [[]],
       company: [[]]
     });
@@ -377,7 +427,7 @@ export class ArPaymentReportSubmittedComponent extends BaseComponent implements 
       rno: null,
       paymentType: null,
       paymentSubject: null,
-      checkStatus: null,
+      checkStatus: [],
       state: [],
       company: []
     });
@@ -426,7 +476,7 @@ export class ArPaymentReportSubmittedComponent extends BaseComponent implements 
    */
   private resolveManageRoleAndQuery(): void {
     this.authService.CheckPermissionByRole(this.manageRoles).subscribe((hasPermission) => {
-      this.isManageUser = !!hasPermission;
+      this.isManageUser = hasPermission;
       if (this.isManageUser) {
         this.queryForm.get('applicantEmplid')?.enable({ emitEvent: false });
         this.queryForm.get('approverEmplid')?.updateValueAndValidity();

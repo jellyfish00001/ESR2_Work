@@ -50,7 +50,7 @@ test('[ISS-45] @ar @issue QR detail requires slip code', async ({ page }) => {
     await expect(slipCode.locator('xpath=ancestor::nz-form-item[1]').locator('.ant-form-item-required'))
         .toBeVisible();
     await modal.locator('[formcontrolname="payer_name"]').fill('PW-ISS-45');
-    await modal.locator('[formcontrolname="amount"]').fill('100');
+    await modal.locator('[formcontrolname="amount"] input').fill('100');
 
     await modal.locator('.ant-modal-footer button.ant-btn-primary, button.ant-btn-primary').last().click();
     await expect(page.locator('.ant-message-error, .ant-notification-notice-error').first()).toBeVisible();

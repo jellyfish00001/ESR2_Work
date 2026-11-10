@@ -1427,8 +1427,7 @@ namespace ERS.Domain.DomainServices
             {
                 try
                 {
-                    byte[] fontByte = _PDFHelper.GetDejaVuSans();
-                    GlobalFontSettings.FontResolver = new EmbeddedFontResolver(fontByte);
+                    ERS.Pdf.PdfFontResolver.EnsureRegistered();
                 }
                 catch (Exception ex)
                 {
@@ -1624,7 +1623,10 @@ namespace ERS.Domain.DomainServices
                         else
                         {
                             //如果发票不存在发票池，则调用OCR解析发票
-                            var res = await _iDIService.AnalysisFile(file, userId, dIInfo);
+                            var res = await _iDIService.AnalysisFile(file, userId, dIInfo);                            
+                            if(res.Contains("PDF file content is not supported")){
+                              throw new ERSBusinessException(L["PDF file content is not supported"]);
+                            }
                             //轉換成Json格式
                             InvoiceDto ocrInvoice = await MapToInvoiceDto(file.FileName, res, dIInfo, userId);
 
@@ -1681,7 +1683,10 @@ namespace ERS.Domain.DomainServices
                 else
                 {
                     //呼叫发票池API异常，则调用OCR解析
-                    var res = await _iDIService.AnalysisFile(file, userId, dIInfo);
+                    var res = await _iDIService.AnalysisFile(file, userId, dIInfo);                    
+                    if(res.Contains("PDF file content is not supported")){
+                      throw new ERSBusinessException(L["PDF file content is not supported"]);
+                    }
                     //轉換成Json格式,加入是否存在發票夾Flag
                     InvoiceDto invoiceDto = await MapToInvoiceDto(file.FileName, res, dIInfo, userId);
                     invoiceDto.ocrid = await SaveOcrResult(invoiceDto);
@@ -1695,6 +1700,9 @@ namespace ERS.Domain.DomainServices
             {
                 //來源非发票池，则调用OCR解析发票
                 var res = await _iDIService.AnalysisFile(file, userId, dIInfo);
+                if(res.Contains("PDF file content is not supported")){
+                  throw new ERSBusinessException(L["PdfPasswordProtectedOrUnsupported"]);
+                }                 
 
                 //轉換成Json格式,加入是否存在發票夾Flag
                 InvoiceDto invoiceDto = await MapToInvoiceDto(file.FileName, res, dIInfo, userId);

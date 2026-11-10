@@ -70,7 +70,6 @@ export interface AccountReportDetailItem {
   eCuster: string;
   sapMessage: string;
   carryItem: number | null;
-  pstItem: number | null;
   ref1: string;
   ref2: string;
   ref3: string;
@@ -78,8 +77,6 @@ export interface AccountReportDetailItem {
   salsDiv: string;
   tradingPartner: string;
   formCode: string;
-  stat: string;
-  excelLine: string;
   acctant: string;
   company: string;
 }

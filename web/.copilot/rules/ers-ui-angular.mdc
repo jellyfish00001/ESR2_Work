@@ -30,7 +30,7 @@ alwaysApply: false
 ## 4. 模型與常數
 
 - **Model**：檔名慣例 **\*.model.ts**，類別 **PascalCase**。
-- **常數**：檔名 **\*.const.ts**，匯出常數使用 **UPPER_SNAKE_CASE**（與 `URLConst` 等既有檔一致）。
+- **常數**：檔名 **\*.const.ts**，匯出的**純值常數**（顏色、MIME、i18n key 清單）用 **UPPER_SNAKE_CASE**（如 `EXCEL_MIME_XLSX`）；**物件／欄位設定／URL 對照**用 **PascalCase**（如 `URLConst`、`*TableColumn`），成員依同檔既有風格
 
 ## 5. 變數與函式（`$variable`、`$function`）
 

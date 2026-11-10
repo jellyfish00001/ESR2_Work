@@ -1,5 +1,6 @@
 using ERS.DTO;
 using ERS.DTO.ArSysBarcode;
+using ERS.IDomainServices;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;

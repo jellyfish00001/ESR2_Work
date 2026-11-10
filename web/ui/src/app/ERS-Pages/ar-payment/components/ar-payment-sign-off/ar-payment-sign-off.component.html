@@ -65,22 +65,32 @@
       </button>
 
       <!-- 駁回（必填意見＋popconfirm） -->
+      <button nz-button nzType="default" nzDanger
+        class="reject-button"
+        [nzLoading]="busy" nz-popconfirm
+        [nzPopconfirmTitle]="'reject.confirm.content' | translate" nzPopconfirmPlacement="top"
+        [nzOkText]="'confirm' | translate"
+        [nzCancelText]="'cancel' | translate" nzOkType="danger"
+        (nzOnConfirm)="handleReject()"
+        (nzOnVisibleChange)="checkCommentBeforeAction($event)">
+        <i nz-icon nzType="close"></i>{{ 'audit.reject' | translate }}
+      </button>
+
+      <!-- 補繳：PIC2 待簽且明細含 Shortfall -->
       <button
+        *ngIf="showMakeupButton"
         type="button"
         nz-button
         nzType="default"
-        nzDanger
         [nzLoading]="busy"
         nz-popconfirm
-        [nzPopconfirmTitle]="'reject.confirm.content' | translate"
+        [nzPopconfirmTitle]="'makeup.confirm.content' | translate"
         nzPopconfirmPlacement="top"
         [nzOkText]="'confirm' | translate"
         [nzCancelText]="'cancel' | translate"
-        nzOkType="danger"
-        (nzOnConfirm)="handleReject()"
-        (nzOnVisibleChange)="checkCommentBeforeAction($event)"
+        (nzOnConfirm)="handleMakeup()"
       >
-        <i nz-icon nzType="close"></i>{{ 'audit.reject' | translate }}
+        <i nz-icon nzType="dollar"></i>{{ 'makeup' | translate }}
       </button>
 
       <!-- 返回申請人（邏輯保留；本期 UI 隱藏） -->

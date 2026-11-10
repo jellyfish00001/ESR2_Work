@@ -77,5 +77,34 @@ namespace ERS.EntityFrameworkCore.Repositories.Bank
                            (string.IsNullOrEmpty(payerName) || (x.payerName ?? "").Contains(payerName)))
                 .ToListAsync();
         }
+
+        public async Task<HashSet<string>> GetExistingTxnTimeAccountAmountKeysAsync(string company, List<ArBankStmtUnified> items)
+        {
+            var candidates = items.Where(x => ArBankStmtKeyBuilder.Unified(x) != null).ToList();
+            if (!candidates.Any())
+                return new HashSet<string>();
+
+            var requestedKeys = candidates.Select(ArBankStmtKeyBuilder.Unified).ToHashSet();
+            var minTime = candidates.Min(x => x.txnTime.Value);
+            minTime = new DateTime(minTime.Year, minTime.Month, minTime.Day, minTime.Hour, minTime.Minute, 0);
+            var maxTime = candidates.Max(x => x.txnTime.Value);
+            var upperTime = new DateTime(maxTime.Year, maxTime.Month, maxTime.Day, maxTime.Hour, maxTime.Minute, 0).AddMinutes(1);
+            var accounts = candidates.Select(x => x.ourAccount).Distinct().ToList();
+            var amounts = candidates.Select(x => x.amount.Value).Distinct().ToList();
+
+            var dbContext = await GetDbContextAsync();
+            var existing = await dbContext.ArBankStmtUnified
+                .Where(x => !x.isdeleted &&
+                            x.company == company &&
+                            x.txnTime >= minTime && x.txnTime < upperTime &&
+                            accounts.Contains(x.ourAccount) &&
+                            x.amount.HasValue && amounts.Contains(x.amount.Value))
+                .ToListAsync();
+
+            return existing
+                .Select(ArBankStmtKeyBuilder.Unified)
+                .Where(k => k != null && requestedKeys.Contains(k))
+                .ToHashSet();
+        }
     }
 }

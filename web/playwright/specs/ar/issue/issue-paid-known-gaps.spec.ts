@@ -18,7 +18,7 @@ test(
         await assertPaidDocumentsButton(modal);
         await modal.locator('[formcontrolname="payer_name"]').fill('Playwright KG ISS-56');
         await selectInModalNzOption(page, modal, tRegex('currency'));
-        const amount = modal.locator('[formcontrolname="amount"]');
+        const amount = modal.locator('[formcontrolname="amount"] input');
         if (!(await amount.isDisabled())) {
             await amount.fill('100');
         }

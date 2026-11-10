@@ -150,6 +150,7 @@ namespace ERS.DomainServices
         [UnitOfWork(isTransactional: false)]
         public async Task MobileSignDataSync()
         {
+            string token = await GetTokenAsync();
             // 取目前狀態
             List<ApprovalFlow> approvalFlows = await (await _approvalFlowRepository.WithDetailsAsync())
                 .AsNoTracking()
@@ -184,13 +185,18 @@ namespace ERS.DomainServices
                 // 讓同一步骤多个签核人都能抽单，等下次再拋單，避免流程状态未更新
                 if (recallLogs.Count > 0)
                 {
-                    await RecalllFormAll(recallLogs);
+                    await RecalllFormAll(recallLogs, token);
                 }
             }
 
-            // 目前流程與 MCP 拋單紀錄比對
+            // 排除同一單號、同一簽核人已有未抽回記錄的待簽流程
+            HashSet<string> pendingSendKeys = sendMobileLogs
+                .Where(log => log.recallstatus == "N" && !string.IsNullOrWhiteSpace(log.emplid))
+                .Select(log => BuildRnoUserKey(log.rno, log.emplid.Trim()))
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
             List<ApprovalFlow> matchedPendingFlows = pendingFlows
-                .Where(flow => !sendMobileLogs.Any(log => log.flow_id == flow.Id && log.recallstatus == "N"))
+                .Where(flow => SplitEmplIds(flow.aassignedemplid)
+                    .Any(emplid => !pendingSendKeys.Contains(BuildRnoUserKey(flow.rno, emplid))))
                 .ToList();
 
             // 特別移除入帳簽核,會計初審1.2流程
@@ -217,7 +223,7 @@ namespace ERS.DomainServices
                 {
                     if (true)
                     {
-                        Result<string> result = await SendMobileSignXMLData(rno);
+                        Result<string> result = await SendMobileSignXMLData(rno, token);
                         if (result.status == -1)
                         {
                             _logger.LogError($"MCP:抛送手机端失败。单号: {rno}, 错误信息: {result.message}");
@@ -411,6 +417,14 @@ namespace ERS.DomainServices
         [UnitOfWork(isTransactional: false)]
         public async Task<Result<string>> RecalllFormAll(IList<SendMobileLog> matchedLogs)
         {
+            string token = matchedLogs.Any(log => !string.IsNullOrEmpty(log.messageid))
+                ? await GetTokenAsync()
+                : null;
+            return await RecalllFormAll(matchedLogs, token);
+        }
+
+        private async Task<Result<string>> RecalllFormAll(IList<SendMobileLog> matchedLogs, string token)
+        {
             //抽回所有此单据没抽回的单据
             DTO.Result<string> result = new();
             // 若有流程不是在待簽核而 MCP 有抛送单据記錄，则进行抽单
@@ -435,7 +449,7 @@ namespace ERS.DomainServices
                             {
                                 throw new InvalidOperationException("MCP APIM subscription key is not configured.");
                             }
-                            httpClient.DefaultRequestHeaders.Authorization = AuthenticationHeaderValue.Parse(await GetTokenAsync());
+                            httpClient.DefaultRequestHeaders.Authorization = AuthenticationHeaderValue.Parse(token);
                             httpClient.DefaultRequestHeaders.Add("Ocp-Apim-Subscription-Key", subscriptionKey);
                             MobileCancelFormRespose response = await httpClient.PostHelperAsync<MobileCancelFormRespose>(_configuration.GetSection("MCP:SendMobileUrl").Value + "CancelApprovalForm", datas);
                             _logger.LogError($"MCP:抽单返回 单号: {sendMobileLog.rno},Log訊息: {sendMobileLog.messageid} 回應: {response}");
@@ -469,6 +483,11 @@ namespace ERS.DomainServices
         /// </summary>
         [UnitOfWork(isTransactional: false)]
         public async Task<Result<string>> SendMobileSignXMLData(string rno)
+        {
+            return await SendMobileSignXMLData(rno, null);
+        }
+
+        private async Task<Result<string>> SendMobileSignXMLData(string rno, string token)
         {
             // 檢查 MCP 抛送手机端开关是否开启
             Result<string> res = new();
@@ -567,7 +586,7 @@ namespace ERS.DomainServices
                 {
                     throw new InvalidOperationException("MCP APIM subscription key is not configured.");
                 }
-                httpClient.DefaultRequestHeaders.Authorization = AuthenticationHeaderValue.Parse(await GetTokenAsync());
+                httpClient.DefaultRequestHeaders.Authorization = AuthenticationHeaderValue.Parse(token ?? await GetTokenAsync());
                 httpClient.DefaultRequestHeaders.Add("Ocp-Apim-Subscription-Key", subscriptionKey);
                 string datas = JsonConvert.SerializeObject(mobileAttInfoRequest);
                 MobileAttInfoRespose responseAttInfo = await httpClient.PostHelperAsync<MobileAttInfoRespose>(_configuration.GetSection("MCP:SendMobileUrl").Value + "AttInfo", datas);
@@ -601,6 +620,15 @@ namespace ERS.DomainServices
                 }
                 // 拋單所需xml
                 string xml;
+                HashSet<string> sentApproverEmplIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                IList<SendMobileLog> existingSendLogs = await _sendMobileLogRepository.GetDataByRecallStatusAndRno("N", rno);
+                foreach (SendMobileLog log in existingSendLogs)
+                {
+                    if (!string.IsNullOrWhiteSpace(log.emplid))
+                    {
+                        sentApproverEmplIds.Add(log.emplid.Trim());
+                    }
+                }
                 // 可能同時多個流程在簽核
                 foreach (var sign in signProcess.data)
                 {
@@ -613,9 +641,14 @@ namespace ERS.DomainServices
                     // 一個簽核人員送一張單
                     for (int R = 0; R < count; R++)
                     {
+                        string approverEmplId = assignedEmplIds[R].Trim();
+                        if (!string.IsNullOrWhiteSpace(approverEmplId) && !sentApproverEmplIds.Add(approverEmplId))
+                        {
+                            continue;
+                        }
                         sign.assignedname = assignedNames[R];
                         sign.approverdeptid = assignedDeptIds[R];
-                        sign.aassignedemplid = assignedEmplIds[R];
+                        sign.aassignedemplid = approverEmplId;
                         // 查簽收人所在公司
                         EmployeeInfo ApproverInfo = await _employeeInfoRepository.QueryByEmplid(sign.aassignedemplid);
                         string LgFlag = "";
@@ -773,13 +806,14 @@ namespace ERS.DomainServices
             };
             string datas = JsonConvert.SerializeObject(mobileReconciliationRequset);
             _logger.LogError($"MCP:對賬参数 {datas.ToString()}");
+            string token = await GetTokenAsync();
             HttpClient httpClient = _HttpClient.CreateClient();
             var subscriptionKey = _configuration["MCP:Ocp-Apim-Subscription-Key"];
             if (string.IsNullOrWhiteSpace(subscriptionKey))
             {
                 throw new InvalidOperationException("MCP APIM subscription key is not configured.");
             }
-            httpClient.DefaultRequestHeaders.Authorization = AuthenticationHeaderValue.Parse(await GetTokenAsync());
+            httpClient.DefaultRequestHeaders.Authorization = AuthenticationHeaderValue.Parse(token);
             httpClient.DefaultRequestHeaders.Add("Ocp-Apim-Subscription-Key", subscriptionKey);
             MobileReconciliationRespose response = await httpClient.PostHelperAsync<MobileReconciliationRespose>(_configuration.GetSection("MCP:SendMobileUrl").Value + "FormStatus", datas);
             _logger.LogError($"MCP:對賬 回應: {response}");
@@ -840,14 +874,14 @@ namespace ERS.DomainServices
                            insertMcpFormStatuses.Count);
                 }
                 // 2) 對賬規則（新增）
-                await ReconcilePic1Async(rows);
+                await ReconcilePic1Async(rows, token);
             }
         }
 
         /// <summary>
         /// 取得對賬資料後  抽單/補拋
         /// </summary>
-        private async Task ReconcilePic1Async(List<MobileReconciliationRow> rows)
+        private async Task ReconcilePic1Async(List<MobileReconciliationRow> rows, string token)
         {
             // 取得 ERS 待簽核
             //不需要拋單的步驟
@@ -888,14 +922,14 @@ namespace ERS.DomainServices
             // 規則B：
             // MCP 有 AP+S，但 ERS 沒有該單據該 PIC 的待簽核 => 抽單
 
-            await RecallMcpWhenNotPendingInErsAsync(mcpApSRows, PendingKeys);
+            await RecallMcpWhenNotPendingInErsAsync(mcpApSRows, PendingKeys, token);
 
             // 規則A：
             // ERS 有 PIC1 待簽核，但 MCP 沒有 AP+S（或只有 AP+F）=> 補拋
-            await ResendWhenMissingApSAsync(pendingFlows, rows ?? new List<MobileReconciliationRow>());
+            await ResendWhenMissingApSAsync(pendingFlows, rows ?? new List<MobileReconciliationRow>(), token);
         }
 
-        private async Task RecallMcpWhenNotPendingInErsAsync(List<MobileReconciliationRow> mcpApSRows, HashSet<string> PendingKeys)
+        private async Task RecallMcpWhenNotPendingInErsAsync(List<MobileReconciliationRow> mcpApSRows, HashSet<string> PendingKeys, string token)
         {
             if (mcpApSRows == null || mcpApSRows.Count == 0)
             {
@@ -976,7 +1010,7 @@ namespace ERS.DomainServices
                     "MCP:對賬 偵測到 MCP=AP+S 但 ERS 無待簽核，發起抽單 count={Count}",
                     logsToRecall.Count);
 
-                await RecalllFormAll(logsToRecall);
+                await RecalllFormAll(logsToRecall, token);
             }
             if (noLogMessageIdsToRecall.Count > 0)
             {
@@ -984,10 +1018,10 @@ namespace ERS.DomainServices
                     "MCP:對賬 偵測到 MCP=AP+S 但 ERS 無待簽核，發起抽單(無Log) count={Count}",
                     noLogMessageIdsToRecall.Count);
 
-                await RecalllFormByMessageIds(noLogMessageIdsToRecall);
+                await RecalllFormByMessageIds(noLogMessageIdsToRecall, token);
             }
         }
-        private async Task ResendWhenMissingApSAsync(List<ApprovalFlow> PendingFlows, List<MobileReconciliationRow> rows)
+        private async Task ResendWhenMissingApSAsync(List<ApprovalFlow> PendingFlows, List<MobileReconciliationRow> rows, string token)
         {
             if (PendingFlows == null || PendingFlows.Count == 0)
             {
@@ -1019,7 +1053,7 @@ namespace ERS.DomainServices
 
             foreach (string rno in resendRnos)
             {
-                Result<string> resendResult = await SendMobileSignXMLData(rno);
+                Result<string> resendResult = await SendMobileSignXMLData(rno, token);
                 if (resendResult.status == -1)
                 {
                     _logger.LogError("MCP:對賬 補拋失敗 rno={Rno} message={Message}", rno, resendResult.message);
@@ -2513,6 +2547,12 @@ namespace ERS.DomainServices
 
         public async Task<Result<string>> RecalllFormByMessageIds(List<string> messageIds)
         {
+            string token = messageIds.Count > 0 ? await GetTokenAsync() : null;
+            return await RecalllFormByMessageIds(messageIds, token);
+        }
+
+        private async Task<Result<string>> RecalllFormByMessageIds(List<string> messageIds, string token)
+        {
             Result<string> result = new();
             foreach (var messageId in messageIds)
             {
@@ -2531,7 +2571,7 @@ namespace ERS.DomainServices
                     {
                         throw new InvalidOperationException("MCP APIM subscription key is not configured.");
                     }
-                    httpClient.DefaultRequestHeaders.Authorization = AuthenticationHeaderValue.Parse(await GetTokenAsync());
+                    httpClient.DefaultRequestHeaders.Authorization = AuthenticationHeaderValue.Parse(token);
                     httpClient.DefaultRequestHeaders.Add("Ocp-Apim-Subscription-Key", subscriptionKey);
                     MobileCancelFormRespose response = await httpClient.PostHelperAsync<MobileCancelFormRespose>(_configuration.GetSection("MCP:SendMobileUrl").Value + "CancelApprovalForm", datas);
                     _logger.LogError($"MCP:抽单返回 ,Log訊息: {messageId} 回應: {response}");

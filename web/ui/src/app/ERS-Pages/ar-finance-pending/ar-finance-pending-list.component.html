@@ -119,7 +119,8 @@
                 <nz-tag *ngSwitchCase="'postStatus'" [nzColor]="tagColors[data.postStatus] || 'default'">
                   {{ data.postStatus }}
                 </nz-tag>
-                <span *ngSwitchCase="'amount'">{{ data.amount | number:'1.2-2' }}</span>
+                <span *ngSwitchCase="'formType'">{{ data.formType | translate }}</span>
+                <span *ngSwitchCase="'amount'">{{ data.amount | number:formatService.numberPipeFormatByCurrency(data.baseCurr) }}</span>
                 <span *ngSwitchDefault>
                   {{ column.formatter ? column.formatter(data[column.columnKey]) : data[column.columnKey] }}
                 </span>

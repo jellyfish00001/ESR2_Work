@@ -120,11 +120,11 @@
           <td nzAlign="center">
             <a (click)="openDetail(data.rno)">{{ data.rno }}</a>
           </td>
-          <td nzAlign="center">{{ data.formType }}</td>
+          <td nzAlign="center">{{ data.formType | translate }}</td>
           <td nzAlign="center">{{ data.paymentTypeName }}</td>
           <td nzAlign="center">{{ data.paymentSubject }}</td>
           <td nzAlign="center">{{ data.currency }}</td>
-          <td nzAlign="right">{{ data.amount | number:'1.2-2' }}</td>
+          <td nzAlign="right">{{ data.amount | number:formatService.numberPipeFormatByCurrency(data.currency) }}</td>
           <td nzAlign="center">{{ data.applicantEmplid }}</td>
           <td nzAlign="center">{{ data.applicantName }}</td>
           <td nzAlign="center">{{ data.applicantDept }}</td>
@@ -150,11 +150,22 @@
     (nzOnCancel)="closeUpload()" [nzFooter]="uploadFooter">
     <ng-container *nzModalContent>
       <p>{{ 'ar-payment-pending.upload-hint' | translate }}</p>
-      <nz-upload [nzBeforeUpload]="beforeUpload" [(nzFileList)]="batchUploadList" [nzLimit]="1">
+      <nz-upload
+        [nzFileList]="batchUploadList"
+        [nzBeforeUpload]="beforeUpload"
+        [nzMultiple]="false"
+        nzAccept=".xls,.xlsx"
+        (nzChange)="handleFileChange($event)"
+        [nzShowUploadList]="uploadIcons"
+        [nzPreview]="handlePreview"
+        [nzLimit]="1">
         <button nz-button type="button">
           <i nz-icon nzType="upload"></i>{{ 'batch-upload' | translate }}
         </button>
       </nz-upload>
+      <ul class="upload-errors" *ngIf="uploadErrors.length">
+        <li *ngFor="let error of uploadErrors">{{ error }}</li>
+      </ul>
     </ng-container>
   </nz-modal>
 

@@ -12,10 +12,15 @@ export interface ArPaymentTableColumnModel extends TableColumnModel {
   isReadable?: boolean;
 }
 
-const numberFormatter = (value: number): string =>
-  value == null ? '' : Number(value).toLocaleString('en-US');
-
 export const arPaymentDetailTableColumns: ArPaymentTableColumnModel[] = [
+  {
+    title: 'Seq',
+    columnKey: 'line_no',
+    columnWidth: '80px',
+    align: 'center',
+    sortFn: (a: ArPaymentDetailDto, b: ArPaymentDetailDto) =>
+      Number(a.line_no || 0) - Number(b.line_no || 0),
+  },
   {
     title: 'payee-department',
     columnKey: 'payee_dept',
@@ -50,7 +55,6 @@ export const arPaymentDetailTableColumns: ArPaymentTableColumnModel[] = [
     columnKey: 'amount',
     columnWidth: '140px',
     align: 'center',
-    formatter: numberFormatter,
     sortFn: (a: ArPaymentDetailDto, b: ArPaymentDetailDto) => (a.amount || 0) - (b.amount || 0),
   },
   // 匯率
@@ -67,7 +71,6 @@ export const arPaymentDetailTableColumns: ArPaymentTableColumnModel[] = [
     columnKey: 'amount_lc',
     columnWidth: '140px',
     align: 'center',
-    formatter: numberFormatter,
     sortFn: (a, b) => (a.amount_lc || 0) - (b.amount_lc || 0),
   },
   // 未稅金額(LC) 
@@ -76,7 +79,6 @@ export const arPaymentDetailTableColumns: ArPaymentTableColumnModel[] = [
     columnKey: 'amount_before_tax_lc',
     columnWidth: '140px',
     align: 'center',
-    formatter: numberFormatter,
     sortFn: (a, b) => (a.amount_before_tax_lc || 0) - (b.amount_before_tax_lc || 0),
   },
   // 實際繳款金額
@@ -102,7 +104,7 @@ export const arPaymentDetailTableColumns: ArPaymentTableColumnModel[] = [
   // --- 根據自訂模組 (payment_subject_module) 動態顯示的額外欄位 ---
   // A01: 預付款還款
   {
-    title: 'advance-agent',
+    title: 'advance-agent', // 預支金經辦人
     columnKey: 'advance_agent',
     columnWidth: '150px',
     align: 'center',
@@ -128,7 +130,7 @@ export const arPaymentDetailTableColumns: ArPaymentTableColumnModel[] = [
 
   // A02: 社保代扣
   {
-    title: 'social-agent',
+    title: 'social-agent', // 社保辦理人
     columnKey: 'social_agent',
     columnWidth: '150px',
     align: 'center',
@@ -156,7 +158,7 @@ export const arPaymentDetailTableColumns: ArPaymentTableColumnModel[] = [
 
   // A04: 雇主責任險理賠
   {
-    title: 'claim-person',
+    title: 'claim-person',  // 理賠人
     columnKey: 'claim_person',
     columnWidth: '150px',
     align: 'center',
@@ -262,20 +264,25 @@ export const arPaymentDetailTableColumns: ArPaymentTableColumnModel[] = [
     formatter: (value: string) => (value === 'Y' ? 'Y' : 'N'),
   },
 
-  //QR 預覽
   {
-    title: 'QR-code',
-    columnKey: 'bank_account',
-    columnWidth: '150px',
+    title: 'ar-payment.bank-code-name',
+    columnKey: 'bank_name',
+    columnWidth: '180px',
     align: 'center',
-    twCompanyOnly: true,
+    sortFn: (a: ArPaymentDetailDto, b: ArPaymentDetailDto) => (a.bank_name || '').localeCompare(b.bank_name || ''),
+  },
+  {
+    title: 'ar-payment.bank-account',
+    columnKey: 'bank_account',
+    columnWidth: '180px',
+    align: 'center',
     sortFn: (a: ArPaymentDetailDto, b: ArPaymentDetailDto) => (a.bank_account || '').localeCompare(b.bank_account || ''),
   },
 ];
 
 export const arPaymentProjectDetailTableColumns: TableColumnModel[] = [
   {
-    title: 'line-no',
+    title: 'ar-payment-project.line-no',
     columnKey: 'line_no',
     columnWidth: '150px',
     align: 'center',
@@ -289,33 +296,32 @@ export const arPaymentProjectDetailTableColumns: TableColumnModel[] = [
     sortFn: (a: ArPaymentProjectDto, b: ArPaymentProjectDto) => (a.project_code || '').localeCompare(b.project_code || ''),
   },
   {
-    title: 'deptid',
+    title: 'payee-department',
     columnKey: 'deptid',
     columnWidth: '140px',
     align: 'center',
     sortFn: (a: ArPaymentProjectDto, b: ArPaymentProjectDto) => (a.deptid || '').localeCompare(b.deptid || ''),
   },
   {
-    title: 'amount',
+    title: 'ar-payment-project.amount',
     columnKey: 'amount',
     columnWidth: '180px',
     align: 'center',
-    sortFn: (a: ArPaymentProjectDto, b: ArPaymentProjectDto) => (a.amount ?? 0).toString().localeCompare((b.amount ?? 0).toString()),
+    sortFn: (a: ArPaymentProjectDto, b: ArPaymentProjectDto) => (a.amount ?? 0) - (b.amount ?? 0),
   },
   {
-    title: 'tax_amount',
+    title: 'ar-payment-project.tax-amount',
     columnKey: 'tax_amount',
     columnWidth: '100px',
     align: 'center',
-
-    sortFn: (a: ArPaymentProjectDto, b: ArPaymentProjectDto) => (a.tax_amount ?? 0).toString().localeCompare((b.tax_amount ?? 0).toString()),
+    sortFn: (a: ArPaymentProjectDto, b: ArPaymentProjectDto) => (a.tax_amount ?? 0) - (b.tax_amount ?? 0),
   },
   {
-    title: 'net_amount',
+    title: 'ar-payment-project.net-amount',
     columnKey: 'net_amount',
     columnWidth: '100px',
     align: 'center',
-    sortFn: (a: ArPaymentProjectDto, b: ArPaymentProjectDto) => (a.net_amount ?? 0).toString().localeCompare((b.net_amount ?? 0).toString()),
+    sortFn: (a: ArPaymentProjectDto, b: ArPaymentProjectDto) => (a.net_amount ?? 0) - (b.net_amount ?? 0),
   },
 ];
 
@@ -346,7 +352,7 @@ export const getQrColumns: TableColumnModel[] = [
     title: 'amount',
     columnKey: 'totalAmount',
     columnWidth: '120px',
-    align: 'center'
+    align: 'center',
   }
 ];
 
@@ -387,7 +393,5 @@ export const getRemitColumns: TableColumnModel[] = [
     columnKey: 'creditAmount',
     columnWidth: '120px',
     align: 'center',
-    // Unified 用 amount，其餘用 creditAmount
-    formatter: (_val: any, row?: any) => row?.creditAmount ?? row?.amount ?? ''
   }
 ];

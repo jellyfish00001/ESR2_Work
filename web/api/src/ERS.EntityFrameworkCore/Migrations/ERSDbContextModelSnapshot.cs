@@ -741,7 +741,7 @@ namespace ERS.Migrations
                     b.Property<int>("CarryItem")
                         .HasColumnType("integer")
                         .HasColumnName("carritem")
-                        .HasComment("入賬項目");
+                        .HasComment("區分不同 ar_payment_detail");
 
                     b.Property<string>("CarryNo")
                         .IsRequired()
@@ -775,6 +775,7 @@ namespace ERS.Migrations
                         .HasComment("客戶代碼");
 
                     b.Property<DateTime?>("DocDate")
+                        .IsRequired()
                         .HasColumnType("timestamp without time zone")
                         .HasColumnName("docdate")
                         .HasComment("憑證日期");
@@ -803,12 +804,6 @@ namespace ERS.Migrations
                         .HasColumnName("ecuster")
                         .HasComment("終端客戶");
 
-                    b.Property<string>("ExcelLine")
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasColumnName("excelline")
-                        .HasComment("Excel行號");
-
                     b.Property<string>("FormCode")
                         .HasMaxLength(10)
                         .HasColumnType("character varying(10)")
@@ -824,7 +819,13 @@ namespace ERS.Migrations
                     b.Property<int>("Item")
                         .HasColumnType("integer")
                         .HasColumnName("item")
-                        .HasComment("項目序號");
+                        .HasComment("所屬入賬頭內分錄流水號");
+
+                    b.Property<string>("Lieyi")
+                        .HasMaxLength(1)
+                        .HasColumnType("character varying(1)")
+                        .HasColumnName("lieyi")
+                        .HasComment("SAP LIEYI");
 
                     b.Property<string>("LineText")
                         .IsRequired()
@@ -863,6 +864,12 @@ namespace ERS.Migrations
                         .HasColumnName("plant")
                         .HasComment("工廠");
 
+                    b.Property<string>("Pname")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("pname")
+                        .HasComment("SAP PNAME");
+
                     b.Property<DateTime?>("PostDate")
                         .HasColumnType("timestamp without time zone")
                         .HasColumnName("postdate")
@@ -886,11 +893,6 @@ namespace ERS.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("proficenter2")
                         .HasComment("利潤中心2");
-
-                    b.Property<int>("PstItem")
-                        .HasColumnType("integer")
-                        .HasColumnName("pstitem")
-                        .HasComment("過賬項目");
 
                     b.Property<decimal>("Rate")
                         .HasColumnType("numeric(10,5)")
@@ -952,12 +954,6 @@ namespace ERS.Migrations
                         .HasColumnName("specgl")
                         .HasComment("特別總賬標識");
 
-                    b.Property<string>("Stat")
-                        .HasMaxLength(1)
-                        .HasColumnType("character varying(1)")
-                        .HasColumnName("stat")
-                        .HasComment("狀態");
-
                     b.Property<decimal?>("TaxAmt1")
                         .HasColumnType("numeric(18,2)")
                         .HasColumnName("taxamt1")
@@ -1001,6 +997,12 @@ namespace ERS.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("wtaxtyp")
                         .HasComment("預扣稅類型");
+
+                    b.Property<string>("Zlhyd")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("zlhyd")
+                        .HasComment("SAP ZLHYD");
 
                     b.Property<DateTime?>("cdate")
                         .HasColumnType("timestamp without time zone");
@@ -1182,7 +1184,7 @@ namespace ERS.Migrations
 
                     b.Property<decimal?>("amount")
                         .HasColumnType("numeric(15,2)")
-                        .HasComment("未稅金額");
+                        .HasComment("繳款金額");
 
                     b.Property<string>("bank_account")
                         .HasMaxLength(170)
@@ -1200,7 +1202,7 @@ namespace ERS.Migrations
                     b.Property<string>("check_status")
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
-                        .HasComment("繳款狀態：Even/Over paid/Shortfall");
+                        .HasComment("繳款狀態：Unpaid／Even／Overpaid／Shortfall");
 
                     b.Property<string>("claim_person")
                         .HasMaxLength(50)
@@ -2039,6 +2041,10 @@ namespace ERS.Migrations
                         .HasColumnType("character varying(50)")
                         .HasComment("稅金科目");
 
+                    b.Property<decimal?>("tax_rate")
+                        .HasColumnType("numeric(15,2)")
+                        .HasComment("稅率");
+
                     b.HasKey("Id");
 
                     b.HasIndex(new[] { "company", "payment_type_code", "payment_subject" }, "ar_sys_payment_item_idx_uk");
@@ -2526,7 +2532,9 @@ namespace ERS.Migrations
 
                     b.Property<string>("line_content")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasComment("字串內容");
 
                     b.Property<DateTime?>("mdate")
                         .HasColumnType("timestamp without time zone");
@@ -2611,6 +2619,7 @@ namespace ERS.Migrations
                         .HasComment("借方發生額(支取)");
 
                     b.Property<string>("detailNo")
+                        .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)")
                         .HasColumnName("detail_no")
@@ -2698,6 +2707,7 @@ namespace ERS.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<decimal?>("balance")
+                        .IsRequired()
                         .HasColumnType("numeric(15,2)")
                         .HasColumnName("balance")
                         .HasComment("餘額");
@@ -2732,6 +2742,12 @@ namespace ERS.Migrations
                         .HasColumnType("numeric(15,2)")
                         .HasColumnName("credit_amount")
                         .HasComment("貸方發生額");
+
+                    b.Property<string>("currency")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("currency")
+                        .HasComment("幣種");
 
                     b.Property<string>("cuser")
                         .HasMaxLength(20)
@@ -2796,6 +2812,7 @@ namespace ERS.Migrations
                         .HasComment("摘要");
 
                     b.Property<DateTime?>("txnTime")
+                        .IsRequired()
                         .HasColumnType("timestamp without time zone")
                         .HasColumnName("txn_time")
                         .HasComment("交易時間");
@@ -2858,6 +2875,12 @@ namespace ERS.Migrations
                         .HasColumnName("credit_amount")
                         .HasComment("入賬金額");
 
+                    b.Property<string>("currency")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("currency")
+                        .HasComment("幣種");
+
                     b.Property<string>("cuser")
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
@@ -2874,6 +2897,7 @@ namespace ERS.Migrations
                         .HasComment("手續費金額");
 
                     b.Property<string>("icbcOrderNo")
+                        .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)")
                         .HasColumnName("icbc_order_no")
@@ -3001,6 +3025,7 @@ namespace ERS.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<decimal?>("amount")
+                        .IsRequired()
                         .HasColumnType("numeric(15,2)")
                         .HasColumnName("amount")
                         .HasComment("入賬金額");
@@ -3097,6 +3122,7 @@ namespace ERS.Migrations
                         .HasComment("摘要");
 
                     b.Property<DateTime?>("txnTime")
+                        .IsRequired()
                         .HasColumnType("timestamp without time zone")
                         .HasColumnName("txn_time")
                         .HasComment("交易時間");
@@ -12250,6 +12276,12 @@ namespace ERS.Migrations
                         .HasColumnType("character varying(6)")
                         .HasColumnName("local_currency_code")
                         .HasComment("本地貨幣代碼");
+
+                    b.Property<string>("OrginProgram")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("orgin_program")
+                        .HasComment("原方案");
 
                     b.Property<string>("PaymentMethod")
                         .HasMaxLength(50)

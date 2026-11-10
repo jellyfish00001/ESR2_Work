@@ -76,13 +76,18 @@
       [nzPageIndex]="pageIndex" [nzPageSize]="pageSize">
       <thead>
         <tr>
-          <th scope="col" *ngFor="let column of paymentItemTableColumn" [nzWidth]="column.columnWidth" nzAlign="center">{{ column.title | translate }}</th>
+          <th scope="col" *ngFor="let column of paymentItemTableColumn" [nzWidth]="column.columnWidth" nzAlign="center" [nzSortFn]="column.sortFn">{{ column.title | translate }}</th>
           <th nzRight nzWidth="120px" nzAlign="center">{{ 'action' | translate }}</th>
         </tr>
       </thead>
       <tbody>
         <tr *ngFor="let data of listTable.data">
-          <td *ngFor="let column of paymentItemTableColumn" nzAlign="center">{{ data[column.columnKey] }}</td>
+          <td *ngFor="let column of paymentItemTableColumn" nzAlign="center">
+            <ng-container *ngIf="column.columnKey === 'sop_filename' && data.sop_filename; else plainCell">
+              <a (click)="openListSop(data, $event)">{{ data.sop_filename }}</a>
+            </ng-container>
+            <ng-template #plainCell>{{ data[column.columnKey] }}</ng-template>
+          </td>
           <td nzRight nzAlign="center">
             <a style="margin-right: 10px;" (click)="edit(data)">{{ 'button.edit' | translate }}</a>
             <a nz-popconfirm [nzPopconfirmTitle]="'ar-sys-payment-item.confirm-delete' | translate" (nzOnConfirm)="delete(data.id || data.Id)">{{ 'button.delete' | translate }}</a>
@@ -195,6 +200,28 @@
             <nz-option *ngFor="let item of taxCode50List" [nzValue]="item.acctcode"
               [nzLabel]="lookupLabel(item.acctcode, item.acctname)"></nz-option>
           </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <!-- 稅率：TW 新增 0.05／編輯帶 DB，皆唯讀；非 TW 有稅金科目時必填且 0～1；新增切換公司別先清空 -->
+      <nz-form-item>
+        <nz-form-label [nzRequired]="isTaxRateRequired"
+          [nzTooltipTitle]="'ar-sys-payment-item.tax-rate-hint' | translate">{{ 'ar-sys-payment-item.tax-rate' | translate }}</nz-form-label>
+        <nz-form-control [nzErrorTip]="taxRateErrorTpl">
+          <input formControlName="tax_rate" nz-input type="number" step="0.01" min="0" max="1"
+            [placeholder]="'ar-sys-payment-item.tax-rate-placeholder' | translate"
+            [attr.readonly]="isTwCompanyArea ? '' : null" />
+          <ng-template #taxRateErrorTpl let-control>
+            <ng-container *ngIf="control.hasError('required')">
+              {{ 'ar-sys-payment-item.please-enter' | translate }}
+            </ng-container>
+            <ng-container *ngIf="control.hasError('max')">
+              {{ 'ar-sys-payment-item.tax-rate-over-max' | translate }}
+            </ng-container>
+            <ng-container *ngIf="control.hasError('min')">
+              {{ 'ar-sys-payment-item.tax-rate-under-min' | translate }}
+            </ng-container>
+          </ng-template>
         </nz-form-control>
       </nz-form-item>
 

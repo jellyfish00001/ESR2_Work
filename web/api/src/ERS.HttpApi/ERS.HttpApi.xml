@@ -169,6 +169,11 @@
             查詢已支付銀行單據（用於支付單據編輯）
             </summary>
         </member>
+        <member name="M:ERS.Controllers.ArBankStmtController.fubonUpload(Microsoft.AspNetCore.Http.IFormFile)">
+            <summary>
+            上傳富邦帳號金額 (DEV)
+            </summary>
+        </member>
         <member name="M:ERS.Controllers.ArCashCarryController.GetDetail(System.String)">
             <summary>
             取回單張繳款單的入賬主檔、明細與目前使用者的操作權限
@@ -179,9 +184,9 @@
             重產入賬明細（限具繳款管理角色的 Finance1 待簽人）
             </summary>
         </member>
-        <member name="M:ERS.Controllers.ArCashCarryController.UpdateDetail(System.String,System.Collections.Generic.List{ERS.DTO.ArCashCarryDetail.ArCashCarrydetailEditDto})">
+        <member name="M:ERS.Controllers.ArCashCarryController.UpdateDetail(System.String,ERS.DTO.ArCashCarryDetail.ArCashCarrydetailSaveDto)">
             <summary>
-            會計編輯入賬明細白名單欄位
+            會計編輯／複製新增／刪除入賬明細
             </summary>
         </member>
         <member name="M:ERS.Controllers.ArCashCarryController.Validate(System.String)">
@@ -207,6 +212,11 @@
         <member name="M:ERS.Controllers.ArPaymentApprovalController.Return(ERS.DTO.ArApprovalFlow.ArApprovalFlowDto)">
             <summary>
             返回申請人（可再編輯送出；非報銷加簽鏈）
+            </summary>
+        </member>
+        <member name="M:ERS.Controllers.ArPaymentApprovalController.Makeup(ERS.DTO.ArApprovalFlow.ArApprovalFlowDto)">
+            <summary>
+            承辦二次補繳（PIC2＋Shortfall）
             </summary>
         </member>
         <member name="M:ERS.Controllers.ArPaymentApprovalController.Flows(System.String)">
@@ -274,6 +284,11 @@
             繳款類別下拉
             </summary>
         </member>
+        <member name="M:ERS.Controllers.ArPaymentSlipController.uploadStatus(System.String)">
+            <summary>
+            繳款狀態修正為已繳款
+            </summary>
+        </member>
         <member name="M:ERS.Controllers.ArPaymentSubmittedController.#ctor(ERS.IDomainServices.IArPaymentSubmittedDomainService)">
             <summary>
             建構繳款已申請查詢 Controller
@@ -294,7 +309,7 @@
             下載已申請列表 Excel
             </summary>
         </member>
-        <member name="M:ERS.Controllers.ArPaymentSubmittedController.Cancel(System.String)">
+        <member name="M:ERS.Controllers.ArPaymentSubmittedController.Cancel(System.String,System.String)">
             <summary>
             取消繳款單（temporary／pending_approval）
             </summary>
@@ -609,6 +624,24 @@
             <summary>
             限定部門刪除
             </summary>
+        </member>
+        <member name="M:ERS.Controllers.BDCompanyCategoryController.GetArCategoryListByUserId">
+            <summary>
+            繳款單 公司別 (填單)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:ERS.Controllers.BDCompanyCategoryController.GetArApprovedCategoryListByUserId">
+            <summary>
+            繳款單 公司別 (已簽核)
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:ERS.Controllers.BDCompanyCategoryController.GetArSignCategoryListByUserId">
+            <summary>
+            繳款單 公司別 (待簽核)
+            </summary>
+            <returns></returns>
         </member>
         <member name="M:ERS.Controllers.BDContactWindowController.GetProxyList(ERS.DTO.Request{ERS.DTO.BDContactWindow.ContactWindowDto})">
             <summary>
@@ -1153,6 +1186,37 @@
             【測試用】呼叫 SendMailToUserForPayment，參數取自 cash_payment_detail（payeeid / sysno / rno）
             </summary>
         </member>
+        <member name="M:ERS.Controllers.DspController.UberUpdateProgram(ERS.DTO.UberFare.UberWitravelDto)">
+             <summary>
+             Witravel 更新 Uber 日結行程方案
+             </summary>
+             <remarks>
+             依 TripId 查詢 Uber 日結行程資料，並將其方案更新為指定值，
+             同時以申請人工號記錄修改人與修改時間。
+            
+             驗證規則：
+             - Program 必須為系統定義的 Uber 方案名稱之一（可由 GET /api/Uber/getProgramList 取得清單），
+               例如：一般車資、國內出差、夜間加班、交通車無法搭乘、國外出差、台灣機場接送機…等。
+             - TripId 必須存在對應的 Uber 日結行程資料。
+            
+             範例請求：
+            
+                 POST /api/Uber/witravel/updateProgram
+                 {
+                    "tripId": "a1b2c3d4-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
+                    "program": "夜間加班",
+                    "userid": "10800000"
+                 }
+            
+             </remarks>
+             <param name="requestData">更新方案請求資料（TripId、方案名稱、申請人工號，皆為必填）</param>
+             <returns>
+             標準 Result 包裝回應：
+             - 成功：code = 0
+             - 方案名稱不存在：回傳錯誤訊息（NullProgram）
+             - 查無對應 TripId：回傳錯誤訊息（NullUberDayTripId）
+             </returns>
+        </member>
         <member name="M:ERS.Controllers.FinReviewController.IsAccountantOrNot">
             <summary>
             判断当前登录人是否为会计
@@ -1455,6 +1519,37 @@
             WIH 分攤部門重新生成簽核流程
             MCP 當前沒有分攤部門，暫時開API修正
             </summary>
+        </member>
+        <member name="M:ERS.Controllers.UberController.UberUpdateProgram(ERS.DTO.UberFare.UberWitravelDto)">
+             <summary>
+             Witravel 更新 Uber 日結行程方案
+             </summary>
+             <remarks>
+             依 TripId 查詢 Uber 日結行程資料，並將其方案更新為指定值，
+             同時以申請人工號記錄修改人與修改時間。
+            
+             驗證規則：
+             - Program 必須為系統定義的 Uber 方案名稱之一（可由 GET /api/Uber/getProgramList 取得清單），
+               例如：一般車資、國內出差、夜間加班、交通車無法搭乘、國外出差、台灣機場接送機…等。
+             - TripId 必須存在對應的 Uber 日結行程資料。
+            
+             範例請求：
+            
+                 POST /api/Uber/witravel/updateProgram
+                 {
+                    "tripId": "a1b2c3d4-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
+                    "program": "夜間加班",
+                    "userid": "10800000"
+                 }
+            
+             </remarks>
+             <param name="requestData">更新方案請求資料（TripId、方案名稱、申請人工號，皆為必填）</param>
+             <returns>
+             標準 Result 包裝回應：
+             - 成功：code = 0
+             - 方案名稱不存在：回傳錯誤訊息（NullProgram）
+             - 查無對應 TripId：回傳錯誤訊息（NullUberDayTripId）
+             </returns>
         </member>
         <member name="M:ERS.Controllers.VCFCodeController.VcfCodeIsExit(System.String,System.String)">
             <summary>

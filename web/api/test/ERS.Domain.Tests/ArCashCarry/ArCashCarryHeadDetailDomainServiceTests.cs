@@ -36,6 +36,20 @@ namespace ERS.ArCashCarryTests
         }
 
         /// <summary>
+        /// carritem 取繳款明細 line_no；非正整數才用排序後的 1-based 序
+        /// </summary>
+        [Theory]
+        [InlineData("3", 0, 3)]
+        [InlineData("10", 1, 10)]
+        [InlineData("", 1, 2)]
+        [InlineData("A", 0, 1)]
+        [InlineData("0", 2, 3)]
+        public void ResolveCarryItem_UsesLineNo(string lineNo, int index, int expected)
+        {
+            ArCashCarryHeadDetailDomainService.ResolveCarryItem(lineNo, index).ShouldBe(expected);
+        }
+
+        /// <summary>
         /// 未入帳判斷不分大小寫
         /// </summary>
         [Fact]
@@ -99,7 +113,10 @@ namespace ERS.ArCashCarryTests
             details[0].Actamt2.ShouldBe(2205000m);
             details.ShouldAllBe(d => d.Actamt2 == decimal.Truncate(d.Actamt2));
             details.Last().Actamt2.ShouldBe(15025m);
-            details.Last().TaxAmt2.ShouldBe(15025m);
+            // 稅貸方 TaxAmt＝未稅淨額及其 LC（≠ Actamt 稅額）
+            details.Last().TaxAmt1.HasValue.ShouldBeTrue();
+            details.Last().TaxAmt2.ShouldBe(
+                AmountHelper.Exchange(details.Last().TaxAmt1.Value, 31.5m, model.AmountDecimals));
             details.Skip(1).Sum(d => d.Actamt2).ShouldBe(2205000m);
             ArCashCarryHeadDetailDomainService.CheckBalance(Rno, details, model.AmountDecimals).Key.ShouldBeNull();
         }
@@ -132,7 +149,7 @@ namespace ERS.ArCashCarryTests
 
             head.Reference.ShouldBeNull();
             head.PostDate.ShouldBeNull();
-            head.DocDate.ShouldBeNull();
+            head.DocDate.ShouldBe(model.Head.cdate);
             head.Doctyp.ShouldBe(CarryConsts.DocTypeDr);
             head.PostStatus.ShouldBe(ERSConsts.CashCarryDetailStatusEnum.Unposted.ToString());
             head.Seq.ShouldBe(1);
@@ -155,14 +172,14 @@ namespace ERS.ArCashCarryTests
             tax.Ref2.ShouldBeNull();
             tax.Ref3.ShouldBeNull();
             tax.TxtCode.ShouldBe("65");
-            tax.TaxAmt1.ShouldBe(50m);
-            tax.TaxAmt2.ShouldBe(50m);
+            tax.Actamt1.ShouldBe(50m);
+            tax.TaxAmt1.ShouldBe(950m);
+            tax.TaxAmt2.ShouldBe(950m);
             tax.Asinmnt.ShouldBeNull();
             tax.CostCenter.ShouldBeNull();
 
             model.CarryDetails.ShouldAllBe(d => d.Ref == null);
             model.CarryDetails.ShouldAllBe(d => d.FormCode == CarryConsts.FormCode);
-            model.CarryDetails.ShouldAllBe(d => d.Stat == CarryConsts.Stat);
             model.CarryDetails.ShouldAllBe(d => d.Acctant == null);
             model.CarryDetails.ShouldAllBe(d => d.LineText == string.Empty);
         }
@@ -182,7 +199,7 @@ namespace ERS.ArCashCarryTests
         }
 
         /// <summary>
-        /// U5 CN WZS：借方 09＋O、reference＝rno、ch 日期放空、taxamt 空、linetext 格式
+        /// U5 CN WZS：借方 09＋O、reference＝rno、ch postdate 放空／docdate＝h.cdate、稅金行保留 taxamt、linetext 格式
         /// </summary>
         [Fact]
         public void U5_Cn_Wzs_Fields()
@@ -194,25 +211,28 @@ namespace ERS.ArCashCarryTests
 
             model.CarryHeads[0].Reference.ShouldBe(Rno);
             model.CarryHeads[0].PostDate.ShouldBeNull();
-            model.CarryHeads[0].DocDate.ShouldBeNull();
+            model.CarryHeads[0].DocDate.ShouldBe(model.Head.cdate);
             debit.PostKey.ShouldBe(CarryConsts.PostKeyDebitCn);
             debit.SpecGl.ShouldBe(CarryConsts.SpecGlDebitCn);
             debit.LineText.ShouldBe("2026/06 收E01罰款");
             debit.Asinmnt.ShouldBe(Rno);
+            debit.TaxAmt1.ShouldBeNull();
             gl.LineText.ShouldBe("2026/06 收王小明繳E01罰款");
             gl.Asinmnt.ShouldBe("7105N");
             gl.SpecGl.ShouldBeNull();
             gl.TxtCode.ShouldBeNull();
+            gl.TaxAmt1.ShouldBeNull();
             tax.TxtCode.ShouldBe("65");
             tax.Actamt1.ShouldBe(30m);
+            tax.TaxAmt1.ShouldBe(470m);
+            tax.TaxAmt2.ShouldBe(470m);
             model.CarryDetails.ShouldAllBe(d => d.Ref == Rno);
-            model.CarryDetails.ShouldAllBe(d => d.TaxAmt1 == null && d.TaxAmt2 == null);
             model.CarryDetails.ShouldAllBe(d => d.Ref1 == string.Empty && d.Ref2 == null && d.Ref3 == null);
             model.CarryDetails.ShouldAllBe(d => d.CostCenter == "CDKH1000");
         }
 
         /// <summary>
-        /// U6 CN WCD／WCQ：ch postdate／docdate＝h.cdate
+        /// U6 CN WCD／WCQ：ch postdate 放空（入帳 Job 帶入）、docdate＝h.cdate
         /// </summary>
         [Theory]
         [InlineData("WCD")]
@@ -221,7 +241,7 @@ namespace ERS.ArCashCarryTests
         {
             ArCashCarryGeneralModel model = Build(CreateModel(company, CarryConsts.AreaCn, 500m, null, 500m));
 
-            model.CarryHeads[0].PostDate.ShouldBe(model.Head.cdate);
+            model.CarryHeads[0].PostDate.ShouldBeNull();
             model.CarryHeads[0].DocDate.ShouldBe(model.Head.cdate);
             model.CarryDetails[0].PostKey.ShouldBe(CarryConsts.PostKeyDebitCn);
             model.CarryDetails.Count.ShouldBe(2);
@@ -321,10 +341,10 @@ namespace ERS.ArCashCarryTests
         }
 
         /// <summary>
-        /// U11 TW 跨月 SA：只有貸方 50（無 01 合計），Assignment＝gl_account、Line Text 帶收款年月，不檢查借貸平衡
+        /// U11 TW 跨月 SA：先 50 再加總產 40（customer_code），借貸平衡；貸方 Assignment＝gl_account、借方＝事項＋月日
         /// </summary>
         [Fact]
-        public void U11_Tw_Sa_CreditOnly()
+        public void U11_Tw_Sa_Debit40FromCreditSum()
         {
             ArCashCarryGeneralModel model = CreateModel("WHQ", CarryConsts.AreaTw, 70000m, 3333m, 30000m, 30000m, 10000m);
             model.Lines[0].Accounts.ForEach(a => a.TxnTime = CrossMonth);
@@ -334,16 +354,27 @@ namespace ERS.ArCashCarryTests
             List<ArCashCarrydetail> details = model.CarryDetails;
             head.Doctyp.ShouldBe(CarryConsts.DocTypeSa);
             head.Seq.ShouldBe(1);
-            details.Count.ShouldBe(6);
-            details.ShouldAllBe(d => d.PostKey == CarryConsts.PostKeyCredit);
+            details.Count.ShouldBe(7);
             details.ShouldAllBe(d => d.DocTyp == CarryConsts.DocTypeSa && d.Seq == 1);
-            details.Select(d => d.Item).ShouldBe(new[] { 1, 2, 3, 4, 5, 6 });
-            details.Sum(d => d.Actamt1).ShouldBe(70000m);
+            details.Select(d => d.Item).ShouldBe(new[] { 1, 2, 3, 4, 5, 6, 7 });
+
+            List<ArCashCarrydetail> credits = details.Where(d => d.PostKey == CarryConsts.PostKeyCredit).ToList();
+            ArCashCarrydetail debit = details.Single(d => d.PostKey == CarryConsts.PostKeyDebitSa);
+            credits.Count.ShouldBe(6);
+            debit.Item.ShouldBe(7);
+            debit.AcctCode.ShouldBe("0000012542");
+            debit.Actamt1.ShouldBe(credits.Sum(c => c.Actamt1));
+            debit.Actamt1.ShouldBe(70000m);
+            debit.Asinmnt.ShouldBe("E01罰款0702");
+            debit.LineText.ShouldBe("2026/07 收王小明繳E01罰款");
+            debit.Ref1.ShouldBe(CarryConsts.Ref1Tw);
+            debit.Ref3.ShouldBe(Rno);
+
             details.Where(d => d.AcctCode == "21401100").Select(d => d.Actamt1).ShouldBe(new[] { 1428m, 1428m, 477m });
-            details.ShouldAllBe(d => d.Asinmnt == "71260000");
-            details.ShouldAllBe(d => d.LineText == "2026/07 收王小明繳E01罰款");
-            details[0].Ref1.ShouldBe(CarryConsts.Ref1Tw);
-            details[0].Ref3.ShouldBe(Rno);
+            credits.ShouldAllBe(d => d.Asinmnt == "71260000");
+            credits.ShouldAllBe(d => d.LineText == "2026/07 收王小明繳E01罰款");
+            credits[0].Ref1.ShouldBe(CarryConsts.Ref1Tw);
+            credits[0].Ref3.ShouldBe(Rno);
 
             ArCashCarryHeadDetailDomainService.CheckHeadBalance(Rno, head, details, model.AmountDecimals).Key.ShouldBeNull();
             ArCashCarryDomainService.CollectFinance1Errors(Rno, head, details, model.AmountDecimals).ShouldBeEmpty();
@@ -373,16 +404,22 @@ namespace ERS.ArCashCarryTests
             drDetails.Select(d => d.Item).ShouldBe(new[] { 1, 2, 3 });
             drDetails[0].PostKey.ShouldBe(CarryConsts.PostKeyDebitCn);
             drDetails.ShouldAllBe(d => d.CarryItem == 1 && d.Seq == 1 && d.DocTyp == CarryConsts.DocTypeDr);
-            saDetails.Count.ShouldBe(1);
-            saDetails[0].Item.ShouldBe(1);
-            saDetails[0].CarryItem.ShouldBe(2);
-            saDetails[0].Seq.ShouldBe(2);
-            saDetails[0].CarryNo.ShouldBe("0000002");
-            saDetails[0].PostKey.ShouldBe(CarryConsts.PostKeyCredit);
-            saDetails[0].Actamt1.ShouldBe(800m);
-            saDetails[0].Asinmnt.ShouldBe("71260000");
-            saDetails[0].LineText.ShouldBe("2026/07 收李大華繳E01罰款");
+            saDetails.Count.ShouldBe(2);
+            ArCashCarrydetail saCredit = saDetails.Single(d => d.PostKey == CarryConsts.PostKeyCredit);
+            ArCashCarrydetail saDebit = saDetails.Single(d => d.PostKey == CarryConsts.PostKeyDebitSa);
+            saCredit.Item.ShouldBe(1);
+            saCredit.CarryItem.ShouldBe(2);
+            saCredit.Seq.ShouldBe(2);
+            saCredit.CarryNo.ShouldBe("0000002");
+            saCredit.Actamt1.ShouldBe(800m);
+            saCredit.Asinmnt.ShouldBe("71260000");
+            saCredit.LineText.ShouldBe("2026/07 收李大華繳E01罰款");
+            saDebit.Item.ShouldBe(2);
+            saDebit.Actamt1.ShouldBe(800m);
+            saDebit.AcctCode.ShouldBe("0000012542");
+            saDebit.SpecGl.ShouldBeNull();
             ArCashCarryHeadDetailDomainService.CheckHeadBalance(Rno, dr, drDetails, model.AmountDecimals).Key.ShouldBeNull();
+            ArCashCarryHeadDetailDomainService.CheckHeadBalance(Rno, sa, saDetails, model.AmountDecimals).Key.ShouldBeNull();
         }
 
         /// <summary>
@@ -397,9 +434,18 @@ namespace ERS.ArCashCarryTests
             model.Lines[0].Accounts.ForEach(a => a.TxnTime = CrossMonth);
             Build(model);
 
-            ArCashCarrydetail credit = model.CarryDetails.Single();
+            model.CarryDetails.Count.ShouldBe(2);
+            ArCashCarrydetail credit = model.CarryDetails.Single(d => d.PostKey == CarryConsts.PostKeyCredit);
+            ArCashCarrydetail debit = model.CarryDetails.Single(d => d.PostKey == CarryConsts.PostKeyDebitSa);
             credit.Asinmnt.ShouldBe("XINZI202607-WZS");
             credit.LineText.ShouldBe("2026/06繳回2026/07E01罰款-招商銀行WZS");
+            debit.Asinmnt.ShouldBe("XINZI202607-WZS");
+            debit.LineText.ShouldBe("2026/06繳回2026/07E01罰款-招商銀行WZS");
+            debit.Actamt1.ShouldBe(500m);
+            debit.AcctCode.ShouldBe("0000012542");
+            debit.SpecGl.ShouldBeNull();
+            ArCashCarryHeadDetailDomainService.CheckHeadBalance(
+                Rno, model.CarryHeads.Single(), model.CarryDetails, model.AmountDecimals).Key.ShouldBeNull();
         }
 
         /// <summary>

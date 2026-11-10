@@ -2,11 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using ERS.DTO;
+using ERS.DTO.ArSysPaymentItem;
 using ERS.DTO.ArSysPaymentType;
 using Microsoft.AspNetCore.Http;
 
-namespace ERS.DTO.ArSysPaymentItem
+namespace ERS.IDomainServices
 {
+    /// <summary>
+    /// 繳款項目主檔應用服務
+    /// </summary>
     public interface IArSysPaymentItemService
     {
         Task<Result<List<ArSysPaymentItemDto>>> GetPageArSysPaymentItem(Request<ArSysPaymentItemDto> request);

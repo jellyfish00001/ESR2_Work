@@ -99,7 +99,7 @@ export class ArPaymentItemComponent extends BaseComponent implements OnInit {
   private readonly paymentSubjectMaxLength = 100;
 
   get isTwCompanyArea(): boolean {
-    return this.selectedCompanyArea === ERSConstants.Area.TW;
+    return String(this.selectedCompanyArea || '').toUpperCase() === ERSConstants.Area.TW;
   }
 
   get assignStepList(): FormArray {
@@ -137,6 +137,7 @@ export class ArPaymentItemComponent extends BaseComponent implements OnInit {
       invoice_name: [null, [Validators.maxLength(this.invoiceNameMaxLength)]],
       gl_account: [null, [Validators.required]],
       tax_gl_account: [null],
+      tax_rate: [null],
       tax_code: [null],
       assignment: [null],
       cost_center: [null],
@@ -166,24 +167,55 @@ export class ArPaymentItemComponent extends BaseComponent implements OnInit {
   }
 
   /**
-   * 取得授權公司別清單
+   * 取得授權公司別清單，並另載含 area 的公司類別供 TW 稅率判斷
    */
-  getCompanyData() {
-    this.commonSrv.getAuthCompanys().subscribe(res => {
-      this.companyList = res || [];
-      this.isSpinning = false;
+  protected getCompanyData(): void {
+    this.service.doGet(URLConst.GetArCategoryListByUserId, null).subscribe((res) => {
+      if (res && res.status === 200 && res.body?.data) {
+        this.companyList = res.body.data;
+      } else {
+        this.companyList = [];
+      }
+      this.loadCompanyCategoryAreas();
     });
-    this.commonSrv.getCompanyList(this.userInfo?.emplid || '').subscribe({
+  }
+
+  /**
+   * 載入公司類別（含 area）；ArCompanyList 僅字串無法判斷 TW
+   */
+  private loadCompanyCategoryAreas(): void {
+    const userId = this.userInfo?.emplid || '';
+    this.service.doGet(URLConst.QueryCategoryListByUserId, { userId }).subscribe({
       next: (res) => {
-        this.companyCategoryList = res || [];
+        this.companyCategoryList = (res?.status === 200 && res.body?.data)
+          ? (res.body.data as BDcompanyCategory[])
+          : [];
         if (this.showModal) {
-          this.updateInvoiceNameValidators(this.editForm.controls.company.value);
+          const company = this.editForm.controls.company.value;
+          this.updateInvoiceNameValidators(company);
+          this.updateTaxRateState(company);
         }
+        this.isSpinning = false;
       },
       error: () => {
         this.companyCategoryList = [];
-      }
+        this.isSpinning = false;
+      },
     });
+  }
+
+  /**
+   * 依公司別代碼解析地區（比對 companyCategory／company）
+   */
+  private resolveCompanyArea(company?: string): string {
+    const code = String(company || '').trim();
+    if (!code) {
+      return '';
+    }
+    const hit = this.companyCategoryList.find((row) =>
+      String(row.companyCategory || '').trim() === code
+      || String(row.company || '').trim() === code);
+    return String(hit?.area || '').trim();
   }
 
   /**
@@ -231,7 +263,11 @@ export class ArPaymentItemComponent extends BaseComponent implements OnInit {
       this.loadSubjects(this.infoForm.controls.company.value, code, '');
     });
     this.editForm.controls.company.valueChanges.subscribe(company => {
+      if (!this.isEditMode) {
+        this.editForm.controls.tax_rate.setValue(null, { emitEvent: false });
+      }
       this.updateInvoiceNameValidators(company);
+      this.updateTaxRateState(company);
       if (!this.isEditMode) {
         this.editForm.controls.payment_type_code.setValue(null, { emitEvent: false });
         this.editForm.controls.payment_subject.setValue(null, { emitEvent: false });
@@ -245,6 +281,9 @@ export class ArPaymentItemComponent extends BaseComponent implements OnInit {
       this.loadCostCenters(company, '');
       this.loadProfitCenters(company, '');
       this.loadCustomers(company, '');
+    });
+    this.editForm.controls.tax_gl_account.valueChanges.subscribe(() => {
+      this.updateTaxRateState(this.editForm.controls.company.value);
     });
     this.editForm.controls.cost_center.valueChanges.subscribe(kostl => {
       if (this.isEditMode) {
@@ -569,6 +608,7 @@ export class ArPaymentItemComponent extends BaseComponent implements OnInit {
     this.editForm.controls.payment_subject.enable();
     this.loadTypes('modal', '');
     this.updateInvoiceNameValidators(this.editForm.controls.company.value);
+    this.updateTaxRateState(this.editForm.controls.company.value);
     this.showModal = true;
   }
 
@@ -595,6 +635,7 @@ export class ArPaymentItemComponent extends BaseComponent implements OnInit {
       invoice_name: data.invoice_name,
       gl_account: data.gl_account,
       tax_gl_account: data.tax_gl_account,
+      tax_rate: data.tax_rate,
       tax_code: data.tax_code,
       assignment: data.assignment,
       cost_center: data.cost_center,
@@ -618,7 +659,28 @@ export class ArPaymentItemComponent extends BaseComponent implements OnInit {
       this.loadSopUrl(data.id || data.Id);
     }
     this.updateInvoiceNameValidators(data.company);
+    this.updateTaxRateState(data.company);
     this.showModal = true;
+  }
+
+  /**
+   * 列表 SOP 檔名開新分頁
+   */
+  openListSop(data: { id?: string; Id?: string }, event: Event): void {
+    event.preventDefault();
+    const id = data.id || data.Id;
+    if (!id) {
+      return;
+    }
+    this.service.doGet(URLConst.GetArSysPaymentItemSopUrl, { id }).subscribe({
+      next: (res) => {
+        const url = res?.body?.status == 1 ? res.body.data : '';
+        if (!url) {
+          return;
+        }
+        window.open(this.commonSrv.changeDomain(url), '_blank', 'noopener');
+      }
+    });
   }
 
   /**
@@ -735,6 +797,7 @@ export class ArPaymentItemComponent extends BaseComponent implements OnInit {
       invoice_name: raw.invoice_name || '',
       gl_account: raw.gl_account || '',
       tax_gl_account: raw.tax_gl_account || '',
+      tax_rate: this.isTwCompanyArea ? 0.05 : (raw.tax_rate ?? null),
       tax_code: raw.tax_code || '',
       assignment: raw.assignment || '',
       cost_center: raw.cost_center || '',
@@ -903,13 +966,30 @@ export class ArPaymentItemComponent extends BaseComponent implements OnInit {
   };
 
   /**
+   * 本機檔補 blob 網址，檔名才是可點開的連結
+   */
+  private assignLocalFileUrl(file: NzUploadFile): void {
+    if (file.url && file.url !== '...') {
+      return;
+    }
+    const raw = file.originFileObj || (file as unknown as File);
+    if (!raw) {
+      return;
+    }
+    if (!file.originFileObj) {
+      file.originFileObj = raw as File;
+    }
+    file.url = URL.createObjectURL(raw);
+  }
+
+  /**
    * 大量上傳檔案清單變更
    */
   handleFileChange(info: NzUploadChangeParam): void {
     let fileList = [...info.fileList];
     fileList = fileList.map(file => {
       file.status = 'done';
-      file.url = !file.url ? '...' : file.url;
+      this.assignLocalFileUrl(file);
       return file;
     });
     this.batchUploadList = fileList;
@@ -1096,15 +1176,55 @@ export class ArPaymentItemComponent extends BaseComponent implements OnInit {
    * 依公司別地區更新發票品名驗證（TW 必填、最長 256）
    */
   private updateInvoiceNameValidators(company?: string): void {
-    const area = this.companyCategoryList.find(o => o.companyCategory === company)?.area || '';
+    const area = this.resolveCompanyArea(company);
     this.selectedCompanyArea = area;
     const ctrl = this.editForm.controls.invoice_name;
     const validators = [Validators.maxLength(this.invoiceNameMaxLength)];
-    if (area === ERSConstants.Area.TW) {
+    if (String(area || '').toUpperCase() === ERSConstants.Area.TW) {
       validators.push(Validators.required);
     }
     ctrl.setValidators(validators);
     ctrl.updateValueAndValidity({ emitEvent: false });
+  }
+
+  /**
+   * 稅率：TW 新增自動帶 0.05 且唯讀；編輯帶出 DB 值仍唯讀；非 TW 有稅金科目時必填且 0～1
+   */
+  private updateTaxRateState(company?: string): void {
+    const area = this.resolveCompanyArea(company);
+    this.selectedCompanyArea = area;
+    const ctrl = this.editForm.controls.tax_rate;
+    const hasTaxGl = !!this.editForm.controls.tax_gl_account.value;
+    const isTw = String(area || '').toUpperCase() === ERSConstants.Area.TW;
+
+    if (isTw) {
+      // 新增選 TW 才自動帶 0.05；編輯保留 DB 帶回的值
+      if (!this.isEditMode) {
+        ctrl.setValue(0.05, { emitEvent: false });
+      }
+      ctrl.clearValidators();
+      ctrl.disable({ emitEvent: false });
+      ctrl.updateValueAndValidity({ emitEvent: false });
+      return;
+    }
+
+    ctrl.enable({ emitEvent: false });
+    const validators = [Validators.min(0), Validators.max(1)];
+    if (hasTaxGl) {
+      validators.push(Validators.required);
+    }
+    ctrl.setValidators(validators);
+    ctrl.updateValueAndValidity({ emitEvent: false });
+  }
+
+  /**
+   * 稅率欄是否必填（非 TW 且有稅金科目）
+   */
+  get isTaxRateRequired(): boolean {
+    if (this.isTwCompanyArea) {
+      return false;
+    }
+    return !!this.editForm?.controls?.tax_gl_account?.value;
   }
 
   /**

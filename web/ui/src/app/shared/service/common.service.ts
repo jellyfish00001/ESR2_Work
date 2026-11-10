@@ -179,6 +179,15 @@ export class CommonService {
     );
   }
 
+  excludeWHKHFromFormCompanyList<T>(companyList: T[] = []): T[] {
+    return companyList.filter((company) => {
+      const companyCategory = typeof company === 'string'
+        ? company
+        : (company as { companyCategory?: string })?.companyCategory;
+      return companyCategory !== 'WHKH';
+    });
+  }
+
   // 透過工號查使用者 company Admin 權限
   getCompanyListAdmin(userId: string): Observable<{ companyList: BDcompanyCategory[] }> {
     return this.Service.doGet(URLConst.QueryCategoryListAdminByUserId, { userId }).pipe(

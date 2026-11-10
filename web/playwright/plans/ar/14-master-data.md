@@ -26,7 +26,7 @@
 | MST-02 | 四個主檔輕量 CRUD：查一筆、看編輯必填／長度、取消不存 | 查一筆 → 開編輯 → 取消 | 必填與長度對齊；取消不變更 | 繳款事項維護#操作-編輯<br>繳款會科維護 | `scripted` | `@ar @master master light CRUD:` | 資料驅動 4 個 test |
 | MST-03 | 客戶代碼主檔依公司篩選並顯示欄位 | 開客戶代碼主檔 → 篩選公司 | 欄位與公司過濾正確 | 客戶代碼主檔#介面呈現<br>客戶代碼主檔#操作-查詢 | `scripted` | `@ar @master @customer customer code master: company filter and columns` | |
 | MST-04 | 開立頁客戶代碼可伺服器端關鍵字搜尋 | 開立頁 → 客戶代碼輸入關鍵字 | 下拉依關鍵字回傳；凍結客戶不出現 | 客戶代碼主檔#操作-查詢<br>繳款單開立#header 區域 | `scripted` | `@ar @issue @customer issue customer code: server search by keyword` | 凍結客戶斷言待確認 |
-| MST-10 | 繳款事項新增／修改欄位檢核 | 欄位缺漏／長度邊界 → 儲存或取消 | 必填、長度、公司別與 Finance1 規則可觀察；取消不寫入 | 繳款事項維護#新增按鈕<br>繳款事項維護#操作-編輯 | `scripted` | | DEV fixture 僅用 AGENT-TEST，資料保留 |
+| MST-10 | 繳款事項新增／修改欄位檢核 | 欄位缺漏／長度邊界／tax_rate → 儲存或取消 | 必填、長度、TW 發票；**tax_gl 有值時 tax_rate 必填且 0～1；TW 新增自動 0.05 且唯讀、編輯從 DB 帶出仍唯讀、存檔強制 0.05；新增切換非 TW 公司別稅率清空可輸入、切回 TW 再帶 0.05；稅率標籤 tooltip 說明 0～1 小數；輸入 >1 或 <0 即顯示錯誤原因**；取消不寫入 | 繳款事項維護#新增按鈕<br>繳款事項維護#操作-編輯 | `scripted` | `[MST-10] payment item add and edit` | 2026-11-03 UI TW 稅率唯讀；2026-11-10 切換公司別清空稅率與錯誤提示；DEV fixture 僅用 AGENT-TEST |
 | MST-11 | 繳款會科新增／修改欄位檢核 | 新增或修改欄位 → 取消／驗證 | 必填欄位與代碼長度對齊規格 | 繳款會科維護 | `scripted` | | 使用 DEV AGENT-TEST 會科；發現：UI 會科代碼無 maxlength（測試以 known-gap 註記），超過 50 字 API 走 DB 例外回失敗、訊息不友善（待確認是否補檢核） |
 | MST-12 | 本人手機條碼呈現與單筆儲存 | 查詢本人 → 修改／新增欄位 → 儲存 | 只維護登入者本人；格式、捐贈／列印預設與儲存訊息符合規格 | 手機條碼主檔#權限說明<br>手機條碼主檔#資料呈現<br>手機條碼主檔#儲存按鈕 | `scripted` | | 僅操作測試帳號本人資料；發現並已修正：單筆儲存可繞過格式檢核（後端補檢核） |
 | MST-13 | AR_Barcode 大量上傳全列檢核 | 下載模板 → 以 valid/invalid rows 上傳 | 全部錯誤彙整；任一列錯誤時整批不寫入 | 手機條碼主檔#大量上傳 | `scripted` | | 用 DEV AGENT-TEST 帳號／條碼，測後保留；觀察：還原條碼資料會重設 reported_flag（待確認是否預期） |

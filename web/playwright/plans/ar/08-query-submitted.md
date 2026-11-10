@@ -33,6 +33,9 @@
 | QRY-32 | 繳款對象顯示文字、重置清排序箭頭、點單號同分頁開啟 | 建暫存單 → 查單號 → 下載 → 點欄位排序 → 重置 → 點單號 | 表格與 Excel 繳款對象為「員工」翻譯而非代碼；重置後回申請日期降序且箭頭清除；同分頁導向 `ar-payment-slip?data=` 並帶 rno／preUrl | 已申請表單查詢#4.1 欄位定義<br>已申請表單查詢#五、排序規則 | `scripted` | `[QRY-32] submitted shows payee label, reset clears sort arrows and rno opens in the same tab` | 2026-10-13 2abc94638 新行為；使用者授權 auto approved |
 | QRY-30 | 暫存單編輯後再暫存 | 開立暫存 → 已申請查單 → 編輯 → 再暫存 | 再暫存成功 | 已申請表單查詢#4.1 欄位定義（共 14 欄）<br>已申請表單查詢#六、操作欄規則 | `scripted` | `@ar @scenario edit draft and resave` | SMOKE |
 | QRY-31 | 取消後再開立編輯並暫存回 temporary | 暫存 → 取消 → 同頁再開編輯 → 暫存 | canceled 可編；暫存後為 temporary | 已申請表單查詢#4.2 單據狀態集合<br>已申請表單查詢#六、操作欄規則 | `scripted` | `@ar @scenario cancel then reissue edit` | |
+| QRY-42 | Finance1 pending 不可取消 | Unpaid 送出 → stub Paid＋stage2 → 簽至 Finance1 pending → 已申請查詢 | 列表無取消；API cancel 失敗且 head 仍 pending_approval | 已申請表單查詢#六、操作欄規則<br>簽核流程#取消 | `scripted` | `[QRY-42] @ar @scenario Finance1 pending cannot cancel` | 對齊請款 NotCanCancelled；無對帳單 stub 路徑 |
+| QRY-43 | 審核中取消寫入 canceled 簽核列與原因 | Stage1 pending 自建單 → 已申請取消填原因 | head=canceled；flows 含 stepname=canceled 且 comment＝原因 | 已申請表單查詢#六、操作欄規則<br>簽核流程#取消 | `scripted` | `[QRY-43] @ar @scenario pending cancel writes canceled flow with reason` | 寄信有範本則 maillog 可選斷言 |
+| QRY-44 | 取消信 placeholder：單號／申請人／原因 | pending 取消填原因 → 查 maillog CanceledEmail | mailcontent 含 rno 與原因；原因欄位不是 rno | 簽核流程#取消<br>mailtemple mailtype=6 | `scripted` | `[QRY-44] @ar @scenario cancel mail placeholders rno name remark` | 2026-11-02 Format 順序修正 |
 
 ## 待確認
 

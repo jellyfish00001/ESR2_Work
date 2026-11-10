@@ -29,6 +29,7 @@ namespace ERS.DTO.UberFare
         public string ExpenseMemo { get; set; }
         public string Invoices { get; set; }
         public string Program { get; set; }
+        public string OrginProgram { get; set; }
         public string Group { get; set; }
         public string PaymentMethod { get; set; }
         public string TransactionType { get; set; }

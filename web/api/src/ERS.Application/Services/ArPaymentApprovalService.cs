@@ -3,7 +3,6 @@ using System.Threading.Tasks;
 using ERS.DTO;
 using ERS.DTO.ArApprovalFlow;
 using ERS.DTO.ArPayment;
-using ERS.DTO.ArPaymentApproval;
 using ERS.IDomainServices;
 using Volo.Abp.Application.Services;
 
@@ -59,6 +58,14 @@ namespace ERS.Services
         public async Task<Result<string>> Return(ArApprovalFlowDto request, string userId)
         {
             return await _ArPaymentApprovalDomainService.Return(request, userId);
+        }
+
+        /// <summary>
+        /// 承辦二次補繳
+        /// </summary>
+        public async Task<Result<string>> Makeup(ArApprovalFlowDto request, string userId)
+        {
+            return await _ArPaymentApprovalDomainService.Makeup(request, userId);
         }
 
         /// <summary>

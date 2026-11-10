@@ -1,8 +1,9 @@
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using ERS.DTO;
 using ERS.DTO.ArPayment;
 using NPOI.XSSF.UserModel;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Threading.Tasks;
 
 namespace ERS.IDomainServices
 {
@@ -30,6 +31,6 @@ namespace ERS.IDomainServices
         /// <summary>
         /// 取消繳款單（temporary／pending_approval；申請人本人）
         /// </summary>
-        Task<Result<string>> Cancel(string rno, string userId);
+        Task<Result<string>> Cancel(string rno, string userId , string reason);
     }
 }

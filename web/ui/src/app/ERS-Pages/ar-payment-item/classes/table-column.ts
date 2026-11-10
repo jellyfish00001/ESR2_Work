@@ -57,6 +57,13 @@ export const PaymentItemTableColumn: TableColumnModel[] = [
       (a.tax_gl_account || '').localeCompare(b.tax_gl_account || ''),
   },
   {
+    title: 'ar-sys-payment-item.tax-rate',
+    columnKey: 'tax_rate',
+    columnWidth: '100px',
+    align: 'center',
+    sortFn: (a: ArSysPaymentItem, b: ArSysPaymentItem) => (a.tax_rate ?? 0) - (b.tax_rate ?? 0),
+  },
+  {
     title: 'ar-sys-payment-item.tax-code',
     columnKey: 'tax_code',
     columnWidth: '100px',

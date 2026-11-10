@@ -28,7 +28,7 @@
 | CRY-32 | 跨月明細產 SA，僅貸方 50 | 繳款日跨月 → F1 重產 | 只有 1 筆 SA 主檔；明細全 50 貸方、item 從 1、Line Text 以「2026/09 收」開頭；檢核通過 | 入賬明細轉換邏輯#SA邏輯<br>入賬明細轉換邏輯#何種情況為SA<br>入賬明細轉換邏輯#SA轉換邏輯 | `scripted` | `@ar @partial @carry cross-month slip generates SA` | 需對帳單 QR-004（2026/09/30）；需修正（KG-15）；2026-10-12 QR-004 已綁、`ERS_CARRY_SA_RNO` 舊單 189 已被他人處理（approved 仍有 pending Invite(Before) 關、post_status 為非標準值 `Unposted1`），改上傳 `202609B`（`AGENT-TEST-QR-004-B01`）新開 rno 202610120000447 → SA carry 0000450 pass |
 | CRY-33 | 同單 DR 與 SA 混合 | 同單有跨月與當月明細 | 兩個 head | 入賬明細轉換邏輯 | `scripted` | `@ar @partial @carry same slip mixes DR and SA` | 當月行 `AGENT-TEST-QR-20261012-CRY-003`＋跨月行 `AGENT-TEST-QR-004-C01`（`202609C` 上傳）；2026-10-12 pass：rno 202610120000494 → DR 0000499（2 行、借貸平衡）＋SA 0000501（1 行 50、Line Text「2026/09 收」），F1 檢核通過；重跑需再產跨月對帳單 |
 | CRY-34 | 多帳號每 30000 拆多貸方行 | 金額 > 30000 | 多貸方行 | 入賬明細轉換邏輯 | `approved` | | 2026-10-12 受阻：拆帳只發生在 `bank_account` 有多個虛擬帳號（Unpaid > 30000 核准後產 VA）的明細；此時無 stmt_id，交易時間需逐帳號查 `ar_bank_fubon` 入帳，DEV 只能由銀行 JOB 產生（JOB 皆 blocked），以 SQL 造富邦入帳屬憑空造銀行資料，待使用者決定 |
-| CRY-35 | 稅行與尾差落最後一筆 | 含稅明細 | 稅行、尾差正確 | 入賬明細轉換邏輯 | `scripted` | | |
+| CRY-35 | 稅行與尾差落最後一筆 | 含稅明細 | 稅貸方筆數＝會科貸方；Σactamt1＝稅額；**TaxAmt1／TaxAmt2＝未稅淨額及其 LC**（≠稅額） | 入賬明細轉換邏輯 | `scripted` | | 2026-10-22 稅基公式修正 |
 | CRY-36 | 外幣匯率與 actamt2 | 外幣單 | rate／actamt2 正確 | 入賬明細轉換邏輯 | `approved` | | |
 | CRY-37 | VN 回 CompanyNotSupported | WVN Paid 進 F1 | 錯誤碼 CompanyNotSupported | 入賬明細轉換邏輯 | `approved` | | |
 | CRY-38 | A09 的 asinmnt 為 XINZI 規則 | WCD A09 單 | SA asinmnt 符合 | 入賬明細轉換邏輯 | `approved` | | |

@@ -24,7 +24,7 @@ namespace ERS.DomainServices
 {
     /// <summary>
     /// 繳款入賬明細產製（檢視、會計編輯與檢核見 ArCashCarryDomainService）
-    /// 產製流程：建立資料集 → 逐筆判定 DR／SA → 每類一筆 ch：共通 Default 分錄 → 依地區（TW／CN）調整欄位 → SA 欄位 → 借貸平衡（SA 除外）→ 寫入
+    /// 產製流程：建立資料集 → 逐筆判定 DR／SA → 每類一筆 ch：共通 Default 分錄 → 依地區（TW／CN）調整欄位 → SA 欄位 → 借貸平衡 → 寫入
     /// </summary>
     public class ArCashCarryHeadDetailDomainService : CommonDomainService, IArCashCarryHeadDetailDomainService
     {
@@ -50,7 +50,7 @@ namespace ERS.DomainServices
         private readonly Common.EmailHelper _EmailHelper;
         private readonly IAppConfigRepository _appConfigRepository;
         private readonly IBDContactWindowRepository _bDContactWindowRepository;
-
+        private readonly ICompanyRepository _CompanyRepository;
         /// <summary>
         /// 建構子
         /// </summary>
@@ -76,6 +76,7 @@ namespace ERS.DomainServices
             ILogger<ArCashCarryHeadDetailDomainService> logger,
             IBDContactWindowRepository bDContactWindowRepository,
             IToSapLogRepository toSapLogRepository,
+            ICompanyRepository companyRepository,
             Common.EmailHelper emailHelper)
         {
             _carryHeadRepository = carryHeadRepository;
@@ -99,11 +100,12 @@ namespace ERS.DomainServices
             _fubonDomainService = fubonDomainService;
             _objectMapper = objectMapper;
             _logger = logger;
+            _CompanyRepository = companyRepository;
             _ToSapLogRepository = toSapLogRepository;
         }
 
         /// <summary>
-        /// 產生或重產入賬明細（僅無 ch 或全部 ch 為 Unposted 時允許）
+        /// 產生或重產入賬明細（僅無 ch，或全部為 Unposted／NoNeedPost 時允許）
         /// </summary>
         public async Task<Result<List<ArCashCarryheadDto>>> GenerateAsync(string rno, string userId)
         {
@@ -113,10 +115,10 @@ namespace ERS.DomainServices
                 return ResultHelper.Error(result, L["ArPaymentSlip-RnoRequired"]);
             }
 
-            // 已有 Posted／Posting 等非 Unposted 的 ch 時不可重產
+            // 已有 Posted／Posting 等不可覆蓋的 ch 時不可重產；NoNeedPost 可整批重寫
             rno = rno.Trim();
             List<ArCashCarryhead> existingHeads = await QueryHeads(rno);
-            if (existingHeads.Any(h => !IsUnposted(h)))
+            if (existingHeads.Any(h => !IsReplaceableCarryStatus(h)))
             {
                 return ResultHelper.Error(result, L["ArCashCarry-NotRegeneratable", rno]);
             }
@@ -150,7 +152,7 @@ namespace ERS.DomainServices
                 BuildCarryHeadAndDetails(model, docTypes[i], i + 1, carryNo, zmesgid, now);
             }
 
-            // 逐 ch 借貸平衡（SA 無借方合計不比對）
+            // 逐 ch 借貸平衡（DR／SA 皆比對）
             foreach (ArCashCarryhead head in model.CarryHeads)
             {
                 (string balanceKey, object[] balanceArgs) = CheckHeadBalance(
@@ -166,8 +168,10 @@ namespace ERS.DomainServices
                 return ResultHelper.Error(result, Localize(model));
             }
 
-            // 刪舊 Unposted 後寫入新 ch／cd
-            await DeleteUnposted(existingHeads);
+            ApplyNoNeedPostStatus(model);
+
+            // 刪舊可覆蓋的 ch 後寫入新 ch／cd
+            await DeleteReplaceableCarry(existingHeads);
             await _carryHeadRepository.InsertManyAsync(model.CarryHeads, true);
             await _carryDetailRepository.InsertManyAsync(model.CarryDetails, true);
 
@@ -185,24 +189,17 @@ ToHeadDtos(_objectMapper, model.CarryHeads, model.CarryDetails),
 
         /// <summary>
         /// 載入繳款單頭／明細／事項／公司別／匯率／交易時間並做基本檢核；
-        /// 錯誤全部收集，只有單頭不存在或 AR01 立即結束
+        /// 錯誤全部收集，只有單頭不存在時立即結束
         /// </summary>
         private async Task<ArCashCarryGeneralModel> PrepareGeneralModel(string rno, string userId)
         {
             ArCashCarryGeneralModel model = new ArCashCarryGeneralModel { Rno = rno, UserId = userId };
 
-            // 單頭：不存在或 AR01（不需入帳）直接結束
+            // 單頭不存在才結束；AR01 仍產生明細，狀態在寫入前改為 NoNeedPost
             model.Head = await _headRepository.GetByRnoAsync(rno);
             if (model.Head == null)
             {
                 model.Fail("ArCashCarry-HeadNotFound", rno);
-                return model;
-            }
-
-            if (string.Equals(
-                model.Head.payment_type?.Trim(), ERSConsts.ArPaymentType_NoNeedPost, StringComparison.OrdinalIgnoreCase))
-            {
-                model.Fail("ArCashCarry-NoNeedPost", rno);
                 return model;
             }
 
@@ -293,7 +290,8 @@ ToHeadDtos(_objectMapper, model.CarryHeads, model.CarryDetails),
                 .ToList();
             for (int i = 0; i < ordered.Count; i++)
             {
-                CarryLine line = await BuildLine(model, ordered[i], i + 1);
+                int carryItem = ResolveCarryItem(ordered[i].line_no, i);
+                CarryLine line = await BuildLine(model, ordered[i], carryItem);
                 if (line != null)
                 {
                     model.Lines.Add(line);
@@ -344,18 +342,63 @@ ToHeadDtos(_objectMapper, model.CarryHeads, model.CarryDetails),
                 }
             }
 
-            // 交易時間：有 stmt_id 取對帳單，否則逐帳號查富邦虛擬帳號入帳
+            // 溢繳／舊 IncorrectAmount 且實繳＞應繳：各 VA 改用富邦實繳金額入帳
+            bool bookActual = false;
+            if (ArPaymentCheckStatusHelper.IsDetailOverpaid(detail.check_status)
+                || ArPaymentCheckStatusHelper.IsLegacyIncorrectAmount(detail.check_status))
+            {
+                List<CarryAccount> actualAccounts = new List<CarryAccount>();
+                decimal actualTotal = 0m;
+                bool anyMissing = false;
+                foreach (CarryAccount account in accounts)
+                {
+                    if (string.IsNullOrWhiteSpace(account.BankAccount))
+                    {
+                        anyMissing = true;
+                        break;
+                    }
+
+                    decimal? fubonAmt = await FindFubonAmount(account.BankAccount, detail.Id);
+                    if (!fubonAmt.HasValue || fubonAmt.Value <= 0m)
+                    {
+                        anyMissing = true;
+                        break;
+                    }
+
+                    actualAccounts.Add(new CarryAccount
+                    {
+                        BankAccount = account.BankAccount,
+                        Amount = fubonAmt.Value
+                    });
+                    actualTotal += fubonAmt.Value;
+                }
+
+                if (!anyMissing
+                    && (ArPaymentCheckStatusHelper.IsDetailOverpaid(detail.check_status)
+                        || actualTotal > amount))
+                {
+                    accounts = actualAccounts;
+                    bookActual = true;
+                }
+            }
+
+            // 交易時間：有 stmt_id 取對帳單；現金無對帳單／VA 則用填單日；其餘查富邦入帳
             DateTime? stmtTxnTime = null;
             if (detail.stmt_id.HasValue)
             {
                 stmtTxnTime = await FindStmtTxnTime(detail.stmt_id.Value);
             }
 
+            bool isCash = IsCashPaymentMethod(model.Head?.payment_method);
             foreach (CarryAccount account in accounts)
             {
                 if (stmtTxnTime.HasValue)
                 {
                     account.TxnTime = stmtTxnTime;
+                }
+                else if (isCash)
+                {
+                    account.TxnTime = model.Head.cdate;
                 }
                 else
                 {
@@ -369,7 +412,13 @@ ToHeadDtos(_objectMapper, model.CarryHeads, model.CarryDetails),
                 }
             }
 
-            return new CarryLine { Detail = detail, CarryItem = carryItem, Accounts = accounts };
+            return new CarryLine
+            {
+                Detail = detail,
+                CarryItem = carryItem,
+                Accounts = accounts,
+                BookActualAmount = bookActual
+            };
         }
 
         /// <summary>
@@ -410,6 +459,17 @@ ToHeadDtos(_objectMapper, model.CarryHeads, model.CarryDetails),
         }
 
         /// <summary>
+        /// 是否為現金繳款（無對帳單／虛擬帳號）
+        /// </summary>
+        private static bool IsCashPaymentMethod(string paymentMethod)
+        {
+            return string.Equals(
+                paymentMethod?.Trim(),
+                ERSConsts.ArPaymentMethod.CASH.ToString(),
+                StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
         /// 依虛擬帳號查富邦明細交易時間（優先取已壓上同一 detail 的列）
         /// </summary>
         private async Task<DateTime?> FindFubonTxnTime(string bankAccount, Guid detailId)
@@ -435,6 +495,36 @@ ToHeadDtos(_objectMapper, model.CarryHeads, model.CarryDetails),
             }
 
             return rows.Max(f => f.txn_time);
+        }
+
+        /// <summary>
+        /// 依虛擬帳號查富邦入帳金額（優先同一 detail；否則同帳號加總）
+        /// </summary>
+        private async Task<decimal?> FindFubonAmount(string bankAccount, Guid detailId)
+        {
+            if (string.IsNullOrWhiteSpace(bankAccount))
+            {
+                return null;
+            }
+
+            List<ArBankFubon> rows = await (await _fubonRepository.GetQueryableAsync())
+                .AsNoTracking()
+                .Where(f => f.bank_account == bankAccount)
+                .ToListAsync();
+            if (rows.Count == 0)
+            {
+                return null;
+            }
+
+            List<ArBankFubon> matched = rows
+                .Where(f => detailId.Equals(f.ar_payment_detail))
+                .ToList();
+            if (matched.Count > 0)
+            {
+                return matched.Sum(f => f.amount);
+            }
+
+            return rows.Sum(f => f.amount);
         }
 
         /// <summary>
@@ -649,7 +739,7 @@ ToHeadDtos(_objectMapper, model.CarryHeads, model.CarryDetails),
 
         /// <summary>
         /// 組單筆明細的借方與貸方金額，稅額按帳號比例分攤，actamt2 尾差調到最後一筆貸方；
-        /// SA 比照請款無合計分錄，不產生借方
+        /// DR 先產借方再產 50；SA 先產 50 再加總產借方 40；溢繳時金額以富邦實繳並依繳款事項稅率重算稅金
         /// </summary>
         private static void AppendDefaultLine(
             ArCashCarryGeneralModel model,
@@ -659,11 +749,22 @@ ToHeadDtos(_objectMapper, model.CarryHeads, model.CarryDetails),
             int decimals,
             DateTime now)
         {
-            // 借方：明細金額（原幣／本位幣），SA 不產生但金額仍作貸方尾差基準
-            decimal debit1 = AmountHelper.Round(line.Detail.amount ?? 0m, decimals);
-            decimal debit2 = AmountHelper.Exchange(debit1, model.ActualRate, decimals);
+            // 借方基準：Even／短缺用應繳；溢繳用各 VA 富邦實繳合計
+            decimal debit1;
+            if (line.BookActualAmount)
+            {
+                debit1 = AmountHelper.Round(line.Accounts.Sum(a => a.Amount), decimals);
+            }
+            else
+            {
+                debit1 = AmountHelper.Round(line.Detail.amount ?? 0m, decimals);
+            }
 
-            if (head.Doctyp != CarryConsts.DocTypeSa)
+            decimal debit2 = AmountHelper.Exchange(debit1, model.ActualRate, decimals);
+            bool isSa = head.Doctyp == CarryConsts.DocTypeSa;
+
+            // DR：先產借方合計（地區調整再寫 01／09）
+            if (!isSa)
             {
                 ArCashCarrydetail debit = CreateDetail(model, head, details, line, now);
                 debit.AcctCode = model.Head.customer_code;
@@ -675,8 +776,8 @@ ToHeadDtos(_objectMapper, model.CarryHeads, model.CarryDetails),
             // 金額按帳號分配，稅額再按帳號金額比例分攤（尾差放最後一筆）
             List<decimal> accountAmounts =
                 AmountHelper.Allocate(debit1, line.Accounts.Select(a => a.Amount).ToList(), decimals);
-            decimal taxTotal = AmountHelper.Round(line.Detail.tax_amount ?? 0m, decimals);
-            bool hasTaxLine = !string.IsNullOrWhiteSpace(model.Item.tax_gl_account) && taxTotal > 0m;
+            decimal taxTotal = ResolveTaxTotal(model, line, debit1, decimals);
+            bool hasTaxLine = !string.IsNullOrWhiteSpace(model.Item?.tax_gl_account) && taxTotal > 0m;
             List<decimal> accountTaxes = new List<decimal>();
             if (hasTaxLine)
             {
@@ -707,9 +808,10 @@ ToHeadDtos(_objectMapper, model.CarryHeads, model.CarryDetails),
 
                 if (tax > 0m)
                 {
+                    // 50 稅金：Actamt＝稅額；TaxAmt＝未稅淨額（繳款金額扣除稅金）
                     ArCashCarrydetail taxCredit = CreateCredit(
                         model, head, details, line, line.Accounts[i], model.Item.tax_gl_account, tax, now);
-                    taxCredit.TaxAmt1 = tax;
+                    taxCredit.TaxAmt1 = gl;
                     credits.Add(taxCredit);
                 }
             }
@@ -728,11 +830,73 @@ ToHeadDtos(_objectMapper, model.CarryHeads, model.CarryDetails),
                     allocated += credits[i].Actamt2;
                 }
 
+                // Tax Base LC＝Tax Base × 匯率（與請款稅行一致）
                 if (credits[i].TaxAmt1.HasValue)
                 {
-                    credits[i].TaxAmt2 = credits[i].Actamt2;
+                    credits[i].TaxAmt2 = AmountHelper.Exchange(credits[i].TaxAmt1.Value, model.ActualRate, decimals);
                 }
             }
+
+            // SA：加總本 line 貸方 50 後產借方 40（acctcode＝customer_code）
+            if (isSa)
+            {
+                AppendSaDebitFromCredits(model, head, details, line, credits, now);
+            }
+        }
+
+        /// <summary>
+        /// SA：加總本 line 已產的 50 分錄金額，產生一筆借方 40
+        /// </summary>
+        private static void AppendSaDebitFromCredits(
+            ArCashCarryGeneralModel model,
+            ArCashCarryhead head,
+            List<ArCashCarrydetail> details,
+            CarryLine line,
+            IReadOnlyCollection<ArCashCarrydetail> credits,
+            DateTime now)
+        {
+            if (credits == null || credits.Count == 0)
+            {
+                return;
+            }
+
+            ArCashCarrydetail debit = CreateDetail(model, head, details, line, now);
+            debit.PostKey = CarryConsts.PostKeyDebitSa;
+            debit.AcctCode = model.Head.customer_code;
+            debit.Actamt1 = credits.Sum(c => c.Actamt1);
+            debit.Actamt2 = credits.Sum(c => c.Actamt2);
+            details.Add(debit);
+        }
+
+        /// <summary>
+        /// 稅金合計：溢繳依繳款事項 tax_rate 重算；Even 等維持 detail.tax_amount
+        /// </summary>
+        private static decimal ResolveTaxTotal(
+            ArCashCarryGeneralModel model,
+            CarryLine line,
+            decimal debit1,
+            int decimals)
+        {
+            if (!line.BookActualAmount)
+            {
+                return AmountHelper.Round(line.Detail.tax_amount ?? 0m, decimals);
+            }
+
+            decimal taxRate = model.Item?.tax_rate ?? 0m;
+            if (taxRate <= 0m || string.IsNullOrWhiteSpace(model.Item?.tax_gl_account))
+            {
+                return 0m;
+            }
+
+            // 含稅實繳 ÷ (1+rate) = 未稅；差額為稅（對齊開立頁 calculateDerivedAmounts）
+            decimal untaxed = AmountHelper.Round(debit1 / (1m + taxRate), decimals);
+            decimal tax = debit1 - untaxed;
+            if (tax < 0m)
+            {
+                return 0m;
+            }
+
+            return tax;
         }
 
         /// <summary>
@@ -752,6 +916,8 @@ ToHeadDtos(_objectMapper, model.CarryHeads, model.CarryDetails),
             credit.PostKey = CarryConsts.PostKeyCredit;
             credit.AcctCode = acctCode;
             credit.Actamt1 = amount1;
+            // 42180000：產製時帶入表頭客戶碼（TradingPartner 仍由會計維護）
+            ArCashCarryDomainService.ApplyCusterCodeFromHead(credit, model.Head?.customer_code);
             details.Add(credit);
             model.CreditAccounts[credit.Id] = account;
             return credit;
@@ -783,11 +949,9 @@ ToHeadDtos(_objectMapper, model.CarryHeads, model.CarryDetails),
                 Rate = model.Rate,
                 DocHead = h.rno,
                 DocTyp = head.Doctyp,
-                PayTyp = h.payment_method,
+                PayTyp = string.Empty,
                 ProfiCenter1 = model.Item.profit_center,
                 FormCode = CarryConsts.FormCode,
-                PstItem = item,
-                Stat = CarryConsts.Stat,
                 company = h.company,
                 cuser = model.UserId,
                 cdate = now,
@@ -821,7 +985,7 @@ ToHeadDtos(_objectMapper, model.CarryHeads, model.CarryDetails),
         }
 
         /// <summary>
-        /// TW：ch postdate 由入帳 Job 帶入、docdate＝h.cdate、reference 空；借方 01，50 會科帶 ref1～3 與 order，50 稅金帶 taxamt
+        /// TW：ch postdate 由入帳 Job 帶入、docdate＝h.cdate、reference 空；cd 寫 PNAME／LIEYI／ZLHYD；借方 01，50 會科帶 ref1～3 與 order，50 稅金帶 taxamt
         /// </summary>
         private static void AdjustTwHeadsAndDetails(
             ArCashCarryGeneralModel model,
@@ -831,18 +995,32 @@ ToHeadDtos(_objectMapper, model.CarryHeads, model.CarryDetails),
             // ch：postdate 留給入帳 Job 帶入
             string rno = model.Head.rno;
             string ref2 = StringHelper.TakeRight(rno, CarryConsts.Ref2TailLength);
+            string pname = StringHelper.Truncate(model.Item.invoice_name, 256);
+            string lieyi = StringHelper.Truncate(model.Head.print_invoice, 1);
+            string zlhyd = StringHelper.Truncate(model.Head.charity_id, 10);
             head.PostDate = null;
             head.DocDate = model.Head.cdate;
             head.Reference = null;
 
             foreach (ArCashCarrydetail detail in details)
             {
+                detail.Pname = pname;
+                detail.Lieyi = lieyi;
+                detail.Zlhyd = zlhyd;
                 detail.Ref = null;
                 detail.LineText = string.Empty;
                 if (IsDebit(detail))
                 {
-                    // 借方 01：ref1～3、稅碼、成本中心、申請人工號
-                    detail.PostKey = CarryConsts.PostKeyDebitTw;
+                    // 借方：DR＝01、SA＝40；共用 ref1～3、稅碼、成本中心、申請人工號
+                    if (head.Doctyp == CarryConsts.DocTypeSa)
+                    {
+                        detail.PostKey = CarryConsts.PostKeyDebitSa;
+                    }
+                    else
+                    {
+                        detail.PostKey = CarryConsts.PostKeyDebitTw;
+                    }
+
                     detail.Ref1 = CarryConsts.Ref1Tw;
                     detail.Ref2 = ref2;
                     detail.Ref3 = rno;
@@ -870,26 +1048,20 @@ ToHeadDtos(_objectMapper, model.CarryHeads, model.CarryDetails),
         }
 
         /// <summary>
-        /// CN：reference＝rno、ch postdate（WZS 由 Job 帶入，其餘＝h.cdate）、docdate＝h.cdate；借方 09＋O，貸方 linetext 帶收款年月與付款人，taxamt 空
+        /// CN：reference＝rno、ch postdate 放空（由 Job 帶入）、docdate＝h.cdate；借方 09＋O，貸方 linetext 帶收款年月與付款人；稅金行保留 Default 的 taxamt（未稅淨額）
         /// </summary>
         private static void AdjustCnHeadsAndDetails(
             ArCashCarryGeneralModel model,
             ArCashCarryhead head,
             List<ArCashCarrydetail> details)
         {
-            // ch：WZS postdate 由入帳 Job 帶入，其餘公司＝填單日；docdate 一律填單日
+            // ch：postdate 一律放空由入帳 Job 帶入；docdate 一律填單日
             ArPaymentHead h = model.Head;
-            DateTime? postDate = h.cdate;
-            if (CarryConsts.CnJobDatedCompanies.Contains(h.company, StringComparer.OrdinalIgnoreCase))
-            {
-                postDate = null;
-            }
-
-            head.PostDate = postDate;
+            head.PostDate = null;
             head.DocDate = h.cdate;
             head.Reference = h.rno;
 
-            // cd 共通：ref＝rno、成本中心，CN 不帶 taxamt
+            // cd 共通：ref＝rno、成本中心；taxamt 沿用 Default（與 TW 同為未稅淨額及其 LC）
             foreach (ArCashCarrydetail detail in details)
             {
                 bool isDebit = IsDebit(detail);
@@ -897,13 +1069,20 @@ ToHeadDtos(_objectMapper, model.CarryHeads, model.CarryDetails),
                 detail.Ref = h.rno;
                 detail.Ref1 = string.Empty;
                 detail.CostCenter = model.Item.cost_center;
-                detail.TaxAmt1 = null;
-                detail.TaxAmt2 = null;
                 if (isDebit)
                 {
-                    // 借方 09＋O：Line Text 填單年月＋事項，Assignment＝rno
-                    detail.PostKey = CarryConsts.PostKeyDebitCn;
-                    detail.SpecGl = CarryConsts.SpecGlDebitCn;
+                    // 借方：DR＝09＋O；SA＝40（無 SpecGl）；Line Text／Assignment 先填 DR 預設，SA 由 AdjustSaDetails 覆寫
+                    if (head.Doctyp == CarryConsts.DocTypeSa)
+                    {
+                        detail.PostKey = CarryConsts.PostKeyDebitSa;
+                        detail.SpecGl = null;
+                    }
+                    else
+                    {
+                        detail.PostKey = CarryConsts.PostKeyDebitCn;
+                        detail.SpecGl = CarryConsts.SpecGlDebitCn;
+                    }
+
                     detail.LineText = StringHelper.Truncate(
                         FormatLineTextMonth(h.cdate) + " 收" + h.payment_subject, CarryConsts.LineTextMaxLength);
                     detail.Asinmnt = h.rno;
@@ -922,7 +1101,7 @@ ToHeadDtos(_objectMapper, model.CarryHeads, model.CarryDetails),
         }
 
         /// <summary>
-        /// SA（地區調整後）：貸方 Assignment＝gl_account、Line Text 帶收款年月；A09 改用 XINZI 與繳回格式
+        /// SA（地區調整後）：借方 Assignment＝事項＋收款月日、貸方＝gl_account；Line Text 借／貸同一套；A09 改用 XINZI 與繳回格式
         /// </summary>
         private static void AdjustSaDetails(ArCashCarryGeneralModel model, List<ArCashCarrydetail> details)
         {
@@ -934,13 +1113,35 @@ ToHeadDtos(_objectMapper, model.CarryHeads, model.CarryDetails),
                 {
                     detail.Asinmnt = BuildSalaryRefundAssignment(model, detail);
                     detail.LineText = BuildSalaryRefundLineText(model, detail);
+                    continue;
+                }
+
+                if (IsDebit(detail))
+                {
+                    detail.Asinmnt = BuildSaDebitAssignment(model, detail);
                 }
                 else
                 {
                     detail.Asinmnt = model.Item.gl_account;
-                    detail.LineText = BuildCreditLineText(model, detail);
                 }
+
+                detail.LineText = BuildCreditLineText(model, detail);
             }
+        }
+
+        /// <summary>
+        /// SA 一般借方 Assignment：繳款事項＋對帳單交易時間月日（MMdd）
+        /// </summary>
+        private static string BuildSaDebitAssignment(ArCashCarryGeneralModel model, ArCashCarrydetail detail)
+        {
+            string monthDay = string.Empty;
+            DateTime? txnTime = FindReceiptTxnTime(model, detail);
+            if (txnTime.HasValue)
+            {
+                monthDay = txnTime.Value.ToString("MMdd");
+            }
+
+            return (model.Head.payment_subject ?? string.Empty) + monthDay;
         }
 
         /// <summary>
@@ -972,16 +1173,30 @@ ToHeadDtos(_objectMapper, model.CarryHeads, model.CarryDetails),
         }
 
         /// <summary>
-        /// 貸方 cd 對應匯款帳號的收款交易時間
+        /// 收款交易時間：貸方取對應帳號；借方取該 line 第一筆有 txn_time 的帳號
         /// </summary>
-        private static DateTime? FindCreditTxnTime(ArCashCarryGeneralModel model, ArCashCarrydetail detail)
+        private static DateTime? FindReceiptTxnTime(ArCashCarryGeneralModel model, ArCashCarrydetail detail)
         {
             if (model.CreditAccounts.TryGetValue(detail.Id, out CarryAccount account))
             {
                 return account.TxnTime;
             }
 
-            return null;
+            CarryLine line = FindLine(model, detail.CarryItem);
+            if (line == null)
+            {
+                return null;
+            }
+
+            return line.Accounts.FirstOrDefault(a => a.TxnTime.HasValue)?.TxnTime;
+        }
+
+        /// <summary>
+        /// 貸方 cd 對應匯款帳號的收款交易時間（相容舊呼叫）
+        /// </summary>
+        private static DateTime? FindCreditTxnTime(ArCashCarryGeneralModel model, ArCashCarrydetail detail)
+        {
+            return FindReceiptTxnTime(model, detail);
         }
 
         /// <summary>
@@ -1058,6 +1273,19 @@ ToHeadDtos(_objectMapper, model.CarryHeads, model.CarryDetails),
         }
 
         /// <summary>
+        /// carritem 對齊請款 cash_detail.seq：放繳款明細 line_no；非正整數時改用排序後的 1-based 序
+        /// </summary>
+        internal static int ResolveCarryItem(string lineNo, int index)
+        {
+            if (int.TryParse(lineNo, out int lineNumber) && lineNumber > 0)
+            {
+                return lineNumber;
+            }
+
+            return index + 1;
+        }
+
+        /// <summary>
         /// line_no 轉排序數值，非數字排最後
         /// </summary>
         private static int ParseLineNo(string lineNo)
@@ -1084,20 +1312,31 @@ ToHeadDtos(_objectMapper, model.CarryHeads, model.CarryDetails),
         }
 
         /// <summary>
-        /// 查 rno 的 ch（依 seq，同 seq 新到舊）
+        /// AR01 的入賬主檔直接寫 NoNeedPost，避免先落 Unposted 被拋送撈走
         /// </summary>
-        private async Task<List<ArCashCarryhead>> QueryHeads(string rno)
+        private static void ApplyNoNeedPostStatus(ArCashCarryGeneralModel model)
         {
-            List<ArCashCarryhead> heads = await _carryHeadRepository.GetByRnoAsyncList(new List<string> { rno });
-            return heads.OrderBy(h => h.Seq).ThenByDescending(h => h.cdate).ToList();
+            if (!string.Equals(
+                model.Head?.payment_type?.Trim(),
+                ERSConsts.ArPaymentType_NoNeedPost,
+                StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            string noNeedPost = ERSConsts.CashCarryDetailStatusEnum.NoNeedPost.ToString();
+            foreach (ArCashCarryhead head in model.CarryHeads)
+            {
+                head.PostStatus = noNeedPost;
+            }
         }
 
         /// <summary>
-        /// 只刪 Unposted 的 ch 與其 cd（避免刪除範圍過大）
+        /// 只刪 Unposted 或 NoNeedPost 的 ch 與其 cd
         /// </summary>
-        private async Task DeleteUnposted(List<ArCashCarryhead> heads)
+        private async Task DeleteReplaceableCarry(List<ArCashCarryhead> heads)
         {
-            List<Guid> headIds = heads.Where(IsUnposted).Select(h => h.Id).ToList();
+            List<Guid> headIds = heads.Where(IsReplaceableCarryStatus).Select(h => h.Id).ToList();
             if (headIds.Count == 0)
             {
                 return;
@@ -1105,6 +1344,15 @@ ToHeadDtos(_objectMapper, model.CarryHeads, model.CarryDetails),
 
             await _carryDetailRepository.DeleteAsync(d => headIds.Contains(d.CashCarryHeadId), true);
             await _carryHeadRepository.DeleteAsync(h => headIds.Contains(h.Id), true);
+        }
+
+        /// <summary>
+        /// 查 rno 的 ch（依 seq，同 seq 新到舊）
+        /// </summary>
+        private async Task<List<ArCashCarryhead>> QueryHeads(string rno)
+        {
+            List<ArCashCarryhead> heads = await _carryHeadRepository.GetByRnoAsyncList(new List<string> { rno });
+            return heads.OrderBy(h => h.Seq).ThenByDescending(h => h.cdate).ToList();
         }
 
         /// <summary>
@@ -1207,16 +1455,20 @@ ToHeadDtos(_objectMapper, model.CarryHeads, model.CarryDetails),
                     foreach (var cashCarrydetail in relatedDetails)
                     {
                         cashCarrydetail.mdate = modifyTime;
+                        cashCarrydetail.PostDate = PostSAPTime;
+                        //回压baselinedate
+                        // 用單據公司別取所屬地區,tw放空，cn区域放入账当下日期，
+                        var area = await _CompanyRepository.GetArea(ArHead.company);
+    
+                        // currentTime
+                         if (area == "TW")
+                        {
+                            cashCarrydetail.BasLinDate = null;
+                        } else 
+                        {
+                            cashCarrydetail.BasLinDate = currentTime;
+                        }  
                     }
-                    //TODO: 回压postDate，docdate,linedate
-
-
-
-
-
-
-
-
 
                     // 在呼叫 SP 前先落地，避免同一 UoW 追蹤中的舊狀態覆寫 SP 更新結果（例如 post_status）。
                     await _carryHeadRepository.UpdateAsync(ArCarryHead, autoSave: true);
@@ -1234,7 +1486,7 @@ ToHeadDtos(_objectMapper, model.CarryHeads, model.CarryDetails),
                             if (!saProcedureCalled)
                             {
                                 saProcedureCalled = true;
-                                result = await _carryHeadRepository.CallInsertToSAPProcedure_SA(rno, ArCarryHead.Acctant, ArCarryHead.Reference);
+                                result = await _carryHeadRepository.CallInsertToSAPProcedure_SA(rno, ArCarryHead.Acctant);
                                 break;
                             }
                             // 重複 rno 不同 Ref 略過
@@ -1352,7 +1604,7 @@ ToHeadDtos(_objectMapper, model.CarryHeads, model.CarryDetails),
         }
 
         /// <summary>
-        /// 單一 ch 借貸平衡檢核；SA 無合計借方，只檢查有明細
+        /// 單一 ch 借貸平衡檢核（DR／SA 皆比對 actamt1／actamt2）
         /// </summary>
         internal static (string Key, object[] Args) CheckHeadBalance(
             string rno,
@@ -1360,17 +1612,7 @@ ToHeadDtos(_objectMapper, model.CarryHeads, model.CarryDetails),
             IReadOnlyCollection<ArCashCarrydetail> details,
             int decimals)
         {
-            if (head.Doctyp != CarryConsts.DocTypeSa)
-            {
-                return CheckBalance(rno, details, decimals);
-            }
-
-            if (details == null || details.Count == 0)
-            {
-                return ("ArCashCarry-NotGenerated", new object[] { rno });
-            }
-
-            return (null, null);
+            return CheckBalance(rno, details, decimals);
         }
 
         /// <summary>
@@ -1395,6 +1637,15 @@ ToHeadDtos(_objectMapper, model.CarryHeads, model.CarryDetails),
         internal static bool IsDebit(ArCashCarrydetail detail)
         {
             return detail.PostKey != CarryConsts.PostKeyCredit;
+        }
+
+        /// <summary>
+        /// ch 是否可被重產覆蓋（未入帳或無需入帳）
+        /// </summary>
+        internal static bool IsReplaceableCarryStatus(ArCashCarryhead head)
+        {
+            return IsUnposted(head)
+                || StringHelper.EqualsEnum(head.PostStatus, ERSConsts.CashCarryDetailStatusEnum.NoNeedPost);
         }
 
         /// <summary>

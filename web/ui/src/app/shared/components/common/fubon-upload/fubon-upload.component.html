@@ -1,0 +1,70 @@
+<!-- 上傳按鈕 -->
+<button type="button" nz-button nzType="primary" class="fubon-upload-btn"
+        (click)="openUploadModal()">{{ 'fubonUpload' | translate }}</button>
+
+<!-- 上傳模態窗 -->
+<nz-modal [(nzVisible)]="showModal" 
+          nzMaskClosable="false" 
+          [nzTitle]="'fubonUpload' | translate"
+          [nzBodyStyle]="{maxHeight: '60vh', overflowY: 'auto', width:'30vw'}"
+          (nzOnCancel)="handleCancel()"
+          nzClosable="true">
+
+  <!-- Modal Content -->
+  <ng-container *nzModalContent>
+    <nz-spin [nzTip]="'system.loading' | translate" [nzSpinning]="isLoading">
+      <div class="upload-modal-content">
+        <!-- 檔案上傳區域 -->
+        <div class="upload-section">
+          <h4>{{ 'selectFile' | translate }}</h4>
+          <div class="file-input-wrapper">
+            <input #fileInput 
+                   type="file" 
+                   (change)="onFileSelected($event)" 
+                   accept=".xlsx,.xls,.csv"
+                   hidden />
+            <button type="button" 
+                    nz-button 
+                    nzType="default" 
+                    class="default-button"
+                    (click)="triggerFileInput()">
+              {{ 'selectFile' | translate }}
+            </button>
+            <span class="file-name" *ngIf="uploadedFileName">
+              {{ uploadedFileName }}
+            </span>
+          </div>
+        </div>
+
+        <!-- 分隔線 -->
+        <nz-divider></nz-divider>
+
+        <!-- 範例檔案下載區域 -->
+        <div class="sample-section">
+          <h4>{{ 'downloadTemplate' | translate }}</h4>
+          <button type="button" 
+                  nz-button 
+                  nzType="dashed" 
+                  class="sample-button"
+                  (click)="downloadSampleFile()">
+            <i nz-icon nzType="download" nzTheme="outline"></i>
+            {{ 'downloadTemplate' | translate }}
+          </button>
+        </div>
+      </div>
+    </nz-spin>
+  </ng-container>
+
+  <!-- Modal Footer -->
+  <ng-container *nzModalFooter>
+    <button type="button" nz-button nzType="default" class="default-button" (click)="handleCancel()">
+      {{ 'cancel' | translate }}
+    </button>
+    <button type="button" nz-button nzType="primary" class="default-button" [nzLoading]="isLoading" (click)="handleUpload()">
+      {{ 'confirm' | translate }}
+    </button>
+  </ng-container>
+
+</nz-modal>
+
+

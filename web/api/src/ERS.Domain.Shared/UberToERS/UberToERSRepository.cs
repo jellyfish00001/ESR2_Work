@@ -931,6 +931,47 @@ VALUES(:form_code,:rno,:item,:startdate,:destination,:origin, :status,:amount,:c
     
           return result;
         }
+        static string[] ParseCsv(string text){//將CSV字串每行切開，排除雙引號中的換行符號不處理
+            var lines = new List<string>();
+            var current = new StringBuilder();
+            bool inQuotes = false;
+        
+            for (int i = 0; i < text.Length; i++){
+                char c = text[i];
+        
+                if (c == '"'){
+                    current.Append(c);
+        
+                    if (inQuotes && i + 1 < text.Length && text[i + 1] == '"'){
+                        // CSV 中的 ""資料不要動
+                        current.Append(text[++i]);
+                    }
+                    else{
+                        inQuotes = !inQuotes;
+                    }
+                }
+                else if ((c == '\r' || c == '\n') && !inQuotes){
+                    if (current.Length > 0)
+                    {
+                        lines.Add(current.ToString());
+                        current.Clear();
+                    }
+        
+                    // CRLF是換行
+                    if (c == '\r' && i + 1 < text.Length && text[i + 1] == '\n')
+                        i++;
+                }
+                else{
+                    // 引號內的換行照原樣保留在同一個字串裡
+                    current.Append(c);
+                }
+            }
+        
+            if (current.Length > 0)
+                lines.Add(current.ToString());
+        
+            return lines.ToArray();
+        }        
 
         public void CsvInsDB(string csvFiledName, string csvContent, bool isDailly = true, string company = "", string minioPath = "")
         {
@@ -939,7 +980,7 @@ VALUES(:form_code,:rno,:item,:startdate,:destination,:origin, :status,:amount,:c
             string tableName = isDailly ? "uber_day_raw" : "uber_month_raw";
             //每行資料(會排除空白行)
             Console.WriteLine($"csvContent Length: {csvContent?.Length ?? -1}");
-            string[] lines = csvContent.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            string[] lines = ParseCsv(csvContent);//csvContent.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
             lines = commaRemove(lines); // 移除引號內的逗號
 
             string csvInsFiledNames = string.Empty;
@@ -1075,7 +1116,8 @@ VALUES(:form_code,:rno,:item,:startdate,:destination,:origin, :status,:amount,:c
                   string ym = DateTime.Now.ToString("yyyyMM");
                   // 月結紀錄 monthly 不可為當前執行月份，須往前推一個月
                   string ymm = DateTime.Now.AddMonths(-1).ToString("yyyyMM");
-                  string countSql = "SELECT COUNT(*) FROM uber_monthly_status WHERE monthly = @ym";//計算UNO的流水號
+                  //計算UNO的流水號
+                  string countSql = "SELECT COUNT(*) FROM uber_monthly_status WHERE monthly = @ymm";
                   var countHelper = new NpgsqlHelp(erswwdb);
                   DataTable  dtCount = countHelper.GetDataTable(countSql, new { ym });
                   countHelper.connClose();

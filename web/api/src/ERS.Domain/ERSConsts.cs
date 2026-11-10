@@ -105,14 +105,24 @@ public static class ERSConsts
     public const string Company_Code_WHQ = "WHQ";
 
     /// <summary>
-    /// 繳款類別 AR01：第二階段由系統直接結案（NoNeedPost）
+    /// 繳款類別 AR01：會計初審一由 system 結案，入賬明細狀態 NoNeedPost
     /// </summary>
     public const string ArPaymentType_NoNeedPost = "AR01";
+
+    /// <summary>
+    /// 繳款類別 AR02：專案遺失賠償，TW 亦需部級主管關
+    /// </summary>
+    public const string ArPaymentType_ProjectLoss = "AR02";
 
     /// <summary>
     /// 繳款系統自動簽核人
     /// </summary>
     public const string ArSystemApprover = "system";
+
+    /// <summary>
+    /// 承辦二次補繳同意固定簽核意見
+    /// </summary>
+    public const string ArMakeupApproveComment = "金額短缺需補繳";
 
     /// <summary>
     /// NO Bank 
@@ -278,7 +288,7 @@ public static class ERSConsts
         public const string DocTypeDr = "DR";
 
         /// <summary>
-        /// 憑證類型：跨月收款（只產生貸方，無合計借方）
+        /// 憑證類型：跨月收款（貸方 50 後加總產借方 40）
         /// </summary>
         public const string DocTypeSa = "SA";
 
@@ -288,14 +298,19 @@ public static class ERSConsts
         public const string FormCode = "CASH_AR";
 
         /// <summary>
-        /// TW 借方過帳碼
+        /// TW 借方過帳碼（DR）
         /// </summary>
         public const string PostKeyDebitTw = "01";
 
         /// <summary>
-        /// CN 借方過帳碼
+        /// CN 借方過帳碼（DR）
         /// </summary>
         public const string PostKeyDebitCn = "09";
+
+        /// <summary>
+        /// SA 借方過帳碼（全公司別一律 40）
+        /// </summary>
+        public const string PostKeyDebitSa = "40";
 
         /// <summary>
         /// 貸方過帳碼（50 會科／50 稅金）
@@ -311,11 +326,6 @@ public static class ERSConsts
         /// 須填客戶代碼與 Trading Partner 的會科
         /// </summary>
         public const string AcctCodeRequireCustomer = "42180000";
-
-        /// <summary>
-        /// cd.stat
-        /// </summary>
-        public const string Stat = "Y";
 
         /// <summary>
         /// TW ref1
@@ -355,7 +365,7 @@ public static class ERSConsts
         /// <summary>
         /// 入賬編號長度（左補 0）
         /// </summary>
-        public const int CarryNoLength = 7;
+        public const int CarryNoLength = 5;
 
         /// <summary>
         /// TW ref2 取 rno 後幾碼
@@ -381,11 +391,6 @@ public static class ERSConsts
         /// cd.history_update 欄寬
         /// </summary>
         public const int HistoryUpdateMaxLength = 200;
-
-        /// <summary>
-        /// CN 中 ch postdate 由入帳 Job 帶入的公司別（其餘 CN 公司放 h.cdate；docdate 一律 h.cdate）
-        /// </summary>
-        public static readonly List<string> CnJobDatedCompanies = new List<string> { "WZS" };
 
         /// <summary>
         /// TW 50 會科 order 帶 Project Code 的繳款類別名稱關鍵字（遺失賠償／特賣）
@@ -415,16 +420,18 @@ public static class ERSConsts
         };
 
         /// <summary>
-        /// 會計可編輯白名單欄寬，key 為 ArCashCarrydetailEditDto 屬性名稱（SAP 欄寬；TradingPartner 無 SAP 欄寬取 DB 長度）
+        /// 會計可編輯白名單欄寬，key 為 ArCashCarrydetailEditDto 字串屬性名稱（SAP 欄寬；TradingPartner 無 SAP 欄寬取 DB 長度）
         /// </summary>
         public static readonly Dictionary<string, int> EditableFieldLengths = new()
         {
+            { "PostKey", 2 },
+            { "AcctCode", 10 },
+            { "TxtCode", 2 },
             { "CusterCode", 10 },
             { "TradingPartner", 20 },
             { "LineText", 50 },
             { "Asinmnt", 18 },
             { "CostCenter", 10 },
-            { "OrderNo", 12 },
             { "ProfiCenter1", 10 },
         };
     }
@@ -493,6 +500,10 @@ public static class ERSConsts
         /// 繳款 TW 虛擬帳號／QR 通知
         /// </summary>
         ArVirtualAccount = 24,
+        /// <summary>
+        /// 繳款短缺補繳通知（虛擬帳號／補繳金額／QR）
+        /// </summary>
+        ArMakeupShortfall = 25,
     }
 
     /// <summary>
@@ -519,6 +530,27 @@ public static class ERSConsts
         /// 統一對賬單
         /// </summary>
         unified
+    }
+
+    /// <summary>
+    /// 繳款方式
+    /// </summary>
+    public enum ArPaymentMethod
+    {
+        /// <summary>
+        /// 二維碼支付
+        /// </summary>
+        QR,
+
+        /// <summary>
+        /// 銀行匯款
+        /// </summary>
+        REMIT,
+
+        /// <summary>
+        /// 現金
+        /// </summary>
+        CASH,
     }
 
     public enum FormCode
@@ -561,7 +593,7 @@ public static class ERSConsts
         CASH_UBER,
 
         /// <summary>
-        /// AR_1
+        /// 繳款單
         /// </summary>
         AR_1,
     }
@@ -1005,16 +1037,60 @@ public static class ERSConsts
     }
 
     /// <summary>
-    /// 繳款單 check_status（ar_payment_head／detail）
+    /// 繳款單表頭 check_status（ar_payment_head）
     /// </summary>
     public enum ArPaymentCheckStatus
     {
+        /// <summary>
+        /// 未繳款
+        /// </summary>
         [Description("Unpaid")]
         Unpaid,
+
+        /// <summary>
+        /// 已繳款
+        /// </summary>
         [Description("Paid")]
         Paid,
+
+        /// <summary>
+        /// 金額不符
+        /// </summary>
         [Description("IncorrectAmount")]
         IncorrectAmount,
+
+        /// <summary>
+        /// 金額一致
+        /// </summary>
+        [Description("Even")]
+        Even,
+
+        /// <summary>
+        /// 短缺
+        /// </summary>
+        [Description("Shortfall")]
+        Shortfall,
+
+        /// <summary>
+        /// 溢繳
+        /// </summary>
+        [Description("Overpaid")]
+        Overpaid,
+    }
+
+    /// <summary>
+    /// 繳款單明細 check_status（ar_payment_detail）
+    /// </summary>
+    public enum ArPaymentDetailCheckStatus
+    {
+        [Description("Unpaid")]
+        Unpaid,
+        [Description("Even")]
+        Even,
+        [Description("Overpaid")]
+        Overpaid,
+        [Description("Shortfall")]
+        Shortfall,
     }
 
     /// <summary>
@@ -1351,6 +1427,21 @@ public static class ArPaymentCheckStatusEnumExtensions
     /// 转换为对应的字符串值
     /// </summary>
     public static string ToValue(this ArPaymentCheckStatus value)
+    {
+        var field = value.GetType().GetField(value.ToString());
+        var attribute = (DescriptionAttribute)field
+            .GetCustomAttributes(typeof(DescriptionAttribute), false)
+            .FirstOrDefault();
+        return attribute?.Description ?? throw new ArgumentOutOfRangeException();
+    }
+}
+
+public static class ArPaymentDetailCheckStatusEnumExtensions
+{
+    /// <summary>
+    /// 转换为对应的字符串值
+    /// </summary>
+    public static string ToValue(this ArPaymentDetailCheckStatus value)
     {
         var field = value.GetType().GetField(value.ToString());
         var attribute = (DescriptionAttribute)field

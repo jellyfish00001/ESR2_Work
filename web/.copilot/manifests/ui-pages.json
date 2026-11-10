@@ -1,7 +1,7 @@
 {
   "meta": {
-    "webRoot": "web",
-    "generatedAt": "2026-10-13T11:12:51"
+    "generatedAt": "2026-10-29T09:36:32",
+    "webRoot": "web"
   },
   "pages": [
     {
@@ -225,7 +225,7 @@
       "route": "rq701",
       "component": "rq701.component",
       "path": "ui/src/app/ERS-Pages/rq701/rq701.component.ts",
-      "lines": 2630,
+      "lines": 2632,
       "category": "requisition",
       "baseComponent": false
     },
@@ -414,7 +414,7 @@
       "route": "ar-sys-account",
       "component": "ar-sys-account.component",
       "path": "ui/src/app/ERS-Pages/ar-sys-account/ar-sys-account.component.ts",
-      "lines": 216,
+      "lines": 218,
       "category": "finance",
       "baseComponent": true
     },
@@ -423,7 +423,7 @@
       "route": "ar-payment-report-submitted",
       "component": "ar-payment-report-submitted.component",
       "path": "ui/src/app/ERS-Pages/ar-payment-report-submitted/ar-payment-report-submitted.component.ts",
-      "lines": 454,
+      "lines": 497,
       "category": "finance",
       "baseComponent": true
     },
@@ -432,7 +432,7 @@
       "route": "ar-payment-report-pending-approval",
       "component": "ar-payment-report-pending-approval.component",
       "path": "ui/src/app/ERS-Pages/ar-payment-report-pending-approval/ar-payment-report-pending-approval.component.ts",
-      "lines": 308,
+      "lines": 405,
       "category": "finance",
       "baseComponent": true
     },
@@ -441,7 +441,7 @@
       "route": "ar-payment-report-approved",
       "component": "ar-payment-report-approved.component",
       "path": "ui/src/app/ERS-Pages/ar-payment-report-approved/ar-payment-report-approved.component.ts",
-      "lines": 398,
+      "lines": 402,
       "category": "finance",
       "baseComponent": true
     },
@@ -459,7 +459,7 @@
       "route": null,
       "component": "ar-payment-item.component",
       "path": "ui/src/app/ERS-Pages/ar-payment-item/ar-payment-item.component.ts",
-      "lines": 1287,
+      "lines": 1362,
       "category": "finance",
       "baseComponent": true
     },
@@ -468,7 +468,7 @@
       "route": null,
       "component": "ar-finance-pending-list-base.component",
       "path": "ui/src/app/ERS-Pages/ar-finance-pending/ar-finance-pending-list-base.component.ts",
-      "lines": 335,
+      "lines": 338,
       "category": "finance",
       "baseComponent": true
     },
@@ -486,7 +486,7 @@
       "route": "ar-bank-stmt",
       "component": "ar-bank-stmt.component",
       "path": "ui/src/app/ERS-Pages/ar-bank-stmt/ar-bank-stmt.component.ts",
-      "lines": 450,
+      "lines": 463,
       "category": "other",
       "baseComponent": true
     },
@@ -495,7 +495,7 @@
       "route": "ar-approver",
       "component": "ar-approver.component",
       "path": "ui/src/app/ERS-Pages/ar-approver/ar-approver.component.ts",
-      "lines": 499,
+      "lines": 501,
       "category": "other",
       "baseComponent": true
     },
@@ -504,7 +504,7 @@
       "route": "ar-account-report",
       "component": "ar-account-report.component",
       "path": "ui/src/app/ERS-Pages/ar-account-report/ar-account-report.component.ts",
-      "lines": 495,
+      "lines": 507,
       "category": "finance",
       "baseComponent": true
     },
@@ -531,7 +531,7 @@
       "route": "ar-mobile-barcode-master",
       "component": "ar-mobile-barcode-master.component",
       "path": "ui/src/app/ERS-Pages/ar-mobile-barcode-master/ar-mobile-barcode-master.component.ts",
-      "lines": 362,
+      "lines": 382,
       "category": "other",
       "baseComponent": false
     },

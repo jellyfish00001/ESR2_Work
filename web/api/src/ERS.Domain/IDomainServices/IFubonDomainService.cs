@@ -12,6 +12,16 @@ namespace ERS.IDomainServices
     public interface IFubonDomainService : IDomainService
     {
         /// <summary>
+        /// 富邦銀行代碼（appsettings Fubon:BankCode；TWQRP D5、寫入 d.bank_name）
+        /// </summary>
+        string BankCode { get; }
+
+        /// <summary>
+        /// 富邦銀行名稱（appsettings Fubon:BankName；畫面／彈窗顯示）
+        /// </summary>
+        string BankName { get; }
+
+        /// <summary>
         /// 依流水與產生日組出 16 碼富邦虛擬帳號
         /// </summary>
         string GenerateVirtualAccount(int bankAcctSeq, DateTime? generateDate = null);

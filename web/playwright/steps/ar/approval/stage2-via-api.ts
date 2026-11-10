@@ -1,28 +1,14 @@
 /** 以 API 改收款狀態（DEBUG stub）並產生第二階段簽核 */
 import { Page, test, expect } from '@playwright/test';
+import { apiSessionHeaders } from '../../../utils/api-session';
 import { getApiBaseUrl } from '../../../utils/env';
 
 /**
- * 組帶瀏覽器 Bearer／MockUserId 的 API headers
+ * 組帶畫面實際 Bearer／MockUserId 的 API headers（MSAL 下勿讀 localStorage accessToken）
  */
 async function buildApiHeaders(page: Page): Promise<Record<string, string>> {
-  const session = await page
-    .evaluate(() => ({
-      token: localStorage.getItem('accessToken') || sessionStorage.getItem('accessToken') || '',
-      mockUserId: localStorage.getItem('MockUserId') || localStorage.getItem('userId') || '',
-    }))
-    .catch(() => ({ token: '', mockUserId: '' }));
-
-  const headers: Record<string, string> = {
-    Accept: 'application/json',
-    'Content-Type': 'application/json',
-  };
-  if (session.token) {
-    headers.Authorization = `Bearer ${session.token}`;
-  }
-  if (session.mockUserId) {
-    headers.MockUserId = session.mockUserId;
-  }
+  const headers = await apiSessionHeaders(page);
+  headers['Content-Type'] = 'application/json';
   return headers;
 }
 
@@ -71,6 +57,22 @@ export async function 以API返回(page: Page, rno: string, approverEmplid: stri
     expect(res.ok(), `return HTTP ${res.status()}`).toBeTruthy();
     const body = await res.json().catch(() => null);
     expect(body?.status, `return：${body?.message || 'unknown'}`).toBe(1);
+  });
+}
+
+/**
+ * 呼叫產生第二階段並回傳 API 結果（不斷言成功；供預期失敗的案例）
+ */
+export async function 呼叫產生第二階段取結果(
+  page: Page,
+  rno: string,
+): Promise<{ status?: number; message?: string }> {
+  return await test.step(`generate stage2 ${rno} expecting result`, async () => {
+    const apiBase = getApiBaseUrl().replace(/\/$/, '');
+    const url = `${apiBase}/api/ArPaymentApproval/stage2?rno=${encodeURIComponent(rno)}`;
+    const res = await page.request.post(url, { headers: await buildApiHeaders(page) });
+    expect(res.ok(), `stage2 HTTP ${res.status()}`).toBeTruthy();
+    return (await res.json()) as { status?: number; message?: string };
   });
 }
 

@@ -40,6 +40,7 @@ namespace ERS.Entities.Bank
         /// <summary>
         /// 交易時間
         /// </summary>
+        [Required]
         [Column("txn_time")]
         [Comment("交易時間")]
         public DateTime? txnTime { get; set; }
@@ -101,6 +102,7 @@ namespace ERS.Entities.Bank
         /// <summary>
         /// 餘額
         /// </summary>
+        [Required]
         [Column("balance", TypeName = "numeric(15,2)")]
         [Comment("餘額")]
         public decimal? balance { get; set; }
@@ -128,5 +130,13 @@ namespace ERS.Entities.Bank
         [Column("status")]
         [Comment("狀態")]
         public string status { get; set; }
+
+        /// <summary>
+        /// 幣種
+        /// </summary>
+        [StringLength(10)]
+        [Column("currency")]
+        [Comment("幣種")]
+        public string currency { get; set; }
     }
 }

@@ -1,4 +1,4 @@
-﻿using ERS.Entities;
+using ERS.Entities;
 using ERS.EntityFrameworkCore;
 using ERS.IRepositories;
 using Microsoft.EntityFrameworkCore;
@@ -30,6 +30,16 @@ namespace ERS.Repositories
                 .Where(b => b.zzimpn == rno && b.xblnr==refno && !b.isdeleted ).ToList();
 
             bool isAllSuccessful = dataList.All(b => b.zstat =="S");
+
+            return isAllSuccessful;
+        }
+        public async Task<bool> IsSAdetailAllSucessByRno(string rno)
+        {
+            // AR 版：只用 rno 判断，忽略 xblnr
+            var dataList = (await GetDbSetAsync())
+                .Where(b => b.zzimpn == rno && !b.isdeleted).ToList();
+
+            bool isAllSuccessful = dataList.All(b => b.zstat == "S");
 
             return isAllSuccessful;
         }

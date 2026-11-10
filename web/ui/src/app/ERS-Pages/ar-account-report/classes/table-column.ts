@@ -124,10 +124,8 @@ export const AccountReportHeadTableColumn: TableColumnModel[] = [
  */
 export const AccountReportDetailTableColumn: TableColumnModel[] = [
   { title: 'Carry No', columnKey: 'carryNo', columnWidth: '90px', align: 'center' },
-  { title: 'Carry Item', columnKey: 'carryItem', columnWidth: '70px', align: 'center' },
   { title: 'Seq', columnKey: 'seq', columnWidth: '60px', align: 'center' },
-  { title: 'Item', columnKey: 'item', columnWidth: '60px', align: 'center' },
-  { title: 'Posting Item', columnKey: 'pstItem', columnWidth: '70px', align: 'center' },
+  { title: 'Item', columnKey: 'carryItem', columnWidth: '60px', align: 'center' },
   { title: 'Rno', columnKey: 'rno', columnWidth: '120px', align: 'center' },
   { title: 'Document Number', columnKey: 'docNo', columnWidth: '100px', align: 'center' },
   { title: 'Document Date', columnKey: 'docDate', columnWidth: '100px', align: 'center' },
@@ -169,12 +167,10 @@ export const AccountReportDetailTableColumn: TableColumnModel[] = [
   { title: 'Form Code', columnKey: 'formCode', columnWidth: '90px', align: 'center' },
   { title: 'Company', columnKey: 'company', columnWidth: '80px', align: 'center' },
   { title: 'Accountant', columnKey: 'acctant', columnWidth: '90px', align: 'center' },
-  { title: 'Status', columnKey: 'stat', columnWidth: '60px', align: 'center' },
   { title: 'SAP Message', columnKey: 'sapMessage', columnWidth: '200px', align: 'left' },
   { title: 'Material Division', columnKey: 'mtrlDiv', columnWidth: '90px', align: 'center' },
   { title: 'Sales Division', columnKey: 'salsDiv', columnWidth: '90px', align: 'center' },
   { title: 'Trading Partner', columnKey: 'tradingPartner', columnWidth: '100px', align: 'center' },
-  { title: 'Excel Line', columnKey: 'excelLine', columnWidth: '80px', align: 'center' },
 ];
 
 /**

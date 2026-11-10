@@ -11,6 +11,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Volo.Abp.Uow;
+
 namespace ERS.DomainServices
 {
     public class OutArSapMessageDomainService : CommonDomainService, IOutArSapMessageDomainService
@@ -32,6 +33,7 @@ namespace ERS.DomainServices
         private IBDContactWindowRepository _BDContactWindowRepository;
         private IMailLogRepository _MailLogRepository;
         private IUnitOfWorkManager _unitOfWorkManager;
+        private IArPaymentApprovalDomainService _arPaymentApprovalDomainService;
 
         public OutArSapMessageDomainService(
         IOutArSapMessageRepository OutArSapMessageRepository,
@@ -50,7 +52,8 @@ namespace ERS.DomainServices
         Common.EmailHelper EmailHelper,
         IBDContactWindowRepository BDContactWindowRepository,
         IMailLogRepository MailLogRepository,
-        IUnitOfWorkManager unitOfWorkManager
+        IUnitOfWorkManager unitOfWorkManager,
+        IArPaymentApprovalDomainService arPaymentApprovalDomainService
 
 )
         {
@@ -67,9 +70,11 @@ namespace ERS.DomainServices
             _DFcostcenterRepository = DFcostcenterRepository;
             _BDCompanyCategoryRepository = BDCompanyCategoryRepository;
             _toSapLogRepository = toSapLogRepository;
+            _arPaymentApprovalDomainService = arPaymentApprovalDomainService;
             _BDContactWindowRepository = BDContactWindowRepository;
             _MailLogRepository = MailLogRepository;
             _unitOfWorkManager = unitOfWorkManager; 
+            _EmailHelper = EmailHelper;
         }
 
         public async Task HandleArSapDataJob_DR()
@@ -210,7 +215,7 @@ namespace ERS.DomainServices
             {
                 try
                 {
-                    if (await _ArCashCarryheadRepository.IsPosted(rnoItem))
+                    if (await _ArCashCarryheadRepository.ArIsPosted(rnoItem))
                     {
                         ArPaymentHead arHead = await _ArPaymentHeadRepository.GetByRnoAsync(rnoItem);
                         if (arHead == null)
@@ -240,7 +245,7 @@ namespace ERS.DomainServices
                             if (!excludedCompanies.Contains(arHead.company))
                             {
                                 //如果传票全部成功，增加签核人-- PRD先拿掉
-                                // var result = await _ApprovalFlowDomainService.AddPostReviewer(arHead, false, false, "post_payment", ERSConsts.FinanceSignType.PostReview.ToValue());
+                                var result = await _arPaymentApprovalDomainService.AddARPostReviewer(arHead, "post", ERSConsts.FinanceSignType.PostReview.ToValue());
                             }
                             await uok.CompleteAsync();
                         }
@@ -565,9 +570,6 @@ namespace ERS.DomainServices
                 ref3 = detail.Ref3,
                 formcode = detail.FormCode,
                 rno = detail.Rno,
-                pstitem = detail.PstItem,
-                stat = detail.Stat,
-                excelline = detail.ExcelLine,
                 tradingpartner = detail.TradingPartner,
                 acctant = detail.Acctant,
                 sapmessage = detail.SapMessage,

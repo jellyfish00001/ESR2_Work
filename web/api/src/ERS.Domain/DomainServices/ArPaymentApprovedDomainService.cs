@@ -53,14 +53,14 @@ namespace ERS.DomainServices
             Result<List<ArPaymentApprovedListDto>> result = new Result<List<ArPaymentApprovedListDto>>();
             try
             {
-                ArPaymentApprovedQueryDto query = await NormalizeQueryAsync(request?.data, userId);
-                List<ArPaymentApprovedListDto> all = await BuildApprovedListAsync(query);
-                all = ApplySort(all, query?.sortField, query?.sortOrder);
+                List<ArPaymentApprovedListDto> all = await BuildApprovedListAsync(request?.data);
 
                 int total = all.Count;
                 int pageIndex = request?.pageIndex > 0 ? request.pageIndex : 1;
                 int pageSize = request?.pageSize > 0 ? request.pageSize : 10;
                 List<ArPaymentApprovedListDto> page = all
+                    .OrderByDescending(x => x.applyDate)
+                    .ThenByDescending(x => x.rno)
                     .Skip((pageIndex - 1) * pageSize)
                     .Take(pageSize)
                     .ToList();
@@ -169,40 +169,6 @@ namespace ERS.DomainServices
         }
 
         /// <summary>
-        /// 正規化查詢條件（公司別權限交集）
-        /// </summary>
-        private async Task<ArPaymentApprovedQueryDto> NormalizeQueryAsync(
-            ArPaymentApprovedQueryDto query, string userId)
-        {
-            ArPaymentApprovedQueryDto data = query ?? new ArPaymentApprovedQueryDto();
-            bool isManage = await _authDomainService.IsArManageRole(userId);
-            if (!isManage)
-            {
-                data.approverEmplid = userId;
-            }
-
-            Result<List<string>> authorizedResult = await _companyCategoryService.GetArCategoryListByUserId(userId);
-            List<string> authorized = authorizedResult?.data ?? new List<string>();
-            if (data.company == null || data.company.Count == 0)
-            {
-                data.company = authorized;
-            }
-            else
-            {
-                data.company = data.company
-                    .Where(c => !string.IsNullOrWhiteSpace(c) && authorized.Contains(c))
-                    .Distinct()
-                    .ToList();
-                if (data.company.Count == 0)
-                {
-                    data.company = authorized;
-                }
-            }
-
-            return data;
-        }
-
-        /// <summary>
         /// 依條件組裝已簽核列表（含狀態本地化與審核中步驟）
         /// </summary>
         private async Task<List<ArPaymentApprovedListDto>> BuildApprovedListAsync(
@@ -296,10 +262,18 @@ namespace ERS.DomainServices
                         .ToList();
                 }
 
-                if (!string.IsNullOrWhiteSpace(query?.checkStatus))
+                if (query?.checkStatus != null && query.checkStatus.Count > 0)
                 {
-                    string checkStatus = query.checkStatus.Trim();
-                    heads = heads.Where(h => h.check_status == checkStatus).ToList();
+                    HashSet<string> checkStatusSet = query.checkStatus
+                        .Where(s => !string.IsNullOrWhiteSpace(s))
+                        .Select(s => s.Trim())
+                        .ToHashSet(StringComparer.OrdinalIgnoreCase);
+                    if (checkStatusSet.Count > 0)
+                    {
+                        heads = heads
+                            .Where(h => h.check_status != null && checkStatusSet.Contains(h.check_status))
+                            .ToList();
+                    }
                 }
 
                 if (query?.status != null && query.status.Count > 0)
@@ -321,7 +295,7 @@ namespace ERS.DomainServices
                         .Where(c => !string.IsNullOrWhiteSpace(c))
                         .ToHashSet(StringComparer.OrdinalIgnoreCase);
                     heads = heads
-                        .Where(h => h.company != null && companySet.Contains(h.company))
+                        .Where(h => h.company != null && companySet.Contains(h.company.Trim()))
                         .ToList();
                 }
             }
@@ -468,66 +442,6 @@ namespace ERS.DomainServices
             }
 
             return checkStatus;
-        }
-
-        /// <summary>
-        /// 伺服端排序
-        /// </summary>
-        private static List<ArPaymentApprovedListDto> ApplySort(
-            List<ArPaymentApprovedListDto> source, string sortField, string sortOrder)
-        {
-            bool ascending = string.Equals(sortOrder, "asc", StringComparison.OrdinalIgnoreCase);
-            string field = (sortField ?? "").Trim().ToLowerInvariant();
-
-            IOrderedEnumerable<ArPaymentApprovedListDto> ordered;
-            switch (field)
-            {
-                case "company":
-                    ordered = ascending
-                        ? source.OrderBy(x => (x.company ?? "").ToLowerInvariant())
-                        : source.OrderByDescending(x => (x.company ?? "").ToLowerInvariant());
-                    break;
-                case "rno":
-                    ordered = ascending
-                        ? source.OrderBy(x => (x.rno ?? "").ToLowerInvariant())
-                        : source.OrderByDescending(x => (x.rno ?? "").ToLowerInvariant());
-                    break;
-                case "paymenttype":
-                case "paymenttypename":
-                    ordered = ascending
-                        ? source.OrderBy(x => (x.paymentTypeName ?? x.paymentType ?? "").ToLowerInvariant())
-                        : source.OrderByDescending(x => (x.paymentTypeName ?? x.paymentType ?? "").ToLowerInvariant());
-                    break;
-                case "paymentsubject":
-                    ordered = ascending
-                        ? source.OrderBy(x => (x.paymentSubject ?? "").ToLowerInvariant())
-                        : source.OrderByDescending(x => (x.paymentSubject ?? "").ToLowerInvariant());
-                    break;
-                case "status":
-                case "statusdisplay":
-                    ordered = ascending
-                        ? source.OrderBy(x => (x.statusDisplay ?? x.status ?? "").ToLowerInvariant())
-                        : source.OrderByDescending(x => (x.statusDisplay ?? x.status ?? "").ToLowerInvariant());
-                    break;
-                case "checkstatus":
-                    ordered = ascending
-                        ? source.OrderBy(x => (x.checkStatus ?? "").ToLowerInvariant())
-                        : source.OrderByDescending(x => (x.checkStatus ?? "").ToLowerInvariant());
-                    break;
-                case "totalamount":
-                    ordered = ascending
-                        ? source.OrderBy(x => x.totalAmount ?? 0m)
-                        : source.OrderByDescending(x => x.totalAmount ?? 0m);
-                    break;
-                case "applydate":
-                default:
-                    ordered = ascending
-                        ? source.OrderBy(x => x.applyDate ?? DateTime.MinValue)
-                        : source.OrderByDescending(x => x.applyDate ?? DateTime.MinValue);
-                    break;
-            }
-
-            return ordered.ThenBy(x => x.rno).ToList();
         }
 
         /// <summary>

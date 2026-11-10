@@ -261,8 +261,8 @@ export class RQ401Component implements OnInit, OnDestroy {
           this.payeeInfo = res;
           this.commonSrv.getCompanyList(value).toPromise().then(
             (data) => {
-            this.payeeCompanyList = data
-          });
+              this.payeeCompanyList = data
+            });
           this.getEmployeeInfo();
           this.getChargeAgainstTableData();
           if (this.headForm.controls.applicantEmplid.value !== value && this.unCheckBankCompanyLs && this.headForm.controls.companyCode.value && this.unCheckBankCompanyLs.indexOf(this.headForm.controls.companyCode.value) === -1) {
@@ -467,6 +467,7 @@ export class RQ401Component implements OnInit, OnDestroy {
         let defaultUser: Approver = { emplid: this.userInfo?.emplid, name: this.userInfo?.cname, nameA: this.userInfo?.ename, display: this.userInfo?.ename };
         this.employeeInfoList.push(defaultUser);
         this.headForm.controls.selectedUser.setValue(this.employeeInfoList[0]);
+        this.headForm.controls.ext.setValue(this.userInfo?.phone);
       }
     });
   }
@@ -494,8 +495,8 @@ export class RQ401Component implements OnInit, OnDestroy {
       this.headForm.controls.payeeEmplid.setValue(headData.payeeId);
       await this.commonSrv.getCompanyList(value).toPromise().then(
         (data) => {
-        this.payeeCompanyList = data
-      });
+          this.payeeCompanyList = data
+        });
       this.headForm.controls.payeeName.setValue(headData.payeename);
       this.headForm.controls.payeeDept.setValue(headData.payeedeptid);
       this.headForm.controls.companyCode.setValue(headData.company);
@@ -771,12 +772,11 @@ export class RQ401Component implements OnInit, OnDestroy {
     this.headForm.controls.payeeName.setValue(this.applicantInfo?.cname);
     this.headForm.controls.payeeDept.setValue(this.applicantInfo?.deptid);
 
-    this.headForm.controls.ext.setValue(this.applicantInfo.phone);
     if (!this.applicantInfo.isaccount && this.unCheckBankCompanyLs.indexOf(this.headForm.controls.companyCode.value) === -1 && this.headForm.controls.companyCode.value) {
-        this.message.error(this.translate.instant('have-not-bank-card'), { nzDuration: 6000 });
-        this.isSpinning = false;
-        return;
-      }
+      this.message.error(this.translate.instant('have-not-bank-card'), { nzDuration: 6000 });
+      this.isSpinning = false;
+      return;
+    }
   }
   /**
    * 根據公司與輸入取得專案代碼候選清單
@@ -1459,7 +1459,7 @@ export class RQ401Component implements OnInit, OnDestroy {
       this.EnvironmentconfigService.authConfig.ersUrl + URLConst.QueryCategoryListByUserId, { userId: userId }).subscribe((res) => {
         this.companyList = [] as BDcompanyCategory[];
         if (res && res.status === 200 && res.body != null) {
-          this.companyList = res.body.data || [] as BDcompanyCategory[];
+          this.companyList = this.commonSrv.excludeWHKHFromFormCompanyList(res.body.data || [] as BDcompanyCategory[]);
           if (this.companyList.length > 0) {
             this.companyList.sort((a, b) => {
               // 按 primary 排序，true 的排在前面
@@ -1567,7 +1567,7 @@ export class RQ401Component implements OnInit, OnDestroy {
     this.Service.doGet(
       this.EnvironmentconfigService.authConfig.ersUrl + URLConst.QueryCategoryListByUserId, { userId: userId }).subscribe((res) => {
         if (res && res.status === 200 && res.body != null) {
-          this.companyList = res.body.data || [] as BDcompanyCategory[];
+          this.companyList = this.commonSrv.excludeWHKHFromFormCompanyList(res.body.data || [] as BDcompanyCategory[]);
           if (companyList.length > 0) {
             companyList.forEach(element => {
               if (element.primary) {
@@ -1712,7 +1712,7 @@ export class RQ401Component implements OnInit, OnDestroy {
     }
   }
 
-  print(){
+  print() {
     this.commonSrv.print(new Set<string>([this.headForm.controls.rno.value]))
   }
 

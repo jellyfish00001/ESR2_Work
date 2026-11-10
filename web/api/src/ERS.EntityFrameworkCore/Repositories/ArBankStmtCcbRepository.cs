@@ -78,5 +78,15 @@ namespace ERS.EntityFrameworkCore.Repositories.Bank
                            (string.IsNullOrEmpty(payerName) || (x.counterName ?? "").Contains(payerName)))
                 .ToListAsync();
         }
+
+        public async Task<HashSet<string>> GetExistingDetailNosAsync(List<string> detailNos)
+        {
+            var dbContext = await GetDbContextAsync();
+            var existing = await dbContext.ArBankStmtCcb
+                .Where(x => !x.isdeleted && detailNos.Contains(x.detailNo))
+                .Select(x => x.detailNo)
+                .ToListAsync();
+            return existing.ToHashSet();
+        }
     }
 }

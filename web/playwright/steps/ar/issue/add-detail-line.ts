@@ -41,6 +41,10 @@ export async function 新增一筆明細(page: Page, data: ArPaymentSlipDetailIn
     for (let i = 0; i < inputCount; i++) {
       const input = editableInputs.nth(i);
       const name = (await input.getAttribute('formcontrolname')) || '';
+      const insideNumberInput = await input.evaluate((element) => !!element.closest('app-number-input'));
+      if (insideNumberInput) {
+        continue;
+      }
       if (
         [
           'amount',

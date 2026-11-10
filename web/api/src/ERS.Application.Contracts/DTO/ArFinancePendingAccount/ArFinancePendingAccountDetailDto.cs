@@ -203,14 +203,9 @@ namespace ERS.DTO.ArFinancePendingAccount
         public string SapMessage { get; set; }
 
         /// <summary>
-        /// 入賬項次
+        /// 入賬項次，區分不同 ar_payment_detail
         /// </summary>
         public int? CarryItem { get; set; }
-
-        /// <summary>
-        /// 過賬項次
-        /// </summary>
-        public int? PstItem { get; set; }
 
         /// <summary>
         /// 參考號 1
@@ -248,14 +243,19 @@ namespace ERS.DTO.ArFinancePendingAccount
         public string FormCode { get; set; }
 
         /// <summary>
-        /// 狀態
+        /// SAP PNAME
         /// </summary>
-        public string Stat { get; set; }
+        public string Pname { get; set; }
 
         /// <summary>
-        /// Excel 行號
+        /// SAP LIEYI
         /// </summary>
-        public string ExcelLine { get; set; }
+        public string Lieyi { get; set; }
+
+        /// <summary>
+        /// SAP ZLHYD
+        /// </summary>
+        public string Zlhyd { get; set; }
 
         /// <summary>
         /// 入賬會計

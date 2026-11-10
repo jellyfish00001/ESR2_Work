@@ -98,6 +98,7 @@ namespace ERS.Entities.Bank
         /// <summary>
         /// 明細編號-交易流水號
         /// </summary>
+        [Required]
         [StringLength(50)]
         [Column("detail_no")]
         [Comment("明細編號-交易流水號")]

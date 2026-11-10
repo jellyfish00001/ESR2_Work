@@ -24,5 +24,12 @@ namespace ERS.Repositories
                 .AsNoTracking()
                 .ToListAsync();
         }
+
+        public async Task<ArSysPaymentItem> GetModuleByCompanyAndSubjectAsync(string company, string subject)
+        {
+            return await (await GetDbSetAsync())
+                .Where(item => item.isenable == "Y" && item.company == company && item.payment_subject == subject)
+                .FirstOrDefaultAsync();
+        }
     }
 }

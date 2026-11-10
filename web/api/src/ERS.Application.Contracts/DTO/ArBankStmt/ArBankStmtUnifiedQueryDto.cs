@@ -1,10 +1,12 @@
 using System;
+using System.ComponentModel.DataAnnotations;
 
 namespace ERS.DTO.ArBankStmt
 {
     public class ArBankStmtUnifiedQueryDto
     {
         public Guid id { get; set; }
+        [Required]
         public DateTime? txnTime { get; set; }
         public string ourAccount { get; set; }
         public string counterAccount { get; set; }
@@ -12,6 +14,7 @@ namespace ERS.DTO.ArBankStmt
         public string payType { get; set; }
         public string payerBank { get; set; }
         public string dcFlag { get; set; }
+        [Required]
         public decimal? amount { get; set; }
         public string summary { get; set; }
         public string remark { get; set; }

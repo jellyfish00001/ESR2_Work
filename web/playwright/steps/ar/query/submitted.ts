@@ -1,5 +1,6 @@
 /** 原中文檔名：已申請 — 已申請頁：查詢、點單號、編輯、取消 */
 import { Page, test, expect } from '@playwright/test';
+import { tRegex } from '../../../utils/i18n';
 import { 關閉切換用戶Modal若開啟 } from '../../common/switch-user';
 import { 點查詢並等待單號列 } from './query-filters';
 
@@ -60,25 +61,31 @@ export async function 已申請點編輯(page: Page, rno: string): Promise<void>
 }
 
 /**
- * 點操作欄「取消」並確認 dialog；成功後列表狀態應變取消
+ * 點操作欄「取消」、填寫取消原因 modal 並確定；成功後列表狀態應變取消
  */
-export async function 已申請點取消(page: Page, rno: string): Promise<void> {
+export async function 已申請點取消(page: Page, rno: string, reason = 'Playwright cancel reason'): Promise<void> {
   await test.step(`submitted click cancel ${rno}`, async () => {
     const row = page.locator('nz-table tbody tr').filter({ hasText: rno }).first();
-    const cancelLink = row.locator('a.action-link').filter({ hasText: '取消' });
+    const cancelLink = row.locator('a.action-link').filter({ hasText: tRegex('ar-payment-submitted.cancel-action') });
     await expect(cancelLink).toBeVisible({ timeout: 15_000 });
-
-    page.once('dialog', async (dialog) => {
-      await dialog.accept();
-    });
 
     const cancelResponsePromise = page.waitForResponse(
       (res) => /ArPaymentSubmitted\/cancel/i.test(res.url()) && res.request().method() !== 'OPTIONS',
       { timeout: 30_000 },
-    ).catch(() => null);
+    );
 
     await cancelLink.click();
-    await cancelResponsePromise;
+    const reasonInput = page.locator('textarea[formcontrolname="cancelReason"]').last();
+    await expect(reasonInput).toBeVisible({ timeout: 15_000 });
+    await reasonInput.fill(reason);
+    const okBtn = page.locator('.ant-modal-wrap:visible .ant-modal-footer button.ant-btn-primary').last();
+    await okBtn.click();
+
+    const response = await cancelResponsePromise;
+    expect(response.ok(), `cancel HTTP ${response.status()}`).toBeTruthy();
+    const body = await response.json().catch(() => null);
+    expect(body?.status, `cancel: ${body?.message || 'unknown'}`).toBe(1);
+    await expect(reasonInput).toBeHidden({ timeout: 15_000 }).catch(() => undefined);
     await page.waitForLoadState('networkidle');
 
     const success = page.locator('.ant-message-success, .ant-notification-notice-success').first();

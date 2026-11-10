@@ -10,29 +10,46 @@
 | [02-issue-detail](./02-issue-detail.md) | 5 | 0 | 25 | 0 | 0 | 0 | 30 |
 | [03-issue-paid-statement](./03-issue-paid-statement.md) | 2 | 0 | 9 | 0 | 0 | 0 | 11 |
 | [04-issue-save-submit](./04-issue-save-submit.md) | 0 | 0 | 11 | 0 | 0 | 0 | 11 |
-| [05-approval-stage1](./05-approval-stage1.md) | 1 | 0 | 14 | 0 | 0 | 0 | 15 |
-| [06-approval-stage2-va](./06-approval-stage2-va.md) | 2 | 0 | 13 | 0 | 1 | 0 | 16 |
+| [05-approval-stage1](./05-approval-stage1.md) | 1 | 0 | 15 | 0 | 0 | 0 | 16 |
+| [06-approval-stage2-va](./06-approval-stage2-va.md) | 2 | 0 | 22 | 0 | 1 | 0 | 25 |
 | [07-query-pending](./07-query-pending.md) | 0 | 0 | 6 | 0 | 0 | 0 | 6 |
-| [08-query-submitted](./08-query-submitted.md) | 1 | 0 | 13 | 0 | 0 | 0 | 14 |
+| [08-query-submitted](./08-query-submitted.md) | 1 | 0 | 16 | 0 | 0 | 0 | 17 |
 | [09-query-approved](./09-query-approved.md) | 1 | 0 | 11 | 0 | 0 | 0 | 12 |
-| [10-carry-view-edit](./10-carry-view-edit.md) | 0 | 1 | 18 | 0 | 1 | 0 | 20 |
+| [10-carry-view-edit](./10-carry-view-edit.md) | 0 | 0 | 22 | 0 | 1 | 0 | 23 |
 | [11-carry-generate-approve](./11-carry-generate-approve.md) | 1 | 6 | 13 | 0 | 0 | 0 | 20 |
 | [12-carry-report](./12-carry-report.md) | 0 | 0 | 8 | 0 | 0 | 1 | 9 |
 | [13-carry-pending-reverse](./13-carry-pending-reverse.md) | 0 | 0 | 3 | 0 | 1 | 0 | 4 |
 | [14-master-data](./14-master-data.md) | 1 | 0 | 12 | 0 | 0 | 0 | 13 |
 | [15-bank-statement-upload](./15-bank-statement-upload.md) | 0 | 0 | 4 | 0 | 0 | 0 | 4 |
-| [16-payment-jobs](./16-payment-jobs.md) | 0 | 0 | 0 | 0 | 6 | 0 | 6 |
-| **合計** | 14 | 7 | 175 | 3 | 9 | 1 | 209 |
+| [16-payment-jobs](./16-payment-jobs.md) | 0 | 0 | 0 | 0 | 7 | 0 | 7 |
+| [17-ar-mail-content](./17-ar-mail-content.md) | 0 | 17 | 11 | 1 | 0 | 0 | 29 |
+| **合計** | 14 | 23 | 203 | 4 | 10 | 1 | 255 |
 
 ## 2. 待開發（approved 且尚無腳本）
 
-- CRY-08 AR04 簽核詳情依條件顯示分攤明細（[10-carry-view-edit](./10-carry-view-edit.md)）
-- CRY-31 WZS 日期為空、WCD 日期=cdate（[11-carry-generate-approve](./11-carry-generate-approve.md)）
+- CRY-31 WZS postdate 空、WCD postdate=cdate；兩者 docdate 皆=cdate（[11-carry-generate-approve](./11-carry-generate-approve.md)）
 - CRY-34 多帳號每 30000 拆多貸方行（[11-carry-generate-approve](./11-carry-generate-approve.md)）
 - CRY-36 外幣匯率與 actamt2（[11-carry-generate-approve](./11-carry-generate-approve.md)）
 - CRY-37 VN 回 CompanyNotSupported（[11-carry-generate-approve](./11-carry-generate-approve.md)）
 - CRY-38 A09 的 asinmnt 為 XINZI 規則（[11-carry-generate-approve](./11-carry-generate-approve.md)）
 - CRY-43 CASH 先過 Fund 再進 F1 才產製（[11-carry-generate-approve](./11-carry-generate-approve.md)）
+- MAIL-04 TW Payment（[17-ar-mail-content](./17-ar-mail-content.md)）
+- MAIL-04C CN Payment（[17-ar-mail-content](./17-ar-mail-content.md)）
+- MAIL-05 TW PaymentPending（[17-ar-mail-content](./17-ar-mail-content.md)）
+- MAIL-05C CN PaymentPending（[17-ar-mail-content](./17-ar-mail-content.md)）
+- MAIL-07 TW SapError（[17-ar-mail-content](./17-ar-mail-content.md)）
+- MAIL-07C CN SapError（[17-ar-mail-content](./17-ar-mail-content.md)）
+- MAIL-09 TW ConfirmPostedApprove（[17-ar-mail-content](./17-ar-mail-content.md)）
+- MAIL-09C CN ConfirmPostedApprove（[17-ar-mail-content](./17-ar-mail-content.md)）
+- MAIL-10 TW ConfirmPostedReject（[17-ar-mail-content](./17-ar-mail-content.md)）
+- MAIL-10C CN ConfirmPostedReject（[17-ar-mail-content](./17-ar-mail-content.md)）
+- MAIL-11 TW OverThreeDay（[17-ar-mail-content](./17-ar-mail-content.md)）
+- MAIL-11C CN OverThreeDay（[17-ar-mail-content](./17-ar-mail-content.md)）
+- MAIL-16 NotifyPostingFail（[17-ar-mail-content](./17-ar-mail-content.md)）
+- MAIL-17 ReminderPostedFail（[17-ar-mail-content](./17-ar-mail-content.md)）
+- MAIL-24 TW VA（[17-ar-mail-content](./17-ar-mail-content.md)）
+- MAIL-24C CN 無 VA（[17-ar-mail-content](./17-ar-mail-content.md)）
+- MAIL-25C CN Makeup（[17-ar-mail-content](./17-ar-mail-content.md)）
 
 ## 3. 待審核（draft）
 
@@ -121,6 +138,7 @@
 - APV-06（scripted）待簽核時返回鈕隱藏
 - APV-07（scripted）送出後由待簽人同意，關卡推進
 - APV-08（scripted）承辦舊格式（工號 姓名;）送出後可產第二階段
+- APV-09（scripted）CASH 未繳款送出、公司查無資金關人員被擋
 - APV-20（scripted）邀簽（之前）：受邀同意後回到原關
 - APV-21（scripted）邀簽（之後）：視同同意並進下一關
 - APV-22（scripted）邀簽紀錄出現在邀簽人已簽核列表
@@ -132,9 +150,17 @@
 - APV-11（scripted）第二階段 PIC2 → Finance1 → Finance2 至核准
 - APV-12（scripted）CASH 第二階段含 Fund 關
 - APV-13（scripted）IncorrectAmount 可產第二階段
-- APV-14（scripted）AR01 由 system 結案（NoNeedPost）
+- APV-14（scripted）AR01 承辦人二次照簽，會計初審才 system 結案
 - APV-15（scripted）重複呼叫 stage2 為冪等
+- APV-17（scripted）CASH Paid 送出、查無資金關人員整筆擋下
+- APV-18（scripted）GenerateStage2 時 CASH 查無資金關人員回錯
+- APV-60（scripted）CASH Unpaid 送出即產 Stage1＋Stage2
 - APV-30（scripted）TW 同意後產虛擬帳號並可預覽 QR
+- APV-50（scripted）同關多簽核人各收待簽信
+- APV-51（scripted）PIC2＋Shortfall 顯示補繳鈕
+- APV-52（scripted）補繳通過關閉後續關並寄短缺信
+- QRY-44（scripted）取消信 placeholder：單號／申請人／原因
+- JOB-07（blocked）金額比對 Job 產生第二階段失敗寫 error_log
 
 ### 銀行明細上傳
 
@@ -171,6 +197,60 @@
 - APV-37（scripted）虛擬帳號固定欄位、日期流水與檢查碼格式
 - APV-38（scripted）TWQRP payload 與 QR PNG 可解碼
 
+### 待簽核表單-繳款單檢視
+
+- APV-39（scripted）非 TW（CN）Paid 同意後顯示銀行代碼／名稱與收款帳號
+- CRY-01（scripted）進 Finance1 之前不顯示入賬區塊
+- CRY-02（scripted）非待簽人（即使申請人是 Admin）看不到
+- CRY-03（scripted）F1 待簽人即使無管理角色也可檢視／操作
+- CRY-04（scripted）F1 待簽 + 管理角色可編輯；有明細隱藏重產
+- CRY-05（scripted）F1 同意後入賬區塊唯讀
+- CRY-07（scripted）入賬資料尚未產生的空狀態文案
+- CRY-08（scripted）AR04 簽核詳情依條件顯示分攤明細
+
+### 繳款單金額比對
+
+- APV-61（scripted）stub 明細四態彙總表頭
+- JOB-02（blocked）繳款單金額比對並回寫 Detail／Header 狀態
+
+### 入賬明細轉換邏輯
+
+- APV-53（scripted）溢繳入帳依實繳＋稅率重算
+- CRY-06（blocked）Posted 隱藏編輯
+- CRY-10（scripted）編輯彈窗字串欄字數上限
+- CRY-11（scripted）儲存時前後空白去除
+- CRY-12（scripted）無異動儲存顯示無異動提示
+- CRY-13（scripted）取消編輯不儲存
+- CRY-14（scripted）會科 42180000 缺代碼標紅但不擋存
+- CRY-15（scripted）編輯寫入 history_update
+- CRY-16（scripted）僅白名單欄位可更新
+- CRY-20（scripted）刪光後重產顯示確認框
+- CRY-21（scripted）刪光後確認重產重建 Unposted
+- CRY-25（scripted）允許刪除全部入賬明細
+- CRY-23（scripted）Posted 的單重產／編輯被拒
+- CRY-24（scripted）無對帳單交易時間的單重產被拒
+- CRY-84（scripted）入賬複製／刪除 API
+- CRY-85（scripted）42180000 產製帶入 custercode
+- CRY-30（scripted）TW 入賬 DR：postkey 01、postdate 空、docdate＝單據 cdate
+- CRY-31（approved）WZS postdate 空、WCD postdate=cdate；兩者 docdate 皆=cdate
+- CRY-32（scripted）跨月明細產 SA，僅貸方 50
+- CRY-33（scripted）同單 DR 與 SA 混合
+- CRY-34（approved）多帳號每 30000 拆多貸方行
+- CRY-35（scripted）稅行與尾差落最後一筆
+- CRY-36（approved）外幣匯率與 actamt2
+- CRY-37（approved）VN 回 CompanyNotSupported
+- CRY-38（approved）A09 的 asinmnt 為 XINZI 規則
+- CRY-39（scripted）遺失賠償貸方帶 order／project_code
+- CRY-40（scripted）進 Finance1 時產生入賬並借貸平衡、acctant 回壓
+- CRY-41（scripted）F1 同意推進後產製
+- CRY-42（scripted）邀簽（之後）進 F1 時產製
+- CRY-43（approved）CASH 先過 Fund 再進 F1 才產製
+- CRY-44（draft）產製失敗不擋簽核
+- CRY-50（scripted）借貸不平衡時 F1 同意被擋
+- CRY-51（scripted）42180000 缺代碼時 F1 同意被擋
+- CRY-52（scripted）欄位超寬時 F1 同意被擋
+- CRY-53（scripted）F1 同意寫入 acctant
+
 ### 待簽核表單
 
 - QRY-01（scripted）依單號精確查詢並可重設
@@ -196,6 +276,8 @@
 - QRY-32（scripted）繳款對象顯示文字、重置清排序箭頭、點單號同分頁開啟
 - QRY-30（scripted）暫存單編輯後再暫存
 - QRY-31（scripted）取消後再開立編輯並暫存回 temporary
+- QRY-42（scripted）Finance1 pending 不可取消
+- QRY-43（scripted）審核中取消寫入 canceled 簽核列與原因
 - QRY-40（scripted）已申請／待簽核／已簽核列表點單號導到開立頁
 
 ### 已簽核表單查詢
@@ -224,50 +306,9 @@
 - CRY-67（scripted）更新 Reverse 傳票號後狀態為 Reversed
 - CRY-68（scripted）入賬報表支援欄位排序與升降序切換
 
-### 待簽核表單-繳款單檢視
+### 入賬明細轉換邏輯<br>簽核流程
 
-- CRY-01（scripted）進 Finance1 之前不顯示入賬區塊
-- CRY-02（scripted）非待簽人（即使申請人是 Admin）看不到
-- CRY-03（scripted）待簽人但無管理角色看不到
-- CRY-04（scripted）F1 待簽 + 管理角色可編輯、重產
-- CRY-05（scripted）F1 同意後入賬區塊唯讀
-- CRY-07（scripted）入賬資料尚未產生的空狀態文案
-- CRY-08（approved）AR04 簽核詳情依條件顯示分攤明細
-
-### 入賬明細轉換邏輯
-
-- CRY-06（blocked）Posted 隱藏編輯
-- CRY-10（scripted）編輯彈窗七欄字數上限
-- CRY-11（scripted）儲存時前後空白去除
-- CRY-12（scripted）無異動儲存顯示無異動提示
-- CRY-13（scripted）取消編輯不儲存
-- CRY-14（scripted）會科 42180000 缺代碼標紅但不擋存
-- CRY-15（scripted）編輯寫入 history_update
-- CRY-16（scripted）僅白名單欄位可更新
-- CRY-20（scripted）重產顯示確認框
-- CRY-21（scripted）重產刪除並重建 Unposted
-- CRY-22（scripted）AR01 重產回「不需入賬」
-- CRY-23（scripted）Posted 的單重產／編輯被拒
-- CRY-24（scripted）無對帳單交易時間的單重產被拒
-- CRY-30（scripted）TW 入賬 DR：postkey 01、postdate 空、docdate＝單據 cdate
-- CRY-31（approved）WZS 日期為空、WCD 日期=cdate
-- CRY-32（scripted）跨月明細產 SA，僅貸方 50
-- CRY-33（scripted）同單 DR 與 SA 混合
-- CRY-34（approved）多帳號每 30000 拆多貸方行
-- CRY-35（scripted）稅行與尾差落最後一筆
-- CRY-36（approved）外幣匯率與 actamt2
-- CRY-37（approved）VN 回 CompanyNotSupported
-- CRY-38（approved）A09 的 asinmnt 為 XINZI 規則
-- CRY-39（scripted）遺失賠償貸方帶 order／project_code
-- CRY-40（scripted）進 Finance1 時產生入賬並借貸平衡、acctant 回壓
-- CRY-41（scripted）F1 同意推進後產製
-- CRY-42（scripted）邀簽（之後）進 F1 時產製
-- CRY-43（approved）CASH 先過 Fund 再進 F1 才產製
-- CRY-44（draft）產製失敗不擋簽核
-- CRY-50（scripted）借貸不平衡時 F1 同意被擋
-- CRY-51（scripted）42180000 缺代碼時 F1 同意被擋
-- CRY-52（scripted）欄位超寬時 F1 同意被擋
-- CRY-53（scripted）F1 同意寫入 acctant
+- CRY-22（scripted）AR01 結案產生 NoNeedPost 入賬並可重產
 
 ### 待簽核入賬清單
 
@@ -301,10 +342,6 @@
 
 - MST-17（draft）AR 角色範圍與繳款公司權限
 
-### 繳款單金額比對
-
-- JOB-02（blocked）繳款單金額比對並回寫 Detail／Header 狀態
-
 ### 收款狀態比對
 
 - JOB-03（blocked）收款狀態異常通知
@@ -320,6 +357,38 @@
 ### 通知部門助理維護載具
 
 - JOB-06（blocked）部門助理載具通知
+
+### （未填）
+
+- MAIL-01（scripted）TW NextApply
+- MAIL-01C（scripted）CN NextApply
+- MAIL-02（scripted）TW FinishApply
+- MAIL-02C（scripted）CN FinishApply
+- MAIL-03（scripted）TW RejectApply
+- MAIL-03C（scripted）CN RejectApply
+- MAIL-04（approved）TW Payment
+- MAIL-04C（approved）CN Payment
+- MAIL-05（approved）TW PaymentPending
+- MAIL-05C（approved）CN PaymentPending
+- MAIL-06（scripted）TW Canceled
+- MAIL-06C（scripted）CN Canceled
+- MAIL-07（approved）TW SapError
+- MAIL-07C（approved）CN SapError
+- MAIL-08（known-gap）Remind UI
+- MAIL-09（approved）TW ConfirmPostedApprove
+- MAIL-09C（approved）CN ConfirmPostedApprove
+- MAIL-10（approved）TW ConfirmPostedReject
+- MAIL-10C（approved）CN ConfirmPostedReject
+- MAIL-11（approved）TW OverThreeDay
+- MAIL-11C（approved）CN OverThreeDay
+- MAIL-15（scripted）TW ReturnApply
+- MAIL-15C（scripted）CN ReturnApply
+- MAIL-16（approved）NotifyPostingFail
+- MAIL-17（approved）ReminderPostedFail
+- MAIL-24（approved）TW VA
+- MAIL-24C（approved）CN 無 VA
+- MAIL-25（scripted）TW Makeup
+- MAIL-25C（approved）CN Makeup
 
 ## 5. 孤兒測試（有腳本但沒有案例認領）
 

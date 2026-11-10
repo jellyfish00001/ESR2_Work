@@ -9,6 +9,7 @@ import { NzModalService } from 'ng-zorro-antd/modal';
 import { Approver } from 'src/app/shared/models/assign-step';
 import { URLConst } from 'src/app/shared/const/url.const';
 import { CashCarry_TAG_COLORS } from 'src/app/shared/classes/status-Tag';
+import { FormatService } from 'src/app/shared/service/format.service';
 import { BaseComponent } from '../base.component';
 import { AccountListItem } from './classes/data-item';
 import { AccountDetailTableColumn, ArFinancePendingHeadTableColumn } from './classes/table-column';
@@ -38,6 +39,7 @@ export abstract class ArFinancePendingListBaseComponent extends BaseComponent im
   isAllChecked = false;
   indeterminate = false;
   approveRemark = '';
+  formatService: FormatService;
   checkedPageRows: AccountListItem[] = [];
 
   protected abstract readonly queryListUrl: string;
@@ -61,6 +63,7 @@ export abstract class ArFinancePendingListBaseComponent extends BaseComponent im
     protected readonly modal: NzModalService
   ) {
     super(injector);
+    this.formatService = injector.get(FormatService);
   }
 
   ngOnInit(): void {
@@ -184,7 +187,9 @@ export abstract class ArFinancePendingListBaseComponent extends BaseComponent im
     if (this.pageMode === 'reverse') {
       data.preUrl = this.crypto.encrypt('ar-finance-pending-reverse-list');
     }
-    this.router.navigate(['/ers/ar-payment-slip'], { queryParams: { data: JSON.stringify(data) } });
+
+    const url = `ers/ar-payment-slip?data=${encodeURIComponent(JSON.stringify(data))}`;
+    window.open(url, '_blank', 'noopener');
   }
 
   get listTableColumn() {

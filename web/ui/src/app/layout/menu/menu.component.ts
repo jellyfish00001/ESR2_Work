@@ -67,7 +67,13 @@ export class MenuComponent implements OnInit {
 
     lodashFind(this.menusService.menus, function iter(menuItem) {
       if (menuItem.url === pathOnly) {
-        _this.currentPageName = menuItem.title;
+        // 忽略 menu.ar-payment-slip，由頁面自行決定標題
+        if (menuItem.title === 'menu.ar-payment-slip') {
+          _this.currentPageName = menuItem.titlesec;
+        }
+        else {
+          _this.currentPageName = menuItem.title;
+        }
         return;
       }
       return lodashFind(menuItem.children, iter);

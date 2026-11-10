@@ -15,6 +15,7 @@ export interface ArSysPaymentItem {
   invoice_name?: string;
   gl_account?: string;
   tax_gl_account?: string;
+  tax_rate?: number | null;
   tax_code?: string;
   assignment?: string;
   cost_center?: string;

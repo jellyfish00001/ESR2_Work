@@ -27,15 +27,34 @@ async function probe(name, url) {
     const t = setTimeout(() => c.abort(), 5000);
     const res = await fetch(url, { signal: c.signal });
     clearTimeout(t);
-    if (res.status !== 200) problems.push(`${name} ${url} 回應 ${res.status}`);
-    else console.log(`ok  ${name} ${url}`);
+    if (res.status !== 200) return { ok: false, detail: `${name} ${url} 回應 ${res.status}` };
+    console.log(`ok  ${name} ${url}`);
+    return { ok: true };
   } catch (e) {
-    problems.push(`${name} ${url} 無法連線（${e.name}）`);
+    return { ok: false, detail: `${name} ${url} 無法連線（${e.name}）` };
   }
 }
 if (!problems.length) {
-  await probe('UI', ui);
-  await probe('API', `${api}/swagger/index.html`);
+  const uiProbe = await probe('UI', ui);
+  if (!uiProbe.ok) problems.push(uiProbe.detail);
+  // UI／填表測不依賴 Swagger；先試 ABP 設定，本機可再退回 swagger
+  const apiCandidates = [
+    process.env.ERS_API_HEALTH_PATH,
+    '/api/abp/application-configuration',
+    '/swagger/index.html',
+  ].filter(Boolean);
+  let apiOk = false;
+  const apiFails = [];
+  for (const pathSuffix of apiCandidates) {
+    const path = pathSuffix.startsWith('/') ? pathSuffix : `/${pathSuffix}`;
+    const result = await probe('API', `${api.replace(/\/$/, '')}${path}`);
+    if (result.ok) {
+      apiOk = true;
+      break;
+    }
+    apiFails.push(result.detail);
+  }
+  if (!apiOk) problems.push(apiFails.join('；'));
 }
 
 const auth = path.join(root, '.auth', 'user.json');

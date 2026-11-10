@@ -16,6 +16,15 @@
   gap: 8px;
 }
 
+.ar-carry-actions-cell {
+  white-space: nowrap;
+
+  a + a,
+  a + .ar-carry-action-delete {
+    margin-left: 16px;
+  }
+}
+
 .ar-carry-head {
   margin-bottom: 16px;
 }
@@ -46,4 +55,18 @@
 
 .highlight-input {
   border-color: #ff4d4f !important;
+}
+
+// 與請款入賬明細相同：全域樣式已拿掉表頭／表身直向格線，這裡補上未拆 header／body 時的路徑
+:host ::ng-deep .ar-carry-table.ant-table-wrapper {
+  .ant-table.ant-table-bordered > .ant-table-container {
+    border-left: none;
+  }
+
+  .ant-table.ant-table-bordered > .ant-table-container > .ant-table-content > table > thead > tr > th,
+  .ant-table.ant-table-bordered > .ant-table-container > .ant-table-header > table > thead > tr > th,
+  .ant-table.ant-table-bordered > .ant-table-container > .ant-table-content > table > tbody > tr > td,
+  .ant-table.ant-table-bordered > .ant-table-container > .ant-table-body > table > tbody > tr > td {
+    border-right: none;
+  }
 }

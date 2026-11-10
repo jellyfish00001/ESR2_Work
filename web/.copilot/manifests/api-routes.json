@@ -1,8 +1,4 @@
 {
-  "meta": {
-    "webRoot": "web",
-    "generatedAt": "2026-10-13T11:12:51"
-  },
   "controllers": [
     {
       "controller": "AccountController",
@@ -11,52 +7,52 @@
       "domain": "AccountDomainService",
       "endpoints": [
         {
-          "path": "/api/Account/banks",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/Account/banks"
         },
         {
-          "path": "/api/Account/accountreceipts",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Account/accountreceipts"
         },
         {
-          "path": "/api/Account/accountlist/generate",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Account/accountlist/generate"
         },
         {
-          "path": "/api/Account/accountlist/update",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Account/accountlist/update"
         },
         {
-          "path": "/api/Account/accountlist/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Account/accountlist/query"
         },
         {
-          "path": "/api/Account/accountlist",
-          "method": "DELETE"
+          "method": "DELETE",
+          "path": "/api/Account/accountlist"
         },
         {
-          "path": "/api/Account/accountlist/download",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Account/accountlist/download"
         },
         {
-          "path": "/api/Account/accountlist/exportdata",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Account/accountlist/exportdata"
         },
         {
-          "path": "/api/Account/SaveAccountInfo",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Account/SaveAccountInfo"
         },
         {
-          "path": "/api/Account/reporthead/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Account/reporthead/query"
         },
         {
-          "path": "/api/Account/reportdetail/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Account/reportdetail/query"
         },
         {
-          "path": "/api/Account/reportdetail/download",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Account/reportdetail/download"
         }
       ]
     },
@@ -67,20 +63,20 @@
       "domain": "DataDictionaryDomainService",
       "endpoints": [
         {
-          "path": "/api/DataDictionary/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/DataDictionary/query"
         },
         {
-          "path": "/api/DataDictionary/queryAppconfig",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/DataDictionary/queryAppconfig"
         },
         {
-          "path": "/api/DataDictionary/by-category-criteria",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/DataDictionary/by-category-criteria"
         },
         {
-          "path": "/api/DataDictionary/queryDetail",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/DataDictionary/queryDetail"
         }
       ]
     },
@@ -91,12 +87,16 @@
       "domain": "CurrencyDomainService",
       "endpoints": [
         {
-          "path": "currencys",
-          "method": "GET"
+          "method": "GET",
+          "path": "currencys"
         },
         {
-          "path": "currency/rate",
-          "method": "GET"
+          "method": "GET",
+          "path": "currency/rate"
+        },
+        {
+          "method": "GET",
+          "path": "currency/company/rate"
         }
       ]
     },
@@ -107,12 +107,12 @@
       "domain": "CorporateRegistrationDomainService",
       "endpoints": [
         {
-          "path": "/api/CorporateRegistration/view",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/CorporateRegistration/view"
         },
         {
-          "path": "/api/CorporateRegistration/check",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/CorporateRegistration/check"
         }
       ]
     },
@@ -123,36 +123,36 @@
       "domain": "CompanyDomainService",
       "endpoints": [
         {
-          "path": "area/companys",
-          "method": "GET"
+          "method": "GET",
+          "path": "area/companys"
         },
         {
-          "path": "companys",
-          "method": "GET"
+          "method": "GET",
+          "path": "companys"
         },
         {
-          "path": "permission/companys",
-          "method": "GET"
+          "method": "GET",
+          "path": "permission/companys"
         },
         {
-          "path": "companyinfo",
-          "method": "POST"
+          "method": "POST",
+          "path": "companyinfo"
         },
         {
-          "path": "companyinfo/add",
-          "method": "POST"
+          "method": "POST",
+          "path": "companyinfo/add"
         },
         {
-          "path": "companyinfo/edit",
-          "method": "POST"
+          "method": "POST",
+          "path": "companyinfo/edit"
         },
         {
-          "path": "companyinfo",
-          "method": "DELETE"
+          "method": "DELETE",
+          "path": "companyinfo"
         },
         {
-          "path": "companycodes",
-          "method": "POST"
+          "method": "POST",
+          "path": "companycodes"
         }
       ]
     },
@@ -163,52 +163,52 @@
       "domain": "CashXDomainService",
       "endpoints": [
         {
-          "path": "/api/CashX/Banks",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/CashX/Banks"
         },
         {
-          "path": "/api/CashX/BanksWithCode",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/CashX/BanksWithCode"
         },
         {
-          "path": "/api/CashX/Summary",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/CashX/Summary"
         },
         {
-          "path": "/api/CashX/IsApplicant",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/CashX/IsApplicant"
         },
         {
-          "path": "/api/CashX/ApplyInfo",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/CashX/ApplyInfo"
         },
         {
-          "path": "/api/CashX/Submit",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/CashX/Submit"
         },
         {
-          "path": "/api/CashX/Keep",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/CashX/Keep"
         },
         {
-          "path": "/api/CashX/Approval",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/CashX/Approval"
         },
         {
-          "path": "/api/CashX/CashApplyCopy",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/CashX/CashApplyCopy"
         },
         {
-          "path": "/api/CashX/UpdateDetailAmounts",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/CashX/UpdateDetailAmounts"
         },
         {
-          "path": "/api/CashX/UpdateHeadFile",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/CashX/UpdateHeadFile"
         },
         {
-          "path": "/api/CashX/CashXTemplateList",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/CashX/CashXTemplateList"
         }
       ]
     },
@@ -219,20 +219,20 @@
       "domain": null,
       "endpoints": [
         {
-          "path": "/api/CashReturn/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/CashReturn/query"
         },
         {
-          "path": "/api/CashReturn/add",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/CashReturn/add"
         },
         {
-          "path": "/api/CashReturn/edit",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/CashReturn/edit"
         },
         {
-          "path": "/api/CashReturn/delete",
-          "method": "DELETE"
+          "method": "DELETE",
+          "path": "/api/CashReturn/delete"
         }
       ]
     },
@@ -243,24 +243,24 @@
       "domain": "CashFileDomainService",
       "endpoints": [
         {
-          "path": "/api/CashFile/query",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/CashFile/query"
         },
         {
-          "path": "/api/CashFile/FileUpdate",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/CashFile/FileUpdate"
         },
         {
-          "path": "/api/CashFile/SupplementFile",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/CashFile/SupplementFile"
         },
         {
-          "path": "/api/CashFile/UploadCashFile",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/CashFile/UploadCashFile"
         },
         {
-          "path": "/api/CashFile/isDeanWay",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/CashFile/isDeanWay"
         }
       ]
     },
@@ -271,52 +271,52 @@
       "domain": null,
       "endpoints": [
         {
-          "path": "/api/Cash/intranet",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/Cash/intranet"
         },
         {
-          "path": "/api/Cash/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash/query"
         },
         {
-          "path": "/api/Cash/approval",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash/approval"
         },
         {
-          "path": "/api/Cash/reject",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash/reject"
         },
         {
-          "path": "/api/Cash/sign/logs",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash/sign/logs"
         },
         {
-          "path": "/api/Cash/sign/records",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash/sign/records"
         },
         {
-          "path": "/api/Cash/sign/process",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash/sign/process"
         },
         {
-          "path": "/api/Cash/self/signs",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash/self/signs"
         },
         {
-          "path": "/api/Cash/sign/cancel",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash/sign/cancel"
         },
         {
-          "path": "/api/Cash/sign/transform",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash/sign/transform"
         },
         {
-          "path": "/api/Cash/sign/isaccountant1",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash/sign/isaccountant1"
         },
         {
-          "path": "/api/Cash/SendMail",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash/SendMail"
         }
       ]
     },
@@ -327,52 +327,52 @@
       "domain": "CashCarrydetailDomainService",
       "endpoints": [
         {
-          "path": "/api/CashCarrydetail/UpdateCashCarrydetailData",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/CashCarrydetail/UpdateCashCarrydetailData"
         },
         {
-          "path": "/api/CashCarrydetail/GetCashCarryDetailData",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/CashCarrydetail/GetCashCarryDetailData"
         },
         {
-          "path": "/api/CashCarrydetail/SaveCashCarryHeadAndDetail",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/CashCarrydetail/SaveCashCarryHeadAndDetail"
         },
         {
-          "path": "/api/CashCarrydetail/CheckIsPostFailandFinance2",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/CashCarrydetail/CheckIsPostFailandFinance2"
         },
         {
-          "path": "/api/CashCarrydetail/CheckIsFinance1or2",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/CashCarrydetail/CheckIsFinance1or2"
         },
         {
-          "path": "/api/CashCarrydetail/CheckAllReversedStatus",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/CashCarrydetail/CheckAllReversedStatus"
         },
         {
-          "path": "/api/CashCarrydetail/CheckStatusCanReject",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/CashCarrydetail/CheckStatusCanReject"
         },
         {
-          "path": "/api/CashCarrydetail/RePostToSAP",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/CashCarrydetail/RePostToSAP"
         },
         {
-          "path": "/api/CashCarrydetail/ProcessSingleRnoAsync",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/CashCarrydetail/ProcessSingleRnoAsync"
         },
         {
-          "path": "/api/CashCarrydetail/HandleSapData",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/CashCarrydetail/HandleSapData"
         },
         {
-          "path": "/api/CashCarrydetail/SendToSap",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/CashCarrydetail/HandleSapData2"
         },
         {
-          "path": "/api/CashCarrydetail/UpdateReverseDocno",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/CashCarrydetail/HandleSapData_SA"
         }
       ]
     },
@@ -383,16 +383,16 @@
       "domain": "Cash6DomainService",
       "endpoints": [
         {
-          "path": "/api/Cash6/keep",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash6/keep"
         },
         {
-          "path": "/api/Cash6/submit",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash6/submit"
         },
         {
-          "path": "/api/Cash6/expscene",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash6/expscene"
         }
       ]
     },
@@ -403,16 +403,16 @@
       "domain": "Cash5DomainService",
       "endpoints": [
         {
-          "path": "/api/Cash5/submit",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash5/submit"
         },
         {
-          "path": "/api/Cash5/keep",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash5/keep"
         },
         {
-          "path": "/api/Cash5/uploadExcel",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash5/uploadExcel"
         }
       ]
     },
@@ -423,28 +423,28 @@
       "domain": "Cash4DomainService",
       "endpoints": [
         {
-          "path": "/api/Cash4/cost/reimblist",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash4/cost/reimblist"
         },
         {
-          "path": "/api/Cash4/cost/overtimemeal",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash4/cost/overtimemeal"
         },
         {
-          "path": "/api/Cash4/cost/selfdrive",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash4/cost/selfdrive"
         },
         {
-          "path": "/api/Cash4/keep",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash4/keep"
         },
         {
-          "path": "/api/Cash4/submit",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash4/submit"
         },
         {
-          "path": "/api/Cash4/payeeinfo",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash4/payeeinfo"
         }
       ]
     },
@@ -455,48 +455,48 @@
       "domain": "Cash3DomainService",
       "endpoints": [
         {
-          "path": "/api/Cash3/keep",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash3/keep"
         },
         {
-          "path": "/api/Cash3/submit",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash3/submit"
         },
         {
-          "path": "/api/Cash3/OverdueUser",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash3/OverdueUser"
         },
         {
-          "path": "/api/Cash3/OverdueUser/{user}",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash3/OverdueUser/{user}"
         },
         {
-          "path": "/api/Cash3/scene/query",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/Cash3/scene/query"
         },
         {
-          "path": "/api/Cash3/scenes",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/Cash3/scenes"
         },
         {
-          "path": "/api/Cash3/scene/filecategory",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/Cash3/scene/filecategory"
         },
         {
-          "path": "/api/Cash3/payment/type",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/Cash3/payment/type"
         },
         {
-          "path": "/api/Cash3/advrno/query",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/Cash3/advrno/query"
         },
         {
-          "path": "/api/Cash3/ischangeapplicant",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash3/ischangeapplicant"
         },
         {
-          "path": "/api/Cash3/changePayeeTips",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash3/changePayeeTips"
         }
       ]
     },
@@ -507,32 +507,32 @@
       "domain": "Cash3ADomainService",
       "endpoints": [
         {
-          "path": "/api/Cash3A/keep",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash3A/keep"
         },
         {
-          "path": "/api/Cash3A/submit",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash3A/submit"
         },
         {
-          "path": "/api/Cash3A/DeferredQuery",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash3A/DeferredQuery"
         },
         {
-          "path": "/api/Cash3A/DeferredQuery/{user}/{company}/{category?}",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash3A/DeferredQuery/{user}/{company}/{category?}"
         },
         {
-          "path": "/api/Cash3A/AdvancePaymentList",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash3A/AdvancePaymentList"
         },
         {
-          "path": "/api/Cash3A/GetAdvanceRemindCompanyInfo",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/Cash3A/GetAdvanceRemindCompanyInfo"
         },
         {
-          "path": "/api/Cash3A/DownloadAdvanceRemindCompanyInfo",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash3A/DownloadAdvanceRemindCompanyInfo"
         }
       ]
     },
@@ -543,12 +543,12 @@
       "domain": "Cash2DomainService",
       "endpoints": [
         {
-          "path": "/api/Cash2/keep",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash2/keep"
         },
         {
-          "path": "/api/Cash2/submit",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash2/submit"
         }
       ]
     },
@@ -559,12 +559,12 @@
       "domain": "DemoDomainService",
       "endpoints": [
         {
-          "path": "test2",
-          "method": "GET"
+          "method": "GET",
+          "path": "test2"
         },
         {
-          "path": "testSendPaymentEmail",
-          "method": "POST"
+          "method": "POST",
+          "path": "testSendPaymentEmail"
         }
       ]
     },
@@ -575,20 +575,20 @@
       "domain": "Cash2ADomainService",
       "endpoints": [
         {
-          "path": "/api/Cash2A/keep",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash2A/keep"
         },
         {
-          "path": "/api/Cash2A/submit",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash2A/submit"
         },
         {
-          "path": "/api/Cash2A/mealcost",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/Cash2A/mealcost"
         },
         {
-          "path": "/api/Cash2A/isWeekday",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/Cash2A/isWeekday"
         }
       ]
     },
@@ -599,32 +599,32 @@
       "domain": "EmployeeDomainService",
       "endpoints": [
         {
-          "path": "Employee",
-          "method": "GET"
+          "method": "GET",
+          "path": "Employee"
         },
         {
-          "path": "Employee/{user}",
-          "method": "GET"
+          "method": "GET",
+          "path": "Employee/{user}"
         },
         {
-          "path": "Employee/manager/Category",
-          "method": "GET"
+          "method": "GET",
+          "path": "Employee/manager/Category"
         },
         {
-          "path": "Employee/manager",
-          "method": "GET"
+          "method": "GET",
+          "path": "Employee/manager"
         },
         {
-          "path": "Employee/budget",
-          "method": "GET"
+          "method": "GET",
+          "path": "Employee/budget"
         },
         {
-          "path": "Employee/plantList",
-          "method": "GET"
+          "method": "GET",
+          "path": "Employee/plantList"
         },
         {
-          "path": "Employee/resignation",
-          "method": "GET"
+          "method": "GET",
+          "path": "Employee/resignation"
         }
       ]
     },
@@ -635,20 +635,20 @@
       "domain": null,
       "endpoints": [
         {
-          "path": "org/query",
-          "method": "GET"
+          "method": "GET",
+          "path": "org/query"
         },
         {
-          "path": "org/QueryVaguesByDeptid",
-          "method": "GET"
+          "method": "GET",
+          "path": "org/QueryVaguesByDeptid"
         },
         {
-          "path": "orgs",
-          "method": "GET"
+          "method": "GET",
+          "path": "orgs"
         },
         {
-          "path": "costDeptid",
-          "method": "GET"
+          "method": "GET",
+          "path": "costDeptid"
         }
       ]
     },
@@ -659,12 +659,12 @@
       "domain": "TransportationCorpDomainService",
       "endpoints": [
         {
-          "path": "/api/TransportationCorp/view",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/TransportationCorp/view"
         },
         {
-          "path": "/api/TransportationCorp/list",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/TransportationCorp/list"
         }
       ]
     },
@@ -675,8 +675,8 @@
       "domain": null,
       "endpoints": [
         {
-          "path": "/api/StringEncrypt/encrypt",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/StringEncrypt/encrypt"
         }
       ]
     },
@@ -687,52 +687,52 @@
       "domain": "ReportDomainService",
       "endpoints": [
         {
-          "path": "/api/Report/request",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Report/request"
         },
         {
-          "path": "/api/Report/request4HomePage",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Report/request4HomePage"
         },
         {
-          "path": "/api/Report/request/detail",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Report/request/detail"
         },
         {
-          "path": "/api/Report/paper/request",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Report/paper/request"
         },
         {
-          "path": "/api/Report/request/download",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Report/request/download"
         },
         {
-          "path": "/api/Report/request/detail/download",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Report/request/detail/download"
         },
         {
-          "path": "/api/Report/request/signed/download",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Report/request/signed/download"
         },
         {
-          "path": "/api/Report/request/signeddetail/download",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Report/request/signeddetail/download"
         },
         {
-          "path": "/api/Report/paper/request/download",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Report/paper/request/download"
         },
         {
-          "path": "/api/Report/advoffsetreport/request",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Report/advoffsetreport/request"
         },
         {
-          "path": "/api/Report/overspend",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Report/overspend"
         },
         {
-          "path": "/api/Report/signed/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Report/signed/query"
         }
       ]
     },
@@ -743,24 +743,24 @@
       "domain": "ProxyDomainService",
       "endpoints": [
         {
-          "path": "/api/Proxy/list",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/Proxy/list"
         },
         {
-          "path": "/api/Proxy/delete",
-          "method": "DELETE"
+          "method": "DELETE",
+          "path": "/api/Proxy/delete"
         },
         {
-          "path": "/api/Proxy/add",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Proxy/add"
         },
         {
-          "path": "/api/Proxy/peoplelist",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/Proxy/peoplelist"
         },
         {
-          "path": "/api/Proxy/proxystatus",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Proxy/proxystatus"
         }
       ]
     },
@@ -771,20 +771,20 @@
       "domain": "ProxyCashDomainService",
       "endpoints": [
         {
-          "path": "/api/ProxyCash/add",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ProxyCash/add"
         },
         {
-          "path": "/api/ProxyCash/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ProxyCash/query"
         },
         {
-          "path": "/api/ProxyCash",
-          "method": "DELETE"
+          "method": "DELETE",
+          "path": "/api/ProxyCash"
         },
         {
-          "path": "/api/ProxyCash",
-          "method": "PUT"
+          "method": "PUT",
+          "path": "/api/ProxyCash"
         }
       ]
     },
@@ -795,16 +795,16 @@
       "domain": "PrintDomainService",
       "endpoints": [
         {
-          "path": "/api/Print/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Print/query"
         },
         {
-          "path": "/api/Print/getprinthtml",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Print/getprinthtml"
         },
         {
-          "path": "/api/Print/storeFormDetails",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Print/storeFormDetails"
         }
       ]
     },
@@ -815,12 +815,12 @@
       "domain": null,
       "endpoints": [
         {
-          "path": "Pjcodes",
-          "method": "GET"
+          "method": "GET",
+          "path": "Pjcodes"
         },
         {
-          "path": "pjcodes/check",
-          "method": "GET"
+          "method": "GET",
+          "path": "pjcodes/check"
         }
       ]
     },
@@ -831,24 +831,24 @@
       "domain": null,
       "endpoints": [
         {
-          "path": "/api/Permission/roles",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/Permission/roles"
         },
         {
-          "path": "/api/Permission",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Permission"
         },
         {
-          "path": "/api/Permission/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Permission/query"
         },
         {
-          "path": "/api/Permission",
-          "method": "DELETE"
+          "method": "DELETE",
+          "path": "/api/Permission"
         },
         {
-          "path": "/api/Permission/self",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Permission/self"
         }
       ]
     },
@@ -859,52 +859,52 @@
       "domain": null,
       "endpoints": [
         {
-          "path": "/api/PaymentList/generate",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/PaymentList/generate"
         },
         {
-          "path": "/api/PaymentList/temporary/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/PaymentList/temporary/query"
         },
         {
-          "path": "/api/PaymentList/submit",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/PaymentList/submit"
         },
         {
-          "path": "/api/PaymentList/delete",
-          "method": "DELETE"
+          "method": "DELETE",
+          "path": "/api/PaymentList/delete"
         },
         {
-          "path": "/api/PaymentList/currentApprover/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/PaymentList/currentApprover/query"
         },
         {
-          "path": "/api/PaymentList/paylist/paid/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/PaymentList/paylist/paid/query"
         },
         {
-          "path": "/api/PaymentList/paylist/unpaid/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/PaymentList/paylist/unpaid/query"
         },
         {
-          "path": "/api/PaymentList/head/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/PaymentList/head/query"
         },
         {
-          "path": "/api/PaymentList/detail/query",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/PaymentList/detail/query"
         },
         {
-          "path": "/api/PaymentList/paylist/details/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/PaymentList/paylist/details/query"
         },
         {
-          "path": "/api/PaymentList/remittance/download",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/PaymentList/remittance/download"
         },
         {
-          "path": "/api/PaymentList/pettylist/download",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/PaymentList/pettylist/download"
         }
       ]
     },
@@ -915,12 +915,12 @@
       "domain": null,
       "endpoints": [
         {
-          "path": "/api/Paper/request",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Paper/request"
         },
         {
-          "path": "/api/Paper/sign",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Paper/sign"
         }
       ]
     },
@@ -931,44 +931,44 @@
       "domain": null,
       "endpoints": [
         {
-          "path": "/api/MobileSign/callback",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/MobileSign/callback"
         },
         {
-          "path": "/api/MobileSign/MCPTest",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/MobileSign/MCPTest"
         },
         {
-          "path": "/api/MobileSign/test",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/MobileSign/test"
         },
         {
-          "path": "/api/MobileSign/recalllForm",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/MobileSign/recalllForm"
         },
         {
-          "path": "/api/MobileSign/sendMobileSign",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/MobileSign/sendMobileSign"
         },
         {
-          "path": "/api/MobileSign/recalllFormAll",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/MobileSign/recalllFormAll"
         },
         {
-          "path": "/api/MobileSign/recalllFormAllByRnos",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/MobileSign/recalllFormAllByRnos"
         },
         {
-          "path": "/api/MobileSign/testMail",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/MobileSign/testMail"
         },
         {
-          "path": "/api/MobileSign/recalllByMessageId",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/MobileSign/recalllByMessageId"
         },
         {
-          "path": "/api/MobileSign/minioConnectionTest",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/MobileSign/minioConnectionTest"
         }
       ]
     },
@@ -979,52 +979,52 @@
       "domain": "InvoiceDomainService",
       "endpoints": [
         {
-          "path": "querPAInvoice",
-          "method": "GET"
+          "method": "GET",
+          "path": "querPAInvoice"
         },
         {
-          "path": "queryExpcode",
-          "method": "POST"
+          "method": "POST",
+          "path": "queryExpcode"
         },
         {
-          "path": "readInvoice",
-          "method": "POST"
+          "method": "POST",
+          "path": "readInvoice"
         },
         {
-          "path": "invoice/read",
-          "method": "POST"
+          "method": "POST",
+          "path": "invoice/read"
         },
         {
-          "path": "invoice/upload",
-          "method": "POST"
+          "method": "POST",
+          "path": "invoice/upload"
         },
         {
-          "path": "invoice/url/check",
-          "method": "POST"
+          "method": "POST",
+          "path": "invoice/url/check"
         },
         {
-          "path": "invoice/url/read",
-          "method": "POST"
+          "method": "POST",
+          "path": "invoice/url/read"
         },
         {
-          "path": "invoice/share",
-          "method": "POST"
+          "method": "POST",
+          "path": "invoice/share"
         },
         {
-          "path": "invoice/url/response",
-          "method": "POST"
+          "method": "POST",
+          "path": "invoice/url/response"
         },
         {
-          "path": "invoice/list/download",
-          "method": "POST"
+          "method": "POST",
+          "path": "invoice/list/download"
         },
         {
-          "path": "invoice/manual/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "invoice/manual/query"
         },
         {
-          "path": "invoice/recognition",
-          "method": "POST"
+          "method": "POST",
+          "path": "invoice/recognition"
         }
       ]
     },
@@ -1035,8 +1035,8 @@
       "domain": "HolidayDomainService",
       "endpoints": [
         {
-          "path": "/api/Holiday/check",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Holiday/check"
         }
       ]
     },
@@ -1047,8 +1047,8 @@
       "domain": null,
       "endpoints": [
         {
-          "path": "/api/HelpManual",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/HelpManual"
         }
       ]
     },
@@ -1059,28 +1059,28 @@
       "domain": null,
       "endpoints": [
         {
-          "path": "/api/FinReview/query",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/FinReview/query"
         },
         {
-          "path": "/api/FinReview/isaccountant",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/FinReview/isaccountant"
         },
         {
-          "path": "/api/FinReview/finapprover/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/FinReview/finapprover/query"
         },
         {
-          "path": "/api/FinReview/finapprover",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/FinReview/finapprover"
         },
         {
-          "path": "/api/FinReview/finapprover/edit",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/FinReview/finapprover/edit"
         },
         {
-          "path": "/api/FinReview/finapprover",
-          "method": "DELETE"
+          "method": "DELETE",
+          "path": "/api/FinReview/finapprover"
         }
       ]
     },
@@ -1091,20 +1091,20 @@
       "domain": null,
       "endpoints": [
         {
-          "path": "/api/EmployeeInfo",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/EmployeeInfo"
         },
         {
-          "path": "/api/EmployeeInfo/{user}",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/EmployeeInfo/{user}"
         },
         {
-          "path": "/api/EmployeeInfo/queryEmployeeInfosByKeyword",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/EmployeeInfo/queryEmployeeInfosByKeyword"
         },
         {
-          "path": "/api/EmployeeInfo/getTaxData",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/EmployeeInfo/getTaxData"
         }
       ]
     },
@@ -1115,52 +1115,52 @@
       "domain": "UberDomainService",
       "endpoints": [
         {
-          "path": "/api/Uber/submit",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Uber/submit"
         },
         {
-          "path": "/api/Uber/GetUberTransactional",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Uber/GetUberTransactional"
         },
         {
-          "path": "/api/Uber/uberTransactional/download",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Uber/uberTransactional/download"
         },
         {
-          "path": "/api/Uber/request",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Uber/request"
         },
         {
-          "path": "/api/Uber/queryMonthAgo",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Uber/queryMonthAgo"
         },
         {
-          "path": "/api/Uber/month/uploadExcel",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Uber/month/uploadExcel"
         },
         {
-          "path": "/api/Uber/checkTravelDay",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/Uber/checkTravelDay"
         },
         {
-          "path": "/api/Uber/day/uberTransactional/query",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/Uber/day/uberTransactional/query"
         },
         {
-          "path": "/api/Uber/month/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Uber/month/query"
         },
         {
-          "path": "/api/Uber/month/query/detail",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Uber/month/query/detail"
         },
         {
-          "path": "/api/Uber/month/Transformation",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Uber/month/Transformation"
         },
         {
-          "path": "/api/Uber/month/deleteFile",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Uber/month/deleteFile"
         }
       ]
     },
@@ -1171,32 +1171,32 @@
       "domain": "Cash1DomainService",
       "endpoints": [
         {
-          "path": "/api/Cash1/keep",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash1/keep"
         },
         {
-          "path": "/api/Cash1/submit",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash1/submit"
         },
         {
-          "path": "/api/Cash1/meal/expense",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash1/meal/expense"
         },
         {
-          "path": "/api/Cash1/cars",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/Cash1/cars"
         },
         {
-          "path": "/api/Cash1/cost/selfdrive",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash1/cost/selfdrive"
         },
         {
-          "path": "/api/Cash1/cost/overtimemeal",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Cash1/cost/overtimemeal"
         },
         {
-          "path": "/api/Cash1/city",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/Cash1/city"
         }
       ]
     },
@@ -1207,36 +1207,36 @@
       "domain": "BDVenderDomainService",
       "endpoints": [
         {
-          "path": "/api/BDVender/view",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDVender/view"
         },
         {
-          "path": "/api/BDVender/edit",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDVender/edit"
         },
         {
-          "path": "/api/BDVender/add",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDVender/add"
         },
         {
-          "path": "/api/BDVender/delete",
-          "method": "DELETE"
+          "method": "DELETE",
+          "path": "/api/BDVender/delete"
         },
         {
-          "path": "/api/BDVender/update-pass-invalid",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDVender/update-pass-invalid"
         },
         {
-          "path": "/api/BDVender/download",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDVender/download"
         },
         {
-          "path": "/api/BDVender/list",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/BDVender/list"
         },
         {
-          "path": "/api/BDVender/{vendorNo}",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/BDVender/{vendorNo}"
         }
       ]
     },
@@ -1247,52 +1247,52 @@
       "domain": "ArSysPaymentItemDomainService",
       "endpoints": [
         {
-          "path": "/api/ArSysPaymentItem/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArSysPaymentItem/query"
         },
         {
-          "path": "/api/ArSysPaymentItem/types",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/ArSysPaymentItem/types"
         },
         {
-          "path": "/api/ArSysPaymentItem/subjects",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/ArSysPaymentItem/subjects"
         },
         {
-          "path": "/api/ArSysPaymentItem/costcenters",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/ArSysPaymentItem/costcenters"
         },
         {
-          "path": "/api/ArSysPaymentItem/profitcenters",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/ArSysPaymentItem/profitcenters"
         },
         {
-          "path": "/api/ArSysPaymentItem/accounts",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/ArSysPaymentItem/accounts"
         },
         {
-          "path": "/api/ArSysPaymentItem/customers",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/ArSysPaymentItem/customers"
         },
         {
-          "path": "/api/ArSysPaymentItem/subject-modules",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/ArSysPaymentItem/subject-modules"
         },
         {
-          "path": "/api/ArSysPaymentItem",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArSysPaymentItem"
         },
         {
-          "path": "/api/ArSysPaymentItem/edit",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArSysPaymentItem/edit"
         },
         {
-          "path": "/api/ArSysPaymentItem/upload-sop",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArSysPaymentItem/upload-sop"
         },
         {
-          "path": "/api/ArSysPaymentItem/sop-url",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/ArSysPaymentItem/sop-url"
         }
       ]
     },
@@ -1303,24 +1303,24 @@
       "domain": "ArSysBarcodeDomainService",
       "endpoints": [
         {
-          "path": "/api/ArSysBarcode/mine",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/ArSysBarcode/mine"
         },
         {
-          "path": "/api/ArSysBarcode/getByEmplid",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/ArSysBarcode/getByEmplid"
         },
         {
-          "path": "/api/ArSysBarcode/charities",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/ArSysBarcode/charities"
         },
         {
-          "path": "/api/ArSysBarcode/save",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArSysBarcode/save"
         },
         {
-          "path": "/api/ArSysBarcode/upload",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArSysBarcode/upload"
         }
       ]
     },
@@ -1331,20 +1331,20 @@
       "domain": "ArSysAccountDomainService",
       "endpoints": [
         {
-          "path": "/api/ArSysAccount/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArSysAccount/query"
         },
         {
-          "path": "/api/ArSysAccount/edit",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArSysAccount/edit"
         },
         {
-          "path": "/api/ArSysAccount/download",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArSysAccount/download"
         },
         {
-          "path": "/api/ArSysAccount/exportdata",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArSysAccount/exportdata"
         }
       ]
     },
@@ -1355,32 +1355,32 @@
       "domain": "ArReportDomainService",
       "endpoints": [
         {
-          "path": "/api/ArReport/financePending/query/reverse",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArReport/financePending/query/reverse"
         },
         {
-          "path": "/api/ArReport/financePending/query/postreview",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArReport/financePending/query/postreview"
         },
         {
-          "path": "/api/ArReport/financePending/approve",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArReport/financePending/approve"
         },
         {
-          "path": "/api/ArReport/financePending/reject",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArReport/financePending/reject"
         },
         {
-          "path": "/api/ArReport/financePending/reverse/approve",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArReport/financePending/reverse/approve"
         },
         {
-          "path": "/api/ArReport/financePending/reverse/reject",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArReport/financePending/reverse/reject"
         },
         {
-          "path": "/api/ArReport/arCashCarrydetail",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/ArReport/arCashCarrydetail"
         }
       ]
     },
@@ -1391,20 +1391,20 @@
       "domain": "ArPaymentSubmittedDomainService",
       "endpoints": [
         {
-          "path": "/api/ArPaymentSubmitted/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArPaymentSubmitted/query"
         },
         {
-          "path": "/api/ArPaymentSubmitted/types",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/ArPaymentSubmitted/types"
         },
         {
-          "path": "/api/ArPaymentSubmitted/download",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArPaymentSubmitted/download"
         },
         {
-          "path": "/api/ArPaymentSubmitted/cancel",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArPaymentSubmitted/cancel"
         }
       ]
     },
@@ -1415,36 +1415,40 @@
       "domain": "ArPaymentSlipDomainService",
       "endpoints": [
         {
-          "path": "/api/ArPaymentSlip/options",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/ArPaymentSlip/options"
         },
         {
-          "path": "/api/ArPaymentSlip/methods",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/ArPaymentSlip/methods"
         },
         {
-          "path": "/api/ArPaymentSlip/receipt/preview",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArPaymentSlip/receipt/preview"
         },
         {
-          "path": "/api/ArPaymentSlip/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArPaymentSlip/query"
         },
         {
-          "path": "/api/ArPaymentSlip/save",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArPaymentSlip/save"
         },
         {
-          "path": "/api/ArPaymentSlip/submit",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArPaymentSlip/submit"
         },
         {
-          "path": "/api/ArPaymentSlip/fubon/qr-preview",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/ArPaymentSlip/fubon/qr-preview"
         },
         {
-          "path": "/api/ArPaymentSlip/types",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/ArPaymentSlip/types"
+        },
+        {
+          "method": "GET",
+          "path": "/api/ArPaymentSlip/checkStatusPaid"
         }
       ]
     },
@@ -1455,24 +1459,24 @@
       "domain": "ArPaymentPendingDomainService",
       "endpoints": [
         {
-          "path": "/api/ArPaymentPending/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArPaymentPending/query"
         },
         {
-          "path": "/api/ArPaymentPending/companies",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/ArPaymentPending/companies"
         },
         {
-          "path": "/api/ArPaymentPending/types",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/ArPaymentPending/types"
         },
         {
-          "path": "/api/ArPaymentPending/allocate/download",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArPaymentPending/allocate/download"
         },
         {
-          "path": "/api/ArPaymentPending/allocate/upload",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArPaymentPending/allocate/upload"
         }
       ]
     },
@@ -1483,16 +1487,16 @@
       "domain": "ArPaymentApprovedDomainService",
       "endpoints": [
         {
-          "path": "/api/ArPaymentApproved/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArPaymentApproved/query"
         },
         {
-          "path": "/api/ArPaymentApproved/types",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/ArPaymentApproved/types"
         },
         {
-          "path": "/api/ArPaymentApproved/download",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArPaymentApproved/download"
         }
       ]
     },
@@ -1503,36 +1507,40 @@
       "domain": "ArPaymentApprovalDomainService",
       "endpoints": [
         {
-          "path": "/api/ArPaymentApproval/stage1",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArPaymentApproval/stage1"
         },
         {
-          "path": "/api/ArPaymentApproval/stage2",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArPaymentApproval/stage2"
         },
         {
-          "path": "/api/ArPaymentApproval/approve",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArPaymentApproval/approve"
         },
         {
-          "path": "/api/ArPaymentApproval/reject",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArPaymentApproval/reject"
         },
         {
-          "path": "/api/ArPaymentApproval/return",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArPaymentApproval/return"
         },
         {
-          "path": "/api/ArPaymentApproval/flows",
-          "method": "GET"
+          "method": "POST",
+          "path": "/api/ArPaymentApproval/makeup"
         },
         {
-          "path": "/api/ArPaymentApproval/stub/seed-head",
-          "method": "POST"
+          "method": "GET",
+          "path": "/api/ArPaymentApproval/flows"
         },
         {
-          "path": "/api/ArPaymentApproval/stub/check-status",
-          "method": "PUT"
+          "method": "POST",
+          "path": "/api/ArPaymentApproval/stub/seed-head"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/ArPaymentApproval/stub/check-status"
         }
       ]
     },
@@ -1543,20 +1551,20 @@
       "domain": "ArCashCarryDomainService",
       "endpoints": [
         {
-          "path": "/api/ArCashCarry/detail",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/ArCashCarry/detail"
         },
         {
-          "path": "/api/ArCashCarry/regenerate",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArCashCarry/regenerate"
         },
         {
-          "path": "/api/ArCashCarry/update-detail",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArCashCarry/update-detail"
         },
         {
-          "path": "/api/ArCashCarry/validate",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArCashCarry/validate"
         }
       ]
     },
@@ -1567,28 +1575,28 @@
       "domain": "ArBankStmtDomainService",
       "endpoints": [
         {
-          "path": "/api/ArBankStmt/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArBankStmt/query"
         },
         {
-          "path": "/api/ArBankStmt/update-status",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArBankStmt/update-status"
         },
         {
-          "path": "/api/ArBankStmt/upload",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArBankStmt/upload"
         },
         {
-          "path": "/api/ArBankStmt/download",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArBankStmt/download"
         },
         {
-          "path": "/api/ArBankStmt/exportdata",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArBankStmt/exportdata"
         },
         {
-          "path": "/api/ArBankStmt/query-paid-documents",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArBankStmt/query-paid-documents"
         }
       ]
     },
@@ -1599,20 +1607,20 @@
       "domain": "ArApproverDomainService",
       "endpoints": [
         {
-          "path": "/api/ArApprover/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArApprover/query"
         },
         {
-          "path": "/api/ArApprover/add",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArApprover/add"
         },
         {
-          "path": "/api/ArApprover/edit",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArApprover/edit"
         },
         {
-          "path": "/api/ArApprover/delete",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArApprover/delete"
         }
       ]
     },
@@ -1623,32 +1631,32 @@
       "domain": "ArAccountReportDomainService",
       "endpoints": [
         {
-          "path": "/api/ArAccountReport/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArAccountReport/query"
         },
         {
-          "path": "/api/ArAccountReport/companies",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/ArAccountReport/companies"
         },
         {
-          "path": "/api/ArAccountReport/types",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/ArAccountReport/types"
         },
         {
-          "path": "/api/ArAccountReport/detail",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/ArAccountReport/detail"
         },
         {
-          "path": "/api/ArAccountReport/download",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArAccountReport/download"
         },
         {
-          "path": "/api/ArAccountReport/reverse",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArAccountReport/reverse"
         },
         {
-          "path": "/api/ArAccountReport/update-docno",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArAccountReport/update-docno"
         }
       ]
     },
@@ -1659,52 +1667,52 @@
       "domain": "ApprovalFlowDomainService",
       "endpoints": [
         {
-          "path": "/api/ApprovalFlow/apply/Preview",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ApprovalFlow/apply/Preview"
         },
         {
-          "path": "/api/ApprovalFlow/approve",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ApprovalFlow/approve"
         },
         {
-          "path": "/api/ApprovalFlow/reject",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ApprovalFlow/reject"
         },
         {
-          "path": "/api/ApprovalFlow/OperableType/reject",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ApprovalFlow/OperableType/reject"
         },
         {
-          "path": "/api/ApprovalFlow/return",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ApprovalFlow/return"
         },
         {
-          "path": "/api/ApprovalFlow/Uber/return",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ApprovalFlow/Uber/return"
         },
         {
-          "path": "/api/ApprovalFlow/OperableType/return",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ApprovalFlow/OperableType/return"
         },
         {
-          "path": "/api/ApprovalFlow/OperableType/review",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ApprovalFlow/OperableType/review"
         },
         {
-          "path": "/api/ApprovalFlow/cancel",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ApprovalFlow/cancel"
         },
         {
-          "path": "/api/ApprovalFlow/getCurrentFlow",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/ApprovalFlow/getCurrentFlow"
         },
         {
-          "path": "/api/ApprovalFlow/getCurrentFlowList",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/ApprovalFlow/getCurrentFlowList"
         },
         {
-          "path": "/api/ApprovalFlow/getHistoryFlow",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/ApprovalFlow/getHistoryFlow"
         }
       ]
     },
@@ -1715,20 +1723,20 @@
       "domain": null,
       "endpoints": [
         {
-          "path": "/api/AppConfig/checkcCmpanyValue",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/AppConfig/checkcCmpanyValue"
         },
         {
-          "path": "/api/AppConfig/GetValueByKey",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/AppConfig/GetValueByKey"
         },
         {
-          "path": "/api/AppConfig/GetNoNeedCheckBankCompany",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/AppConfig/GetNoNeedCheckBankCompany"
         },
         {
-          "path": "/api/AppConfig/GetVCFCodeMaintainGroup",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/AppConfig/GetVCFCodeMaintainGroup"
         }
       ]
     },
@@ -1739,16 +1747,16 @@
       "domain": "ArSysVcfCustomerDomainService",
       "endpoints": [
         {
-          "path": "/api/ArSysVcfCustomer/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArSysVcfCustomer/query"
         },
         {
-          "path": "/api/ArSysVcfCustomer/download",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/ArSysVcfCustomer/download"
         },
         {
-          "path": "/api/ArSysVcfCustomer/companies",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/ArSysVcfCustomer/companies"
         }
       ]
     },
@@ -1759,24 +1767,24 @@
       "domain": "BDVirtualDepartmentDomainService",
       "endpoints": [
         {
-          "path": "/api/BDVirtualDepartment/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDVirtualDepartment/query"
         },
         {
-          "path": "/api/BDVirtualDepartment/org/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDVirtualDepartment/org/query"
         },
         {
-          "path": "/api/BDVirtualDepartment/download",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDVirtualDepartment/download"
         },
         {
-          "path": "/api/BDVirtualDepartment/downloadTemp",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDVirtualDepartment/downloadTemp"
         },
         {
-          "path": "/api/BDVirtualDepartment/upload",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDVirtualDepartment/upload"
         }
       ]
     },
@@ -1787,24 +1795,24 @@
       "domain": "AuditorDomainService",
       "endpoints": [
         {
-          "path": "/api/Auditor/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Auditor/query"
         },
         {
-          "path": "/api/Auditor/edit",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Auditor/edit"
         },
         {
-          "path": "/api/Auditor/formcodename",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/Auditor/formcodename"
         },
         {
-          "path": "/api/Auditor/Language",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/Auditor/Language"
         },
         {
-          "path": "/api/Auditor/GetFormTypeByUser",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/Auditor/GetFormTypeByUser"
         }
       ]
     },
@@ -1822,12 +1830,12 @@
       "domain": "BDTreelevelDomainService",
       "endpoints": [
         {
-          "path": "/api/BDTreelevel/all",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/BDTreelevel/all"
         },
         {
-          "path": "/api/BDTreelevel/levelnum",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/BDTreelevel/levelnum"
         }
       ]
     },
@@ -1838,20 +1846,20 @@
       "domain": "BDTicketRailDomainService",
       "endpoints": [
         {
-          "path": "/api/BDTicketRail/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDTicketRail/query"
         },
         {
-          "path": "/api/BDTicketRail/add",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDTicketRail/add"
         },
         {
-          "path": "/api/BDTicketRail/edit",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDTicketRail/edit"
         },
         {
-          "path": "/api/BDTicketRail/delete",
-          "method": "DELETE"
+          "method": "DELETE",
+          "path": "/api/BDTicketRail/delete"
         }
       ]
     },
@@ -1862,28 +1870,28 @@
       "domain": "BDSignlevelDomainService",
       "endpoints": [
         {
-          "path": "/api/BDSignlevel/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDSignlevel/query"
         },
         {
-          "path": "/api/BDSignlevel/edit",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDSignlevel/edit"
         },
         {
-          "path": "/api/BDSignlevel/deleteById",
-          "method": "DELETE"
+          "method": "DELETE",
+          "path": "/api/BDSignlevel/deleteById"
         },
         {
-          "path": "/api/BDSignlevel/download",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDSignlevel/download"
         },
         {
-          "path": "/api/BDSignlevel/downloadTemp",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDSignlevel/downloadTemp"
         },
         {
-          "path": "/api/BDSignlevel/upload",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDSignlevel/upload"
         }
       ]
     },
@@ -1894,20 +1902,20 @@
       "domain": null,
       "endpoints": [
         {
-          "path": "/api/BDPaperSign/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDPaperSign/query"
         },
         {
-          "path": "/api/BDPaperSign/add",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDPaperSign/add"
         },
         {
-          "path": "/api/BDPaperSign",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDPaperSign"
         },
         {
-          "path": "/api/BDPaperSign",
-          "method": "DELETE"
+          "method": "DELETE",
+          "path": "/api/BDPaperSign"
         }
       ]
     },
@@ -1918,8 +1926,8 @@
       "domain": "BDMealAreaDomainService",
       "endpoints": [
         {
-          "path": "/api/BDMealArea/batchupload",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDMealArea/batchupload"
         }
       ]
     },
@@ -1930,36 +1938,36 @@
       "domain": "BDInvoiceTypeDomainService",
       "endpoints": [
         {
-          "path": "/api/BDInvoiceType/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDInvoiceType/query"
         },
         {
-          "path": "/api/BDInvoiceType/add",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDInvoiceType/add"
         },
         {
-          "path": "/api/BDInvoiceType",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDInvoiceType"
         },
         {
-          "path": "/api/BDInvoiceType",
-          "method": "DELETE"
+          "method": "DELETE",
+          "path": "/api/BDInvoiceType"
         },
         {
-          "path": "/api/BDInvoiceType/invtypes",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/BDInvoiceType/invtypes"
         },
         {
-          "path": "/api/BDInvoiceType/invtypes/list",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/BDInvoiceType/invtypes/list"
         },
         {
-          "path": "/api/BDInvoiceType/invtypes/listByCompany",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/BDInvoiceType/invtypes/listByCompany"
         },
         {
-          "path": "/api/BDInvoiceType/GetInvTypeByCode",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/BDInvoiceType/GetInvTypeByCode"
         }
       ]
     },
@@ -1970,20 +1978,20 @@
       "domain": "BDInvoicerailDomainService",
       "endpoints": [
         {
-          "path": "/api/BDInvoicerail/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDInvoicerail/query"
         },
         {
-          "path": "/api/BDInvoicerail/delete",
-          "method": "DELETE"
+          "method": "DELETE",
+          "path": "/api/BDInvoicerail/delete"
         },
         {
-          "path": "/api/BDInvoicerail/upload",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDInvoicerail/upload"
         },
         {
-          "path": "/api/BDInvoicerail/checkInvoiceRail",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/BDInvoicerail/checkInvoiceRail"
         }
       ]
     },
@@ -1994,40 +2002,40 @@
       "domain": "BDInvoiceFolderDomainService",
       "endpoints": [
         {
-          "path": "/api/BDInvoiceFolder/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDInvoiceFolder/query"
         },
         {
-          "path": "/api/BDInvoiceFolder/paytype",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/BDInvoiceFolder/paytype"
         },
         {
-          "path": "/api/BDInvoiceFolder/delete",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDInvoiceFolder/delete"
         },
         {
-          "path": "/api/BDInvoiceFolder/edit",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDInvoiceFolder/edit"
         },
         {
-          "path": "/api/BDInvoiceFolder/update",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDInvoiceFolder/update"
         },
         {
-          "path": "/api/BDInvoiceFolder/unpaid",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/BDInvoiceFolder/unpaid"
         },
         {
-          "path": "/api/BDInvoiceFolder/unpaid/{user}",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/BDInvoiceFolder/unpaid/{user}"
         },
         {
-          "path": "/api/BDInvoiceFolder/getPreviewLink/{filePath}",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDInvoiceFolder/getPreviewLink/{filePath}"
         },
         {
-          "path": "/api/BDInvoiceFolder/updateAffordParty",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDInvoiceFolder/updateAffordParty"
         }
       ]
     },
@@ -2038,52 +2046,52 @@
       "domain": "BDExpenseSenarioDomainService",
       "endpoints": [
         {
-          "path": "/api/BDExpenseSenario/acctcodes",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/BDExpenseSenario/acctcodes"
         },
         {
-          "path": "/api/BDExpenseSenario/auditlevelcode",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/BDExpenseSenario/auditlevelcode"
         },
         {
-          "path": "/api/BDExpenseSenario/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDExpenseSenario/query"
         },
         {
-          "path": "/api/BDExpenseSenario/senario",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDExpenseSenario/senario"
         },
         {
-          "path": "/api/BDExpenseSenario/senario/edit",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDExpenseSenario/senario/edit"
         },
         {
-          "path": "/api/BDExpenseSenario/delete",
-          "method": "DELETE"
+          "method": "DELETE",
+          "path": "/api/BDExpenseSenario/delete"
         },
         {
-          "path": "/api/BDExpenseSenario/download",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDExpenseSenario/download"
         },
         {
-          "path": "/api/BDExpenseSenario/upload",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDExpenseSenario/upload"
         },
         {
-          "path": "/api/BDExpenseSenario/expcodes",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/BDExpenseSenario/expcodes"
         },
         {
-          "path": "/api/BDExpenseSenario/{id}",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/BDExpenseSenario/{id}"
         },
         {
-          "path": "/api/BDExpenseSenario/options",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/BDExpenseSenario/options"
         },
         {
-          "path": "/api/BDExpenseSenario/GetSenarioByExpenseCode",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDExpenseSenario/GetSenarioByExpenseCode"
         }
       ]
     },
@@ -2094,20 +2102,20 @@
       "domain": "BDExpenseDeptDomainService",
       "endpoints": [
         {
-          "path": "/api/BDExpenseDept/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDExpenseDept/query"
         },
         {
-          "path": "/api/BDExpenseDept/download",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDExpenseDept/download"
         },
         {
-          "path": "/api/BDExpenseDept/downloadTemp",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDExpenseDept/downloadTemp"
         },
         {
-          "path": "/api/BDExpenseDept/upload",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDExpenseDept/upload"
         }
       ]
     },
@@ -2118,32 +2126,32 @@
       "domain": null,
       "endpoints": [
         {
-          "path": "Nickname",
-          "method": "GET"
+          "method": "GET",
+          "path": "Nickname"
         },
         {
-          "path": "Nicknames",
-          "method": "GET"
+          "method": "GET",
+          "path": "Nicknames"
         },
         {
-          "path": "Nickname/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "Nickname/query"
         },
         {
-          "path": "Nickname",
-          "method": "POST"
+          "method": "POST",
+          "path": "Nickname"
         },
         {
-          "path": "Nickname/edit",
-          "method": "POST"
+          "method": "POST",
+          "path": "Nickname/edit"
         },
         {
-          "path": "Nickname",
-          "method": "DELETE"
+          "method": "DELETE",
+          "path": "Nickname"
         },
         {
-          "path": "Nickname/BatchUpload",
-          "method": "POST"
+          "method": "POST",
+          "path": "Nickname/BatchUpload"
         }
       ]
     },
@@ -2154,8 +2162,8 @@
       "domain": "BDContactWindowDomainService",
       "endpoints": [
         {
-          "path": "/api/BDContactWindow/list",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDContactWindow/list"
         }
       ]
     },
@@ -2166,52 +2174,52 @@
       "domain": "BDCompanyCategoryDomainService",
       "endpoints": [
         {
-          "path": "/api/BDCompanyCategory/view",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDCompanyCategory/view"
         },
         {
-          "path": "/api/BDCompanyCategory/edit",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDCompanyCategory/edit"
         },
         {
-          "path": "/api/BDCompanyCategory/add",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDCompanyCategory/add"
         },
         {
-          "path": "/api/BDCompanyCategory/delete",
-          "method": "DELETE"
+          "method": "DELETE",
+          "path": "/api/BDCompanyCategory/delete"
         },
         {
-          "path": "/api/BDCompanyCategory/GetCategoryListByUserId",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/BDCompanyCategory/GetCategoryListByUserId"
         },
         {
-          "path": "/api/BDCompanyCategory/GetCategoryListAdminByUserId",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/BDCompanyCategory/GetCategoryListAdminByUserId"
         },
         {
-          "path": "/api/BDCompanyCategory/list",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/BDCompanyCategory/list"
         },
         {
-          "path": "/api/BDCompanyCategory/siteList",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/BDCompanyCategory/siteList"
         },
         {
-          "path": "/api/BDCompanyCategory/companyName",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/BDCompanyCategory/companyName"
         },
         {
-          "path": "/api/BDCompanyCategory/vcfList",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/BDCompanyCategory/vcfList"
         },
         {
-          "path": "/api/BDCompanyCategory/areas",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/BDCompanyCategory/areas"
         },
         {
-          "path": "/api/BDCompanyCategory/user-area",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/BDCompanyCategory/user-area"
         }
       ]
     },
@@ -2222,8 +2230,8 @@
       "domain": "BDBuslineDomainService",
       "endpoints": [
         {
-          "path": "/api/BDBusline/queryAll",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/BDBusline/queryAll"
         }
       ]
     },
@@ -2234,24 +2242,24 @@
       "domain": "BDAccountDomainService",
       "endpoints": [
         {
-          "path": "/api/BDAccount/query",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDAccount/query"
         },
         {
-          "path": "/api/BDAccount/edit",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDAccount/edit"
         },
         {
-          "path": "/api/BDAccount/download",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDAccount/download"
         },
         {
-          "path": "/api/BDAccount/exportdata",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDAccount/exportdata"
         },
         {
-          "path": "/api/BDAccount/upload",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/BDAccount/upload"
         }
       ]
     },
@@ -2262,52 +2270,52 @@
       "domain": null,
       "endpoints": [
         {
-          "path": "/api/Auth/menus",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/Auth/menus"
         },
         {
-          "path": "/api/Auth/getIDMToken",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/Auth/getIDMToken"
         },
         {
-          "path": "/api/Auth/company",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/Auth/company"
         },
         {
-          "path": "/api/Auth/companys",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/Auth/companys"
         },
         {
-          "path": "/api/Auth/allcompanys",
-          "method": "GET"
+          "method": "GET",
+          "path": "/api/Auth/allcompanys"
         },
         {
-          "path": "/api/Auth/isAuthRole",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Auth/isAuthRole"
         },
         {
-          "path": "/api/Auth/appConfig",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Auth/appConfig"
         },
         {
-          "path": "/api/Auth/user/company",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Auth/user/company"
         },
         {
-          "path": "/api/Auth/user/company/remove",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Auth/user/company/remove"
         },
         {
-          "path": "/api/Auth/user/company/add",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Auth/user/company/add"
         },
         {
-          "path": "/api/Auth/user/company/edit",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Auth/user/company/edit"
         },
         {
-          "path": "/api/Auth/user/role/add",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/Auth/user/role/add"
         }
       ]
     },
@@ -2318,10 +2326,14 @@
       "domain": null,
       "endpoints": [
         {
-          "path": "/api/VCFCode/VcfCodeIsExit",
-          "method": "POST"
+          "method": "POST",
+          "path": "/api/VCFCode/VcfCodeIsExit"
         }
       ]
     }
-  ]
+  ],
+  "meta": {
+    "webRoot": "web",
+    "generatedAt": "2026-10-29T09:36:32"
+  }
 }

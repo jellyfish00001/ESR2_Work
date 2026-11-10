@@ -88,6 +88,11 @@ namespace ERS.DTO.ArSysPaymentItem
         public string tax_gl_account { get; set; }
 
         /// <summary>
+        /// 稅率
+        /// </summary>
+        public decimal? tax_rate { get; set; }
+
+        /// <summary>
         /// 稅碼
         /// </summary>
         public string tax_code { get; set; }

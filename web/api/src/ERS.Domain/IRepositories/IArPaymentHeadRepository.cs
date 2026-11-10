@@ -31,6 +31,10 @@ namespace ERS.IRepositories
         
         Task<bool> UpdateArPaymentHeadStatusToPostedByDapper(string rno);
 
-        Task<List<ArPaymentHead>> GetByCompaniesAndStatusAsyncList(List<string> companies, string checkStatus);
+        Task<List<ArPaymentHead>> GetByCompaniesAndStatusAsyncList(List<string> companies, List<string> checkStatus);
+
+        Task<ArPaymentHead> GetByRno(string rno);
+
+        Task<List<ArPaymentHead>> GetUserAndStatusAsyncList(string userid, string checkStatus);
     }
 }

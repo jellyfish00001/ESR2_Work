@@ -167,6 +167,74 @@ namespace ERS.ArCashCarryTests
         }
 
         /// <summary>
+        /// 複製：新 Id、清空 DocNo／SapMessage、標記 NEW、保留業務欄
+        /// </summary>
+        [Fact]
+        public void CloneForInsert_ClearsSapAndMarksNew()
+        {
+            ArCashCarrydetail source = CreateDetail(Rno, 3);
+            source.PostKey = "50";
+            source.AcctCode = "42180000";
+            source.Actamt1 = 100m;
+            source.DocNo = "DOC1";
+            source.SapMessage = "err";
+            source.CusterCode = "C001";
+            source.CashCarryHeadId = Guid.NewGuid();
+
+            ArCashCarrydetail clone = ArCashCarryDomainService.CloneForInsert(source, DateTime.Now, Finance1User);
+
+            clone.Id.ShouldNotBe(source.Id);
+            clone.DocNo.ShouldBeNull();
+            clone.SapMessage.ShouldBe(string.Empty);
+            clone.HistoryUpdate.ShouldBe("[\"NEW\"]");
+            clone.PostKey.ShouldBe("50");
+            clone.AcctCode.ShouldBe("42180000");
+            clone.Actamt1.ShouldBe(100m);
+            clone.CusterCode.ShouldBe("C001");
+            clone.CashCarryHeadId.ShouldBe(source.CashCarryHeadId);
+            clone.Rno.ShouldBe(Rno);
+        }
+
+        /// <summary>
+        /// 42180000 且 CusterCode 空才帶入表頭客戶碼
+        /// </summary>
+        [Fact]
+        public void ApplyCusterCodeFromHead_OnlyWhenRequiredAndEmpty()
+        {
+            ArCashCarrydetail needFill = CreateDetail(Rno, 1);
+            needFill.AcctCode = ERSConsts.ArCashCarry.AcctCodeRequireCustomer;
+            ArCashCarryDomainService.ApplyCusterCodeFromHead(needFill, " CUST01 ");
+            needFill.CusterCode.ShouldBe("CUST01");
+
+            ArCashCarrydetail keep = CreateDetail(Rno, 2);
+            keep.AcctCode = ERSConsts.ArCashCarry.AcctCodeRequireCustomer;
+            keep.CusterCode = "EXIST";
+            ArCashCarryDomainService.ApplyCusterCodeFromHead(keep, "CUST01");
+            keep.CusterCode.ShouldBe("EXIST");
+
+            ArCashCarrydetail other = CreateDetail(Rno, 3);
+            other.AcctCode = "50000000";
+            ArCashCarryDomainService.ApplyCusterCodeFromHead(other, "CUST01");
+            other.CusterCode.ShouldBeNull();
+        }
+
+        /// <summary>
+        /// Item 依序重編為 1..n
+        /// </summary>
+        [Fact]
+        public void ResequenceItems_RenumbersFromOne()
+        {
+            List<ArCashCarrydetail> rows = new List<ArCashCarrydetail>
+            {
+                CreateDetail(Rno, 5),
+                CreateDetail(Rno, 9),
+            };
+            ArCashCarryDomainService.ResequenceItems(rows);
+            rows[0].Item.ShouldBe(1);
+            rows[1].Item.ShouldBe(2);
+        }
+
+        /// <summary>
         /// 建立指定單號與行號的入賬明細
         /// </summary>
         private static ArCashCarrydetail CreateDetail(string rno, int item)

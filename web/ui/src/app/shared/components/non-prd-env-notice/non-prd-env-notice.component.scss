@@ -1,6 +1,7 @@
 .env-notice {
   position: sticky;
   top: 0;
+  box-sizing: border-box;
   z-index: 999;
   width: 100%;
   padding: 12px 16px;
@@ -34,6 +35,13 @@
 .link:active,
 .link:visited {
   color: #ffffff;
+}
+
+.fubon-upload-wrapper {
+  position: absolute;
+  top: 50%;
+  right: 24px;
+  transform: translateY(-50%);
 }
 
 @keyframes env-notice-pulse {

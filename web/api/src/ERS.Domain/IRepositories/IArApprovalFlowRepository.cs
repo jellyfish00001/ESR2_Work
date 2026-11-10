@@ -40,5 +40,15 @@ namespace ERS.IRepositories
         /// 根據 rnolist 並過濾步驟
         /// </summary>
         Task<List<ArApprovalFlow>> GetFlowRnoListCount(string status, string stepname, string aassignedemplid, List<string> rno);
+
+        /// <summary>
+        /// 簽核人過濾公司別
+        /// </summary>
+        Task<List<string>> GetCompanyListByEmplid(string approveremplid);
+
+        /// <summary>
+        /// 可簽核人過濾公司別
+        /// </summary>
+        Task<List<string>> GetCompanyListByEmplidAndStatus(string aassignedemplid , List<string> status);
     }
 }

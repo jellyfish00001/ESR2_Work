@@ -9,5 +9,7 @@ namespace ERS.IRepositories
     public interface IArSysPaymentItemRepository : IRepository<ArSysPaymentItem, Guid>
     {
         Task<List<ArSysPaymentItem>> GetEnabledByCompaniesAsync(List<string> companies);
+
+        Task<ArSysPaymentItem> GetModuleByCompanyAndSubjectAsync(string company , string subject);
     }
 }

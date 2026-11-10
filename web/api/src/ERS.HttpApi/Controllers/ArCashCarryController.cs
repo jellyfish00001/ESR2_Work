@@ -43,13 +43,13 @@ namespace ERS.Controllers
         }
 
         /// <summary>
-        /// 會計編輯入賬明細白名單欄位
+        /// 會計編輯／複製新增／刪除入賬明細
         /// </summary>
         [HttpPost("update-detail")]
         public async Task<Result<string>> UpdateDetail(
-            [FromQuery] string rno, [FromBody] List<ArCashCarrydetailEditDto> edits)
+            [FromQuery] string rno, [FromBody] ArCashCarrydetailSaveDto save)
         {
-            return await _arCashCarryDomainService.UpdateDetailsAsync(rno, edits, this.userId);
+            return await _arCashCarryDomainService.UpdateDetailsAsync(rno, save, this.userId);
         }
 
         /// <summary>

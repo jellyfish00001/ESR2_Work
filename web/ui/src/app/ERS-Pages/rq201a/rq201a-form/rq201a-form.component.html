@@ -144,9 +144,11 @@
         <span *ngIf="detailTableShowData.length>0 && (!isReturned && canSave)">Selected {{ setOfCheckedId.size }}
           items</span>
       </div>
-      <nz-table #listTable *ngIf="detailTableShowData.length>0" nzBordered style="padding-bottom: 1%;" nzShowPagination
-        nzShowSizeChanger [nzData]="detailTableShowData" nzSize="small" [nzNoResult]="null"
-        [nzScroll]="{ x: '1000px', y: '80vh' }" [nzShowTotal]="totalTemplate" [nzShowPagination]="false"
+      <!-- nzShowPagination 只隱藏分頁列；須 nzFrontPagination=false 才會顯示全部資料（預設前端分頁每頁 10 筆） -->
+      <nz-table #listTable *ngIf="detailTableShowData.length>0" nzBordered style="padding-bottom: 1%;"
+        [nzData]="detailTableShowData" nzSize="small" [nzNoResult]="null"
+        [nzFrontPagination]="false" [nzShowPagination]="false"
+        [nzScroll]="{ x: '1000px', y: '80vh' }" [nzShowTotal]="totalTemplate"
         (nzCurrentPageDataChange)="onCurrentPageDataChange($event)">
         <thead>
           <tr>

@@ -1,4 +1,4 @@
-﻿using ERS.DTO.CashCarryDetail;
+using ERS.DTO.CashCarryDetail;
 using ERS.Entities;
 using ERS.IDomainServices;
 using ERS.IRepositories;
@@ -38,6 +38,10 @@ namespace ERS.DomainServices
         private IAppConfigRepository _appConfigRepository;
         private IBDContactWindowRepository _BDContactWindowRepository;
         private IMailLogRepository _MailLogRepository;
+        private IArCashCarryDetailRepository _ArCashCarryDetailRepository;
+        private IArCashCarryheadRepository _ArCashCarryheadRepository;
+        private IArPaymentHeadRepository _ArPaymentHeadRepository;
+        private IArPaymentApprovalDomainService _ArPaymentApprovalDomainService;
 
         public InsapErsSaPostDomainService(
         ICashCarrydetailRepository CashCarrydetailRepository,
@@ -60,7 +64,11 @@ namespace ERS.DomainServices
         Volo.Abp.Uow.IUnitOfWorkManager unitOfWorkManager,
         IAppConfigRepository appConfigRepository,
         IBDContactWindowRepository BDContactWindowRepository,
-        IMailLogRepository MailLogRepository
+        IMailLogRepository MailLogRepository,
+        IArCashCarryDetailRepository ArCashCarryDetailRepository,
+        IArCashCarryheadRepository ArCashCarryheadRepository,
+        IArPaymentHeadRepository ArPaymentHeadRepository,
+        IArPaymentApprovalDomainService ArPaymentApprovalDomainService
 )
         {
             _InsapErsSaPostRepository = InsapErsSaPostRepository;
@@ -84,6 +92,10 @@ namespace ERS.DomainServices
             _appConfigRepository = appConfigRepository;
             _BDContactWindowRepository = BDContactWindowRepository;
             _MailLogRepository = MailLogRepository;
+            _ArCashCarryDetailRepository = ArCashCarryDetailRepository;
+            _ArCashCarryheadRepository = ArCashCarryheadRepository;
+            _ArPaymentHeadRepository = ArPaymentHeadRepository;
+            _ArPaymentApprovalDomainService = ArPaymentApprovalDomainService;
         }
 
         public async Task HandleSapData_SA()
@@ -113,7 +125,7 @@ namespace ERS.DomainServices
                 if (!allMessages.Any()) return;
 
                 // 2. 处理消息
-                await ProcessMessages(allMessages);
+                await ProcessArMessages(allMessages);
 
             }
             catch (Exception ex)
@@ -121,6 +133,409 @@ namespace ERS.DomainServices
                 Console.WriteLine($"1: {ex.Message}");
             }
         }
+
+        private async Task ProcessArMessages(List<InsapErsSaPost> allMessages)
+        {
+            var rnos = allMessages
+                .Where(message => !string.IsNullOrWhiteSpace(message.zzimpn))
+                .Select(message => message.zzimpn)
+                .Distinct()
+                .ToList();
+            var successfulRnos = new HashSet<string>();
+            var errorRnos = new HashSet<string>();
+            var allErrorMessages = new List<InsapErsSaPost>();
+
+            foreach (var rno in rnos)
+            {
+                try
+                {
+                    var arHead = await _ArPaymentHeadRepository.GetByRnoAsync(rno);
+                    if (arHead == null)
+                    {
+                        continue;
+                    }
+
+                    var postingHeads = (await _ArCashCarryheadRepository.GetListByRno(rno))
+                        .Where(head =>
+                            string.Equals(head.Doctyp, "SA", StringComparison.OrdinalIgnoreCase) &&
+                            head.PostStatus == ERSConsts.CashCarryDetailStatusEnum.Posting.ToString())
+                        .ToList();
+                    if (postingHeads.Count == 0)
+                    {
+                        continue;
+                    }
+
+                    // AR 版只用 rno 匹配主单，忽略 xblnr
+                    var messagesForRno = new List<InsapErsSaPost>();
+                    var messageHeads = new Dictionary<InsapErsSaPost, ArCashCarryhead>();
+
+                    if (postingHeads.Count == 1)
+                    {
+                        // 只有一个 SA Posting 主单，直接用
+                        var carryHead = postingHeads[0];
+                        foreach (var message in allMessages.Where(message => message.zzimpn == rno))
+                        {
+                            messagesForRno.Add(message);
+                            messageHeads.Add(message, carryHead);
+                        }
+                    }
+                    else if (postingHeads.Count > 1)
+                    {
+                        // 多个 SA Posting 主单：按 reference (xblnr) 辅助匹配，匹配不到的跳过
+                        foreach (var message in allMessages.Where(message => message.zzimpn == rno))
+                        {
+                            var matchedHead = !string.IsNullOrWhiteSpace(message.xblnr)
+                                ? postingHeads.FirstOrDefault(head => head.Reference == message.xblnr)
+                                : null;
+                            if (matchedHead == null)
+                            {
+                                Console.WriteLine(
+                                    $"AR SAP回传数据有多个入账头且无法匹配。rno={rno}, xblnr={message.xblnr}, buzei={message.buzei}");
+                                continue;
+                            }
+                            messagesForRno.Add(message);
+                            messageHeads.Add(message, matchedHead);
+                        }
+                    }
+                    if (messagesForRno.Count == 0)
+                    {
+                        continue;
+                    }
+
+                    var postingDetailCount = 0;
+                    foreach (var postingHead in postingHeads)
+                    {
+                        var details = await _ArCashCarryDetailRepository.GetListByCashHeadId(postingHead.Id);
+                        postingDetailCount += details.Count(detail =>
+                            string.Equals(detail.DocTyp, "SA", StringComparison.OrdinalIgnoreCase));
+                    }
+                    if (postingDetailCount != messagesForRno.Count)
+                    {
+                        Console.WriteLine($"reference {rno} sap数据和AR入账明细数据总数不相等");
+                    }
+
+                    var successMessages = messagesForRno.Where(message => message.zstat == "S").ToList();
+                    if (successMessages.Count > 0 && await ProcessArSASuccessStatus(successMessages, messageHeads))
+                    {
+                        foreach (var message in successMessages)
+                        {
+                            message.status = "Y";
+                            await _InsapErsSaPostRepository.UpdateAsync(message);
+                            successfulRnos.Add(rno);
+                        }
+                    }
+
+                    var errorMessages = messagesForRno.Where(message => message.zstat == "E").ToList();
+                    if (errorMessages.Count > 0)
+                    {
+                        await ProcessArErrorMessages(errorMessages, messageHeads);
+                        allErrorMessages.AddRange(errorMessages);
+                        errorRnos.Add(rno);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Error processing AR rno {rno}: {ex.Message}");
+                }
+            }
+
+            foreach (var group in allErrorMessages
+                .Where(message => !string.IsNullOrWhiteSpace(message.xref2))
+                .GroupBy(message => message.xref2))
+            {
+                var messagesForRecipient = group.ToList();
+                var firstMessage = messagesForRecipient.First();
+                var company = (await _ArPaymentHeadRepository.GetByRnoAsync(firstMessage.zzimpn))?.company ?? string.Empty;
+                var details = new List<CashCarryDetailDto>();
+                foreach (var rno in messagesForRecipient
+                    .Where(message => !string.IsNullOrWhiteSpace(message.zzimpn))
+                    .Select(message => message.zzimpn)
+                    .Distinct())
+                {
+                    details.AddRange(await GetArCarryDetailByRno(rno));
+                }
+
+                var mailParam = new MailParam
+                {
+                    company = company,
+                    file = new MemoryStream(OutArSapMessageDomainService.CreateSapErrorDetailsExcel(details, includeSapMessage: true)),
+                    fileName = $"SAP_Posting_Error_{DateTime.Now:yyyyMMddHHmmss}.xlsx",
+                    signUser = group.Key
+                };
+                try
+                {
+                    await _MailDomainService.SapErrorEmail(mailParam, details);
+                }
+                catch (Exception ex)
+                {
+                    await sendMailExceptionLog(
+                        firstMessage.zzimpn,
+                        ex,
+                        company,
+                        string.Empty,
+                        group.Key,
+                        "AR-SAP回传Error数据通知会计",
+                        "HandleArSapDataJob_SA");
+                }
+            }
+
+            foreach (var rno in errorRnos)
+            {
+                try
+                {
+                    var arHead = await _ArPaymentHeadRepository.GetByRnoAsync(rno);
+                    if (arHead != null)
+                    {
+                        await _BDCompanyCategoryRepository.QueryAreaByCompany(arHead.company);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Error processing AR error rno {rno}: {ex.Message}");
+                }
+            }
+
+            foreach (var rno in successfulRnos)
+            {
+                try
+                {
+                    if (!await _ArCashCarryheadRepository.ArIsPosted(rno))
+                    {
+                        continue;
+                    }
+
+                    var arHead = await _ArPaymentHeadRepository.GetByRnoAsync(rno);
+                    if (arHead == null)
+                    {
+                        continue;
+                    }
+
+                    // 更新付款主单状态为 Posted
+                    bool updated = false;
+                    try
+                    {
+                        updated = await _ArPaymentHeadRepository.UpdateArPaymentHeadStatusToPostedByDapper(rno);
+                    }
+                    catch (Exception ex)
+                    {
+                        await sendMailExceptionLog(
+                            rno,
+                            ex,
+                            arHead.company,
+                            arHead.formcode,
+                            arHead.cuser,
+                            "updateArPaymentHeadStatus",
+                            "HandleArSapDataJob_SA");
+                    }
+                    if (!updated)
+                    {
+                        await sendMailExceptionLog(
+                            rno,
+                            null,
+                            arHead.company,
+                            arHead.formcode,
+                            arHead.cuser,
+                            "updateArPaymentHeadStatusfalse",
+                            "HandleArSapDataJob_SA");
+                    }
+
+                    // 入账成功后增加签核人（US 区域跳过）
+                    var excludedCompanies = await GetExcludedCompaniesAsync();
+                    using (var uok = _unitOfWorkManager.Begin())
+                    {
+                        if (!excludedCompanies.Contains(arHead.company))
+                        {
+                            await _ArPaymentApprovalDomainService.AddARPostReviewer(
+                                arHead, "post", ERSConsts.FinanceSignType.PostReview.ToValue());
+                        }
+                        await uok.CompleteAsync();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Failed to process AR success rno {rno}: {ex.Message}");
+                }
+            }
+        }
+
+        private async Task<bool> ProcessArSASuccessStatus(
+            List<InsapErsSaPost> messages,
+            Dictionary<InsapErsSaPost, ArCashCarryhead> messageHeads)
+        {
+            try
+            {
+                foreach (var message in messages)
+                {
+                    var carryHead = messageHeads[message];
+                    var details = await GetArCarryDetailsForMessage(message, carryHead);
+                    if (details.Count == 0)
+                    {
+                        return false;
+                    }
+
+                    foreach (var detail in details)
+                    {
+                        detail.DocNo = message.belnr;
+                        await _ArCashCarryDetailRepository.UpdateAsync(detail);
+                    }
+
+                    if (await _InsapErsSaPostRepository.IsSAdetailAllSucessByRno(message.zzimpn))
+                    {
+                        carryHead.DocNo = message.belnr;
+                        carryHead.PostStatus = ERSConsts.CashCarryDetailStatusEnum.Posted.ToString();
+                        await _ArCashCarryheadRepository.UpdateAsync(carryHead);
+                    }
+                }
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error processing AR SAP success status: {ex.Message}");
+                return false;
+            }
+        }
+
+        private async Task ProcessArErrorMessages(
+            List<InsapErsSaPost> errorMessages,
+            Dictionary<InsapErsSaPost, ArCashCarryhead> messageHeads)
+        {
+            foreach (var message in errorMessages)
+            {
+                try
+                {
+                    var carryHead = messageHeads[message];
+                    var details = await GetArCarryDetailsForMessage(message, carryHead);
+                    if (details.Count == 0)
+                    {
+                        Console.WriteLine(
+                            $"AR SAP错误回传找不到对应入账明细，保留待处理。rno={message.zzimpn}, buzei={message.buzei}");
+                        continue;
+                    }
+
+                    foreach (var detail in details)
+                    {
+                        detail.SapMessage = message.zmesg;
+                        await _ArCashCarryDetailRepository.UpdateAsync(detail);
+                    }
+
+                    if (!await _InsapErsSaPostRepository.IsSAdetailAllSucessByRno(message.zzimpn))
+                    {
+                        carryHead.PostStatus = ERSConsts.CashCarryDetailStatusEnum.PostFail.ToString();
+                        await _ArCashCarryheadRepository.UpdateAsync(carryHead);
+                    }
+
+                    message.status = "Y";
+                    await _InsapErsSaPostRepository.UpdateAsync(message);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Error processing AR SAP error message: {ex.Message}");
+                }
+            }
+        }
+
+        private async Task<List<ArCashCarrydetail>> GetArCarryDetailsForMessage(
+            InsapErsSaPost message,
+            ArCashCarryhead carryHead)
+        {
+            if (message.buzei < 1 || message.buzei > int.MaxValue || decimal.Truncate(message.buzei) != message.buzei)
+            {
+                return new List<ArCashCarrydetail>();
+            }
+
+            var details = await _ArCashCarryDetailRepository.GetListByCashHeadId(carryHead.Id);
+            return details
+                .Where(detail =>
+                    detail.Item == decimal.ToInt32(message.buzei) &&
+                    string.Equals(detail.DocTyp, "SA", StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+
+        private async Task<List<CashCarryDetailDto>> GetArCarryDetailByRno(string rno)
+        {
+            var carryHeads = await _ArCashCarryheadRepository.GetListByRno(rno);
+            var carryNos = carryHeads.Select(head => head.CarryNo).ToList();
+            var arDetails = await _ArCashCarryDetailRepository.GetListByCarryNosAndRnoAsync(carryNos, rno);
+            var result = new List<CashCarryDetailDto>();
+            foreach (var detail in arDetails)
+            {
+                var dto = MapArCashCarryDetail(detail);
+                var carryHead = carryHeads.FirstOrDefault(head => head.Id == detail.CashCarryHeadId);
+                if (carryHead != null)
+                {
+                    dto.post_status = carryHead.PostStatus;
+                }
+                dto.costcenterStatus = await _DFcostcenterRepository.checkCostcenterStatus(detail.CostCenter);
+                result.Add(dto);
+            }
+
+            return result;
+        }
+
+        private static CashCarryDetailDto MapArCashCarryDetail(ArCashCarrydetail detail)
+        {
+            return new CashCarryDetailDto
+            {
+                Id = detail.Id.ToString(),
+                carryno = detail.CarryNo,
+                carritem = detail.CarryItem,
+                CarryItem = detail.CarryItem,
+                seq = detail.Seq,
+                docdate = detail.DocDate.GetValueOrDefault(),
+                postdate = detail.PostDate,
+                companysap = detail.CompanySap,
+                basecurr = detail.BaseCurr,
+                rate = detail.Rate,
+                @ref = detail.Ref,
+                dochead = detail.DocHead,
+                doctyp = detail.DocTyp,
+                postkey = detail.PostKey,
+                acctcode = detail.AcctCode,
+                specgl = detail.SpecGl,
+                actamt1 = detail.Actamt1,
+                actamt2 = detail.Actamt2,
+                payterm = detail.PayTerm,
+                paytyp = detail.PayTyp,
+                baslindate = detail.BasLinDate.GetValueOrDefault(),
+                txtcode = detail.TxtCode,
+                taxamt1 = detail.TaxAmt1,
+                taxamt2 = detail.TaxAmt2,
+                wtaxtyp = detail.WTaxTyp,
+                wtaxcode = detail.WTaxCode,
+                wtaxamt1 = detail.WTaxAmt1,
+                wtaxamt2 = detail.WTaxAmt2,
+                costcenter = detail.CostCenter,
+                order = detail.OrderNo,
+                linetext = detail.LineText,
+                asinmnt = detail.Asinmnt,
+                proficenter1 = detail.ProfiCenter1,
+                proficenter2 = detail.ProfiCenter2,
+                custercode = detail.CusterCode,
+                plant = detail.Plant,
+                busityp = detail.BusiTyp,
+                ecuster = detail.ECuster,
+                mtrldiv = detail.MtrlDiv,
+                salsdiv = detail.SalsDiv,
+                ref1 = detail.Ref1,
+                ref2 = detail.Ref2,
+                ref3 = detail.Ref3,
+                formcode = detail.FormCode,
+                rno = detail.Rno,
+                // pstitem = detail.PstItem,
+                // stat = detail.Stat,
+                // excelline = detail.ExcelLine,
+                pname  = detail.Pname ,
+                lieyi = detail.Lieyi,
+                zlhyd = detail.Zlhyd,
+                tradingpartner = detail.TradingPartner,
+                acctant = detail.Acctant,
+                sapmessage = detail.SapMessage,
+                docno = detail.DocNo,
+                item = detail.Item
+            };
+        }
+
         private async Task ProcessMessages(List<InsapErsSaPost> AllList)
         {
             //1.获取所有rno
@@ -141,6 +556,7 @@ namespace ERS.DomainServices
                     if (CashCarryheadList.Count == 0)
                     {
                         Console.WriteLine($"reference {rno} 的 SAP 回传数据为空，等待后续回传。");
+                        continue; // AP查不到该单号（可能是AR资料），留给HandleArSapDataJob_SA处理，不能标记status
                     }
 
                     // 判断RNO回传数据SA数据是否完整=detail总数
@@ -384,6 +800,8 @@ namespace ERS.DomainServices
             {
                 try
                 {
+                    bool processed = false;
+
                     // 1. 更新CashCarrydetail的sapmessage
                     CashCarrydetail detail = (await _CashCarrydetailRepository.GetListByRnoAndItemAnddoctype(errormesg.zzimpn, (int)errormesg.buzei, errormesg.xblnr, "SA")).FirstOrDefault();
 
@@ -392,6 +810,7 @@ namespace ERS.DomainServices
                         detail.sapmessage = errormesg.zmesg;
                         await _CashCarrydetailRepository.UpdateAsync(detail);
                         carryDetailList.Add(detail);
+                        processed = true;
                     }
                     //2. 更新cash_carryhead.post_status='PostedFail'和errormesage
                     if (!await _InsapErsSaPostRepository.IsSAdetailAllSucess(errormesg.zzimpn, errormesg.xblnr))
@@ -402,10 +821,16 @@ namespace ERS.DomainServices
                         {
                             carryhed.PostStatus = ERSConsts.CashCarryDetailStatusEnum.PostFail.ToString();
                             await _CashCarryheadRepository.UpdateAsync(carryhed);
+                            processed = true;
                         }
                     }
 
-                    // 3.更新InsapErsSaPost状态
+                    // 3.更新InsapErsSaPost状态：仅在确实处理过（找到明细或入账头）时才标记Y，否则保留N待下轮重试
+                    if (!processed)
+                    {
+                        Console.WriteLine($"SAP错误回传找不到对应入账资料，保留待处理。rno={errormesg.zzimpn}, xblnr={errormesg.xblnr}, buzei={errormesg.buzei}");
+                        continue;
+                    }
                     errormesg.status = "Y";
                     await _InsapErsSaPostRepository.UpdateAsync(errormesg);
                     MailInsapErsSaPostList.Add(errormesg);
@@ -490,4 +915,3 @@ namespace ERS.DomainServices
         }
     }
 }
-

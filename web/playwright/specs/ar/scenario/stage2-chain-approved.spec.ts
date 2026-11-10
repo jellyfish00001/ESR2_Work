@@ -1,16 +1,19 @@
 import { expect, Page, test } from '@playwright/test';
 import { apiSessionHeaders } from '../../../utils/api-session';
-import { getApiBaseUrl, getSwitchUserKeyword } from '../../../utils/env';
+import { getApiBaseUrl, getSwitchUserKeyword, loadIssueDetailFromEnv } from '../../../utils/env';
 import { nextStageForStatus, recordRno } from '../../../utils/rno-ledger';
 import { seedPendingApproval } from '../../../steps/ar/seed';
 import { 切換用戶 } from '../../../steps/common/switch-user';
 import {
     查詢單據簽核流程, 讀取單據待簽核人, 待簽核點進並同意,
     以Stub設定收款狀態, 呼叫產生第二階段, 以API駁回,
+    填寫簽核意見, 駁回簽核,
 } from '../../../steps/ar/approval';
 import { 查詢入帳主檔清單 } from '../../../steps/ar/carry/query-carry-detail';
 import { 啟動第二階段簽核, 新增已繳款對帳單明細, 簽核至會計一關 } from '../../../steps/ar/carry';
-import { 開啟開立頁, 填寫開立表頭, 挑選含承辦之開立表頭, 送出開立 } from '../../../steps/ar/issue';
+import {
+    開啟開立頁, 開啟既有開立頁, 填寫開立表頭, 挑選含承辦之開立表頭, 新增一筆明細, 送出開立,
+} from '../../../steps/ar/issue';
 
 type CaseId = 'APV11' | 'APV12' | 'APV14';
 type PaymentItem = {
@@ -379,35 +382,146 @@ async function cleanupOwnSeed(page: Page, seed: OwnSeed): Promise<void> {
     recordSeed(seed, 'no pending flow; saved draft or terminal own seed only');
 }
 
-/** Assert visible carry data using the existing AppCashCarry view contract, not an invented endpoint */
-async function assertNoCarry(page: Page, seed: OwnSeed, item: PaymentItem): Promise<void> {
-    const finance1 = (await readFlows(page, seed)).find((flow) => flow.stepname === finance1Name);
-    let finance1Emplid = assignees(finance1?.aassignedemplid)[0];
-    expect(finance1Emplid, 'AR01 第二階段應有實際 Finance1 指派人').toBeTruthy();
-    if (finance1Emplid === 'system') {
-        finance1Emplid = assignees(item.finance1_pic)[0];
-    }
-    await switchAssignee(page, finance1Emplid);
-    const response = await page.request.get(`${apiBase}/api/ArCashCarry/detail`, {
-        headers: await apiSessionHeaders(page), params: { rno: seed.rno },
-    });
-    expect(response.ok(), `carry view HTTP ${response.status()}`).toBeTruthy();
-    const body = await response.json();
-    expect(body.status, `carry view: ${body.message}`).toBe(1);
-    if (body.data?.canView !== true) {
-        test.info().annotations.push({
-            type: 'manual-check',
-            description: `${seed.rno}: carry view is limited to signers and system closed every Stage2 gate; `
-                + 'confirm no ar_cash_carryhead row for this rno with the read-only DB',
-        });
+/**
+ * 未完成單以 UI 駁回清理（APV-14 主路徑）；已核准保留
+ */
+async function cleanupOwnSeedViaUi(page: Page, seed: OwnSeed): Promise<void> {
+    if (!seed.rno) {
         return;
     }
-    expect(body.data?.canView, 'empty heads must not be a permission-filtered result').toBe(true);
-    expect(Array.isArray(body.data?.heads), 'AppCashCarry heads contract').toBeTruthy();
-    expect(body.data.heads).toHaveLength(0);
-    const heads = await 查詢入帳主檔清單(page, seed.rno);
-    expect(heads, 'existing carry helper must succeed').not.toBeNull();
-    expect(heads).toHaveLength(0);
+    const head = await readHead(page, seed);
+    if (head.status === 'approved') {
+        recordSeed(seed, 'ST-APPROVED retained; no destructive cleanup');
+        return;
+    }
+    if (head.status !== 'pending_approval') {
+        expect(['temporary', 'rejected', 'returned', 'canceled']).toContain(head.status);
+        recordSeed(seed, 'no pending flow; saved draft or terminal own seed only');
+        return;
+    }
+    const flows = await readFlows(page, seed);
+    const current = flows.find((flow) => flow.status === 'pending_approval');
+    expect(current, 'incomplete own seed must expose its current pending gate for cleanup').toBeTruthy();
+    const emplid = assignees(current!.aassignedemplid)[0];
+    expect(emplid, 'cleanup requires the actual current pending assignee').toBeTruthy();
+    await switchAssignee(page, emplid);
+    await 開啟既有開立頁(
+        page,
+        JSON.stringify({ rno: seed.rno, preUrl: 'ar-payment-report-pending-approval' }),
+    );
+    await 填寫簽核意見(page, `${marker(seed)} cleanup incomplete own seed via UI`);
+    await 駁回簽核(page);
+    expect((await readHead(page, seed)).status).toBe('rejected');
+    recordSeed(seed, 'incomplete own seed rejected via UI by current pending assignee');
+}
+
+/**
+ * APV-14：UI 開立 Unpaid AR01 → stub Paid＋產 Stage2（模擬 Job，非表單）→ UI 簽 Stage1／PIC2
+ * 斷言讀 flows／head 僅作結果核對（帶畫面 session）；缺 AR01 主檔時 skip，由 DEV DB 補基本資料後重跑
+ */
+async function runAr01NoNeedPostUi(page: Page): Promise<void> {
+    const fixture = await test.step('select readonly existing AR01 payment item', () =>
+        selectFixture(page, 'APV14'));
+    const seed: OwnSeed = {
+        rno: '', caseId: 'APV14', runId: `${Date.now()}-${test.info().workerIndex}`,
+        persona: getSwitchUserKeyword(), status: 'temporary', checkStatus: 'Unpaid', complete: false,
+    };
+    try {
+        await test.step('create Unpaid AR01 through UI fill and submit', async () => {
+            await page.goto('/ers/home');
+            await 切換用戶(page, seed.persona);
+            const header = await 挑選含承辦之開立表頭(page, {
+                company: 'WHQ',
+                paymentType: fixture.payment_type_code,
+                paymentSubject: fixture.payment_subject,
+                checkStatus: 'Unpaid',
+            });
+            await 開啟開立頁(page);
+            await 填寫開立表頭(page, header);
+            const detail = {
+                ...loadIssueDetailFromEnv(),
+                description: `${marker(seed)} UI Unpaid; stub Paid stage2`,
+                payerName: `${marker(seed)} payer`,
+            };
+            await 新增一筆明細(page, detail);
+            seed.rno = await 送出開立(page);
+            expect(seed.rno, 'UI submit must return rno').toBeTruthy();
+            const head = await readHead(page, seed);
+            expect(head.company).toBe('WHQ');
+            expect(head.payment_type).toBe(fixture.payment_type_code);
+            expect(head.payment_subject).toBe(fixture.payment_subject);
+            expect(head.check_status).toBe('Unpaid');
+            expect(head.status).toBe('pending_approval');
+            recordSeed(seed, 'UI save/submit completed; ST-S1-PENDING');
+        });
+
+        const stage1 = await readFlows(page, seed);
+        expect(stage1.length, 'UI submit must create Stage1').toBeGreaterThan(0);
+        expect(stage1.every((flow) => ['Person In Charge', 'Department Manager'].includes(flow.stepname || '')))
+            .toBeTruthy();
+
+        // 無對帳單路徑：Paid 與 Stage2 無法由開立表單產生，暫代 Job（非 UI 填表）
+        await 以Stub設定收款狀態(page, seed.rno, 'Paid');
+        await 呼叫產生第二階段(page, seed.rno);
+        expect((await readHead(page, seed)).check_status).toBe('Paid');
+
+        const generated = await readFlows(page, seed);
+        const stage2 = generated.filter((flow) => !stage1.some((original) => original.id === flow.id));
+        expect(stage2.length, 'Stage2 must have original generated gates').toBeGreaterThan(0);
+        expect(stage2.every((flow) => flow.status === 'future_approval')).toBeTruthy();
+        expect(Math.min(...stage2.map((flow) => Number(flow.order))))
+            .toBeGreaterThan(Math.max(...stage1.map((flow) => Number(flow.order))));
+        for (const original of stage1) {
+            expect(generated.find((flow) => flow.id === original.id)).toEqual(original);
+        }
+        const expectedNames = [pic2Name, finance1Name];
+        if (assignees(fixture.finance2_pic).length > 0) {
+            expectedNames.push(finance2Name);
+        }
+        expect(stage2.map((flow) => flow.stepname)).toEqual(expectedNames);
+        expect(assignees(stage2.find((flow) => flow.stepname === pic2Name)?.aassignedemplid).sort())
+            .toEqual(assignees(fixture.person_in_charge).sort());
+        expect(assignees(stage2.find((flow) => flow.stepname === finance1Name)?.aassignedemplid).sort())
+            .toEqual(assignees(fixture.finance1_pic).sort());
+
+        for (const original of stage1) {
+            await test.step(`approve original stage1 ${original.stepname} via UI`, () =>
+                approveFlow(page, seed, original));
+        }
+
+        const afterStage1 = await readFlows(page, seed);
+        const pic2 = afterStage1.find((flow) => flow.stepname === pic2Name);
+        expect(pic2, 'AR01 keeps Person In Charge 2nd for a real assignee').toBeTruthy();
+        expect(pic2!.status).toBe('pending_approval');
+        expect(assignees(pic2!.aassignedemplid).sort())
+            .toEqual(assignees(fixture.person_in_charge).sort());
+        expect(pic2!.aassignedemplid).not.toBe('system');
+        await test.step('approve AR01 PIC2 via UI before system closes finance', () =>
+            approveFlow(page, seed, pic2!));
+
+        expect((await readHead(page, seed)).status).toBe('approved');
+        const closed = await readFlows(page, seed);
+        expect(closed.map((flow) => flow.id)).toEqual(generated.map((flow) => flow.id));
+        for (const stepName of [finance1Name, finance2Name]) {
+            const signed = closed.find((flow) => flow.stepname === stepName);
+            if (!signed) {
+                continue;
+            }
+            expect(signed.status).toBe('approved');
+            expect(signed.aassignedemplid).toBe('system');
+            expect(signed.approveremplid).toBe('system');
+            expect(signed.comment).toBe('NoNeedPost');
+        }
+        const signedPic = closed.find((flow) => flow.id === pic2!.id);
+        expect(signedPic?.status).toBe('approved');
+        expect(signedPic?.aassignedemplid).not.toBe('system');
+        expect(signedPic?.approveremplid).not.toBe('system');
+        expect(closed.every((flow) => flow.status === 'approved')).toBeTruthy();
+        seed.complete = true;
+        recordSeed(seed, 'ST-AR01-CLOSED; UI approvals; Finance system NoNeedPost');
+    } finally {
+        await cleanupOwnSeedViaUi(page, seed);
+    }
 }
 
 /** Execute a fresh formal seed, stub Stage2, real UI approvals and unconditional own-seed cleanup */
@@ -470,19 +584,31 @@ async function runCase(page: Page, caseId: CaseId): Promise<void> {
             await test.step(`approve original stage1 ${original.stepname}`, () => approveFlow(page, seed, original));
         }
         if (caseId === 'APV14') {
+            const afterStage1 = await readFlows(page, seed);
+            const pic2 = afterStage1.find((flow) => flow.stepname === pic2Name);
+            expect(pic2, 'AR01 keeps Person In Charge 2nd for a real assignee').toBeTruthy();
+            expect(pic2!.status).toBe('pending_approval');
+            expect(assignees(pic2!.aassignedemplid).sort())
+                .toEqual(assignees(fixture.person_in_charge).sort());
+            expect(pic2!.aassignedemplid).not.toBe('system');
+            await test.step('approve AR01 PIC2 before system closes finance', () => approveFlow(page, seed, pic2!));
             expect((await readHead(page, seed)).status).toBe('approved');
             const closed = await readFlows(page, seed);
             expect(closed.map((flow) => flow.id)).toEqual(generated.map((flow) => flow.id));
-            for (const original of stage2) {
-                const signed = closed.find((flow) => flow.id === original.id);
-                expect(signed?.stepname).toBe(original.stepname);
-                expect(signed?.status).toBe('approved');
-                expect(signed?.aassignedemplid).toBe('system');
-                expect(signed?.approveremplid).toBe('system');
-                expect(signed?.comment).toBe('NoNeedPost');
-                expect(signed?.approvedate).toBeTruthy();
+            for (const stepName of [finance1Name, finance2Name]) {
+                const signed = closed.find((flow) => flow.stepname === stepName);
+                if (!signed) {
+                    continue;
+                }
+                expect(signed.status).toBe('approved');
+                expect(signed.aassignedemplid).toBe('system');
+                expect(signed.approveremplid).toBe('system');
+                expect(signed.comment).toBe('NoNeedPost');
             }
-            await test.step('assert no carry through existing AppCashCarry view', () => assertNoCarry(page, seed, fixture));
+            const signedPic = closed.find((flow) => flow.id === pic2!.id);
+            expect(signedPic?.status).toBe('approved');
+            expect(signedPic?.aassignedemplid).not.toBe('system');
+            expect(signedPic?.approveremplid).not.toBe('system');
         } else {
             expect(fund, 'CASH requires a real Fund/Treasury flow').toBeTruthy();
             for (const original of stage2.filter((flow) => ![finance1Name, finance2Name].includes(flow.stepname || ''))) {
@@ -573,7 +699,7 @@ test.describe('stage2 own-seed approved chains', () => {
         await runCase(page, 'APV12');
     });
 
-    test('[APV-14] @ar @scenario AR01 system closes stage2 NoNeedPost without carry', async ({ page }) => {
-        await runCase(page, 'APV14');
+    test('[APV-14] @ar @scenario AR01 PIC2 approves then system closes finance NoNeedPost', async ({ page }) => {
+        await runAr01NoNeedPostUi(page);
     });
 });

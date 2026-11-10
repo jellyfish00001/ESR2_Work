@@ -1,7 +1,7 @@
 {
   "meta": {
-    "webRoot": "web",
-    "generatedAt": "2026-10-13T11:12:51"
+    "generatedAt": "2026-10-29T09:36:32",
+    "webRoot": "web"
   },
   "components": [
     {
@@ -26,13 +26,13 @@
       "name": "upload",
       "path": "ui/src/app/shared/components/common/UIUX/upload/upload.component.ts",
       "layer": "common",
-      "lines": 180
+      "lines": 194
     },
     {
       "name": "number-input",
       "path": "ui/src/app/shared/components/common/UIUX/number-input/number-input.component.ts",
       "layer": "common",
-      "lines": 139
+      "lines": 140
     },
     {
       "name": "Invoice-edit",
@@ -50,7 +50,7 @@
       "name": "CashCarrytable",
       "path": "ui/src/app/shared/components/common/CashCarrytable/CashCarrytable.component.ts",
       "layer": "common",
-      "lines": 1983
+      "lines": 1976
     },
     {
       "name": "cash-head-employeeinfo",

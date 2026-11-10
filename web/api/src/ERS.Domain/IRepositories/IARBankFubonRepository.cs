@@ -11,6 +11,6 @@ namespace ERS.IRepositories
         Task<List<string>> GetTodayLineContents();
 
         Task<List<string>> GetByAccountList(List<string> accountList);
-        Task<ArBankFubon> GetByBankAccount(string bankAccount);
+        Task<List<ArBankFubon>> GetByBankAccount(string bankAccount);
     }
 }

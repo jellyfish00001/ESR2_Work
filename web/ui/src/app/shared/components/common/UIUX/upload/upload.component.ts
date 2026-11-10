@@ -39,6 +39,9 @@ export class UploadComponent implements OnChanges {
   // * Input 控件 : 是否顯示更新按鈕 (補附件時才需使用) * //
   @Input() showUploadButton: boolean = true;
 
+  // * Input 控件 : 是否顯示下載按鈕 (補附件時才需使用) * //
+  @Input() showMessageButton: boolean = true;
+
   // * Input Funtion : 檔案上傳驗證依據父元件需求 * //
   @Input() beforeUpload: (file: NzUploadFile, fileList: NzUploadFile[]) => Observable<boolean> = null;
 
@@ -82,14 +85,23 @@ export class UploadComponent implements OnChanges {
   // 文件更新
   handleChange(info: NzUploadChangeParam): void {
     if (info.file.status === 'removed') {
+      // 釋放本機檔案的 blob URL
+      if (info.file.url?.startsWith('blob:')) {
+        URL.revokeObjectURL(info.file.url);
+      }
       this.fileList = this.fileList.filter((file) => file.uid !== info.file.uid);
     } else {
       // 完成上传逻辑
       let updatedFileList = [...info.fileList];
       updatedFileList = updatedFileList.map((file) => {
         file.status = 'done';
-        if (!file.url) {
-          file.url = this.commonSrv.changeDomain(file.url);
+        // 本機剛選取的檔案沒有 url，以 blob URL 讓清單顯示為可點選的連結
+        const raw = file.originFileObj || (file as unknown as File);
+        if ((!file.url || file.url === '...') && raw) {
+          if (!file.originFileObj) {
+            file.originFileObj = raw as File;
+          }
+          file.url = URL.createObjectURL(raw);
         }
         if (!file.uid || !this.validateUID(file.uid)) {
           file.uid = this.generateCustomUID();
@@ -97,7 +109,11 @@ export class UploadComponent implements OnChanges {
         return file;
       });
       this.fileList = updatedFileList;
-      this.message.success(this.translate.instant('uploadIsCheck'));
+
+      if(this.showMessageButton)
+      {
+        this.message.success(this.translate.instant('uploadIsCheck'));
+      }
     }
     console.log(this.fileList);
     this.fileListChange.emit(this.fileList);

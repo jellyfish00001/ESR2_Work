@@ -38,6 +38,7 @@ namespace ERS.Entities.Bank
         /// <summary>
         /// 工行訂單號（個人支付編碼）
         /// </summary>
+        [Required]
         [StringLength(50)]
         [Column("icbc_order_no")]
         [Comment("工行訂單號／個人支付編碼")]
@@ -195,5 +196,13 @@ namespace ERS.Entities.Bank
         [Column("status")]
         [Comment("狀態")]
         public string status { get; set; }
+
+        /// <summary>
+        /// 幣種
+        /// </summary>
+        [StringLength(10)]
+        [Column("currency")]
+        [Comment("幣種")]
+        public string currency { get; set; }
     }
 }

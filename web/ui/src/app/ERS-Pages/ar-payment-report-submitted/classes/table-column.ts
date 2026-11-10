@@ -10,10 +10,6 @@ const compareText = (left: string, right: string): number => {
   return a.localeCompare(b);
 };
 
-const numberFormatter = (value: number): string =>
-  value == null ? '' : Number(value).toLocaleString('en-US');
-
-
 /**
  * 已申請列表欄位定義
  */
@@ -108,7 +104,6 @@ export const SubmittedTableColumn: TableColumnModel[] = [
     align: 'right',
     sortFn: (a: SubmittedListItem, b: SubmittedListItem) =>
       (a.totalAmount ?? 0) - (b.totalAmount ?? 0),
-    formatter: numberFormatter,
   },
   {
     title: 'ar-payment-submitted.actions',

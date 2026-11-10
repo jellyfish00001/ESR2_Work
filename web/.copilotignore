@@ -2,7 +2,7 @@ ui/dist/
 ui/node_modules/
 api/**/bin/
 api/**/obj/
-api/**/Migrations/
+# api/**/Migrations/
 **/*.min.js
 ui/src/**/*.spec.ts
 !ui/src/app/ERS-Pages/ar-account-report/**/*.spec.ts

@@ -11,7 +11,7 @@
 | 序號 | 模組／說明 | 資料表 | Sheet | 欄位數 | 專案狀態 |
 | --- | --- | --- | --- | ---: | --- |
 | 1 | 繳款類別 (大類) | [`ar_sys_payment_type`](#ar_sys_payment_type) | 基礎資料 | 14 | ✅ 已建立 |
-| 2 | 繳款事項 | [`ar_sys_payment_item`](#ar_sys_payment_item) | 基礎資料 | 25 | ✅ 已建立 |
+| 2 | 繳款事項 | [`ar_sys_payment_item`](#ar_sys_payment_item) | 基礎資料 | 26 | ✅ 已建立 |
 | 3 | 繳款事項簽核流程 | [`ar_sys_payment_approval_step`](#ar_sys_payment_approval_step) | 基礎資料 | 12 | ✅ 已建立 |
 | 4 | 繳款方式 (現金/匯款/二維碼) | [`ar_sys_payment_method`](#ar_sys_payment_method) | 基礎資料 | 9 | ✅ 已建立 |
 | 5 | 載具條碼 | [`ar_sys_barcode`](#ar_sys_barcode) | 基礎資料 | 12 | ✅ 已建立 |
@@ -25,19 +25,20 @@
 | 13 | 繳款單_專案分攤 | [`ar_payment_project`](#ar_payment_project) | 填單 | 14 | ✅ 已建立 |
 | 14 | 簽核流程主檔 | [`ar_approval_flow`](#ar_approval_flow) | 簽核 | 22 | ✅ 已建立 |
 | 15 | 入賬主檔 | [`ar_cash_carryhead`](#ar_cash_carryhead) | 入賬 | 23 | ✅ 已建立 |
-| 16 | 入賬明細 | [`ar_cash_carrydetail`](#ar_cash_carrydetail) | 入賬 | 60 | ✅ 已建立 |
-| 17 | 二維碼對賬單 | [`ar_bank_stmt_qr`](#ar_bank_stmt_qr) | 對賬單 | 31 | ✅ 已建立 |
-| 18 | 工行對賬單 | [`ar_bank_stmt_icbc`](#ar_bank_stmt_icbc) | 對賬單 | 22 | ✅ 已建立 |
+| 16 | 入賬明細 | [`ar_cash_carrydetail`](#ar_cash_carrydetail) | 入賬 | 63 | ✅ 已建立 |
+| 17 | 二維碼對賬單 | [`ar_bank_stmt_qr`](#ar_bank_stmt_qr) | 對賬單 | 32 | ✅ 已建立 |
+| 18 | 工行對賬單 | [`ar_bank_stmt_icbc`](#ar_bank_stmt_icbc) | 對賬單 | 23 | ✅ 已建立 |
 | 19 | 建行對賬單 | [`ar_bank_stmt_ccb`](#ar_bank_stmt_ccb) | 對賬單 | 25 | ✅ 已建立 |
 | 20 | 統一對賬單格式 | [`ar_bank_stmt_unified`](#ar_bank_stmt_unified) | 對賬單 | 20 | ✅ 已建立 |
 | 21 | 客戶主檔 | [`sub_sd_customer`](#sub_sd_customer) | DSP訂閱拋送 | 8 | ✅ 已建立 |
 | 22 | 載具條碼拋送Air flow | [`pub_airflow_barcode`](#pub_airflow_barcode) | DSP訂閱拋送 | 8 | ✅ 已建立 |
 | 23 | 繳款單_收據 | [`ar_payment_receipt`](#ar_payment_receipt) | 填單 | 12 | ✅ 已建立 |
+| 24 | 富邦FTP明細 | [`ar_bank_fubon`](#ar_bank_fubon) | 對賬單 | 11 | ✅ 已建立 |
 
 ### 統計
 
-- 規格資料表：**23**
-- ✅ 專案已建立：**23**
+- 規格資料表：**24**
+- ✅ 專案已建立：**24**
 - ❌ 專案未建立：**0**
 
 ---
@@ -79,7 +80,7 @@
 ### `ar_sys_payment_item` — 繳款事項 · ✅ 已建立
 
 - Sheet：`基礎資料`
-- 規格欄位數：25
+- 規格欄位數：26
 - Entity：`api/src/ERS.Domain/Entities/ArSysPaymentItem.cs`
 - Dto：`api/src/ERS.Application.Contracts/DTO/ArSysPaymentItem/ArSysPaymentItemDto.cs`
 
@@ -95,23 +96,24 @@
 | 6 | invoice_name | 發票品名 | varchar(256) | 否 |  |
 | 7 | gl_account | 會計科目 | varchar(50) | 否 |  |
 | 8 | tax_gl_account | 稅金科目 | varchar(50) | 否 |  |
-| 9 | tax_code | 稅碼 | varchar(10) | 否 |  |
-| 10 | assignment | 任務 | varchar(20) | 否 |  |
-| 11 | finance1_pic | 財務1工號 | varchar(500) | 是 |  |
-| 12 | finance2_pic | 財務2工號 | varchar(500) | 否 |  |
-| 13 | person_in_charge | 承辦人工號 | varchar(500) | 否 |  |
-| 14 | comments | 備註（填單提示） | varchar(200) | 否 | 選中此繳款事項跳提示 |
-| 15 | isenable | 是否生效 | varchar(1) | 是 | Y=生效, N=失效 |
-| 16 | cost_center | 成本中心 | varchar(20) | 否 |  |
-| 17 | profit_center | 利潤中心 | varchar(20) | 否 |  |
-| 18 | sop_path | SOP檔案路徑 | varchar(200) | 否 | SOP 檔案 MinIO存放路徑 |
-| 19 | sop_filename | SOP檔案名稱 | varchar(200) | 否 | SOP 檔案原始名稱 |
-| 20 | cdate | 創建時間 | timestamp | 否 | 審計欄位 |
-| 21 | cuser | 創建人 | varchar(20) | 否 | 審計欄位 |
-| 22 | mdate | 修改時間 | timestamp | 否 | 審計欄位 |
-| 23 | muser | 修改人 | varchar(20) | 否 | 審計欄位 |
-| 24 | isdeleted | 是否刪除 | bool | 是 | 軟刪除標記 |
-| 25 | company | 公司 | varchar(20) | 是 | 默認空字符串 |
+| 9 | tax_rate | 稅率 | numeric(15,2) | 否 |  |
+| 10 | tax_code | 稅碼 | varchar(10) | 否 |  |
+| 11 | assignment | 任務 | varchar(20) | 否 |  |
+| 12 | finance1_pic | 財務1工號 | varchar(500) | 是 |  |
+| 13 | finance2_pic | 財務2工號 | varchar(500) | 否 |  |
+| 14 | person_in_charge | 承辦人工號 | varchar(500) | 否 |  |
+| 15 | comments | 備註（填單提示） | varchar(200) | 否 | 選中此繳款事項跳提示 |
+| 16 | isenable | 是否生效 | varchar(1) | 是 | Y=生效, N=失效 |
+| 17 | cost_center | 成本中心 | varchar(20) | 否 |  |
+| 18 | profit_center | 利潤中心 | varchar(20) | 否 |  |
+| 19 | sop_path | SOP檔案路徑 | varchar(200) | 否 | SOP 檔案 MinIO存放路徑 |
+| 20 | sop_filename | SOP檔案名稱 | varchar(200) | 否 | SOP 檔案原始名稱 |
+| 21 | cdate | 創建時間 | timestamp | 否 | 審計欄位 |
+| 22 | cuser | 創建人 | varchar(20) | 否 | 審計欄位 |
+| 23 | mdate | 修改時間 | timestamp | 否 | 審計欄位 |
+| 24 | muser | 修改人 | varchar(20) | 否 | 審計欄位 |
+| 25 | isdeleted | 是否刪除 | bool | 是 | 軟刪除標記 |
+| 26 | company | 公司 | varchar(20) | 是 | 默認空字符串 |
 
 ---
 
@@ -367,7 +369,7 @@
 | 4 | item_desc | 项目说明 | varchar(300) | 否 |  |
 | 5 | payee_dept | 收款部门 | varchar(20) | 否 | 默认=申请部门，特卖有固定部门 |
 | 6 | stmt_id | 對帳單id | uuid | 否 | 對齊銀行對帳單Table的id欄位 |
-| 7 | amount | 金额 | numeric(15,2) | 否 | 未税金额 |
+| 7 | amount | 金额 | numeric(15,2) | 否 | 繳款金額 |
 | 8 | tax_amount | 税额 | numeric(15,2) | 否 |  |
 | 9 | payer_name | 缴款人/厂商名称 | varchar(100) | 否 |  |
 | 10 | advance_agent | 预支金经办人 | varchar(50) | 否 | 缴款事项=预支金缴回 |
@@ -388,7 +390,7 @@
 | 25 | payroll_month | 薪資歸屬年月 | varchar(6) | 否 | 繳款類別=薪資繳回以SA分錄入帳 |
 | 26 | issue_receipt | 开立收据 | varchar(5) | 否 | WZS，是/否 |
 | 27 | payment_date | 缴款日期 | timestamp | 否 | 签核后回写 |
-| 28 | check_status | 繳款状态 | varchar(20) | 否 | Unpaid/IncorrectAmount/Paid |
+| 28 | check_status | 繳款状态 | varchar(20) | 否 | Unpaid : 未繳款<br>Overpaid:溢繳​<br>Shortfall: 短缺<br>Even: 金額一致 |
 | 29 | currency | 币别 | varchar(10) | 是 | 依据公司别默认币别 |
 | 30 | bank_name | 银行名称 | varchar(100) | 否 | 對賬單帶出 |
 | 31 | bank_account | 虚拟账号 | varchar(170) | 否 | TW生成虛擬賬號時填入,其他Site的收款賬號 |
@@ -579,7 +581,7 @@
 ### `ar_cash_carrydetail` — 入賬明細 · ✅ 已建立
 
 - Sheet：`入賬`
-- 規格欄位數：60
+- 規格欄位數：63
 - Entity：`api/src/ERS.Domain/Entities/ArCashCarrydetail.cs`
 - Dto：`api/src/ERS.Application.Contracts/DTO/ArCashCarryDetail/ArCashCarrydetailDto.cs`
 
@@ -590,11 +592,11 @@
 | 1 | Id | 主键 | uuid | 是 | 主键，自动生成 |
 | 2 | carryno | 入账编号 | varchar(20) | 是 | FK → ar_cash_carryhead.carryno，1:N |
 | 3 | cashcarryheadid | 入账头ID | uuid | 是 | FK → ar_cash_carryhead.Id |
-| 4 | carritem | 入账项目 | int4 | 是 |  |
+| 4 | carritem | 入账项目 | int4 | 是 | 區分不同ar_payment_detail |
 | 5 | seq | 序号 | int4 | 是 |  |
 | 6 | item | 项目序号 | int4 | 是 | 默认0 |
 | 7 | rno | 关联单号 | varchar(20) | 是 | 关联缴款单号 |
-| 8 | docdate | 凭证日期 | timestamp | 否 |  |
+| 8 | docdate | 凭证日期 | timestamp | 是 |  |
 | 9 | postdate | 过账日期 | timestamp | 否 |  |
 | 10 | company_sap | SAP公司代码 | varchar(20) | 是 |  |
 | 11 | basecurr | 基准币别 | varchar(20) | 是 |  |
@@ -634,9 +636,9 @@
 | 45 | tradingpartner | 贸易伙伴 | varchar(20) | 否 |  |
 | 46 | asinmnt | 资产分配 | varchar(50) | 否 |  |
 | 47 | formcode | 表单代码 | varchar(10) | 否 |  |
-| 48 | pstitem | 过账项目 | int4 | 是 |  |
-| 49 | stat | 状态 | varchar(1) | 否 |  |
-| 50 | excelline | Excel行号 | varchar(20) | 否 |  |
+| 48 | pstitem | 过账项目 | int4 | 是 | 刪掉不要 |
+| 49 | stat | 状态 | varchar(1) | 否 | 刪掉不要 |
+| 50 | excelline | Excel行号 | varchar(20) | 否 | 刪掉不要 |
 | 51 | acctant | 会计人员 | varchar(20) | 否 |  |
 | 52 | docno | 凭证编号 | text | 否 | SAP回写 |
 | 53 | sapmessage | SAP消息 | varchar(500) | 否 | SAP回写 |
@@ -647,6 +649,9 @@
 | 58 | muser | 修改人 | varchar(20) | 否 | 审计字段 |
 | 59 | isdeleted | 是否删除 | bool | 是 | 软删除标记 |
 | 60 | history_update | 历史更新 | varchar(200) | 否 |  |
+| 61 | pname |  | varchar(256) | 否 |  |
+| 62 | lieyi |  | varchar(1) | 否 |  |
+| 63 | zlhyd |  | varchar(10) | 否 |  |
 
 ---
 
@@ -657,7 +662,7 @@
 ### `ar_bank_stmt_qr` — 二維碼對賬單 · ✅ 已建立
 
 - Sheet：`對賬單`
-- 規格欄位數：31
+- 規格欄位數：32
 - Entity：`api/src/ERS.Domain/Entities/Bank/ArBankStmtQr.cs`
 
 [↑ 回目錄](#目錄跳轉)
@@ -668,7 +673,7 @@
 | 2 | stmt_date | 对账单日期 | date | 是 |  |
 | 3 | txn_time | 交易时间 | timestamp | 否 |  |
 | 4 | terminal_id | 终端编号 | varchar(30) | 否 |  |
-| 5 | icbc_order_no | 工行订单号 | varchar(50) | 否 | 個人支付編碼 |
+| 5 | icbc_order_no | 工行订单号 | varchar(50) | 是 | 主鍵（上傳要判斷不可已存在） |
 | 6 | third_party_order_no | 第三方订单号 | varchar(50) | 否 |  |
 | 7 | merchant_order_no | 商户订单号 | varchar(50) | 否 |  |
 | 8 | txn_type | 交易类型 | varchar(20) | 否 | 消费/退款等 |
@@ -695,6 +700,7 @@
 | 29 | muser | 修改人 | varchar(20) | 否 | 审计字段 |
 | 30 | company | 公司 | varchar(20) | 是 | 默认空字符串 |
 | 31 | isdeleted | 是否删除 | bool | 是 | 软删除标记 |
+| 32 | currency | 幣別 | varchar(10) | 否 |  |
 
 ---
 
@@ -703,7 +709,7 @@
 ### `ar_bank_stmt_icbc` — 工行對賬單 · ✅ 已建立
 
 - Sheet：`對賬單`
-- 規格欄位數：22
+- 規格欄位數：23
 - Entity：`api/src/ERS.Domain/Entities/Bank/ArBankStmtIcbc.cs`
 
 [↑ 回目錄](#目錄跳轉)
@@ -714,15 +720,15 @@
 | 2 | voucher_no | 凭证号 | varchar(30) | 否 |  |
 | 3 | our_account | 本方账号 | varchar(30) | 是 |  |
 | 4 | counter_account | 对方账号 | varchar(30) | 否 |  |
-| 5 | txn_time | 交易时间 | timestamp | 否 |  |
+| 5 | txn_time | 交易时间 | timestamp | 是 | 精確到時分，不要秒，和balance組合主鍵 |
 | 6 | dc_flag | 借贷标志 | varchar(4) | 否 | 借/贷 |
 | 7 | debit_amount | 借方发生额 | numeric(15,2) | 否 |  |
-| 8 | credit_amount | 贷方发生额 | numeric(15,2) | 否 |  |
+| 8 | credit_amount | 贷方发生额 | numeric(15,2) | 否 | 實際發生金額 |
 | 9 | counter_bank_no | 对方行号 | varchar(20) | 否 |  |
 | 10 | summary | 摘要 | varchar(200) | 否 |  |
 | 11 | purpose | 用途 | varchar(100) | 否 |  |
 | 12 | counter_name | 对方单位名称 | varchar(100) | 否 |  |
-| 13 | balance | 余额 | numeric(15,2) | 否 |  |
+| 13 | balance | 余额 | numeric(15,2) | 是 |  |
 | 14 | extra_info | 个性化信息 | text | 否 | XML格式附加信息 |
 | 15 | rno | 單號 | varchar(30) | 否 | 對應繳款單號 |
 | 16 | status | 狀態 | varchar(20) | 是 | unposted(未開單) / posted(已開單) / exempt(無需開單) |
@@ -732,6 +738,7 @@
 | 20 | muser | 修改人 | varchar(20) | 否 | 审计字段 |
 | 21 | company | 公司 | varchar(20) | 是 | 默认空字符串 |
 | 22 | isdeleted | 是否删除 | bool | 是 | 软删除标记 |
+| 23 | currency | 幣別 | varchar(10) | 否 |  |
 
 ---
 
@@ -759,7 +766,7 @@
 | 10 | post_date | 记账日期 | date | 否 |  |
 | 11 | summary | 摘要 | varchar(100) | 否 |  |
 | 12 | remark | 备注 | varchar(200) | 否 |  |
-| 13 | detail_no | 明细编号-交易流水号 | varchar(50) | 否 |  |
+| 13 | detail_no | 明细编号-交易流水号 | varchar(50) | 是 | 主鍵（上傳要判斷不可已存在） |
 | 14 | corp_seq_no | 企业流水号 | varchar(50) | 否 |  |
 | 15 | voucher_type | 凭证种类 | varchar(20) | 否 |  |
 | 16 | voucher_no | 凭证号 | varchar(30) | 否 |  |
@@ -788,7 +795,7 @@
 | 序號 | 欄位名 | 欄位描述 | 欄位類型 | 是否必填 | 備註 |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Id | 主键 | uuid | 是 | 主键，自动生成 |
-| 2 | txn_time | 交易时间 | timestamp | 否 |  |
+| 2 | txn_time | 交易时间 | timestamp | 是 | 精確到時分，不要秒，加上our_account，amount，company聯合主鍵 |
 | 3 | our_account | 本方账号 | varchar(30) | 是 |  |
 | 4 | counter_account | 对方账号 | varchar(30) | 否 |  |
 | 5 | payer_name | 繳款姓名/廠商 | varchar(100) | 否 |  |
@@ -796,7 +803,7 @@
 | 7 | payer_bank | 付款银行 | varchar(50) | 否 |  |
 | 8 | dc_flag | 借贷记标志 | varchar(4) | 否 | 借/贷 |
 | 9 | currency | 幣別 | varchar(10) | 否 | RMB/VND/USD等 |
-| 10 | amount | 入账金额 | numeric(15,2) | 否 |  |
+| 10 | amount | 入账金额 | numeric(15,2) | 是 |  |
 | 11 | summary | 摘要 | varchar(200) | 否 |  |
 | 12 | remark | 备注 | varchar(200) | 否 |  |
 | 13 | rno | 單號 | varchar(30) | 否 | 對應繳款單號 |
@@ -807,6 +814,33 @@
 | 18 | muser | 修改人 | varchar(20) | 否 | 审计字段 |
 | 19 | company | 公司 | varchar(20) | 是 | 默认空字符串 |
 | 20 | isdeleted | 是否删除 | bool | 是 | 软删除标记 |
+
+---
+
+<a id="ar_bank_fubon"></a>
+
+### `ar_bank_fubon` — 富邦FTP明細 · ✅ 已建立
+
+- Sheet：`對賬單`
+- 規格欄位數：11
+- Entity：`api/src/ERS.Domain/Entities/Bank/ArBankFubon.cs`
+- Dto：`api/src/ERS.Application.Contracts/DTO/ArBankFubon/ArBankFubonDto.cs`
+
+[↑ 回目錄](#目錄跳轉)
+
+| 序號 | 欄位名 | 欄位描述 | 欄位類型 | 是否必填 | 備註 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Id | 主键 | uuid | 是 | 主键，自动生成 |
+| 2 | line_content | 字串內容 | varchar(256) | 是 |  |
+| 3 | txn_time | 交易时间 | timestamp | 是 |  |
+| 4 | bank_account | 虛擬帳號 | varchar(20) | 是 |  |
+| 5 | amount | 入账金额 | numeric(13,2) | 是 |  |
+| 6 | ar_payment_detail | 對應detail | uuid | 否 | 比對成功後才會壓上，初始為null |
+| 7 | cdate | 创建时间 | timestamp | 否 | 审计字段 |
+| 8 | cuser | 创建人 | varchar(20) | 否 | 审计字段 |
+| 9 | mdate | 修改时间 | timestamp | 否 | 审计字段 |
+| 10 | muser | 修改人 | varchar(20) | 否 | 审计字段 |
+| 11 | isdeleted | 是否删除 | bool | 是 | 软删除标记 |
 
 ---
 
@@ -857,3 +891,10 @@
 | 8 | mdate | 修改时间 | timestamp | 否 | 审计字段 |
 | 9 | muser | 修改人 | varchar(20) | 否 | 审计字段 |
 | 10 | isdeleted | 是否删除 | bool | 是 | 软删除标记 |
+
+---
+
+## 問題依據／驗收（2026-10-28 · 明細四態）
+
+- `ar_payment_head.check_status`：Unpaid／Paid／IncorrectAmount（不變）
+- `ar_payment_detail.check_status`：Unpaid／Even／Overpaid／Shortfall（明細專用；舊 Paid／IncorrectAmount 相容）

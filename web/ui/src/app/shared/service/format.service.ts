@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import Decimal from 'decimal.js';
+import { ERSConstants } from 'src/app/common/constant';
 
 // 定义通用格式化函数
 @Injectable({
@@ -75,6 +76,16 @@ export class FormatService {
    */
   numberPipeFormatByCurrency(currency: string): string {
     return this.isNTDOrVND(currency) ? '1.0-0' : '1.0-2';
+  }
+
+  /**
+   * 無幣別時依地區決定小數位數（TW／VN 為 0，其餘為 2）
+   */
+  fractionDigitsByArea(area: string | null | undefined): number {
+    if (area === ERSConstants.Area.TW || area === ERSConstants.Area.VN) {
+      return 0;
+    }
+    return 2;
   }
 
   // Format 方法——千分位显示 + 精度配置

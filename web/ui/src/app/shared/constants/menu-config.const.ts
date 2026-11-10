@@ -535,7 +535,8 @@ export const navigationImage: any[] = [
         authID: 'application', //单据申请
         children: [
           {
-            title: 'menu.ar-payment-slip', //ar-payment-slip
+            title: 'menu.ar-payment-slip',
+            titlesec: '', //ar-payment-slip
             url: 'ers/ar-payment-slip',
             open: false,
             selected: false,

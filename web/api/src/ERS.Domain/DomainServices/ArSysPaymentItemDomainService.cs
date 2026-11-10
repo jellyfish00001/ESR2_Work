@@ -306,9 +306,18 @@ namespace ERS.DomainServices
                     return ResultHelper.Success(new List<ArSysPaymentItemDto>(), "Success");
                 }
 
+                // 以公司別對應的 company_sap 篩客戶公司代碼
+                string companySap = (await _bDCompanyCategoryRepository.QueryCompanySap(company.Trim()))?.Trim();
+                if (string.IsNullOrEmpty(companySap))
+                {
+                    return ResultHelper.Success(new List<ArSysPaymentItemDto>(), "Success");
+                }
+
                 IQueryable<ArSysSdCustomer> query = (await _vcfCustomerRepository.WithDetailsAsync())
                     .Where(w => w.isdeleted == false)
+                    .Where(w => w.company_code == companySap)
                     .Where(w => w.is_block == null || w.is_block.Trim().ToUpper() != ERSConsts.ArCustomer.BlockedFlag);
+
                 // 代碼或名稱模糊搜尋
                 if (!string.IsNullOrWhiteSpace(keyword))
                 {
@@ -363,6 +372,7 @@ namespace ERS.DomainServices
             {
                 // 正規化並檢核
                 NormalizeParam(request);
+                await ApplyTaxRateDefaults(request);
                 string error = await ValidateSave(request, null, false);
                 if (!string.IsNullOrEmpty(error))
                 {
@@ -408,6 +418,7 @@ namespace ERS.DomainServices
                 request.payment_type_code = exist.payment_type_code;
                 request.payment_subject = exist.payment_subject;
                 NormalizeParam(request);
+                await ApplyTaxRateDefaults(request);
                 string error = await ValidateSave(request, exist.Id, false);
                 if (!string.IsNullOrEmpty(error))
                 {
@@ -559,14 +570,15 @@ namespace ERS.DomainServices
                     item.invoice_name ?? "",
                     item.gl_account ?? "",
                     item.tax_gl_account ?? "",
+                    item.tax_rate,
                     item.tax_code ?? "",
                     item.assignment ?? "",
                     item.cost_center ?? "",
                     item.profit_center ?? "",
                     item.customer_code ?? "",
-                    item.finance1_pic_name ?? "",
-                    item.finance2_pic_name ?? "",
-                    item.person_in_charge_name ?? "",
+                    item.finance1_pic ?? "",
+                    item.finance2_pic ?? "",
+                    item.person_in_charge ?? "",
                     item.comments ?? "",
                     NormalizeIsenable(item.isenable)
                 });
@@ -603,6 +615,12 @@ namespace ERS.DomainServices
                     int rowNo = uploadRow.rowNo;
                     string[] cells = uploadRow.cells;
                     // 依欄位順序組 Dto
+                    if (!TryParseOptionalDecimal(GetUploadCell(cells, 7), out decimal? taxRate))
+                    {
+                        errors.Add($"Row {rowNo}: tax_rate invalid");
+                        continue;
+                    }
+
                     ArSysPaymentItemDto param = new ArSysPaymentItemDto
                     {
                         company = GetUploadCell(cells, 0),
@@ -612,17 +630,18 @@ namespace ERS.DomainServices
                         invoice_name = GetUploadCell(cells, 4),
                         gl_account = GetUploadCell(cells, 5),
                         tax_gl_account = GetUploadCell(cells, 6),
-                        tax_code = GetUploadCell(cells, 7),
-                        assignment = GetUploadCell(cells, 8),
-                        cost_center = GetUploadCell(cells, 9),
-                        profit_center = GetUploadCell(cells, 10),
-                        customer_code = GetUploadCell(cells, 11),
-                        finance1_pic = GetUploadCell(cells, 12),
-                        finance2_pic = GetUploadCell(cells, 13),
-                        person_in_charge = GetUploadCell(cells, 14),
-                        comments = GetUploadCell(cells, 15),
+                        tax_rate = taxRate,
+                        tax_code = GetUploadCell(cells, 8),
+                        assignment = GetUploadCell(cells, 9),
+                        cost_center = GetUploadCell(cells, 10),
+                        profit_center = GetUploadCell(cells, 11),
+                        customer_code = GetUploadCell(cells, 12),
+                        finance1_pic = GetUploadCell(cells, 13),
+                        finance2_pic = GetUploadCell(cells, 14),
+                        person_in_charge = GetUploadCell(cells, 15),
+                        comments = GetUploadCell(cells, 16),
                     };
-                    string isenableRaw = GetUploadCell(cells, 16);
+                    string isenableRaw = GetUploadCell(cells, 17);
                     if (!TryParseIsenable(isenableRaw, out string isenable))
                     {
                         errors.Add($"Row {rowNo}: isenable must be Y or N");
@@ -630,6 +649,7 @@ namespace ERS.DomainServices
                     }
                     param.isenable = isenable;
                     NormalizeParam(param);
+                    await ApplyTaxRateDefaults(param);
                     // 依業務 PK 判斷新增或更新
                     ArSysPaymentItem exist = (await _paymentItemRepository.WithDetailsAsync())
                         .FirstOrDefault(w => w.isdeleted == false
@@ -1081,6 +1101,12 @@ namespace ERS.DomainServices
             if (!string.IsNullOrEmpty(invoiceNameError))
             {
                 errors.Add(invoiceNameError);
+            }
+
+            string taxRateError = ValidateTaxRate(request);
+            if (!string.IsNullOrEmpty(taxRateError))
+            {
+                errors.Add(taxRateError);
             }
 
             // 編輯時畫面會保留舊值，客戶後來被凍結仍可能送回，畫面與 Excel 都需檢核
@@ -1606,6 +1632,7 @@ namespace ERS.DomainServices
                 L["ArSysPaymentItem-InvoiceName"],
                 L["ArSysPaymentItem-GlAccount"],
                 L["ArSysPaymentItem-TaxGlAccount"],
+                L["ArSysPaymentItem-TaxRate"],
                 L["ArSysPaymentItem-TaxCode"],
                 L["ArSysPaymentItem-Assignment"],
                 L["ArSysPaymentItem-CostCenter"],
@@ -1624,7 +1651,7 @@ namespace ERS.DomainServices
         /// </summary>
         private static List<(int rowNo, string[] cells)> ReadUploadRows(IFormFile excelFile)
         {
-            const int columnCount = 17;
+            const int columnCount = 18;
             List<(int rowNo, string[] cells)> rows = new List<(int, string[])>();
             IWorkbook workbook = WorkbookFactory.Create(excelFile.OpenReadStream());
             ISheet sheet = workbook.GetSheetAt(0);
@@ -1664,6 +1691,26 @@ namespace ERS.DomainServices
                 return "";
             }
             return cells[index].Trim();
+        }
+
+        /// <summary>
+        /// 解析選填數值欄；空白為 null，無法解析回 false
+        /// </summary>
+        private static bool TryParseOptionalDecimal(string raw, out decimal? value)
+        {
+            value = null;
+            if (string.IsNullOrWhiteSpace(raw))
+            {
+                return true;
+            }
+
+            if (decimal.TryParse(raw.Trim(), out decimal parsed))
+            {
+                value = parsed;
+                return true;
+            }
+
+            return false;
         }
 
         /// <summary>
@@ -1747,6 +1794,42 @@ namespace ERS.DomainServices
                 && string.IsNullOrWhiteSpace(request.invoice_name))
             {
                 return L["ArSysPaymentItem-InvoiceNameRequiredForTw"];
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// TW 公司稅率固定為 0.05（畫面／Excel 皆強制覆寫）
+        /// </summary>
+        private async Task ApplyTaxRateDefaults(ArSysPaymentItemDto request)
+        {
+            if (request == null || string.IsNullOrWhiteSpace(request.company))
+            {
+                return;
+            }
+
+            string area = await _bDCompanyCategoryRepository.QueryAreaByCompany(request.company);
+            if (string.Equals(area, "TW", StringComparison.OrdinalIgnoreCase))
+            {
+                request.tax_rate = 0.05m;
+            }
+        }
+
+        /// <summary>
+        /// 稅率：有稅金科目時必填；不可為負、不可超過 1（TW 已由 ApplyTaxRateDefaults 固定 0.05）
+        /// </summary>
+        private string ValidateTaxRate(ArSysPaymentItemDto request)
+        {
+            if (!string.IsNullOrWhiteSpace(request.tax_gl_account) && !request.tax_rate.HasValue)
+            {
+                return string.Format(L["ArSysPaymentItem-FieldRequired"], L["ArSysPaymentItem-TaxRate"]);
+            }
+
+            if (request.tax_rate.HasValue
+                && (request.tax_rate.Value < 0m || request.tax_rate.Value > 1m))
+            {
+                return L["ArSysPaymentItem-TaxRateRange"];
             }
 
             return null;

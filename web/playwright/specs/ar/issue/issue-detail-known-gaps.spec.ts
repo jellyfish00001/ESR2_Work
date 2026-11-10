@@ -82,7 +82,7 @@ test(
 async function fillBaseDetail(page: Page, modal: Locator): Promise<void> {
     await modal.locator('[formcontrolname="payer_name"]').fill('Playwright KG test');
     await selectInModalNzOption(page, modal, tRegex('currency'));
-    await modal.locator('[formcontrolname="amount"]').fill('100');
+    await modal.locator('[formcontrolname="amount"] input').fill('100');
 }
 
 async function confirmShouldBeBlocked(

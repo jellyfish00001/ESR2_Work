@@ -202,7 +202,7 @@
                       <textarea nz-input [(ngModel)]="data[column.columnKey]"
                         [ngClass]="{'linetext-input--error': isLineTextExceedsMaxLength(data[column.columnKey])}"
                         (ngModelChange)="onCellValueChange(data, column.columnKey, $event)"
-                        [nzAutosize]="{ minRows: 2, maxRows: 2 }"></textarea>
+                        [nzAutosize]="{ minRows: 2, maxRows: 8 }"></textarea>
                     </ng-container>
                     <ng-template #normalInput>
                       <input [type]="column.columnKey === 'CarryItem' ? 'number' : 'text'" nz-input

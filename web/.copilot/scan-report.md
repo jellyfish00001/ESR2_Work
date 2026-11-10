@@ -1,6 +1,6 @@
 # ERS Cursor Scan Report
 
-Generated: 2026-10-13 11:12:51
+Generated: 2026-10-29 09:36:32
 
 Human map: [MAP.md](MAP.md) | Agent entry: [AGENTS.md](AGENTS.md) | Manifests: [manifests/README.md](manifests/README.md)
 
@@ -12,7 +12,7 @@ Human map: [MAP.md](MAP.md) | Agent entry: [AGENTS.md](AGENTS.md) | Manifests: [
 | Crosswalk entries | 13 |
 | API controllers | 75 |
 | Controllers with DomainService file | 57 |
-| God files (>= 1500 lines) | 23 |
+| God files (>= 1500 lines) | 24 |
 | Shared components | 22 |
 
 ## UI pages by category
@@ -51,18 +51,18 @@ Env split: [guides/environment-parameters.md](guides/environment-parameters.md)
 | 7073 | api/src/ERS.Domain/DomainServices/ApprovalFlowDomainService.cs |
 | 5185 | ui/src/app/ERS-Pages/rq101/rq101.component.ts |
 | 3628 | ui/src/app/ERS-Pages/rq501/rq501.component.ts |
-| 3495 | ui/src/app/ERS-Pages/rq201a/rq201a-form/rq201a-form.component.ts |
-| 3340 | api/src/ERS.Domain/DomainServices/CashCarryHeadDetailDomainService.cs |
+| 3496 | ui/src/app/ERS-Pages/rq201a/rq201a-form/rq201a-form.component.ts |
+| 3348 | api/src/ERS.Domain/DomainServices/CashCarryHeadDetailDomainService.cs |
 | 3157 | ui/src/app/ERS-Pages/rq201/rq201.component.ts |
 | 2926 | api/src/ERS.Domain/DomainServices/AccountDomainService.cs |
-| 2901 | api/src/ERS.Domain/DomainServices/InvoiceDomainService.cs |
-| 2630 | ui/src/app/ERS-Pages/rq701/rq701.component.ts |
+| 2900 | api/src/ERS.Domain/DomainServices/InvoiceDomainService.cs |
+| 2632 | ui/src/app/ERS-Pages/rq701/rq701.component.ts |
+| 2517 | api/src/ERS.Domain/DomainServices/MobileSignSyncDomainService.cs |
 | 2496 | api/src/ERS.Domain/DomainServices/PrintDomainService.cs |
-| 2480 | api/src/ERS.Domain/DomainServices/MobileSignSyncDomainService.cs |
 | 2422 | api/src/ERS.Domain/DomainServices/PaymentDomainService.cs |
-| 2206 | api/src/ERS.Domain/DomainServices/UberDomainService.cs |
+| 2345 | api/src/ERS.Domain/DomainServices/ArPaymentApprovalDomainService.cs |
+| 2204 | api/src/ERS.Domain/DomainServices/UberDomainService.cs |
 | 2187 | api/src/ERS.Domain/DomainServices/ReportDomainService.cs |
-| 2172 | api/src/ERS.Domain/DomainServices/MailDomainService.cs |
 
 ## Crosswalk (rq / sign / cashcarry)
 
@@ -105,13 +105,13 @@ Env split: [guides/environment-parameters.md](guides/environment-parameters.md)
 | bdvirtualdepartment | - | base-data | 362 | N | ui/src/app/ERS-Pages/bdvirtualdepartment/bdvirtualdepartment.component.ts |
 | account-report | account-report | finance | 836 | Y | ui/src/app/ERS-Pages/account-report/account-report.component.ts |
 | advance-payment-detail | advance-payment-detail | finance | 316 | N | ui/src/app/ERS-Pages/advance-payment-detail/advance-payment-detail.component.ts |
-| ar-account-report | ar-account-report | finance | 495 | Y | ui/src/app/ERS-Pages/ar-account-report/ar-account-report.component.ts |
-| ar-finance-pending | - | finance | 335 | Y | ui/src/app/ERS-Pages/ar-finance-pending/ar-finance-pending-list-base.component.ts |
-| ar-payment-item | - | finance | 1287 | Y | ui/src/app/ERS-Pages/ar-payment-item/ar-payment-item.component.ts |
-| ar-payment-report-approved | ar-payment-report-approved | finance | 398 | Y | ui/src/app/ERS-Pages/ar-payment-report-approved/ar-payment-report-approved.component.ts |
-| ar-payment-report-pending-approval | ar-payment-report-pending-approval | finance | 308 | Y | ui/src/app/ERS-Pages/ar-payment-report-pending-approval/ar-payment-report-pending-approval.component.ts |
-| ar-payment-report-submitted | ar-payment-report-submitted | finance | 454 | Y | ui/src/app/ERS-Pages/ar-payment-report-submitted/ar-payment-report-submitted.component.ts |
-| ar-sys-account | ar-sys-account | finance | 216 | Y | ui/src/app/ERS-Pages/ar-sys-account/ar-sys-account.component.ts |
+| ar-account-report | ar-account-report | finance | 507 | Y | ui/src/app/ERS-Pages/ar-account-report/ar-account-report.component.ts |
+| ar-finance-pending | - | finance | 338 | Y | ui/src/app/ERS-Pages/ar-finance-pending/ar-finance-pending-list-base.component.ts |
+| ar-payment-item | - | finance | 1362 | Y | ui/src/app/ERS-Pages/ar-payment-item/ar-payment-item.component.ts |
+| ar-payment-report-approved | ar-payment-report-approved | finance | 402 | Y | ui/src/app/ERS-Pages/ar-payment-report-approved/ar-payment-report-approved.component.ts |
+| ar-payment-report-pending-approval | ar-payment-report-pending-approval | finance | 405 | Y | ui/src/app/ERS-Pages/ar-payment-report-pending-approval/ar-payment-report-pending-approval.component.ts |
+| ar-payment-report-submitted | ar-payment-report-submitted | finance | 497 | Y | ui/src/app/ERS-Pages/ar-payment-report-submitted/ar-payment-report-submitted.component.ts |
+| ar-sys-account | ar-sys-account | finance | 218 | Y | ui/src/app/ERS-Pages/ar-sys-account/ar-sys-account.component.ts |
 | finance-advance-payment-clearance | finance-advance-payment-clearance | finance | 424 | N | ui/src/app/ERS-Pages/finance-advance-payment-clearance/finance-advance-payment-clearance.component.ts |
 | finance-payment-list-maintenance | finance-payment-list-maintenance | finance | 527 | N | ui/src/app/ERS-Pages/finance-payment-list-maintenance/finance-payment-list-maintenance.component.ts |
 | finance-payment-list-report | finance-payment-list-report | finance | 477 | N | ui/src/app/ERS-Pages/finance-payment-list-report/finance-payment-list-report.component.ts |
@@ -120,10 +120,10 @@ Env split: [guides/environment-parameters.md](guides/environment-parameters.md)
 | finance-pending-payment-list | finance-pending-payment-list | finance | 322 | N | ui/src/app/ERS-Pages/finance-pending-payment-list/finance-pending-payment-list.component.ts |
 | finance-pending-reverse-list | finance-pending-reverse-list | finance | 636 | N | ui/src/app/ERS-Pages/finance-pending-reverse-list/finance-pending-reverse-list.component.ts |
 | add-invoices | add-invoices | other | 1078 | N | ui/src/app/ERS-Pages/add-invoices/add-invoices.component.ts |
-| ar-approver | ar-approver | other | 499 | Y | ui/src/app/ERS-Pages/ar-approver/ar-approver.component.ts |
-| ar-bank-stmt | ar-bank-stmt | other | 450 | Y | ui/src/app/ERS-Pages/ar-bank-stmt/ar-bank-stmt.component.ts |
+| ar-approver | ar-approver | other | 501 | Y | ui/src/app/ERS-Pages/ar-approver/ar-approver.component.ts |
+| ar-bank-stmt | ar-bank-stmt | other | 463 | Y | ui/src/app/ERS-Pages/ar-bank-stmt/ar-bank-stmt.component.ts |
 | ar-customer-code | ar-customer-code | other | 130 | Y | ui/src/app/ERS-Pages/ar-customer-code/ar-customer-code.component.ts |
-| ar-mobile-barcode-master | ar-mobile-barcode-master | other | 362 | N | ui/src/app/ERS-Pages/ar-mobile-barcode-master/ar-mobile-barcode-master.component.ts |
+| ar-mobile-barcode-master | ar-mobile-barcode-master | other | 382 | N | ui/src/app/ERS-Pages/ar-mobile-barcode-master/ar-mobile-barcode-master.component.ts |
 | auth-user-company | auth-user-company | other | 260 | Y | ui/src/app/ERS-Pages/auth-user-company/auth-user-company.component.ts |
 | auth-user-role | auth-user-role | other | 449 | Y | ui/src/app/ERS-Pages/auth-user-role/auth-user-role.component.ts |
 | corporate-registration-info | - | other | 131 | N | ui/src/app/ERS-Pages/corporate-registration-info/corporate-registration-info.component.ts |
@@ -163,7 +163,7 @@ Env split: [guides/environment-parameters.md](guides/environment-parameters.md)
 | rq504 | rq504 | requisition | 963 | N | ui/src/app/ERS-Pages/rq504/rq504.component.ts |
 | rq601 | rq601 | requisition | 1740 | Y | ui/src/app/ERS-Pages/rq601/rq601.component.ts |
 | rq604 | rq604 | requisition | 693 | N | ui/src/app/ERS-Pages/rq604/rq604.component.ts |
-| rq701 | rq701 | requisition | 2630 | N | ui/src/app/ERS-Pages/rq701/rq701.component.ts |
+| rq701 | rq701 | requisition | 2632 | N | ui/src/app/ERS-Pages/rq701/rq701.component.ts |
 | rq704 | rq704 | requisition | 1148 | N | ui/src/app/ERS-Pages/rq704/rq704.component.ts |
 | rq801 | rq801 | requisition | 1198 | Y | ui/src/app/ERS-Pages/rq801/rq801.component.ts |
 | rq804 | rq804 | requisition | 884 | Y | ui/src/app/ERS-Pages/rq804/rq804.component.ts |

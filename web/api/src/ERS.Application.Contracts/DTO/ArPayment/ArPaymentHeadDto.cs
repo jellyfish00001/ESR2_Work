@@ -29,6 +29,11 @@ namespace ERS.DTO.ArPayment
         public string company { get; set; }
 
         /// <summary>
+        /// 公司 SAP
+        /// </summary>
+        public string companysap { get; set; }
+
+        /// <summary>
         /// 繳款方式
         /// </summary>
         public string payment_method { get; set; }
@@ -86,6 +91,11 @@ namespace ERS.DTO.ArPayment
         public string charity_id { get; set; }
 
         /// <summary>
+        /// 愛心碼名稱
+        /// </summary>
+        public string charity_name { get; set; }
+
+        /// <summary>
         /// 繳款總金額
         /// </summary>
         public decimal? total_amount { get; set; }
@@ -96,7 +106,7 @@ namespace ERS.DTO.ArPayment
         public string status { get; set; }
 
         /// <summary>
-        /// 繳款狀態
+        /// 繳款狀態（Unpaid／Paid／IncorrectAmount）
         /// </summary>
         public string check_status { get; set; }
 
@@ -119,5 +129,7 @@ namespace ERS.DTO.ArPayment
         /// 修改人
         /// </summary>
         public string muser { get; set; }
+
+        public string area { get; set; }
     }
 }

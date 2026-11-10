@@ -10,8 +10,8 @@
 
 | 編號 | Test 標題 | 步驟與斷言 |
 |---|---|---|
-| APV-02 | loss compensation requires manager approval | 從可用 options 選 WHQ 遺失賠償事項，正常建單；承辦同意後主管待簽，主管同意後 Unpaid 停於中間態 |
-| APV-03 | non TW stage1 includes department manager approval | 主檔唯讀選非 TW 且有承辦事項 → 正常 save/submit → 驗主管關 → 逐關同意 → Stage1 完成 Unpaid 中間態；失敗駁回清理 |
+| APV-02 | loss compensation requires manager approval | 以繳款類別代碼 `AR02`（遺失賠償）建 WHQ 單，不比對名稱；承辦同意後主管待簽，主管同意後 Unpaid 停於中間態 |
+| APV-03 | non TW stage1 includes department manager approval | 主檔唯讀選非 TW 且有承辦事項 → 指定 `REMIT` 正常 save/submit（CASH 需資金關人員）→ 驗主管關 → 逐關同意 → Stage1 完成 Unpaid 中間態；失敗駁回清理 |
 
 簽核意見格式：`[PW APV-02 <runId>] ...`
 

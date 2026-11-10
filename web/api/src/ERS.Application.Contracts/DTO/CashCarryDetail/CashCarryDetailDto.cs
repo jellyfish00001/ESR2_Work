@@ -142,6 +142,11 @@ namespace ERS.DTO.CashCarryDetail
         public int item { get; set; }
 
         public string headBaseCurr { get; set; }
+        public string pname { get; set; }
+
+        public string lieyi { get; set; }
+
+        public string zlhyd { get; set; }
 
     }
 }

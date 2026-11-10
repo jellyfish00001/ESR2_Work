@@ -65,6 +65,7 @@ export interface AccountDetailItem {
   eCuster: string;
   carryNo: string;
   seq?: number;
+  carryItem?: number;
   item?: number;
   sapMessage: string;
 }

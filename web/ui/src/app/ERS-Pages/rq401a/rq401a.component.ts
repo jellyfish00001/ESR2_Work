@@ -1,12 +1,12 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup,Validators,} from '@angular/forms';
+import { UntypedFormBuilder, UntypedFormGroup, Validators, } from '@angular/forms';
 import { TranslateService } from '@ngx-translate/core';
 import { NzModalService } from 'ng-zorro-antd/modal';
 import { URLConst } from 'src/app/shared/const/url.const';
 import { WebApiService } from 'src/app/shared/service/webapi.service';
 import { EnvironmentconfigService } from '../../shared/service/environmentconfig.service';
 import { NzMessageService } from 'ng-zorro-antd/message';
-import { NzShowUploadList, NzUploadChangeParam, NzUploadFile, UploadFilter,} from 'ng-zorro-antd/upload';
+import { NzShowUploadList, NzUploadChangeParam, NzUploadFile, UploadFilter, } from 'ng-zorro-antd/upload';
 import { TableColumnModel } from 'src/app/shared/models';
 import { AdvanceExpenseFields, DelayInfo, OverdueChargeAgainstDetail } from './classes/data-item';
 import { format } from 'date-fns';
@@ -16,7 +16,7 @@ import { FormatService } from 'src/app/shared/service/format.service';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { CryptoService } from 'src/app/shared/service/crypto.service';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { ExpenseTableColumn , OvertimeMealExpenseTableColumn} from './classes/table-column';
+import { ExpenseTableColumn, OvertimeMealExpenseTableColumn } from './classes/table-column';
 import { BDcompanyCategory } from 'src/app/shared/classes/data-item'
 
 @Component({
@@ -107,7 +107,7 @@ export class RQ401AComponent implements OnInit, OnDestroy {
     this.screenWidth = window.innerWidth < 580 ? window.innerWidth * 0.9 + 'px' : '580px';
 
     this.headForm = this.fb.group({
-      emplid: [{value: null, disabled: true}],
+      emplid: [{ value: null, disabled: true }],
       dept: [{ value: null, disabled: true }],
       rno: [{ value: null, disabled: true }],
       payee: [{ value: null, disabled: true }],
@@ -260,7 +260,7 @@ export class RQ401AComponent implements OnInit, OnDestroy {
   // 預支金明細(CASH_3)
   getChargeAgainstTableData() {
     console.log('get in=====')
-    this.Service.Post( this.EnvironmentconfigService.authConfig.ersUrl + URLConst.GetDefferredData + `/${this.userInfo.emplid}`+ `/${this.headForm.controls.companyCode.value}`,null
+    this.Service.Post(this.EnvironmentconfigService.authConfig.ersUrl + URLConst.GetDefferredData + `/${this.userInfo.emplid}` + `/${this.headForm.controls.companyCode.value}`, null
     ).subscribe((res) => {
       this.chargeAgainstTableData = [];
       if (res && res.status === 200 && !!res.body) {
@@ -304,7 +304,7 @@ export class RQ401AComponent implements OnInit, OnDestroy {
   async getCompanyData() {
     await this.commonSrv.getCompanyList(this.userInfo.emplid).toPromise().then(
       (data) => {
-        this.companyList = (data || []) as BDcompanyCategory[];
+        this.companyList = this.commonSrv.excludeWHKHFromFormCompanyList(data || []) as BDcompanyCategory[];
         if (this.companyList.length > 0) {
           this.companyList.sort((a, b) => {
             // 按 primary 排序，true 的排在前面
@@ -320,12 +320,12 @@ export class RQ401AComponent implements OnInit, OnDestroy {
             // 如果 primary 和 companyCategory 都相同，保持原顺序
             return 0;
           });
-            if (this.companyList[0].primary && !this.headForm.controls.rno.value) {
-              this.headForm.controls.companyCode.setValue(this.companyList[0].companyCategory);
-              this.curr = this.companyList[0].baseCurrency;
-            }
+          if (this.companyList[0].primary && !this.headForm.controls.rno.value) {
+            this.headForm.controls.companyCode.setValue(this.companyList[0].companyCategory);
+            this.curr = this.companyList[0].baseCurrency;
           }
-    });
+        }
+      });
   }
 
 
@@ -543,7 +543,7 @@ export class RQ401AComponent implements OnInit, OnDestroy {
     if (!this.checkParam()) return;
 
     let formData = this.SetParam();
-    this.Service.Post( this.EnvironmentconfigService.authConfig.ersUrl + URLConst.SubmitRq401a, formData
+    this.Service.Post(this.EnvironmentconfigService.authConfig.ersUrl + URLConst.SubmitRq401a, formData
     ).subscribe((res) => {
       if (res && res.status === 200 && res.body.status === 1) {
         let tips = res.body.message;
@@ -559,9 +559,9 @@ export class RQ401AComponent implements OnInit, OnDestroy {
       } else
         this.message.error(
           this.translate.instant('submit-failed') +
-            (res.status === 200
-              ? res.body.message
-              : this.translate.instant('server-error'))
+          (res.status === 200
+            ? res.body.message
+            : this.translate.instant('server-error'))
         );
       this.isSpinning = false;
       this.isSaveLoading = false;
@@ -576,7 +576,7 @@ export class RQ401AComponent implements OnInit, OnDestroy {
     if (!this.checkParam()) return;
 
     let formData = this.SetParam();
-    this.Service.Post( this.EnvironmentconfigService.authConfig.ersUrl + URLConst.SaveRq401a, formData
+    this.Service.Post(this.EnvironmentconfigService.authConfig.ersUrl + URLConst.SaveRq401a, formData
     ).subscribe((res) => {
       if (res && res.status === 200 && res.body.status === 1) {
         this.message.success(
@@ -586,9 +586,9 @@ export class RQ401AComponent implements OnInit, OnDestroy {
       } else {
         this.message.error(
           this.translate.instant('save-failed') +
-            (res.status === 200
-              ? res.body.message
-              : this.translate.instant('server-error'))
+          (res.status === 200
+            ? res.body.message
+            : this.translate.instant('server-error'))
         );
       }
       this.isSpinning = false;
@@ -661,7 +661,7 @@ export class RQ401AComponent implements OnInit, OnDestroy {
     return formData;
   }
 
-  print(){
+  print() {
     this.commonSrv.print(new Set<string>([this.headForm.controls.rno.value]))
   }
 }

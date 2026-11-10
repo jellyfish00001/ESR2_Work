@@ -13,7 +13,8 @@ const authFile = path.resolve(__dirname, '.auth/user.json');
 
 /**
  * ERS Playwright 設定
- * 登入：先 `npm run auth`（人工 MFA）寫入 .auth/user.json；回歸專案不依賴 setup，避免每次 MFA
+ * 登入：僅 `npm run auth`（人工 MFA）寫入 .auth/user.json
+ * 預設只跑 chromium，不會觸發 setup，避免回歸反覆要求登入
  */
 export default defineConfig({
   testDir: './specs',
@@ -37,19 +38,26 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     video: 'off',
     locale: 'zh-TW',
+    ...devices['Desktop Chrome'],
+    storageState: authFile,
+    // k8s DEV／QAS 使用公司內部 CA，Node 端 page.request 無法驗證憑證鏈
+    ignoreHTTPSErrors: true,
   },
   projects: [
     {
-      name: 'setup',
-      testMatch: /auth\.setup\.ts/,
+      name: 'auth',
       testDir: '.',
+      testMatch: /auth\.setup\.ts/,
+      timeout: 600_000,
+      use: {
+        // auth.setup 自行 launch Chrome／persistent profile；勿注入過期 storageState
+        storageState: undefined,
+        channel: 'chrome',
+        headless: false,
+      },
     },
     {
       name: 'chromium',
-      use: {
-        ...devices['Desktop Chrome'],
-        storageState: authFile,
-      },
       testIgnore: /auth\.setup\.ts/,
     },
   ],

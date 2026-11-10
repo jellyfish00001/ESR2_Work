@@ -15,6 +15,7 @@ namespace ERS.Entities.Bank
         /// <summary>
         /// 交易時間
         /// </summary>
+        [Required]
         [Column("txn_time")]
         [Comment("交易時間")]
         public DateTime? txnTime { get; set; }
@@ -80,6 +81,7 @@ namespace ERS.Entities.Bank
         /// <summary>
         /// 入賬金額
         /// </summary>
+        [Required]
         [Column("amount", TypeName = "numeric(15,2)")]
         [Comment("入賬金額")]
         public decimal? amount { get; set; }

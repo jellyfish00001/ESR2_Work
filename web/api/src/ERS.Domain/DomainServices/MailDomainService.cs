@@ -36,6 +36,8 @@ namespace ERS.DomainServices
         private IBDContactWindowRepository _bDContactWindowRepository;
         private ICompanyRepository _companyRepository;
         private ICashCarrydetailRepository _CashCarrydetailRepository;
+        private IArMailDomainService _ArMailDomainService;
+        private IArPaymentHeadRepository _ArPaymentHeadRepository;
 
         public MailDomainService(
             ICashPaymentHeadRepository cashPaymentHeadRepository,
@@ -52,7 +54,9 @@ namespace ERS.DomainServices
             IMailLogRepository mailLogRepository,
             IBDContactWindowRepository bDContactWindowRepository,
             ICompanyRepository companyRepository,
-            ICashCarrydetailRepository cashCarrydetailRepository
+            ICashCarrydetailRepository cashCarrydetailRepository,
+            IArMailDomainService arMailDomainService,
+            IArPaymentHeadRepository arPaymentHeadRepository
         )
         {
             _cashPaymentHeadRepository = cashPaymentHeadRepository;
@@ -70,6 +74,8 @@ namespace ERS.DomainServices
             _bDContactWindowRepository = bDContactWindowRepository;
             _companyRepository = companyRepository;
             _CashCarrydetailRepository = cashCarrydetailRepository;
+            _ArMailDomainService = arMailDomainService;
+            _ArPaymentHeadRepository = arPaymentHeadRepository;
         }
         async Task<IList<string>> GetReplaceMail(string company) => await _AppConfigRepository.GetReplaceMailBySite(company);
         /// <summary>
@@ -680,11 +686,12 @@ namespace ERS.DomainServices
             string subject = string.Format(template.subject, formName, cashHead.rno);
             //制作待签核单据的URL
             string url = getSignLink(cashHead.formcode, cashHead.rno).Result;
+            // mailtemple mailtype=6：{0}=rno {1}=申請人 {2}=取消原因 {3}=表單名 {4}=申請日 {5}=連結
             string content = string.Format(
                 template.mailmsg,
+                mailParam.rno,
                 applicant.name_a,
                 mailParam.remark,
-                mailParam.rno,
                 formName,
                 cdate,
                 _Configuration.GetSection("SignFormPage").Value + url);
@@ -1029,6 +1036,19 @@ namespace ERS.DomainServices
         /// </summary>
         public async Task RemindMail(MailParam mailParam)
         {
+            if (mailParam == null || string.IsNullOrWhiteSpace(mailParam.rno))
+            {
+                return;
+            }
+
+            // 單號皆為繳款單時走 AR 催簽（mailtype=8 含繳款狀態 {8}）
+            if (await IsArPaymentRemindAsync(mailParam))
+            {
+                mailParam.module = MailTemplateModule.Ar;
+                await _ArMailDomainService.RemindMail(mailParam);
+                return;
+            }
+
             string replaceMail = await QueryReplaceMail(mailParam.company);
             Mailtemplate template = null;
             //A：查询邮件模板，催签模板，
@@ -1106,12 +1126,31 @@ namespace ERS.DomainServices
             EmployeeInfo employeeInfo = await _EmployeeInfoRepository.QueryByEmplid(mailParam.signUser);
             string mailSubject = String.Format(template.subject, employeeInfo != null ? employeeInfo.name_a : cashHeadList.FirstOrDefault().cuser, totalPendingDocuments);
             string mailTemplate = template.mailmsg;
-            string content = string.Format(template.mailmsg, employeeInfo != null ? employeeInfo.name_a : cashHeadList.FirstOrDefault().cuser, _Configuration.GetSection("FrontDomain").Value, remindTable.ToString());
-            string mailMsg = String.Format(mailTemplate,
-                                            employeeInfo != null ? employeeInfo.name_a : cashHeadList.FirstOrDefault().cuser,                     // {0} 收件人姓名
-                                           _Configuration.GetSection("FrontDomain").Value, // {1} 系统链接
-                                           remindTable.ToString()// {2} 表格内容
-                                            );
+            string recipientName = employeeInfo != null ? employeeInfo.name_a : cashHeadList.FirstOrDefault().cuser;
+            string frontDomain = _Configuration.GetSection("FrontDomain").Value;
+            // AP 催簽僅用 {0}{1}{2}；多傳 {3}~{8} 以免誤用含繳款狀態占位的範本時 Format 例外
+            string content = string.Format(
+                template.mailmsg,
+                recipientName,
+                frontDomain,
+                remindTable.ToString(),
+                string.Empty,
+                string.Empty,
+                string.Empty,
+                string.Empty,
+                string.Empty,
+                string.Empty);
+            string mailMsg = String.Format(
+                mailTemplate,
+                recipientName,
+                frontDomain,
+                remindTable.ToString(),
+                string.Empty,
+                string.Empty,
+                string.Empty,
+                string.Empty,
+                string.Empty,
+                string.Empty);
             var replaceEmployees = await _AppConfigRepository.GetReplaceMailBySite(cashHeadList.FirstOrDefault().company);
             if ((replaceEmployees == null || replaceEmployees.Count == 0)
                 && employeeInfo != null
@@ -1129,15 +1168,30 @@ namespace ERS.DomainServices
 
         }
 
+        /// <summary>
+        /// 催簽單號是否皆為繳款單（ar_payment_head）
+        /// </summary>
+        private async Task<bool> IsArPaymentRemindAsync(MailParam mailParam)
+        {
+            if (string.Equals(mailParam.module, MailTemplateModule.Ar, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
 
+            List<string> rnoList = mailParam.rno
+                .Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(x => x.Trim())
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Distinct()
+                .ToList();
+            if (rnoList.Count == 0)
+            {
+                return false;
+            }
 
-
-
-
-
-
-
-
+            List<ArPaymentHead> arHeads = await _ArPaymentHeadRepository.GetByRnoAsyncList(rnoList);
+            return arHeads != null && arHeads.Count > 0 && arHeads.Count == rnoList.Count;
+        }
 
         public async Task OverThreeDayRemind(MailParam mailParam)
         {

@@ -10,6 +10,7 @@ import {
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { TranslateService } from '@ngx-translate/core';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzModalService } from 'ng-zorro-antd/modal';
 import { format } from 'date-fns';
 import { RNO_STATUS_TAG_COLORS } from 'src/app/shared/classes/status-Tag';
 import { TableColumnModel } from 'src/app/shared/models';
@@ -42,11 +43,19 @@ export class ArPaymentSignOffComponent implements OnInit, OnChanges {
   @Input() isSignLoading = false;
   /** 父層重載單據後遞增，觸發重新拉 flows */
   @Input() refreshKey = 0;
+  /** 繳款狀態（現金 Fund 同意確認用） */
+  @Input() paymentStatus = '';
+  /** 繳款方式（現金 Fund 同意確認用） */
+  @Input() paymentMethod = '';
+  /** 任一明細為 Shortfall（父層 ar-payment-slip 傳入；補繳鈕） */
+  @Input() hasShortfall = false;
 
   /** 簽核動作成功後通知父層重載 */
   @Output() signed = new EventEmitter<void>();
   /** 是否為當前待簽人 */
   @Output() isSignMemberChange = new EventEmitter<boolean>();
+  /** 當前 PendingApproval 的單筆流程；無待簽流程時為 undefined */
+  @Output() currentPendingFlowChange = new EventEmitter<ArApprovalFlowDto | undefined>();
 
   readonly tagColors = RNO_STATUS_TAG_COLORS;
   readonly commentMaxLength = 500;
@@ -58,12 +67,18 @@ export class ArPaymentSignOffComponent implements OnInit, OnChanges {
   readonly nzFilterOption = (): boolean => true;
   /** 邀簽關狀態（ERSConstants.FormStatus 未定義） */
   private readonly invitedStatus = 'invited';
+  /** 承辦二次關名稱（對齊 ERSConsts.FinanceSignType.PersonInCharge2nd） */
+  private readonly personInCharge2ndStep = 'Person In Charge 2nd';
 
   signForm: UntypedFormGroup;
   isLoadingFlows = false;
   isSubmitting = false;
   isSignMember = false;
+  /** 當前 PendingApproval 的單筆流程（由 applyFlows 擷取） */
+  currentPendingFlow?: ArApprovalFlowDto;
   isCommentRequired = false;
+  /** 目前待簽關是否為承辦二次 */
+  isPendingPic2 = false;
   employeeList: any[] = [];
 
   signLogTableData: ArSignLogRow[] = [];
@@ -77,6 +92,7 @@ export class ArPaymentSignOffComponent implements OnInit, OnChanges {
     private arPayment: ArPaymentService,
     private commonSrv: CommonService,
     private message: NzMessageService,
+    private modal: NzModalService,
     private translate: TranslateService,
   ) {}
 
@@ -109,6 +125,11 @@ export class ArPaymentSignOffComponent implements OnInit, OnChanges {
     return this.isSignLoading || this.isSubmitting || this.isLoadingFlows;
   }
 
+  /** PIC2 待簽人且明細含 Shortfall 時顯示補繳 */
+  get showMakeupButton(): boolean {
+    return this.isSignMember && this.isPendingPic2 && this.hasShortfall;
+  }
+
   /** 載入簽核流程並拆成紀錄／待簽表 */
   loadFlows(): void {
     if (!this.rno) {
@@ -123,6 +144,8 @@ export class ArPaymentSignOffComponent implements OnInit, OnChanges {
           this.message.error(res?.body?.message || res?.message || this.translate.instant('operate-failed'));
           this.signLogTableData = [];
           this.signTableData = [];
+          this.setCurrentPendingFlow(undefined);
+          this.isPendingPic2 = false;
           this.setSignMember(false);
           return;
         }
@@ -132,6 +155,8 @@ export class ArPaymentSignOffComponent implements OnInit, OnChanges {
         this.message.error(this.translate.instant('operate-failed'));
         this.signLogTableData = [];
         this.signTableData = [];
+        this.setCurrentPendingFlow(undefined);
+        this.isPendingPic2 = false;
         this.setSignMember(false);
       },
       complete: () => {
@@ -152,7 +177,29 @@ export class ArPaymentSignOffComponent implements OnInit, OnChanges {
     if (!this.checkInviteParam()) {
       return;
     }
+    if (this.isUnpaidAtFundStep) {
+      this.modal.confirm({
+        nzClassName: 'ar-payment-approve-confirm',
+        nzTitle: this.translate.instant('ar-payment-sign-unpaid-fund-confirm'),
+        nzClosable: false,
+        nzOkText: this.translate.instant('confirm'),
+        nzCancelText: this.translate.instant('cancel'),
+        nzOnOk: () => {
+          // 不等待也不處理回應，與同意動作同時送出
+          this.arPayment.updateCheckStatusPaid({ rno: this.rno }).subscribe({ error: () => {} });
+          this.submitAction('approve');
+        },
+      });
+      return;
+    }
     this.submitAction('approve');
+  }
+
+  /** [現金支付] 未繳款且當前待簽步驟為 Fund：同意前需二次確認 */
+  private get isUnpaidAtFundStep(): boolean {
+    return this.isStatus(this.paymentStatus, 'Unpaid')
+      && this.paymentMethod === 'CASH'
+      && this.isStatus(this.currentPendingFlow?.stepname?.trim(), ERSConstants.FlowStep.Fund);
   }
 
   /** 駁回前檢核意見 */
@@ -187,6 +234,40 @@ export class ArPaymentSignOffComponent implements OnInit, OnChanges {
       return;
     }
     this.submitAction('return');
+  }
+
+  /** 補繳（後端固定意見；不需填 comment） */
+  handleMakeup(): void {
+    if (!this.rno || !this.isSignMember || !this.showMakeupButton || this.isSubmitting) {
+      return;
+    }
+    this.isSubmitting = true;
+    this.arPayment
+      .makeupPayment({
+        rno: this.rno,
+        approveremplid: this.currentEmplid || undefined,
+      })
+      .subscribe({
+        next: (res) => {
+          const ok = res?.body?.status === 1 || res?.status === 1;
+          if (!ok) {
+            this.message.error(res?.body?.message || res?.message || this.translate.instant('operate-failed'));
+            return;
+          }
+          this.message.success(this.translate.instant('operate-successfully'));
+          this.signForm.patchValue({
+            comment: null,
+            inviteColleague: null,
+            inviteType: null,
+          });
+          this.isCommentRequired = false;
+          this.signed.emit();
+        },
+        error: () => this.message.error(this.translate.instant('operate-failed')),
+        complete: () => {
+          this.isSubmitting = false;
+        },
+      });
   }
 
   /**
@@ -234,6 +315,7 @@ export class ArPaymentSignOffComponent implements OnInit, OnChanges {
       returned,
       ERSConstants.FormStatus.Approved,
       ERSConstants.FormStatus.Rejected,
+      ERSConstants.FormStatus.Canceled,
       this.invitedStatus,
     ];
 
@@ -264,7 +346,22 @@ export class ArPaymentSignOffComponent implements OnInit, OnChanges {
 
     const pendingFlows = currentRows.filter((f) => this.isStatus(f.status, pending));
     const member = pendingFlows.some((f) => this.isAssignee(f.aassignedemplid, this.currentEmplid));
+    // 單筆當前待簽流程：優先取指派給目前使用者的，否則取排序後第一筆（現金 Fund 確認依賴此欄）
+    this.setCurrentPendingFlow(
+      pendingFlows.find((f) => this.isAssignee(f.aassignedemplid, this.currentEmplid)) ?? pendingFlows[0],
+    );
+    this.isPendingPic2 = pendingFlows.some(
+      (f) =>
+        this.isAssignee(f.aassignedemplid, this.currentEmplid)
+        && String(f.stepname || '').trim() === this.personInCharge2ndStep,
+    );
     this.setSignMember(member);
+  }
+
+  /** 更新當前待簽流程並通知父層 */
+  private setCurrentPendingFlow(flow: ArApprovalFlowDto | undefined): void {
+    this.currentPendingFlow = flow;
+    this.currentPendingFlowChange.emit(flow);
   }
 
   /** 僅依 currentEmplid 重算是否待簽人 */

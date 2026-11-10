@@ -155,7 +155,8 @@ Agent／人再跑 Playwright 或啟動本機時，**先對照本節**，避免�
 
 | 問題 | 正確做法 |
 |------|----------|
-| Cursor IDE Browser 已登入，Playwright 仍「未登入」 | **兩套 session**：IDE Browser ≠ Playwright Chromium。需 `npm run auth` 或把 IDE MSAL／localStorage 同步到 `playwright/.auth/user.json` |
+| Cursor IDE Browser 已登入，Playwright 仍「未登入」 | **兩套 session**：IDE Browser ≠ Playwright。需 `npm run auth`（系統 Chrome＋`.auth/chrome-profile`）寫入 `.auth/user.json` |
+| `npm run auth` 每次都要 MFA／#code 迴圈停在 Microsoft | 舊腳本用空 context 驗 session（永遠判失效）＋內建 Chromium 對 AAD 不穩。現行 `auth.setup.ts`：先用 `storageState` 重用；失效才開 Chrome persistent profile；勿並行開多個 auth |
 | 改了 `api/**` 後行為仍舊 | 依 `AGENTS.md` 工作流：**重啟** `.copilot/scripts/local-dev/start-api.ps1`；編譯完等 Swagger `200` 再測（啟動 log 可能很長，以 HTTP 探測為準） |
 | ers-db-readonly MCP 失敗／needsAuth | 先修 MCP 再查庫；不可假裝已查。可暫以 API（如 `/api/ArPaymentApproval/flows`）核對 |
 

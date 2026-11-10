@@ -26,5 +26,10 @@ namespace ERS.DTO.ArCashCarryDetail
         /// 是否可重產入賬明細
         /// </summary>
         public bool CanRegenerate { get; set; }
+
+        /// <summary>
+        /// 表頭客戶代碼（acctcode=42180000 時帶入 custercode 用）
+        /// </summary>
+        public string CustomerCode { get; set; }
     }
 }

@@ -60,7 +60,7 @@ powershell -ExecutionPolicy Bypass -File .cursor/scripts/code-cleanup/build-unus
 ```
 
 產物：
-- 腳本輸出（可清）：[temp/code-cleanup/unused-service-inventory.md](../temp/code-cleanup/unused-service-inventory.md)
+- 腳本輸出（可清，跑腳本才產生）：`temp/code-cleanup/unused-service-inventory.md`；長期快照見 [records/code-cleanup/snapshots/](../records/code-cleanup/snapshots/unused-service-inventory.md)
 - **人工確認稿（長期）**：[records/code-cleanup/unused-service-confirm.md](../records/code-cleanup/unused-service-confirm.md)
 
 （舊 Controller 差集腳本仍可參考，但**不作為刪除依據**：`build-unused-api-inventory.ps1`）

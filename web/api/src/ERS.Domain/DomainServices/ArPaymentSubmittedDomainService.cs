@@ -7,7 +7,10 @@ using ERS.DTO.ArPayment;
 using ERS.Entities;
 using ERS.Entities.Approval;
 using ERS.IDomainServices;
+using ERS.IRepositories;
+using ERS.Model;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using NPOI.XSSF.UserModel;
 using Volo.Abp.Domain.Repositories;
 
@@ -25,6 +28,9 @@ namespace ERS.DomainServices
         private readonly IAuthDomainService _authDomainService;
         private readonly IBDCompanyCategoryDomainService _companyCategoryService;
         private readonly IArBankStmtDomainService _bankStmtDomainService;
+        private readonly IArMailDomainService _arMailDomainService;
+        private readonly IEmployeeInfoRepository _employeeInfoRepository;
+        private readonly ILogger<ArPaymentSubmittedDomainService> _logger;
 
         /// <summary>
         /// 建構已申請查詢 DomainService
@@ -36,7 +42,10 @@ namespace ERS.DomainServices
             IRepository<ArSysPaymentType, Guid> paymentTypeRepository,
             IAuthDomainService authDomainService,
             IBDCompanyCategoryDomainService companyCategoryService,
-            IArBankStmtDomainService bankStmtDomainService)
+            IArBankStmtDomainService bankStmtDomainService,
+            IArMailDomainService arMailDomainService,
+            IEmployeeInfoRepository employeeInfoRepository,
+            ILogger<ArPaymentSubmittedDomainService> logger)
         {
             _arApprovalFlowRepository = arApprovalFlowRepository;
             _arPaymentHeadRepository = arPaymentHeadRepository;
@@ -45,6 +54,9 @@ namespace ERS.DomainServices
             _authDomainService = authDomainService;
             _companyCategoryService = companyCategoryService;
             _bankStmtDomainService = bankStmtDomainService;
+            _arMailDomainService = arMailDomainService;
+            _employeeInfoRepository = employeeInfoRepository;
+            _logger = logger;
         }
 
         /// <summary>
@@ -56,14 +68,14 @@ namespace ERS.DomainServices
             Result<List<ArPaymentSubmittedListDto>> result = new Result<List<ArPaymentSubmittedListDto>>();
             try
             {
-                ArPaymentSubmittedQueryDto query = await NormalizeQueryAsync(request?.data, userId);
-                List<ArPaymentSubmittedListDto> all = await BuildSubmittedListAsync(query);
-                all = ApplySort(all, query?.sortField, query?.sortOrder);
+                List<ArPaymentSubmittedListDto> all = await BuildSubmittedListAsync(request?.data);
 
                 int total = all.Count;
                 int pageIndex = request?.pageIndex > 0 ? request.pageIndex : 1;
                 int pageSize = request?.pageSize > 0 ? request.pageSize : 10;
                 List<ArPaymentSubmittedListDto> page = all
+                    .OrderByDescending(x => x.applyDate)
+                    .ThenByDescending(x => x.rno)
                     .Skip((pageIndex - 1) * pageSize)
                     .Take(pageSize)
                     .ToList();
@@ -172,9 +184,9 @@ namespace ERS.DomainServices
         }
 
         /// <summary>
-        /// 取消繳款單（temporary／pending_approval；申請人本人）
+        /// 取消繳款單（temporary／pending_approval；申請人本人；對齊請款 Finance1 閘門與取消簽核列）
         /// </summary>
-        public async Task<Result<string>> Cancel(string rno, string userId)
+        public async Task<Result<string>> Cancel(string rno, string userId, string reason)
         {
             Result<string> result = new Result<string>();
             try
@@ -199,7 +211,10 @@ namespace ERS.DomainServices
 
                 string temporary = ERSConsts.FormStatus.Temporary.ToValue();
                 string pendingApproval = ERSConsts.FormStatus.PendingApproval.ToValue();
+                string futureApproval = ERSConsts.FormStatus.FutureApproval.ToValue();
+                string approved = ERSConsts.FormStatus.Approved.ToValue();
                 string canceled = ERSConsts.FormStatus.Canceled.ToValue();
+                string finance1 = ERSConsts.FinanceSignType.Finance1.ToValue();
 
                 if (head.status != temporary && head.status != pendingApproval)
                 {
@@ -207,27 +222,144 @@ namespace ERS.DomainServices
                 }
 
                 DateTime now = DateTime.Now;
-                if (head.status == pendingApproval)
+                if (head.status == temporary)
                 {
-                    List<ArApprovalFlow> openFlows = (await _arApprovalFlowRepository.WithDetailsAsync())
-                        .Where(f => f.rno == paymentRno
-                            && (f.status == pendingApproval
-                                || f.status == ERSConsts.FormStatus.FutureApproval.ToValue()))
-                        .ToList();
-                    foreach (ArApprovalFlow flow in openFlows)
+                    head.status = canceled;
+                    head.muser = userId;
+                    head.mdate = now;
+                    await _arPaymentHeadRepository.UpdateAsync(head, true);
+                    Result<string> draftUnbind = await _bankStmtDomainService.UnbindPaymentSlipRnoAsync(paymentRno);
+                    if (draftUnbind.status != 1)
                     {
-                        flow.status = canceled;
-                        flow.approvedate = now;
-                        flow.muser = userId;
-                        flow.mdate = now;
-                        await _arApprovalFlowRepository.UpdateAsync(flow, true);
+                        return ResultHelper.Error(result, draftUnbind.message);
+                    }
+
+                    return ResultHelper.Success(result.data, L["ar-payment-report.cancel-success"]);
+                }
+
+                if (string.IsNullOrWhiteSpace(reason))
+                {
+                    return ResultHelper.Error(result, L["ar-payment-report.cancel-reason-required"]);
+                }
+
+                string cancelReason = reason.Trim();
+                List<ArApprovalFlow> allFlows = (await _arApprovalFlowRepository.WithDetailsAsync())
+                    .Where(f => f.rno == paymentRno)
+                    .ToList();
+
+                List<ArApprovalFlow> finance1Flows = allFlows
+                    .Where(f => string.Equals(f.stepname, finance1, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+                if (finance1Flows.Count > 0)
+                {
+                    decimal maxCount = finance1Flows.Max(f => f.count);
+                    List<ArApprovalFlow> maxCountFlows = finance1Flows.Where(f => f.count == maxCount).ToList();
+                    bool allFuture = maxCountFlows.All(f =>
+                        string.Equals(f.status, futureApproval, StringComparison.OrdinalIgnoreCase));
+                    if (!allFuture)
+                    {
+                        return ResultHelper.Error(result, L["NotCanCancelled"]);
                     }
                 }
+
+                // 關閉前收集收件人（申請人＋已簽＋當時待簽；不含 future）
+                List<string> notifyUsers = new List<string>();
+                if (!string.IsNullOrWhiteSpace(head.cuser))
+                {
+                    notifyUsers.Add(head.cuser.Trim());
+                }
+
+                foreach (ArApprovalFlow flow in allFlows.Where(f =>
+                    string.Equals(f.status, approved, StringComparison.OrdinalIgnoreCase)))
+                {
+                    AddEmplids(notifyUsers, flow.approveremplid);
+                }
+
+                foreach (ArApprovalFlow flow in allFlows.Where(f =>
+                    string.Equals(f.status, pendingApproval, StringComparison.OrdinalIgnoreCase)))
+                {
+                    AddEmplids(notifyUsers, flow.aassignedemplid);
+                }
+
+                notifyUsers = notifyUsers
+                    .Where(id => !string.IsNullOrWhiteSpace(id))
+                    .Select(id => id.Trim())
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+
+                List<ArApprovalFlow> openFlows = allFlows
+                    .Where(f => string.Equals(f.status, pendingApproval, StringComparison.OrdinalIgnoreCase)
+                        || string.Equals(f.status, futureApproval, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+                foreach (ArApprovalFlow flow in openFlows)
+                {
+                    flow.comment = cancelReason;
+                    flow.status = canceled;
+                    flow.approvedate = now;
+                    flow.muser = userId;
+                    flow.mdate = now;
+                    await _arApprovalFlowRepository.UpdateAsync(flow, true);
+                }
+
+                decimal maxStep = allFlows.Count > 0 ? allFlows.Max(f => f.step) : 0;
+                decimal maxOrder = allFlows.Count > 0 ? allFlows.Max(f => f.order) : 0;
+                decimal flowMaxCount = allFlows.Count > 0 ? allFlows.Max(f => f.count) : 0;
+                EmployeeInfo applicant = await _employeeInfoRepository.QueryByEmplid(head.cuser);
+                string applicantName = applicant?.name_a ?? applicant?.name ?? head.cuser ?? userId;
+                string applicantEmplid = head.cuser ?? userId;
+                ArApprovalFlow cancelFlow = new ArApprovalFlow
+                {
+                    rno = paymentRno,
+                    step = maxStep + 1,
+                    order = maxOrder + 1,
+                    count = flowMaxCount + 1,
+                    stepname = canceled,
+                    status = canceled,
+                    company = head.company,
+                    nextflowid = Guid.Empty,
+                    aassignedemplid = applicantEmplid,
+                    assignedname = applicantName,
+                    assigneddeptid = applicant?.deptid ?? string.Empty,
+                    // 簽核紀錄 UI 讀 approver*／approvedate 顯示簽核意見（非 aassigned*）
+                    approveremplid = applicantEmplid,
+                    approvername = applicantName,
+                    approverdeptid = applicant?.deptid ?? string.Empty,
+                    comment = cancelReason,
+                    approvedate = now,
+                    cuser = userId,
+                    cdate = now,
+                    muser = userId,
+                    mdate = now
+                };
+                cancelFlow.SetId(Guid.NewGuid());
+                cancelFlow.SetCompany(head.company);
+                await _arApprovalFlowRepository.InsertAsync(cancelFlow, true);
 
                 head.status = canceled;
                 head.muser = userId;
                 head.mdate = now;
                 await _arPaymentHeadRepository.UpdateAsync(head, true);
+
+                try
+                {
+                    MailParam mailParam = new MailParam
+                    {
+                        company = head.company,
+                        formcode = string.IsNullOrWhiteSpace(head.formcode) ? "AR_1" : head.formcode,
+                        rno = paymentRno,
+                        signUser = notifyUsers.Count > 0 ? string.Join(",", notifyUsers) : null,
+                        remark = cancelReason,
+                        cuser = head.cuser,
+                    };
+                    await _arMailDomainService.CanceledEmail(mailParam);
+                }
+                catch (Exception mailEx)
+                {
+                    _logger.LogWarning(
+                        mailEx,
+                        "AR CanceledEmail failed for {Rno}; cancel already committed",
+                        paymentRno);
+                }
 
                 Result<string> unbindResult = await _bankStmtDomainService.UnbindPaymentSlipRnoAsync(paymentRno);
                 if (unbindResult.status != 1)
@@ -240,6 +372,26 @@ namespace ERS.DomainServices
             catch (Exception ex)
             {
                 return ResultHelper.SystemError(result, ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// 將分號／逗號分隔工號加入名單
+        /// </summary>
+        private static void AddEmplids(List<string> target, string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw) || target == null)
+            {
+                return;
+            }
+
+            foreach (string part in raw.Split(new[] { ';', ',' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string id = part.Trim();
+                if (id.Length > 0)
+                {
+                    target.Add(id);
+                }
             }
         }
 
@@ -444,10 +596,18 @@ namespace ERS.DomainServices
                     .ToList();
             }
 
-            if (!string.IsNullOrWhiteSpace(query?.checkStatus))
+            if (query?.checkStatus != null && query.checkStatus.Count > 0)
             {
-                string checkStatus = query.checkStatus.Trim();
-                filtered = filtered.Where(h => h.check_status == checkStatus).ToList();
+                HashSet<string> checkStatusSet = query.checkStatus
+                    .Where(s => !string.IsNullOrWhiteSpace(s))
+                    .Select(s => s.Trim())
+                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+                if (checkStatusSet.Count > 0)
+                {
+                    filtered = filtered
+                        .Where(h => h.check_status != null && checkStatusSet.Contains(h.check_status))
+                        .ToList();
+                }
             }
 
             if (query?.status != null && query.status.Count > 0)

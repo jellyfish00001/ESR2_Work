@@ -55,5 +55,7 @@ namespace ERS.IDomainServices
 
         Task<Result<string>> newApprovalFlow(string rno);
         Task<Result<List<string>>> GetProgramList();
+
+        Task<Result<string>> UberUpdateProgram(UberWitravelDto requestData);
     }
 }

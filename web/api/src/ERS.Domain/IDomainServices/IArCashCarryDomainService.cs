@@ -16,9 +16,9 @@ namespace ERS.IDomainServices
         Task<Result<ArCashCarryViewDto>> GetViewAsync(string rno, string userId);
 
         /// <summary>
-        /// 會計編輯白名單欄位（權限、Unposted、欄寬檢核後就地更新並寫 history_update）
+        /// 會計編輯／複製新增／刪除（權限、Unposted、欄寬、借貸平衡檢核後寫入）
         /// </summary>
-        Task<Result<string>> UpdateDetailsAsync(string rno, List<ArCashCarrydetailEditDto> edits, string userId);
+        Task<Result<string>> UpdateDetailsAsync(string rno, ArCashCarrydetailSaveDto save, string userId);
 
         /// <summary>
         /// 手動重產（限具繳款管理角色的 Finance1 待簽人）

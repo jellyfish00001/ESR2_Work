@@ -21,6 +21,6 @@ description: "ERS 共用元件與服務（shared）"
 ## 慣例
 
 - 服務：kebab-case 檔名、PascalCase 類別
-- 常數：`*.const.ts`、`UPPER_SNAKE_CASE`
+- 常數：`*.const.ts`；純值 `UPPER_SNAKE_CASE`，物件／URL 對照 PascalCase（如 `URLConst`），細節見 `ers-ui-angular` §4
 
 索引：`.copilot/manifests/shared-components.json`

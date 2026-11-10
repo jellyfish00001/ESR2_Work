@@ -10,6 +10,12 @@
     <Content Remove="Localization\ERS\*.json" />
   </ItemGroup>
   <ItemGroup>
+    <None Update="Fonts\kaiu.ttf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="Abp.AspNetCore" Version="7.4.0" />
     <PackageReference Include="CHTCHSConv" Version="1.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.Http.Abstractions" Version="2.3.0" />

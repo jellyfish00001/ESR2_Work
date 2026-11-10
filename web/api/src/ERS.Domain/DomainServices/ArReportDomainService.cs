@@ -4,6 +4,7 @@ using ERS.Entities;
 using ERS.Entities.Approval;
 using ERS.IDomainServices;
 using ERS.IRepositories;
+using ERS.Model;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System;
@@ -332,11 +333,47 @@ namespace ERS.DomainServices
                 // 更新單據狀態
                 await _arPaymentHeadRepository.UpdateManyAsync(heads);
 
+                foreach (ArPaymentHead head in heads)
+                {
+                    await SendPostReviewMail(head, userId, approveRemark, approve);
+                }
+
                 return ResultHelper.Success(result.data, "Success");
             }
             catch (Exception ex)
             {
                 return ResultHelper.SystemError(result, ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Post Review 結果通知入帳會計；寄信失敗不影響簽核結果
+        /// </summary>
+        private async Task SendPostReviewMail(ArPaymentHead head, string userId, string approveRemark, bool approve)
+        {
+            MailParam mailParam = new MailParam
+            {
+                company = head.company,
+                rno = head.rno,
+                formcode = head.formcode,
+                cuser = head.cuser,
+                signUser = userId,
+                remark = approveRemark?.Trim() ?? string.Empty
+            };
+            try
+            {
+                if (approve)
+                {
+                    await _arMailDomainService.AgreeCreditEmail(mailParam);
+                }
+                else
+                {
+                    await _arMailDomainService.RejectCreditEmail(mailParam);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "AR post review mail failed for {Rno}", head.rno);
             }
         }
 

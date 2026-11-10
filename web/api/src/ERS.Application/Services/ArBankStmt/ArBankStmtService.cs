@@ -1,8 +1,10 @@
-﻿using System;
-using System.Threading.Tasks;
-using ERS.DTO;
+﻿using ERS.DTO;
 using ERS.DTO.ArBankStmt;
 using ERS.IDomainServices;
+using Microsoft.AspNetCore.Http;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using Volo.Abp.Application.Services;
 
 namespace ERS.Services.ArBankStmt
@@ -39,7 +41,7 @@ namespace ERS.Services.ArBankStmt
         /// <summary>
         /// 上傳對賬單
         /// </summary>
-        public async Task<Result<string>> UploadAsync(ArBankStmtUploadParamDto input, string userId)
+        public async Task<Result<List<ArBankStmtUploadErrorDto>>> UploadAsync(ArBankStmtUploadParamDto input, string userId)
         {
             return await _ArBankStmtDomainService.UploadAsync(input, userId);
         }
@@ -74,6 +76,14 @@ namespace ERS.Services.ArBankStmt
         public Task<Result<string>> BindPaymentSlipRnoAsync(Guid stmtId, string rno)
         {
             return _ArBankStmtDomainService.BindPaymentSlipRnoAsync(stmtId, rno);
+        }
+
+        /// <summary>
+        /// 上傳富邦帳號金額 (DEV)
+        /// </summary>
+        public Task<Result<string>> fubonUpload(IFormFile file, string userid)
+        {
+            return _ArBankStmtDomainService.fubonUpload(file, userid);
         }
     }
 }

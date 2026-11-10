@@ -46,6 +46,7 @@ public class ERSJobModule : AbpModule
         services.AddScoped<IJobBase, CorporateRegistrationSyncJob>();
         services.AddScoped<IJobBase, CorporateRegistrationClearJob>();
         services.AddScoped<IJobBase, HandleSapDataJob>();
+        services.AddScoped<IJobBase, HandleArSapDataJob>();
         services.AddScoped<IJobBase, SendToSapJob>();
         services.AddScoped<IJobBase, SendArToSapJob>();
         services.AddScoped<IJobBase, UrgeSignatureJob>();

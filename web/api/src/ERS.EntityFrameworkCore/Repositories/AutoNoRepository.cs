@@ -53,7 +53,7 @@ namespace ERS.Repositories
         public async Task<string> CreateArRno() => await CreatePaymentSlipNo();
 
         /// <summary>
-        /// 繳款入賬編號（payment_slip_seq 左補 0 至 7 碼）
+        /// 繳款入賬編號（payment_slip_seq 左補 0 至 5 碼）
         /// </summary>
         public async Task<string> CreateArCarryNo()
         {
@@ -161,7 +161,7 @@ namespace ERS.Repositories
             if (seqNo <= 0)
                 throw new Exception("Generate payment slip no failed.");
 
-            var rno = $"{DateTime.Now:yyyyMMdd}{seqNo:D7}";
+            var rno = $"R{DateTime.Now:yyMMdd}{seqNo:D5}";
 
             _logger.LogInformation("產生付款單號: {Rno}", rno);
 

@@ -1,10 +1,13 @@
-﻿using ERS.DTO;
+using ERS.DTO;
 using ERS.DTO.ArBankStmt;
-using Volo.Abp.Application.Services;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
+using Volo.Abp.Application.Services;
 
-namespace ERS.DTO.ArBankStmt
+namespace ERS.IDomainServices
 {
     /// <summary>
     /// ArBankStmt Service Interface
@@ -24,7 +27,7 @@ namespace ERS.DTO.ArBankStmt
         /// <summary>
         /// 上傳對賬單
         /// </summary>
-        Task<Result<string>> UploadAsync(ArBankStmtUploadParamDto input, string userId);
+        Task<Result<List<ArBankStmtUploadErrorDto>>> UploadAsync(ArBankStmtUploadParamDto input, string userId);
 
         /// <summary>
         /// 下載對賬單 Excel
@@ -46,5 +49,10 @@ namespace ERS.DTO.ArBankStmt
         /// 將繳款單號寫入對帳單 rno
         /// </summary>
         Task<Result<string>> BindPaymentSlipRnoAsync(Guid stmtId, string rno);
+
+        /// <summary>
+        /// 上傳富邦帳號金額 (DEV)
+        /// </summary>
+        Task<Result<string>> fubonUpload(IFormFile file, string userid);
     }
 }

@@ -9,12 +9,15 @@ using ERS.IRepositories;
 using MathNet.Numerics.LinearAlgebra.Factorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 using Microsoft.Extensions.Logging;
+using Minio.DataModel;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using PdfSharpCore;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -234,9 +237,9 @@ namespace ERS.DomainServices
         /// 上傳對賬單
         /// 根據 stmtType 讀取 Excel 並轉換到對應的 DTO，通過 ObjectMapper 轉換為 Entity
         /// </summary>
-        public async Task<Result<string>> UploadAsync(ArBankStmtUploadParamDto input, string userId)
+        public async Task<Result<List<ArBankStmtUploadErrorDto>>> UploadAsync(ArBankStmtUploadParamDto input, string userId)
         {
-            var result = new Result<string>();
+            var result = new Result<List<ArBankStmtUploadErrorDto>>();
 
             try
             {
@@ -257,8 +260,24 @@ namespace ERS.DomainServices
                     if (!uploadRows.Any())
                         return ResultHelper.Error(result, "No data found in Excel");
 
-                    int insertedCount = await ImportDataByType(input.stmtType, uploadRows, input.company, input.currency,userId);
-                    return ResultHelper.Success(result.data, $"Successfully imported {insertedCount} records");
+                    var errors = await ImportDataByType(input.stmtType, uploadRows, input.company, input.currency,userId);
+
+                    return input.stmtType switch
+                    {
+                        nameof(ERSConsts.ArBankStmtTypeList.qr) =>
+                            ResultHelper.Success(errors, BuildUploadErrorMessage("QrUploadError", errors)),
+
+                        nameof(ERSConsts.ArBankStmtTypeList.icbc) =>
+                            ResultHelper.Success(errors, BuildUploadErrorMessage("IcbcUploadError", errors)),
+
+                        nameof(ERSConsts.ArBankStmtTypeList.ccb) =>
+                            ResultHelper.Success(errors, BuildUploadErrorMessage("CcbUploadError", errors)),
+
+                        nameof(ERSConsts.ArBankStmtTypeList.unified) =>
+                            ResultHelper.Success(errors, BuildUploadErrorMessage("UnifiedUploadError", errors)),
+
+                        _ => throw new InvalidOperationException($"Invalid stmtType: {input.stmtType}")
+                    };
                 }
             }
             catch (Exception ex)
@@ -292,6 +311,24 @@ namespace ERS.DomainServices
         }
 
         #region Private Helper Methods
+
+        /// <summary>
+        /// 組合上傳失敗提示：失敗筆數與 Excel 列號（最多列出前 20 列）
+        /// </summary>
+        private string BuildUploadErrorMessage(string messageKey, List<ArBankStmtUploadErrorDto> errors)
+        {
+            var message = string.Format(L[messageKey], errors.Count);
+            if (errors.Count == 0)
+                return message;
+
+            const int maxRows = 20;
+            var distinctRows = errors.Select(e => e.rowNumber).Distinct().ToList();
+            var rows = string.Join(", ", distinctRows.Take(maxRows));
+            if (distinctRows.Count > maxRows)
+                rows += "...";
+
+            return $"{message}（{string.Format(L["UploadErrorRows"], rows)}）";
+        }
 
         /// <summary>
         /// 讀取 Excel 數據 - 返回行數據列表
@@ -364,7 +401,7 @@ namespace ERS.DomainServices
                     rowData.Add(cellValue ?? "");
                 }
 
-                rows.Add(new ArBankStmtUploadRow { RowData = rowData });
+                rows.Add(new ArBankStmtUploadRow { RowData = rowData, RowNumber = i + 1 });
             }
 
             return rows;
@@ -374,7 +411,7 @@ namespace ERS.DomainServices
         /// 根據帳單類型導入數據
         /// 基於 DTO 屬性順序進行反射映射
         /// </summary>
-        private async Task<int> ImportDataByType(string stmtType, List<ArBankStmtUploadRow> uploadRows, string company, string currency, string userId)
+        private async Task<List<ArBankStmtUploadErrorDto>> ImportDataByType(string stmtType, List<ArBankStmtUploadRow> uploadRows, string company, string currency, string userId)
         {
             return stmtType switch
             {
@@ -395,10 +432,145 @@ namespace ERS.DomainServices
         }
 
         /// <summary>
+        /// Key 值檢測：依資料表類型過濾掉檔案內重複與資料庫已存在的資料，回傳可新增的資料
+        /// </summary>
+        private async Task<List<TEntity>> checkKeyValueInsert<TEntity>(
+            List<TEntity> dataList,
+            Func<TEntity, int> rowNumberOf,
+            List<ArBankStmtUploadErrorDto> errors) where TEntity : class
+        {
+            if (dataList == null || dataList.Count == 0)
+                return dataList;
+
+            object boxedList = dataList;
+
+            if (boxedList is List<ArBankStmtQr> qrList)
+            {
+                var newList = await FilterExistingKeysAsync(
+                    qrList,
+                    e => e.icbcOrderNo,
+                    batch => _qrRepository.GetExistingOrderNosAsync(batch.Select(e => e.icbcOrderNo).ToList()),
+                    e => rowNumberOf((TEntity)(object)e),
+                    errors);
+                return (List<TEntity>)(object)newList;
+            }
+
+            // txnTime（分）+ balance
+            if (boxedList is List<ArBankStmtIcbc> icbcList)
+            {
+                var newList = await FilterExistingKeysAsync(
+                    icbcList,
+                    ArBankStmtKeyBuilder.Icbc,
+                    batch => _icbcRepository.GetExistingTxnTimeBalanceKeysAsync(batch),
+                    e => rowNumberOf((TEntity)(object)e),
+                    errors);
+                return (List<TEntity>)(object)newList;
+            }
+
+            // detailNo
+            if (boxedList is List<ArBankStmtCcb> ccbList)
+            {
+                var newList = await FilterExistingKeysAsync(
+                    ccbList,
+                    e => e.detailNo,
+                    batch => _ccbRepository.GetExistingDetailNosAsync(batch.Select(e => e.detailNo).ToList()),
+                    e => rowNumberOf((TEntity)(object)e),
+                    errors);
+                return (List<TEntity>)(object)newList;
+            }
+
+            // txnTime（分）+ ourAccount + amount
+            if (boxedList is List<ArBankStmtUnified> unifiedList)
+            {
+                var company = unifiedList[0].company;
+                var newList = await FilterExistingKeysAsync(
+                    unifiedList,
+                    ArBankStmtKeyBuilder.Unified,
+                    batch => _unifiedRepository.GetExistingTxnTimeAccountAmountKeysAsync(company, batch),
+                    e => rowNumberOf((TEntity)(object)e),
+                    errors);
+                return (List<TEntity>)(object)newList;
+            }
+
+            return dataList;
+        }
+
+        /// <summary>
+        /// 過濾檔案內重複 Key（保留第一筆）與資料庫已存在的 Key；Key 為空白的資料不檢測
+        /// findExistingKeys 接收一批資料，回傳其中資料庫已存在的 Key（格式須與 keySelector 一致）
+        /// 被過濾的資料會以 Excel 列號記錄到 errors
+        /// </summary>
+        private async Task<List<T>> FilterExistingKeysAsync<T>(
+            List<T> dataList,
+            Func<T, string> keySelector,
+            Func<List<T>, Task<HashSet<string>>> findExistingKeys,
+            Func<T, int> rowNumberOf,
+            List<ArBankStmtUploadErrorDto> errors)
+        {
+            var firstRowByKey = new Dictionary<string, int>();
+            var distinctList = new List<T>();
+            foreach (var e in dataList)
+            {
+                var key = keySelector(e);
+                if (string.IsNullOrWhiteSpace(key))
+                {
+                    distinctList.Add(e);
+                    continue;
+                }
+
+                if (firstRowByKey.TryAdd(key, rowNumberOf(e)))
+                {
+                    distinctList.Add(e);
+                    continue;
+                }
+
+                errors.Add(new ArBankStmtUploadErrorDto
+                {
+                    rowNumber = rowNumberOf(e),
+                    errorType = "DuplicateInFile",
+                    keyValue = key,
+                    duplicateOfRowNumber = firstRowByKey[key]
+                });
+            }
+
+            var existingKeys = new HashSet<string>();
+            var checkList = distinctList.Where(e => !string.IsNullOrWhiteSpace(keySelector(e)));
+            // 分批查詢，避免 IN 條件過大
+            foreach (var batch in checkList.Chunk(1000))
+            {
+                existingKeys.UnionWith(await findExistingKeys(batch.ToList()));
+            }
+
+            if (existingKeys.Any())
+            {
+                Logger.LogWarning($"{typeof(T).Name} skip existing keys: {string.Join(", ", existingKeys)}");
+            }
+
+            var result = new List<T>();
+            foreach (var e in distinctList)
+            {
+                var key = keySelector(e);
+                if (!string.IsNullOrWhiteSpace(key) && existingKeys.Contains(key))
+                {
+                    errors.Add(new ArBankStmtUploadErrorDto
+                    {
+                        rowNumber = rowNumberOf(e),
+                        errorType = "DuplicateInDb",
+                        keyValue = key
+                    });
+                    continue;
+                }
+                result.Add(e);
+            }
+
+            return result;
+        }
+
+        /// <summary>
         /// 泛型導入方法 - 根據 DTO 屬性順序映射 Excel 數據
         /// Excel 列順序應完全對應 DTO 屬性（id 和 isdeleted 除外）
         /// </summary>
-        private async Task<int> ImportGenericData<TDto, TEntity>(
+        private async Task<List<ArBankStmtUploadErrorDto>> ImportGenericData<TDto, TEntity>(
             List<ArBankStmtUploadRow> uploadRows, 
             string company, 
             string currency,
@@ -407,10 +579,12 @@ namespace ERS.DomainServices
             where TDto : class, new()
             where TEntity : class, new()
         {
+            var errors = new List<ArBankStmtUploadErrorDto>();
             if (!uploadRows.Any())
-                return 0;
+                return errors;
 
             var dtoList = new List<TDto>();
+            var dtoRowNumbers = new List<int>();
 
             // 獲取 DTO 的所有屬性（過濾掉 id 和 isdeleted）
             var properties = typeof(TDto).GetProperties()
@@ -436,6 +610,7 @@ namespace ERS.DomainServices
                 if (row.RowData.Count < properties.Count)
                 {
                     Logger.LogWarning($"Row has {row.RowData.Count} fields, but {typeof(TDto).Name} requires {properties.Count + 1} fields");
+                    errors.Add(new ArBankStmtUploadErrorDto { rowNumber = row.RowNumber, errorType = "InvalidFieldCount" });
                     continue;
                 }
 
@@ -467,20 +642,23 @@ namespace ERS.DomainServices
 
                     if (!hasData)
                     {
+                        errors.Add(new ArBankStmtUploadErrorDto { rowNumber = row.RowNumber, errorType = "ParseError" });
                         continue;
                     }
 
                     dtoList.Add(dto);
+                    dtoRowNumbers.Add(row.RowNumber);
                 }
                 catch (Exception ex)
                 {
                     Logger.LogWarning($"Error parsing row: {ex.Message}");
+                    errors.Add(new ArBankStmtUploadErrorDto { rowNumber = row.RowNumber, errorType = "ParseError" });
                     continue;
                 }
             }
 
             if (!dtoList.Any())
-                return 0;
+                return errors;
 
             // 轉換 DTO 到 Entity
             var entityList = _objectMapper.Map<List<TDto>, List<TEntity>>(dtoList);
@@ -499,10 +677,23 @@ namespace ERS.DomainServices
                     typeof(TEntity).GetProperty("status")?.SetValue(entity, "unposted");
                 });
 
-                await repository.InsertManyAsync(entityList);
+                // Key 值檢測，過濾重複資料後再批量插入（以 Entity 參考對應回 Excel 列號）
+                var rowNumberByEntity = new Dictionary<object, int>(ReferenceEqualityComparer.Instance);
+                for (int i = 0; i < entityList.Count; i++)
+                {
+                    rowNumberByEntity[entityList[i]] = dtoRowNumbers[i];
+                }
+
+                entityList = await checkKeyValueInsert(entityList, e => rowNumberByEntity[e], errors);
+                errors = errors.OrderBy(e => e.rowNumber).ToList();
+
+                if (entityList.Any())
+                {
+                    await repository.InsertManyAsync(entityList);
+                }
             }
 
-            return entityList.Count;
+            return errors;
         }
 
         /// <summary>
@@ -519,14 +710,14 @@ namespace ERS.DomainServices
                     "Pay Method", "Merchant Extra", "Payer Bank", "DC Flag", "Card No",
                     "Merchant Custom Data", "Total Amount", "Paid Amount", "Fee Amount",
                     "Installment Fee", "Credit Amount", "Bonus Income", "Bonus Expense",
-                    "Coupon Amount","RNO", "Status", "Company"
+                    "Coupon Amount","RNO", "Status","Currency", "Company"
                 },
                 nameof(ERSConsts.ArBankStmtTypeList.icbc) => new[]
                 {
                     "#", "Voucher No", "Our Account", "Counter Account", "TXN Time",
                     "DC Flag", "Debit Amount", "Credit Amount", "Counter Bank No",
                     "Summary", "Purpose", "Counter Name", "Balance", "Extra Info",
-                    "RNO", "Status", "Company"
+                    "RNO", "Status","Currency", "Company"
                 },
                 nameof(ERSConsts.ArBankStmtTypeList.ccb) => new[]
                 {
@@ -568,7 +759,7 @@ namespace ERS.DomainServices
                                 item.payerBank, item.dcFlag, item.cardNo, item.merchantCustomData,
                                 item.totalAmount, item.paidAmount, item.feeAmount,
                                 item.installmentFee, item.creditAmount, item.bonusIncome,
-                                item.bonusExpense, item.couponAmount, item.rno, item.status, item.company
+                                item.bonusExpense, item.couponAmount, item.rno, item.status,item.currency ,item.company
                             });
                         }
                     }
@@ -584,7 +775,7 @@ namespace ERS.DomainServices
                                 ++index, item.voucherNo, item.ourAccount, item.counterAccount,
                                 item.txnTime, item.dcFlag, item.debitAmount, item.creditAmount,
                                 item.counterBankNo, item.summary, item.purpose, item.counterName,
-                                item.balance, item.extraInfo,item.rno, item.status, item.company
+                                item.balance, item.extraInfo,item.rno, item.status, item.currency, item.company
                             });
                         }
                     }
@@ -677,6 +868,9 @@ namespace ERS.DomainServices
         private class ArBankStmtUploadRow
         {
             public List<string> RowData { get; set; }
+
+            /// <summary>Excel 列號（標題列為 1）</summary>
+            public int RowNumber { get; set; }
         }
 
         #endregion
@@ -771,7 +965,7 @@ namespace ERS.DomainServices
                 switch (queryParam.PaymentMethod.ToUpper())
                 {
                     case "QR":
-                        return await QueryQrPaidDocuments(result, paymentDate, queryParam.slipCode);
+                        return await QueryQrPaidDocuments(result, paymentDate, queryParam.slipCode, queryParam.Company);
 
                     case "REMIT":
                         return await QueryRemitPaidDocuments(result, paymentDate, queryParam.Company, queryParam.PayerName);
@@ -790,9 +984,9 @@ namespace ERS.DomainServices
         /// <summary>
         /// 查詢 QR 支付方式的已支付單據
         /// </summary>
-        private async Task<Result<ArBankStmtDto>> QueryQrPaidDocuments(Result<ArBankStmtDto> result, DateTime paymentDate, string slipCode)
+        private async Task<Result<ArBankStmtDto>> QueryQrPaidDocuments(Result<ArBankStmtDto> result, DateTime paymentDate, string slipCode, string company)
         {
-            var filtered = await _qrRepository.QueryPaidDocumentsAsync(paymentDate, slipCode);
+            var filtered = await _qrRepository.QueryPaidDocumentsAsync(paymentDate, slipCode, company);
             result.data.ArBankStmtQr = _objectMapper.Map<List<ArBankStmtQr>, List<ArBankStmtQrQueryDto>>(filtered);
             return ResultHelper.Success(result.data, "Success", filtered.Count);
         }
@@ -950,31 +1144,243 @@ namespace ERS.DomainServices
                 return ResultHelper.Error(result, "No data found");
             }
 
-            // 先查詢 stmt_id
-            if (detailDto.stmt_id is Guid stmtId)
+            // 先依 stmt_id 查已綁定的對帳單金額
+            if (detailDto.stmt_id is Guid stmtId && stmtId != Guid.Empty)
             {
-                var qr = await _qrRepository.GetByidAsync(stmtId);
-
-                return ResultHelper.Success(qr?.totalAmount?.ToString() ?? string.Empty);
+                decimal? stmtAmount = await FindStmtAmount(stmtId);
+                if (stmtAmount.HasValue)
+                {
+                    return ResultHelper.Success(stmtAmount.Value.ToString(CultureInfo.InvariantCulture));
+                }
             }
 
-            // 在查詢 bank_account
+            // 再依 bank_account（; 分隔多帳號）加總富邦入帳金額
             if (!string.IsNullOrWhiteSpace(detailDto.bank_account))
             {
                 List<string> accountList = _fubonDomainService.ParseBankAccounts(detailDto.bank_account).ToList();
 
-                List<string> fubon = await (await _bankFubonRepository.GetQueryableAsync())
+                List<decimal> fubonAmounts = await (await _bankFubonRepository.GetQueryableAsync())
                     .AsNoTracking()
                     .Where(x => accountList.Contains(x.bank_account))
-                    .Select(x => x.amount.ToString())
+                    .Select(x => x.amount)
                     .ToListAsync();
-
-                var actualAmount = string.Join(",", fubon);
-
-                return ResultHelper.Success(actualAmount ?? string.Empty);
+                if (fubonAmounts.Count > 0)
+                {
+                    return ResultHelper.Success(fubonAmounts.Sum().ToString(CultureInfo.InvariantCulture));
+                }
             }
-            
-            return ResultHelper.Success(result.data);
+
+            return ResultHelper.Error(result);
+        }
+
+        /// <summary>
+        /// 工商對帳單固定銀行名稱
+        /// </summary>
+        public const string IcbcBankName = "中國工商銀行";
+
+        /// <summary>
+        /// 建設對帳單固定銀行名稱
+        /// </summary>
+        public const string CcbBankName = "中國建設銀行";
+
+        /// <summary>
+        /// 依對帳單所在資料表回傳非 TW 銀行名稱
+        /// </summary>
+        public async Task<string> ResolveMatchedBankName(Guid stmtId)
+        {
+            if (stmtId == Guid.Empty)
+            {
+                return string.Empty;
+            }
+
+            ArBankStmtQr qr = await _qrRepository.FindAsync(stmtId);
+            if (qr != null)
+            {
+                return (qr.payerBank ?? string.Empty).Trim();
+            }
+
+            ArBankStmtIcbc icbc = await _icbcRepository.FindAsync(stmtId);
+            if (icbc != null)
+            {
+                return IcbcBankName;
+            }
+
+            ArBankStmtCcb ccb = await _ccbRepository.FindAsync(stmtId);
+            if (ccb != null)
+            {
+                return CcbBankName;
+            }
+
+            ArBankStmtUnified unified = await _unifiedRepository.FindAsync(stmtId);
+            if (unified != null)
+            {
+                return (unified.payerBank ?? string.Empty).Trim();
+            }
+
+            return string.Empty;
+        }
+
+
+        /// <summary>
+        /// 依對帳單所在資料表回傳非 TW 收款帳號
+        /// </summary>
+        public async Task<string> ResolveMatchedBankAccount(Guid stmtId)
+        {
+            if (stmtId == Guid.Empty)
+            {
+                return string.Empty;
+            }
+
+            ArBankStmtQr qr = await _qrRepository.FindAsync(stmtId);
+            if (qr != null)
+            {
+                string thirdParty = (qr.thirdPartyOrderNo ?? string.Empty).Trim();
+                if (!string.IsNullOrWhiteSpace(thirdParty))
+                {
+                    return thirdParty;
+                }
+
+                return (qr.cardNo ?? string.Empty).Trim();
+            }
+
+            ArBankStmtIcbc icbc = await _icbcRepository.FindAsync(stmtId);
+            if (icbc != null)
+            {
+                return (icbc.ourAccount ?? string.Empty).Trim();
+            }
+
+            ArBankStmtCcb ccb = await _ccbRepository.FindAsync(stmtId);
+            if (ccb != null)
+            {
+                return (ccb.counterAccount ?? string.Empty).Trim();
+            }
+
+            ArBankStmtUnified unified = await _unifiedRepository.FindAsync(stmtId);
+            if (unified != null)
+            {
+                return (unified.ourAccount ?? string.Empty).Trim();
+            }
+
+            return string.Empty;
+        }
+
+        /// <summary>
+        /// Ar_Paymeny_Detail 富邦入帳金額加總
+        /// </summary>
+        public async Task<decimal> GetFubonAmount(List<string> bankList)
+        {
+            var amount = await (await _bankFubonRepository.GetQueryableAsync())
+                .Where(x => bankList.Contains(x.bank_account))
+                .SumAsync(x => x.amount);
+
+            return amount;
+        }
+
+        public async Task<Result<string>> fubonUpload(IFormFile file, string userid)
+        {
+            try
+            {
+                if (file == null || file.Length == 0)
+                    return ResultHelper.Error<string>(new Result<string>(),"File not provided");
+
+                var dataList = new List<ArBankFubon>();
+
+                using (var stream = file.OpenReadStream())
+                {
+                    var workbook = new XSSFWorkbook(stream);
+                    var sheet = workbook.GetSheetAt(0);
+
+                    // 從第二行開始讀取（第一行是 header）
+                    for (int i = 1; i <= sheet.LastRowNum; i++)
+                    {
+                        var row = sheet.GetRow(i);
+                        if (row == null) continue;
+
+                        // 第一列：bank_account
+                        var bankAccountCell = row.GetCell(0);
+                        if (bankAccountCell == null || string.IsNullOrWhiteSpace(bankAccountCell.ToString()))
+                            continue;
+
+                        string bankAccount = bankAccountCell.ToString().Trim();
+
+                        // 第二列：amount
+                        var amountCell = row.GetCell(1);
+                        if (amountCell == null)
+                            continue;
+
+                        decimal amount = 0;
+                        try
+                        {
+                            if (amountCell.CellType == CellType.Numeric)
+                            {
+                                amount = Convert.ToDecimal(amountCell.NumericCellValue);
+                            }
+                            else
+                            {
+                                amount = decimal.Parse(amountCell.ToString());
+                            }
+                        }
+                        catch
+                        {
+                            // 金額解析失敗，跳過此行
+                            continue;
+                        }
+
+                        dataList.Add(new ArBankFubon
+                        {
+                            bank_account = bankAccount,
+                            amount = amount,
+                            line_content = $"1",
+                            txn_time = DateTime.Now,
+                            cdate = DateTime.Now,
+                            cuser = userid,
+                        });
+                    }
+                }
+
+                if (!dataList.Any())
+                    return ResultHelper.Error<string>(new Result<string>());
+
+                // 處理新增或更新邏輯
+                await _bankFubonRepository.InsertManyAsync(dataList);
+                return ResultHelper.Success("Upload successful, " + dataList.Count + " records processed");
+            }
+            catch (Exception ex)
+            {
+                return ResultHelper.SystemError(new Result<string> (),ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// 依 stmt_id 依序查 QR／ICBC／CCB／Unified 取入帳金額（欄位同開立頁選已繳款單據）
+        /// </summary>
+        private async Task<decimal?> FindStmtAmount(Guid stmtId)
+        {
+            ArBankStmtQr qr = await _qrRepository.FindAsync(stmtId);
+            if (qr != null)
+            {
+                return qr.totalAmount;
+            }
+
+            ArBankStmtIcbc icbc = await _icbcRepository.FindAsync(stmtId);
+            if (icbc != null)
+            {
+                return icbc.creditAmount;
+            }
+
+            ArBankStmtCcb ccb = await _ccbRepository.FindAsync(stmtId);
+            if (ccb != null)
+            {
+                return ccb.creditAmount;
+            }
+
+            ArBankStmtUnified unified = await _unifiedRepository.FindAsync(stmtId);
+            if (unified != null)
+            {
+                return unified.amount;
+            }
+
+            return null;
         }
     }
 }

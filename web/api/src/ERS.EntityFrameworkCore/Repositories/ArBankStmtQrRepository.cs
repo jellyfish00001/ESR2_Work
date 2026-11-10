@@ -83,7 +83,7 @@ namespace ERS.EntityFrameworkCore.Repositories.Bank
             await dbContext.SaveChangesAsync();
         }
 
-        public async Task<List<ArBankStmtQr>> QueryPaidDocumentsAsync(DateTime paymentDate, string slipCode)
+        public async Task<List<ArBankStmtQr>> QueryPaidDocumentsAsync(DateTime paymentDate, string slipCode, string company) 
         {
             var dbContext = await GetDbContextAsync();
             return await dbContext.ArBankStmtQr
@@ -91,6 +91,7 @@ namespace ERS.EntityFrameworkCore.Repositories.Bank
                     !x.isdeleted &&
                     (string.IsNullOrEmpty(slipCode) || (x.icbcOrderNo ?? "").Contains(slipCode)) &&
                     x.txnTime.HasValue &&
+                    x.company == company &&
                     x.txnTime.Value.Date == paymentDate.Date &&
                     x.status == ERSConsts.ArPaymentBankStmtStatus.unposted.ToString())
                 .ToListAsync();
@@ -100,6 +101,16 @@ namespace ERS.EntityFrameworkCore.Repositories.Bank
         {
             var dbContext = await GetDbContextAsync();
             return await dbContext.ArBankStmtQr.FirstOrDefaultAsync(x => x.Id == id && !x.isdeleted);
+        }
+
+        public async Task<HashSet<string>> GetExistingOrderNosAsync(List<string> orderNos)
+        {
+            var dbContext = await GetDbContextAsync();
+            var existing = await dbContext.ArBankStmtQr
+                .Where(x => !x.isdeleted && orderNos.Contains(x.icbcOrderNo))
+                .Select(x => x.icbcOrderNo)
+                .ToListAsync();
+            return existing.ToHashSet();
         }
     }
 }

@@ -4,9 +4,11 @@
   "version": "1.0.0",
   "description": "ERS 可組裝 Playwright 回歸（繳款開立等）",
   "scripts": {
-    "auth": "playwright test --project=setup --headed --timeout=360000",
+    "auth": "playwright test --project=auth --timeout=600000",
+    "auth:wait": "node scripts/wait-auth-then.mjs",
     "test": "playwright test",
     "test:parallel": "node scripts/run-parallel-readonly.mjs",
+    "records:refresh": "node scripts/render-rno-records.mjs",
     "test:ui": "playwright test --ui",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "preflight": "node scripts/preflight.mjs",

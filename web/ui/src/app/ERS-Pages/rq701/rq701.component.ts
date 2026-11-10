@@ -14,6 +14,7 @@ import { format } from 'date-fns';
 import { formatDateOnly } from 'src/app/shared/service/date';
 import { Observable, Observer } from 'rxjs';
 import { CommonService } from 'src/app/shared/service/common.service';
+import { BDcompanyCategory } from 'src/app/shared/classes/data-item';
 import { FormatService } from 'src/app/shared/service/format.service';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { CryptoService } from 'src/app/shared/service/crypto.service';
@@ -239,6 +240,7 @@ export class RQ701Component implements OnInit, OnDestroy {
     }
     // 獲取使用者的成本部門資訊
     this.getGetCostDeptid(this.userInfo?.deptid, this.userInfo?.company);
+    this.headForm.controls.ext.setValue(this.userInfo?.phone);
     this.getEmployeeInfo();
     this.columnSubscribe();
     this.getRnoInfo();
@@ -481,6 +483,7 @@ export class RQ701Component implements OnInit, OnDestroy {
       }
     }
 
+
     // 核決部門：預設申請人部門
     const defaultDept = this.applicantInfo?.deptname ?? this.headForm?.controls?.dept?.value ?? '';
 
@@ -661,6 +664,7 @@ export class RQ701Component implements OnInit, OnDestroy {
       this.istemp = headData.istemp ?? 'N';
       this.templateName = headData.template_name ?? '';
       this.getEmployeeInfo();
+      this.headForm.controls.ext.setValue(headData.ext);
       if (headData.projectcode) {
         this.getProjectCode(headData.projectcode, headData.projectcode);
       }
@@ -850,7 +854,6 @@ export class RQ701Component implements OnInit, OnDestroy {
     this.headForm.controls.emplid.setValue(this.applicantInfo.emplid);
     this.headForm.controls.dept.setValue(this.applicantInfo.deptid);
     this.headForm.controls.payee.setValue(this.applicantInfo.cname);
-    this.headForm.controls.ext.setValue(this.applicantInfo.phone);
     this.isaccount = this.applicantInfo.isaccount;
 
     // 首次加載頁面
@@ -867,15 +870,15 @@ export class RQ701Component implements OnInit, OnDestroy {
       { userId: this.userInfo.emplid }
     ).subscribe((res) => {
       if (res && res.status === 200 && res.body != null) {
-        res.body.data?.map((o) => {
+        const companyCategories = (res.body.data || []) as BDcompanyCategory[];
+        this.commonSrv.excludeWHKHFromFormCompanyList(companyCategories).forEach((o) => {
           this.companyList.push({
             company: o.company,
             companyCategory: o.companyCategory,
             primary: o.primary,
             baseCurrency: o.baseCurrency,
             area: o.area,
-            companySap: o.companySap,
-            companyCode: o.companyCode
+            companySap: o.companySap
           });
         });
         // 如果有公司資料，預設選擇第一筆
@@ -2752,5 +2755,3 @@ export class RQ701Component implements OnInit, OnDestroy {
     });
   }
 }
-
-

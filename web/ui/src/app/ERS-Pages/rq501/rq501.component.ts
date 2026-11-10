@@ -1131,7 +1131,7 @@ export class RQ501Component implements OnInit, OnDestroy {
       { userId: this.userInfo.emplid }
     ).subscribe((res) => {
       if (res && res.status === 200 && res.body != null) {
-        this.companyList = res.body.data || [] as BDcompanyCategory[];
+        this.companyList = this.commonSrv.excludeWHKHFromFormCompanyList(res.body.data || [] as BDcompanyCategory[]);
 
         // 如果有公司資料，預設選擇第一筆
         if (this.companyList.length > 0) {
@@ -2503,7 +2503,7 @@ export class RQ501Component implements OnInit, OnDestroy {
 
                 // 計算該明細使用的預支金金額：取實報金額與未沖賬金額的較小值
                 const advanceAmountDec = Decimal.min(actualAmtDec, new Decimal(notChargeAmtDec));
-                console.log('advanceAmount',advanceAmountDec,actualAmt,notChargeAmtDec)
+                console.log('advanceAmount', advanceAmountDec, actualAmt, notChargeAmtDec)
                 x['advanceAmount'] = Number(advanceAmountDec.toFixed(2));
                 x['advanceCurrency'] = advanceData?.currency || null;
 
@@ -2533,9 +2533,9 @@ export class RQ501Component implements OnInit, OnDestroy {
               if (!x.invoice) {
                 hasEmptyInvDetail = true;
               }
-              });
+            });
             if (invoiceDetailList) {
-              if(invNoList.length !== invoiceDetailList.length) {
+              if (invNoList.length !== invoiceDetailList.length) {
                 this.message.warning(this.translate.instant('invalid-detail-invoice'));
               }
             }
@@ -2864,7 +2864,7 @@ export class RQ501Component implements OnInit, OnDestroy {
         }
       });
 
-      if(invNoList.length !== invoiceDetailList.length) {
+      if (invNoList.length !== invoiceDetailList.length) {
         this.message.error(this.translate.instant('invalid-detail-invoice'));
         pass = false;
       } else {
@@ -3686,35 +3686,35 @@ export class RQ501Component implements OnInit, OnDestroy {
   */
   checkDetailAdvanceAmount() {
     if (this.listTableData?.length > 0) {
-        //檢查重新送出的單據沖銷預支金的金額與可沖銷金額
-        let abnormalChargeAgainst = false;
-        this.listTableData.forEach(x => {
-          if (x.advanceRno) {
-            const advanceData = this.chargeAgainstTableData.filter(
-              (f) => f.advanceFundRno == x.advanceRno
-            )[0];
-            if (advanceData) {
-              const notChargeAmtDec = advanceData?.notChargeAgainstAmt ?? 0;
-              if (notChargeAmtDec < x.toLocalAmt) {
-                //预支金可冲销金额小于原本单据申请的金额时，更新明细的可冲销金额
-                x.advanceAmount = notChargeAmtDec;
-                abnormalChargeAgainst = true;
-              }
-            } else {
-              //明细使用的预支金单已不在可选冲销单里面,清空这笔明细的预支金内容
-              x.advanceAmount = null;
-              x.advanceRno = null
+      //檢查重新送出的單據沖銷預支金的金額與可沖銷金額
+      let abnormalChargeAgainst = false;
+      this.listTableData.forEach(x => {
+        if (x.advanceRno) {
+          const advanceData = this.chargeAgainstTableData.filter(
+            (f) => f.advanceFundRno == x.advanceRno
+          )[0];
+          if (advanceData) {
+            const notChargeAmtDec = advanceData?.notChargeAgainstAmt ?? 0;
+            if (notChargeAmtDec < x.toLocalAmt) {
+              //预支金可冲销金额小于原本单据申请的金额时，更新明细的可冲销金额
+              x.advanceAmount = notChargeAmtDec;
               abnormalChargeAgainst = true;
             }
+          } else {
+            //明细使用的预支金单已不在可选冲销单里面,清空这笔明细的预支金内容
+            x.advanceAmount = null;
+            x.advanceRno = null
+            abnormalChargeAgainst = true;
           }
-        });
-        if (abnormalChargeAgainst) {
-          this.setStatistic();
-          this.message.warning(this.translate.instant('abnormalChargeAgainst'));
-          this.isSpinning = false;
-          this.isSaveLoading = false;
-          return;
         }
+      });
+      if (abnormalChargeAgainst) {
+        this.setStatistic();
+        this.message.warning(this.translate.instant('abnormalChargeAgainst'));
+        this.isSpinning = false;
+        this.isSaveLoading = false;
+        return;
+      }
     }
   }
 
@@ -3726,30 +3726,30 @@ export class RQ501Component implements OnInit, OnDestroy {
     });
 
     this.listTableData?.forEach(item => {
-      totalAmt = item.toLocalAmt  + totalAmt;
+      totalAmt = item.toLocalAmt + totalAmt;
     });
 
     if (totalAmt !== totalInvAmt) {
-        this.modal.confirm({
-              nzTitle: this.translate.instant('submitCheck'),
-              nzContent: this.translate.instant('different-total-amount'),
-              nzOkText: this.translate.instant('yes'),
-              nzCancelText: this.translate.instant('no'),
-              nzOnOk: () => {
-                // 在这里执行确认后的逻辑
-                if (key === 'save') {
-                  this.save();
-                } else {
-                  this.submit();
-                }
-              },
-              nzOnCancel: () => {
-              this.isSpinning = false;
-              this.isSaveLoading = false;
-                return;
-                // 在这里执行取消后的逻辑
-              }
-            });
+      this.modal.confirm({
+        nzTitle: this.translate.instant('submitCheck'),
+        nzContent: this.translate.instant('different-total-amount'),
+        nzOkText: this.translate.instant('yes'),
+        nzCancelText: this.translate.instant('no'),
+        nzOnOk: () => {
+          // 在这里执行确认后的逻辑
+          if (key === 'save') {
+            this.save();
+          } else {
+            this.submit();
+          }
+        },
+        nzOnCancel: () => {
+          this.isSpinning = false;
+          this.isSaveLoading = false;
+          return;
+          // 在这里执行取消后的逻辑
+        }
+      });
     } else {
       if (key === 'save') {
         this.save();
@@ -3759,7 +3759,7 @@ export class RQ501Component implements OnInit, OnDestroy {
     }
   }
 
-  print(){
+  print() {
     this.commonSrv.print(new Set<string>([this.headForm.controls.rno.value]))
   }
 

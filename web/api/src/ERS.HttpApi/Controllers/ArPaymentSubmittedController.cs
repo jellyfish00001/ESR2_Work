@@ -63,9 +63,9 @@ namespace ERS.Controllers
         /// 取消繳款單（temporary／pending_approval）
         /// </summary>
         [HttpPost("cancel")]
-        public async Task<Result<string>> Cancel([FromQuery] string rno)
+        public async Task<Result<string>> Cancel([FromQuery] string rno , [FromQuery] string reason)
         {
-            return await _arPaymentSubmittedDomainService.Cancel(rno, this.userId);
+            return await _arPaymentSubmittedDomainService.Cancel(rno, this.userId, reason);
         }
     }
 }

@@ -2,11 +2,45 @@ import { NzUploadFile } from 'ng-zorro-antd/upload';
 
 export type PaymentSlipStatus = 'temporary' | 'pending_approval' | 'approved' | 'rejected' | 'returned' | 'canceled';
 
+/** 繳款類別代碼（大寫）對應 i18n key */
+export const PAYMENT_TYPE_I18N_KEYS: Readonly<Record<string, string>> = {
+  AR01: 'ar_payment_type_code_ar01',
+  AR02: 'ar_payment_type_code_ar02',
+  AR03: 'ar_payment_type_code_ar03',
+  AR04: 'ar_payment_type_code_ar04',
+  AR05: 'ar_payment_type_code_ar05',
+  AR06: 'ar_payment_type_code_ar06',
+  AR07: 'ar_payment_type_code_ar07',
+  AR08: 'ar_payment_type_code_ar08',
+  AR09: 'ar_payment_type_code_ar09',
+  AR10: 'ar_payment_type_code_ar10',
+  AR11: 'ar_payment_type_code_ar11',
+  ARWW: 'ar_payment_type_code_arww'
+};
+
+/** 繳款方式 對應 i18n key */
+export const PAYMENT_METHOD_I18N_KEYS: Readonly<Record<string, string>> = {
+  QR : "ar-QR",
+  CASH: "ar-CASH",
+  REMIT: "ar-REMIT",
+};
+
+/** 繳款狀態 對應 i18n key */
+export const PAYMENT_STATUS_I18N_KEYS: Readonly<Record<string, string>> = {
+  Unpaid: "ar-payment-submitted.check-unpaid",
+  Paid: "ar-payment-submitted.check-paid",
+  IncorrectAmount: "ar-payment-approved.check-incorrect",
+  Overpaid: "overpaid",
+  Shortfall: "shortfall",
+  Even: "even",
+};
+
 export interface ArPaymentHeadDto {
   Id?: string;
   rno?: string;
   formcode?: string;
   company?: string;
+  companysap? : string;
   payment_method?: string;
   payment_type?: string;
   /** 繳款事項（最大 100 字元） */
@@ -17,8 +51,10 @@ export interface ArPaymentHeadDto {
   applicant_name?: string;
   mobile_barcode?: string;
   donate_invoice?: string;
+  charity_descr?: string;
   print_invoice?: string;
   charity_id?: string;
+  charity_name?: string;
   total_amount?: number;
   status?: PaymentSlipStatus | string;
   check_status?: string;
@@ -26,6 +62,7 @@ export interface ArPaymentHeadDto {
   cuser?: string;
   mdate?: string;
   muser?: string;
+  area?: string;
 }
 
 export interface ArPaymentDetailDto {
@@ -68,6 +105,8 @@ export interface ArPaymentDetailDto {
   actual_amount?: string;
   /** UI-only：個人支付編碼（QR），不持久化 */
   slip_code?: string;
+  /** UI-only：已儲存收據對應的明細順序 */
+  receipt_item?: number;
   cdate?: string;
   cuser?: string;
   mdate?: string;
@@ -92,6 +131,16 @@ export interface ArPaymentFileDto {
   muser?: string;
 }
 
+export interface ArPaymentReceiptFile {
+  item?: number;
+  category?: string;
+  status?: string;
+  name?: string;
+  filename?: string;
+  url?: string;
+  originFileObj?: File;
+}
+
 export interface ArPaymentProjectDto {
   Id?: string;
   rno?: string;
@@ -113,12 +162,17 @@ export interface ArPaymentSlipResponse {
   details: ArPaymentDetailDto[];
   files: ArPaymentFileDto[];
   projects?: ArPaymentProjectDto[];
+  option?: ArPaymentOption;
   uploadedFiles?: File[];
 }
 
 export interface ArPaymentSlipOptions {
   companies: ArPaymentCompanyOption[];
   paymentOptions: ArPaymentOption[];
+  /** TW 富邦銀行代碼（後端 appsettings Fubon:BankCode） */
+  fubon_bank_code?: string;
+  /** TW 富邦銀行名稱（後端 appsettings Fubon:BankName） */
+  fubon_bank_name?: string;
 }
 
 export interface ArPaymentCompanyOption {
@@ -127,6 +181,7 @@ export interface ArPaymentCompanyOption {
   area?: string;
   baseCurrency?: string;
   primary?: boolean;
+  companySap?: string;
 }
 
 export interface ArPaymentOption {
@@ -142,6 +197,9 @@ export interface ArPaymentOption {
   customerCode?: string;
   costCenter?: string;
   sop_path_url?: string;
+  tax_rate?: number;
+  tax_gl_account?: string;
+  comments?: string;
 }
 
 export interface ArPaymentSlipFile extends NzUploadFile {
@@ -173,4 +231,16 @@ export interface ArApprovalFlowDto {
   approvedate?: string;
   count?: number;
   order?: number;
+}
+
+/** 開立發票預覽資料 */
+export interface  ArPaymentPriviewDto {
+  rno?: string;
+  company?: string;
+  payment_subject?: string;
+  applicant_name?: string;
+  check_status?: string;
+  cdate?: string;
+  amount?: number;
+  detailCount?: string;
 }

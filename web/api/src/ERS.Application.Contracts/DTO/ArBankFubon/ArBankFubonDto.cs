@@ -13,9 +13,9 @@ namespace ERS.DTO.ArBankFubon
         public Guid Id { get; set; }
 
         /// <summary>
-        /// FTP檔名
+        /// 字串內容
         /// </summary>
-        public string file_name { get; set; }
+        public string line_content { get; set; }
 
         /// <summary>
         /// 交易時間

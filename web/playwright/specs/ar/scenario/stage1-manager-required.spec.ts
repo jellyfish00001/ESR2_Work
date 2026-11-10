@@ -18,6 +18,10 @@ import {
 
 /** Step names come from bd_treelevel.levelname (Department／Division) with Department Manager as fallback */
 const MANAGER_STEP = /^(Department|Division)$|Dept.?Manager|Department Manager|主管/i;
+/** 遺失賠償以繳款類別代碼判斷，不比對名稱 */
+const PROJECT_LOSS_TYPE = 'AR02';
+/** CASH 送出需資金關人員，非 TW 主管鏈案例改用匯款以免被資金關擋下 */
+const NON_CASH_METHOD = process.env.ERS_AR_NON_TW_METHOD || 'REMIT';
 
 type PaymentItemRow = Record<string, unknown> & {
     Id?: string; id?: string; company?: string; person_in_charge?: string; payment_type_code?: string;
@@ -74,23 +78,13 @@ test('[APV-02] @ar @scenario loss compensation requires manager approval', async
     );
 
     const options = await 讀取開立事項選項(page);
-    const item = options.find((option) => {
-        const labels = [
-            option.name,
-            option.paymentTypeNameZhtw,
-            option.paymentTypeNameZhcn,
-            option.paymentTypeNameEn,
-        ]
-            .filter(Boolean)
-            .join(' ');
-        return option.company === 'WHQ' && /遺失賠償|遗失赔偿|loss compensation|lost compensation/i.test(labels);
-    });
-    缺測資則略過(!item, 'DATA_NOT_AVAILABLE：目前可用 WHQ options 無遺失賠償事項');
+    const hasLossType = options.some((option) =>
+        option.company === 'WHQ' && option.paymentTypeCode === PROJECT_LOSS_TYPE);
+    缺測資則略過(!hasLossType, `DATA_NOT_AVAILABLE：目前可用 WHQ options 無 ${PROJECT_LOSS_TYPE} 遺失賠償事項`);
 
     const seeded = await seedPendingApproval(page, {
         company: 'WHQ',
-        paymentType: item!.paymentTypeCode,
-        paymentSubject: item!.code,
+        paymentType: PROJECT_LOSS_TYPE,
     });
     const before = await 查詢單據簽核流程(page, seeded.rno);
     expect(before.some((flow) => /^Person In Charge$/i.test(String(flow.stepname || '')))).toBeTruthy();
@@ -175,6 +169,7 @@ test('[APV-03] @ar @scenario non TW stage1 includes department manager approval'
         company,
         paymentType: item!.payment_type_code,
         paymentSubject: item!.payment_subject,
+        paymentMethod: NON_CASH_METHOD,
         skipIfMissingDepartmentManager: true,
     });
     const runId = new Date().toISOString().replace(/\D/g, '').slice(0, 14);

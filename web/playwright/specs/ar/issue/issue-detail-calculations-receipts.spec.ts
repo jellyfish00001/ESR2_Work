@@ -31,9 +31,9 @@ async function assertAmounts(
     amountLc: string,
     beforeTax: string,
 ): Promise<void> {
-    await modal.locator('[formcontrolname="amount"]').fill(amount);
-    await expect(modal.locator('[formcontrolname="amount_lc"]')).toHaveValue(amountLc);
-    await expect(modal.locator('[formcontrolname="amount_before_tax_lc"]')).toHaveValue(beforeTax);
+    await modal.locator('[formcontrolname="amount"] input').fill(amount);
+    await expect(modal.locator('[formcontrolname="amount_lc"] input')).toHaveValue(amountLc);
+    await expect(modal.locator('[formcontrolname="amount_before_tax_lc"] input')).toHaveValue(beforeTax);
     await pageEscape(modal);
 }
 
@@ -105,7 +105,7 @@ test('[ISS-62] @ar @issue receipt preview opens in modal', async ({ page }) => {
     await openIssue(page);
     const modal = await openDetail(page, 'WZS', 'A00');
     await modal.locator('[formcontrolname="payer_name"]').fill('Playwright receipt preview');
-    await modal.locator('[formcontrolname="amount"]').fill('105');
+    await modal.locator('[formcontrolname="amount"] input').fill('105');
     await modal.locator('label[nz-checkbox]').click();
     await modal.getByRole('button', { name: tRegex('receipt-preview') }).click();
 

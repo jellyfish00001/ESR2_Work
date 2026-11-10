@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel.DataAnnotations;
 
 namespace ERS.DTO.ArBankStmt
 {
@@ -15,6 +16,7 @@ namespace ERS.DTO.ArBankStmt
         public DateTime? postDate { get; set; }
         public string summary { get; set; }
         public string remark { get; set; }
+        [Required]
         public string detailNo { get; set; }
         public string corpSeqNo { get; set; }
         public string voucherType { get; set; }

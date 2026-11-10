@@ -174,7 +174,7 @@ export class RQ601Component extends BaseComponent implements OnInit, OnDestroy {
       exchangeRate: [null],
       toLocalCurrAmount: [null],
       remark: [null],
-      invoiceDetailList: [[],[Validators.required]],
+      invoiceDetailList: [[], [Validators.required]],
       disabled: [false],
       id: [this.keyId],
       senarioid: [null],
@@ -256,8 +256,8 @@ export class RQ601Component extends BaseComponent implements OnInit, OnDestroy {
           this.applicantInfo = res;
           this.commonSrv.getCompanyList(value).toPromise().then(
             (data) => {
-            this.payeeCompanyList = data
-          });
+              this.payeeCompanyList = data
+            });
           let costDeptInfo = await this.getGetCostDeptid(this.applicantInfo?.deptid, this.applicantInfo?.company);
           if (costDeptInfo) {
             this.applicantInfo.costdeptid = costDeptInfo?.body?.data;
@@ -309,7 +309,7 @@ export class RQ601Component extends BaseComponent implements OnInit, OnDestroy {
     this.listForm.controls.feeType.valueChanges.subscribe((value) => {
       if (!!value) {
         let data = this.sceneList.filter((o) => o.id == value)[0];
-        console.log('sceneList',this.sceneList)
+        console.log('sceneList', this.sceneList)
         this.listForm.controls.senarioid.setValue(data?.id);
         const expenseItem = this.expensecodeList.find(item => item.expcode === data?.expensecode);
         this.expname = data?.expensecode
@@ -466,8 +466,8 @@ export class RQ601Component extends BaseComponent implements OnInit, OnDestroy {
       this.headForm.controls.payee.setValue(headData?.payeeId); // 收款人工號
       await this.commonSrv.getCompanyList(headData?.payeeId).toPromise().then(
         (data) => {
-        this.payeeCompanyList = data
-      });
+          this.payeeCompanyList = data
+        });
       this.headForm.controls.payeeName.setValue(headData?.payeename); // 收款人姓名
       this.headForm.controls.rno.setValue(headData?.rno); //報銷單號
       this.headForm.controls.status.setValue(headData?.status); // 狀態
@@ -782,7 +782,7 @@ export class RQ601Component extends BaseComponent implements OnInit, OnDestroy {
   getCompanyData(value: string) {
     this.commonSrv.getCompanyList(value).subscribe({
       next: (data) => {
-        this.companyList = (data || []) as BDcompanyCategory[];
+        this.companyList = this.commonSrv.excludeWHKHFromFormCompanyList(data || []) as BDcompanyCategory[];
         if (this.companyList.length > 0) {
           this.companyList.sort((a, b) => (a.primary === b.primary ? 0 : a.primary ? -1 : 1));
           if (this.companyList[0].primary && !this.headForm.controls.rno.value) {
@@ -1862,7 +1862,7 @@ export class RQ601Component extends BaseComponent implements OnInit, OnDestroy {
     this.commonSrv.DownloadInvs(totalDetailTableData);
   }
 
-  print(){
+  print() {
     this.commonSrv.print(new Set<string>([this.rno]))
   }
 

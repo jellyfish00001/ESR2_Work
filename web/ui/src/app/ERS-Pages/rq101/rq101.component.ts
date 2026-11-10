@@ -730,7 +730,7 @@ export class RQ101Component implements OnInit, OnDestroy {
 
           this.commonSrv.getCompanyList(value).toPromise().then(
             (data) => {
-            this.payeeCompanyList = data
+              this.payeeCompanyList = data
             });
           this.payeeInfo = res;
           this.applicantInfo = res;
@@ -1248,6 +1248,7 @@ export class RQ101Component implements OnInit, OnDestroy {
         let defaultUser: Approver = { emplid: this.userInfo?.emplid, name: this.userInfo?.cname, nameA: this.userInfo?.ename, display: this.userInfo?.ename };
         this.employeeInfoList.push(defaultUser);
         this.headForm.controls.selectedUser.setValue(this.employeeInfoList[0]);
+        this.headForm.controls.ext.setValue(this.userInfo?.phone);
         this.getEmployeeInfo();
       }
     });
@@ -1296,7 +1297,7 @@ export class RQ101Component implements OnInit, OnDestroy {
       this.headForm.controls.emplid.setValue(headData?.payeeId);
       await this.commonSrv.getCompanyList(headData?.payeeId).toPromise().then(
         (data) => {
-        this.payeeCompanyList = data
+          this.payeeCompanyList = data
         });
       let defaultUser: Approver = { emplid: headData?.payeeId, name: headData?.payeename, nameA: null, display: headData?.payeename };
       this.employeeInfoList.push(defaultUser);
@@ -1681,7 +1682,6 @@ export class RQ101Component implements OnInit, OnDestroy {
       this.headForm.controls.applicantName.setValue(this.userInfo?.cname); //申请人姓名
       this.headForm.controls.applicantDept.setValue(this.userInfo?.deptid); //申请人部门
     }
-    this.headForm.controls.ext.setValue(this.applicantInfo.phone);
     this.costdeptid = this.applicantInfo.costdeptid;
     if (!this.isaccount && this.unCheckBankCompanyLs.indexOf(this.headForm.controls.companyCode.value) === -1 && this.headForm.controls.companyCode.value) {
       this.message.error(this.translate.instant('have-not-bank-card'), {
@@ -3139,7 +3139,7 @@ export class RQ101Component implements OnInit, OnDestroy {
         });
         //折让单的发票不参与税额计算
         if (sceneInfo.expensecode !== 'EXP56') {
-        totalDetailTableData = totalDetailTableData.concat(o.invoiceDetailList);
+          totalDetailTableData = totalDetailTableData.concat(o.invoiceDetailList);
         }
         actualTotal += o.actualAmt;
       });
@@ -4044,8 +4044,8 @@ export class RQ101Component implements OnInit, OnDestroy {
               this.isSaveLoading = false;
               return;
             }
+          }
         }
-      }
 
       }
     }
@@ -4614,7 +4614,7 @@ export class RQ101Component implements OnInit, OnDestroy {
     this.Service.doGet(
       this.EnvironmentconfigService.authConfig.ersUrl + URLConst.QueryCategoryListByUserId, { userId: userId }).subscribe((res) => {
         if (res && res.status === 200 && res.body != null) {
-          this.companyList = res.body.data || [] as BDcompanyCategory[];
+          this.companyList = this.commonSrv.excludeWHKHFromFormCompanyList(res.body.data || [] as BDcompanyCategory[]);
           if (this.companyList.length > 0) {
             this.companyList.sort((a, b) => {
               // 按 primary 排序，true 的排在前面

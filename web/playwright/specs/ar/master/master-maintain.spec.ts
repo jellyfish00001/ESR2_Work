@@ -21,7 +21,8 @@ const ACCOUNT_CODE = 'AGENTTEST-MST11';
 const SUBJECT_MAX = 100;
 const INVOICE_MAX = 256;
 const ACCOUNT_CODE_MAX = 50;
-const PAYMENT_ITEM_COLUMNS = 17;
+/** 與後端 GetExcelHeaderTexts／ReadUploadRows 一致（含 tax_rate） */
+const PAYMENT_ITEM_COLUMNS = 18;
 const CUSTOMER_COLUMNS = 5;
 const BARCODE_ROLE_EMPLID = '10708307';
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -87,25 +88,30 @@ async function paymentTypeCode(page: Page): Promise<string> {
 function validItem(typeCode: string, subject: string): Record<string, unknown> {
     return {
         company: COMPANY, payment_type_code: typeCode, payment_subject: subject, payment_subject_module: MODULE_NONE,
-        invoice_name: 'AGENT-TEST invoice', gl_account: GL_ACCOUNT, tax_gl_account: '', tax_code: '', assignment: '',
-        cost_center: '', profit_center: '', customer_code: '', finance1_pic: FINANCE1, finance2_pic: '',
+        invoice_name: 'AGENT-TEST invoice', gl_account: GL_ACCOUNT, tax_gl_account: '', tax_rate: 0.05, tax_code: '',
+        assignment: '', cost_center: '', profit_center: '', customer_code: '', finance1_pic: FINANCE1, finance2_pic: '',
         person_in_charge: '', comments: `AGENT-TEST ${RUN}`, isenable: 'Y', clear_sop: false, assignSteps: [],
     };
 }
 
-/** One upload row in the backend column order */
+/** One upload row in the backend column order（index 7 = tax_rate） */
 function uploadRow(typeCode: string, subject: string, overrides: Partial<Record<number, string>> = {}): string[] {
-    const row = [COMPANY, typeCode, subject, MODULE_NONE, 'AGENT-TEST invoice', GL_ACCOUNT, '', '', '', '', '', '',
-        FINANCE1, '', '', `AGENT-TEST ${RUN}`, 'Y'];
+    const row = [
+        COMPANY, typeCode, subject, MODULE_NONE, 'AGENT-TEST invoice', GL_ACCOUNT, '',
+        '0.05', '', '', '', '', '',
+        FINANCE1, '', '', `AGENT-TEST ${RUN}`, 'Y',
+    ];
     for (const [index, value] of Object.entries(overrides)) {
         row[Number(index)] = value ?? '';
     }
     return row;
 }
 
-const UPLOAD_HEADER = ['company', 'payment_type_code', 'payment_subject', 'payment_subject_module', 'invoice_name',
-    'gl_account', 'tax_gl_account', 'tax_code', 'assignment', 'cost_center', 'profit_center', 'customer_code',
-    'finance1_pic', 'finance2_pic', 'person_in_charge', 'comments', 'isenable'];
+const UPLOAD_HEADER = [
+    'company', 'payment_type_code', 'payment_subject', 'payment_subject_module', 'invoice_name',
+    'gl_account', 'tax_gl_account', 'tax_rate', 'tax_code', 'assignment', 'cost_center', 'profit_center',
+    'customer_code', 'finance1_pic', 'finance2_pic', 'person_in_charge', 'comments', 'isenable',
+];
 
 /** Pick an nz-select option by form control name; server-search selects get the keyword typed first */
 async function pickOption(page: Page, scope: Locator, control: string, keyword: string, option: string | RegExp): Promise<void> {
@@ -115,6 +121,29 @@ async function pickOption(page: Page, scope: Locator, control: string, keyword: 
     const item = page.locator('.cdk-overlay-pane:visible nz-option-item').filter({ hasText: option }).first();
     await expect(item, `${control} option ${String(option)}`).toBeVisible({ timeout: 15_000 });
     await item.click();
+}
+
+/** 正規式跳脫 */
+function escapeRegExp(value: string): string {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** 編輯視窗公司下拉中第一個非 TW 地區的公司；沒有則回空字串 */
+async function nonTwCompany(page: Page, modal: Locator): Promise<string> {
+    const userId = await page.evaluate(() => localStorage.getItem('sessionChangeUserNo') || localStorage.getItem('userId') || '');
+    const body = await callApi<Array<{ company?: string; companyCategory?: string; area?: string }>>(
+        page, 'GET', `/api/BDCompanyCategory/GetCategoryListByUserId?userId=${encodeURIComponent(userId)}`);
+    const nonTwCodes = new Set<string>();
+    for (const row of body.data || []) {
+        if (String(row.area || '').trim().toUpperCase() !== 'TW') {
+            [row.companyCategory, row.company].forEach((code) => code?.trim() && nonTwCodes.add(code.trim()));
+        }
+    }
+    const select = modal.locator('nz-select[formcontrolname="company"]').first();
+    await select.click();
+    const options = (await page.locator('.cdk-overlay-pane:visible nz-option-item').allTextContents()).map((text) => text.trim());
+    await page.keyboard.press('Escape');
+    return options.find((code) => nonTwCodes.has(code)) || '';
 }
 
 /** Narrow the payment item list to one subject through the query form */
@@ -167,6 +196,30 @@ test.describe('payment item maintenance', () => {
                 await expect(modal).toBeVisible();
                 await expect(modal.locator('input[formcontrolname="payment_subject"]')).toHaveAttribute('maxlength', String(SUBJECT_MAX));
                 await expect(modal.locator('input[formcontrolname="invoice_name"]')).toHaveAttribute('maxlength', String(INVOICE_MAX));
+                // TW 公司新增：稅率自動 0.05 且唯讀
+                await pickOption(page, modal, 'company', COMPANY, new RegExp(`^\\s*${COMPANY}\\s*$`));
+                const addTaxRate = modal.locator('input[formcontrolname="tax_rate"]');
+                await expect(addTaxRate, 'TW add auto-fills tax_rate 0.05').toHaveValue('0.05');
+                await expect(addTaxRate, 'TW add tax_rate is read-only').toBeDisabled();
+                const taxRateItem = modal.locator('nz-form-item').filter({ has: page.locator('input[formcontrolname="tax_rate"]') });
+                await taxRateItem.locator('.ant-form-item-tooltip').hover({ timeout: 10_000 });
+                await expect(page.locator('.ant-tooltip-inner').filter({ hasText: tRegex('ar-sys-payment-item.tax-rate-hint') }),
+                    'Tax rate label explains the 0～1 decimal rule').toBeVisible();
+                const nonTw = await nonTwCompany(page, modal);
+                缺測資則略過(!nonTw, 'DATA_NOT_AVAILABLE：no non-TW company in the payment item company list');
+                await pickOption(page, modal, 'company', nonTw, new RegExp(`^\\s*${escapeRegExp(nonTw)}\\s*$`));
+                await expect(addTaxRate, 'Switching company clears the TW 0.05').toHaveValue('');
+                await expect(addTaxRate, 'Non-TW tax_rate is editable').toBeEnabled();
+                const overMax = taxRateItem.getByText(tRegex('ar-sys-payment-item.tax-rate-over-max'));
+                await addTaxRate.fill('5');
+                await expect(overMax, 'Tax rate over 1 shows the reason').toBeVisible();
+                await addTaxRate.fill('0.05');
+                await expect(overMax, 'Valid tax rate clears the reason').toBeHidden();
+                await addTaxRate.fill('-1');
+                await expect(taxRateItem.getByText(tRegex('ar-sys-payment-item.tax-rate-under-min'))).toBeVisible();
+                await pickOption(page, modal, 'company', COMPANY, new RegExp(`^\\s*${COMPANY}\\s*$`));
+                await expect(addTaxRate, 'Switching back to TW re-fills 0.05').toHaveValue('0.05');
+                await expect(addTaxRate).toBeDisabled();
                 await modal.locator('.ant-modal-footer button').last().click();
                 await expect(page.locator('.ant-message').getByText(tRegex('fill-in-form'))).toBeVisible();
                 await expect(modal.locator('.ant-form-item-has-error').first(), 'Required fields are flagged').toBeVisible();
@@ -194,6 +247,7 @@ test.describe('payment item maintenance', () => {
             expect(noInvoice.status, 'TW company without invoice name is rejected').not.toBe(1);
             expect(noInvoice.message).toMatch(apiTextRegex('ArSysPaymentItem-InvoiceNameRequiredForTw'));
 
+            // tax_rate：TW 無論送入何值皆強制 0.05（非 TW 的必填／0～1 由 ValidateTaxRate 擋）
             const longSubject = `${MST10_SUBJECT} `.padEnd(SUBJECT_MAX + 1, 'X');
             const tooLong = await callApi(page, 'POST', ITEM_API, validItem(typeCode, longSubject));
             expect(tooLong.status, `Subject over ${SUBJECT_MAX} characters is rejected`).not.toBe(1);
@@ -220,13 +274,33 @@ test.describe('payment item maintenance', () => {
             expect(await queryItems(page, badFinanceSubject), 'Probe row is not left behind').toHaveLength(0);
             expect(await queryItems(page, MST10_SUBJECT), 'Rejected saves write nothing').toHaveLength(0);
 
-            const created = await callApi<string>(page, 'POST', ITEM_API, validItem(typeCode, MST10_SUBJECT));
+            const created = await callApi<string>(page, 'POST', ITEM_API, {
+                ...validItem(typeCode, MST10_SUBJECT), tax_rate: 0.99,
+            });
             expect(created.status, `Valid item is saved: ${created.message}`).toBe(1);
             const rows = await queryItems(page, MST10_SUBJECT);
             expect(rows).toHaveLength(1);
             createdId = idOf(rows[0]);
             expect(createdId).toBe(String(created.data));
             expect(rows[0].finance1_pic).toBe(FINANCE1);
+            expect(Number(rows[0].tax_rate), 'TW company forces tax_rate 0.05').toBe(0.05);
+
+            // 列表 UI 稅率欄取自查詢回傳的 tax_rate（ar_sys_payment_item.tax_rate）
+            const listRow = await queryItemInUi(page, typeCode, MST10_SUBJECT);
+            await expect(listRow).toHaveCount(1);
+            const headers = await page.locator('nz-table thead th').allTextContents();
+            const taxIdx = headers.findIndex((h) => /稅率|Tax Rate/i.test(h.trim()));
+            expect(taxIdx, `tax_rate column present: ${headers.join('|')}`).toBeGreaterThanOrEqual(0);
+            await expect(listRow.locator('td').nth(taxIdx)).toHaveText(/0\.05/);
+
+            // TW 編輯：稅率從 DB 帶出且仍唯讀
+            await listRow.locator('a, button').filter({ hasText: /編輯|修改|Edit/i }).first().click();
+            await expect(modal).toBeVisible();
+            const editTaxRate = modal.locator('input[formcontrolname="tax_rate"]');
+            await expect(editTaxRate, 'TW edit loads tax_rate from DB').toHaveValue('0.05');
+            await expect(editTaxRate, 'TW edit tax_rate stays read-only').toBeDisabled();
+            await modal.locator('.ant-modal-footer button').first().click();
+            await expect(modal).toBeHidden();
 
             const duplicate = await callApi(page, 'POST', ITEM_API, validItem(typeCode, MST10_SUBJECT));
             expect(duplicate.status, 'Same company, type and subject is rejected').not.toBe(1);
@@ -250,8 +324,10 @@ test.describe('payment item maintenance', () => {
             const rejected = await uploadExcel(page, `${ITEM_API}/upload`, [
                 UPLOAD_HEADER,
                 uploadRow(typeCode, MST14_SUBJECT),
-                uploadRow(typeCode, `${MST14_SUBJECT} B`, { 5: 'NO-SUCH-GL', 12: '' }),
-                uploadRow(typeCode, `${MST14_SUBJECT} C`, { 16: 'X' }),
+                // index 5=gl_account；13=finance1_pic（tax_rate 插入後右移）
+                uploadRow(typeCode, `${MST14_SUBJECT} B`, { 5: 'NO-SUCH-GL', 13: '' }),
+                // index 17=isenable
+                uploadRow(typeCode, `${MST14_SUBJECT} C`, { 17: 'X' }),
             ]);
             expect(rejected.status, 'Any bad row rejects the whole file').not.toBe(1);
             expect(rejected.message, 'Row 3 errors are reported').toMatch(/Row 3:/);
@@ -269,7 +345,8 @@ test.describe('payment item maintenance', () => {
                 buffer: writeXlsx([
                     UPLOAD_HEADER,
                     uploadRow(typeCode, MST14_SUBJECT),
-                    uploadRow(typeCode, MST10_SUBJECT, { 15: `AGENT-TEST upsert ${RUN}` }),
+                    // index 16=comments
+                    uploadRow(typeCode, MST10_SUBJECT, { 16: `AGENT-TEST upsert ${RUN}` }),
                 ]),
             });
             const response = page.waitForResponse((res) => res.url().includes(`${ITEM_API}/upload`));
@@ -307,8 +384,9 @@ test.describe('payment item maintenance', () => {
             expect(data.every((row) => row[0] === COMPANY), 'Only the queried company').toBe(true);
             const mine = data.find((row) => row[2] === MST10_SUBJECT);
             expect(mine, 'AGENT-TEST item is in the file').toBeTruthy();
-            expect(mine![12], 'Finance 1 is exported as the employee name').not.toBe(FINANCE1);
-            expect(mine![12]).not.toBe('');
+            expect(Number(mine![7]), 'tax_rate column exports ar_sys_payment_item.tax_rate').toBe(0.05);
+            // index 13=finance1_pic（Excel 匯出工號）
+            expect(String(mine![13]).trim(), 'Finance 1 emplid is exported').toBe(FINANCE1);
         });
 
     test('[MST-16] payment item delete asks for confirmation and soft deletes only the chosen row',

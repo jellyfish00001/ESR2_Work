@@ -23,6 +23,7 @@
 | [14-master-data](./14-master-data.md) | 繳款事項、會科、手機條碼、客戶代碼主檔 | MST- |
 | [15-bank-statement-upload](./15-bank-statement-upload.md) | 銀行明細上傳（空白，待撰寫） | BNK- |
 | [16-payment-jobs](./16-payment-jobs.md) | 收款抓取／狀態比對／金額比對／SAP 拋送（空白，待撰寫） | JOB- |
+| [17-ar-mail-content](./17-ar-mail-content.md) | 繳款信件內容／格式（TW／CN、Outlook ERS_DEV） | MAIL-／SUP-MAIL- |
 
 > **備註欄的「無測資 skip」「無條件 skip」是舊寫法**：現在缺資料時先依 [BUILD-PLAN 7.1](../BUILD-PLAN.md) 補 `AGENT-TEST` 基本資料，補不出來才 skip，並寫明缺什麼
 
@@ -37,6 +38,7 @@
 | MST- | 主檔 |
 | BNK- | 銀行明細上傳 |
 | JOB- | 排程與比對 |
+| MAIL- | 繳款信件內容 |
 | SUP- | 輔助腳本（前置工具，非驗證案例） |
 
 寫入單據的標記格式：`[PW <案例編號> <runId>] <中文說明>`

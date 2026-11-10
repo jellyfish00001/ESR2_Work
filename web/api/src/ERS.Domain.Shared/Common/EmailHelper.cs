@@ -90,7 +90,15 @@ namespace ERS.Common
 
 
         }
-
+        /// <summary>
+        /// 调用需注意！！！测试环境寄信必须寄给IT(replaceMail)，不可直接放真实user mail address
+        /// </summary>
+        /// <param name="subject"></param>
+        /// <param name="to"></param>
+        /// <param name="cc"></param>
+        /// <param name="body"></param>
+        /// <param name="file"></param>
+        /// <param name="fileName"></param>
         public void SendEmail(string subject, string to, string cc, string body, Stream file = null, string fileName = null)
         {
             this.Send(to, cc, body, subject, file, fileName, null, callBack: (object sender, AsyncCompletedEventArgs e) =>

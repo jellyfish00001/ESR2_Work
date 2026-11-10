@@ -11,5 +11,14 @@ namespace ERS.IRepositories
 
         Task<List<UberMonthlyStatusDetail>> GetUberMonthlyDetailByRno(string rno);
         Task<UberMonthlyStatusDetail> GetUberMonthlyDetailByTrypId(string tripId, string company, decimal? amount);
+
+        /// <summary>
+        /// 過濾出不認列的Detial
+        /// </summary>
+        /// <param name="fileRno"></param>
+        /// <param name="signStatus"></param>
+        /// <param name="islist"></param>
+        /// <returns></returns>
+        Task<List<UberMonthlyStatusDetail>> GetUberMonthlyDetailFilterUnrecognized(string fileRno, bool islist);
     }
 }

@@ -39,7 +39,7 @@ namespace ERS.Entities
         public Guid? stmt_id { get; set; }
 
         [Column(TypeName = "numeric(15, 2)")]
-        [Comment("未稅金額")]
+        [Comment("繳款金額")]
         public decimal? amount { get; set; }
 
         [Column(TypeName = "numeric(15, 2)")]
@@ -122,7 +122,7 @@ namespace ERS.Entities
         public DateTime? payment_date { get; set; }
 
         [StringLength(20)]
-        [Comment("繳款狀態：Even/Over paid/Shortfall")]
+        [Comment("繳款狀態：Unpaid／Even／Overpaid／Shortfall")]
         public string check_status { get; set; }
 
         [Required]

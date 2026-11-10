@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
-import { map, Observable, shareReplay, tap } from 'rxjs';
+import { map, Observable, of, shareReplay, tap, catchError } from 'rxjs';
 import { WebApiService } from 'src/app/shared/service/webapi.service';
+import { HttpClient } from '@angular/common/http';
 import { URLConst } from 'src/app/shared/const/url.const';
-import { ArPaymentOption, ArPaymentSlipOptions, ArPaymentSlipResponse, FubonQrPreviewItem, ArPaymentDetailDto } from '../classes/data-item';
+import { ArPaymentOption, ArPaymentSlipOptions, ArPaymentSlipResponse, FubonQrPreviewItem, ArPaymentDetailDto,ArPaymentPriviewDto } from '../classes/data-item';
 import { TranslateService } from '@ngx-translate/core';
 import { FormatService } from 'src/app/shared/service/format.service';
-import { ArCarryDetailEdit } from '../components/ar-payment-carry-detail/classes/data-item';
+import { ArCarryDetailSave } from '../components/ar-payment-carry-detail/classes/data-item';
 
 @Injectable({ providedIn: 'root' })
 export class ArPaymentService {
@@ -13,6 +14,7 @@ export class ArPaymentService {
 
   constructor(
     private service: WebApiService,
+    private http: HttpClient,
     private translate: TranslateService,
     private formatService: FormatService) {}
 
@@ -23,6 +25,19 @@ export class ArPaymentService {
       shareReplay(1),
     );
     return this.headOptions$;
+  }
+
+  /** 依關鍵字與公司別模糊查詢部門（deptid／descr）。 */
+  getDeptList(deptid: string, company: string): Observable<{ deptid: string; descr: string }[]> {
+    return this.service.doGet(URLConst.GetDeptList, { deptid, company }).pipe(
+      map(res => (res?.status === 200 && Array.isArray(res.body) ? res.body : [])),
+      catchError(() => of([]))
+    );
+  }
+
+  /** 清除下拉資料快取，下次 getOptions 會重新向後端查詢（頁面重新進入時使用）。 */
+  clearOptionsCache(): void {
+    this.headOptions$ = undefined;
   }
 
   /** 取得可用的幣別列表。 */
@@ -46,6 +61,16 @@ export class ArPaymentService {
     );
   }
 
+  /** 依公司別本位幣與明細幣別取得匯率。 */
+  getExchangeRateByCompany(company: string): Observable<string> {
+     return this.service.doGet(URLConst.GetExchangeRateByCompany, { company }).pipe(
+       map(response => {
+         const value = response?.body ?? response;
+         return value ? String(value) : 'NTD';
+       })
+     );
+  }
+
   /** 依公司別整理可用的繳款類別。 */
   getPaymentTypes(company: string): Observable<Array<{ code: string; name: string }>> {
     return this.getOptions().pipe(
@@ -66,6 +91,7 @@ export class ArPaymentService {
     );
   }
 
+  /** 依公司別整理可用的繳款方式。 */
   getPaymentMethods(company: string): Observable<Array<{ code: string; name: string }>> {
     if (!company) return new Observable(observer => { observer.next([]); observer.complete(); });
     return this.service.doGet(`${URLConst.GetArPaymentSlipMethods}`, { company }).pipe(
@@ -74,7 +100,7 @@ export class ArPaymentService {
   }
 
   /** 產生收據預覽 PNG；目前只預覽，不保存 PDF。 */
-  previewReceipt(payload: ArPaymentSlipResponse): Observable<Blob> {
+  previewReceipt(payload: ArPaymentPriviewDto): Observable<Blob> {
     return this.service.doPost(URLConst.PreviewArPaymentReceipt, payload, true);
   }
 
@@ -89,7 +115,7 @@ export class ArPaymentService {
   }
 
   private emptyOptions(): ArPaymentSlipOptions {
-    return { companies: [], paymentOptions: [] };
+    return { companies: [], paymentOptions: [], fubon_bank_code: '', fubon_bank_name: '' };
   }
 
   getSlip(rno: string): Observable<any> {
@@ -161,6 +187,11 @@ export class ArPaymentService {
     return this.service.doGet(URLConst.ArPaymentApprovalFlows, { rno });
   }
 
+  /** 更新已支付狀態 */
+  updateCheckStatusPaid(payload: { rno: string }): Observable<any> {
+    return this.service.doGet(URLConst.UpdateCheckStatusPaid, { rno: payload.rno });
+  }
+
   /** 同意當前關卡（可帶邀簽 inviteEmplid／inviteMethod） */
   approvePayment(payload: {
     rno: string;
@@ -182,14 +213,19 @@ export class ArPaymentService {
     return this.service.doPost(URLConst.ArPaymentApprovalReturn, payload);
   }
 
+  /** 承辦二次補繳（短缺） */
+  makeupPayment(payload: { rno: string; approveremplid?: string }): Observable<any> {
+    return this.service.doPost(URLConst.ArPaymentApprovalMakeup, payload);
+  }
+
   /** 查詢入賬主檔／明細與權限旗標（回 HttpResponse，取 body） */
   getCarryView(rno: string): Observable<any> {
     return this.service.doGet(URLConst.GetArCashCarryView, { rno });
   }
 
-  /** 會計白名單欄位編輯（僅送有異動的明細） */
-  updateCarryDetails(rno: string, edits: ArCarryDetailEdit[]): Observable<any> {
-    return this.service.Post(`${URLConst.UpdateArCashCarryDetail}?rno=${encodeURIComponent(rno)}`, edits);
+  /** 會計編輯／複製新增／刪除入賬明細 */
+  updateCarryDetails(rno: string, save: ArCarryDetailSave): Observable<any> {
+    return this.service.Post(`${URLConst.UpdateArCashCarryDetail}?rno=${encodeURIComponent(rno)}`, save);
   }
 
   /** 重產入賬資料（僅全部 Unposted 時允許） */
@@ -198,12 +234,30 @@ export class ArPaymentService {
   }
 
   /**
+   * 載入愛心碼下拉
+   */
+  getCharities(): Observable<{ code: string; name: string }[]> {
+    return this.service.doGet(URLConst.GetArSysBarcodeCharities, null).pipe(
+      map((res) => {
+        if (res && res.status === 200 && res.body != null && res.body.status === 1 && Array.isArray(res.body.data)) {
+          return res.body.data.map((item: { charity_id: string; descr: string }) => ({
+            code: item.charity_id,
+            name: item.descr
+          }));
+        }
+        return [];
+      })
+    );
+  }
+
+  /**
    * 計算明細衍生金額（本幣金額、稅前本幣金額）
    * @param detail 支付明細（會直接修改此物件）
    * @param baseCurrency 公司本位幣（如 NTD、USD 等）
    * @param isTwCompany 是否為台灣公司（決定稅前金額計算）
+   * @param paymentOption 表頭所選繳款事項（取 tax_rate、tax_gl_account）
    */
-  calculateDerivedAmounts(detail: ArPaymentDetailDto, baseCurrency: string, isTwCompany: boolean): void {
+  calculateDerivedAmounts(detail: ArPaymentDetailDto, baseCurrency: string, isTwCompany: boolean, paymentOption?: ArPaymentOption): void {
     const amount = Number(detail.amount || 0);
     const rate = Number(detail.exchange_rate || 1);
     const amountLcRaw = amount * rate;
@@ -214,10 +268,19 @@ export class ArPaymentService {
     // 計算本幣金額（根據幣別自動選擇四捨五入規則）
     detail.amount_lc = this.formatService.roundMoneyByCurrency(amountLcRaw, baseCurrency);
 
-    // 計算稅前本幣金額：台灣公司需反推去稅前金額（本幣金額 ÷ 1.05，取整），非台灣則無稅 0
-    detail.amount_before_tax_lc = isTwCompany
-      ? Math.round((detail.amount_lc || 0) / 1.05)
-      : 0;
+    // 稅前金額：TW 公司 amount ÷ (1 + tax_rate) 取整；其他公司僅在繳款事項有稅金科目時計算，小數位數同請款幣別，否則為 0
+    const taxRate = Number(paymentOption?.tax_rate || 0);
+    const divisor = 1 + taxRate;
+    if (isTwCompany) {
+      detail.amount_before_tax_lc = Math.round((detail.amount || 0) / divisor);
+    } else if (paymentOption?.tax_gl_account?.trim()) {
+      detail.amount_before_tax_lc = this.formatService.roundMoneyByCurrency(
+        (detail.amount || 0) / divisor,
+        detail.currency || baseCurrency
+      );
+    } else {
+      detail.amount_before_tax_lc = amount;
+    }
 
     // 處理 actual_amount（可能為純數值或逗號分隔的多個金額，含千分位與換行格式化）
     // 後端會直接傳回  string 因富邦有可能會有多個金額以逗號分隔，需自行處理千分位與換行格式化

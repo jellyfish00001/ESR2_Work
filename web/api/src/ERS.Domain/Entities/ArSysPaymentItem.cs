@@ -42,6 +42,10 @@ namespace ERS.Entities
         [Comment("稅金科目")]
         public string tax_gl_account { get; set; }
 
+        [Column(TypeName = "numeric(15, 2)")]
+        [Comment("稅率")]
+        public decimal? tax_rate { get; set; }
+
         [StringLength(10)]
         [Comment("稅碼")]
         public string tax_code { get; set; }

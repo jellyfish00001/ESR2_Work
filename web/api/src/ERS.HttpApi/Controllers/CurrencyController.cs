@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using ERS.DTO;
 using System.Threading.Tasks;
 using ERS.Application.Contracts.DTO.Currency;
 using ERS.Controllers;
@@ -26,6 +27,13 @@ namespace ERS.HttpApi.Controllers
         public async Task<decimal> queryRate(string ccurfrom, string ccurto)
         {
             return await _currencyService.queryRate(ccurfrom, ccurto);
+        }
+
+        //查询本位幣 依據公司別
+        [HttpGet("currency/company/rate")]
+        public async Task<Result<string>> queryRateByCompany(string company)
+        {
+            return await _currencyService.queryRateByCompany(company);
         }
     }
 }

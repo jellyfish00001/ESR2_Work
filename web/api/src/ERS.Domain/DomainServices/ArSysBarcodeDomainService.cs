@@ -23,6 +23,7 @@ namespace ERS.DomainServices
         private static readonly Regex BarcodeRegex = new Regex(@"^/[0-9A-Z.+\-]{7}$", RegexOptions.Compiled);
         private readonly IRepository<ArSysBarcode, Guid> _barcodeRepository;
         private readonly IRepository<ArSysCharity, Guid> _charityRepository;
+        private readonly IArPaymentHeadRepository _paymentHeadRepository;
         private readonly IEmployeeInfoRepository _employeeInfoRepository;
         private readonly IAuthDomainService _authDomainService;
         private readonly IObjectMapper _objectMapper;
@@ -30,6 +31,7 @@ namespace ERS.DomainServices
         public ArSysBarcodeDomainService(
             IRepository<ArSysBarcode, Guid> barcodeRepository,
             IRepository<ArSysCharity, Guid> charityRepository,
+            IArPaymentHeadRepository paymentHeadRepository,
             IEmployeeInfoRepository employeeInfoRepository,
             IAuthDomainService authDomainService,
             IObjectMapper objectMapper)
@@ -39,6 +41,7 @@ namespace ERS.DomainServices
             _employeeInfoRepository = employeeInfoRepository;
             _authDomainService = authDomainService;
             _objectMapper = objectMapper;
+            _paymentHeadRepository = paymentHeadRepository;
         }
 
         /// <summary>
@@ -73,10 +76,20 @@ namespace ERS.DomainServices
                 return result;
             }
             List<ArSysBarcode> list = await _barcodeRepository.GetListAsync(x => x.emplid == emplid);
+            List<ArSysBarcodeDto> dataDto = new List<ArSysBarcodeDto>();
             if (list != null && list.Count > 0)
             {
-                result.data = _objectMapper.Map<List<ArSysBarcode>, List<ArSysBarcodeDto>>(list);
+                dataDto = _objectMapper.Map<List<ArSysBarcode>, List<ArSysBarcodeDto>>(list);
+
+                foreach (var item in dataDto)
+                {
+                    var charitydata = await _charityRepository.FirstOrDefaultAsync(x => x.status == "A" && x.charity_id == item.charity_id);
+                    item.charity_descr = charitydata?.descr ?? string.Empty;
+                }
+
+                result.data = dataDto;
             }
+
             return result;
         }
 
@@ -289,6 +302,11 @@ namespace ERS.DomainServices
             {
                 print = request.print_indicator.Trim().ToUpper();
             }
+            // 捐贈發票為 Y 時列印發票一律 N
+            if (donate == "Y")
+            {
+                print = "N";
+            }
             string charity = "";
             if (request.charity_id != null)
             {
@@ -366,6 +384,21 @@ namespace ERS.DomainServices
             entity.muser = operatorId;
             entity.mdate = now;
             await _barcodeRepository.UpdateAsync(entity);
+
+            //var arPaymentHead = await _paymentHeadRepository.GetUserAndStatusAsyncList(emplid, ERSConsts.FormStatus.Temporary.ToValue());
+            //if (arPaymentHead != null)
+            //{
+            //    foreach (var headdata in arPaymentHead)
+            //    {
+            //        headdata.mobile_barcode = request.barcode_id;
+            //        headdata.donate_invoice = request.donate_indicator;
+            //        headdata.print_invoice = request.print_indicator;
+            //        headdata.charity_id = charityId; 
+            //        headdata.muser = operatorId;
+            //        headdata.mdate = now;
+            //    }
+            //}
+            //await _paymentHeadRepository.UpdateManyAsync(arPaymentHead);
         }
 
         /// <summary>

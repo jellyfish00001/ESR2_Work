@@ -177,14 +177,13 @@ namespace ERS.ArAccountReportTests
         }
 
         /// <summary>
-        /// 明細映射：補充業務欄位（項次、參考號、表單代碼、狀態、會計、公司別）
+        /// 明細映射：補充業務欄位（項次、參考號、表單代碼、SAP 欄位、會計、公司別）
         /// </summary>
         [Fact]
         public void MapDetail_MapsSupplementaryFields()
         {
             ArCashCarrydetail detail = CreateDetail(2, CarryConsts.PostKeyCredit, 1000m);
             detail.CarryItem = 1;
-            detail.PstItem = 2;
             detail.Ref1 = "1";
             detail.Ref2 = "10050000182";
             detail.Ref3 = Rno;
@@ -192,15 +191,15 @@ namespace ERS.ArAccountReportTests
             detail.SalsDiv = "SD";
             detail.TradingPartner = "TP";
             detail.FormCode = "CASH_AR";
-            detail.Stat = "Y";
-            detail.ExcelLine = "3";
+            detail.Pname = "PNAME-TEST";
+            detail.Lieyi = "X";
+            detail.Zlhyd = "ZL01";
             detail.Acctant = "9904208";
             detail.SetCompany("WHQ");
 
             ArFinancePendingAccountDetailDto dto = ArAccountReportDomainService.MapDetail(detail);
 
             dto.CarryItem.ShouldBe(1);
-            dto.PstItem.ShouldBe(2);
             dto.Ref1.ShouldBe("1");
             dto.Ref2.ShouldBe("10050000182");
             dto.Ref3.ShouldBe(Rno);
@@ -208,8 +207,9 @@ namespace ERS.ArAccountReportTests
             dto.SalsDiv.ShouldBe("SD");
             dto.TradingPartner.ShouldBe("TP");
             dto.FormCode.ShouldBe("CASH_AR");
-            dto.Stat.ShouldBe("Y");
-            dto.ExcelLine.ShouldBe("3");
+            dto.Pname.ShouldBe("PNAME-TEST");
+            dto.Lieyi.ShouldBe("X");
+            dto.Zlhyd.ShouldBe("ZL01");
             dto.Acctant.ShouldBe("9904208");
             dto.Company.ShouldBe("WHQ");
         }

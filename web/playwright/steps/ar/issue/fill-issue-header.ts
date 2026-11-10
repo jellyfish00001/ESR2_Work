@@ -11,13 +11,25 @@ import { tRegex } from '../../../utils/i18n';
 export async function 填寫開立表頭(page: Page, data: ArPaymentSlipHeaderInput = {}): Promise<void> {
   await test.step('fill issue header', async () => {
     // 公司別必選（未指定則第一筆）；後續方式／類別／事項才有選項
+    const methodsLoaded = page
+      .waitForResponse(
+        (res) => /ArPaymentSlip\/methods/i.test(res.url()) && res.request().method() === 'GET',
+        { timeout: 15_000 },
+      )
+      .catch(() => null);
     await selectNzOptionByI18nKey(page, 'company', data.company);
     await expectSelection(page, 'company');
-    await page.waitForTimeout(500);
+    await methodsLoaded;
 
-    // 方式主檔若無對應 code 顯示名，改選第一筆可用
+    // 指定方式找不到時先關下拉再試一次；仍沒有就丟出目前選項，不要改點第一筆卡死
     await selectNzOptionByI18nKey(page, 'payment-method', data.paymentMethod).catch(async () => {
-      await selectNzOptionByI18nKey(page, 'payment-method');
+      await page.keyboard.press('Escape');
+      if (!data.paymentMethod) {
+        await selectNzOptionByI18nKey(page, 'payment-method');
+        return;
+      }
+      await page.waitForTimeout(1000);
+      await selectNzOptionByI18nKey(page, 'payment-method', data.paymentMethod);
     });
     await expectSelection(page, 'payment-method');
     await page.waitForTimeout(300);

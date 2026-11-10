@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ERS.DTO;
 using ERS.Application.Contracts.DTO.Currency;
 using ERS.Domain.IDomainServices;
 using ERS.Entities;
@@ -122,6 +123,15 @@ namespace ERS.Domain.DomainServices
             SAPExchRate sAPExch = await queryRate(ccurfrom, ccurto, rateDate);
             return ComputeActualRate(sAPExch);
         }
+
+        /// <summary>
+        /// 從公司別找出本位幣後 計算實際匯率
+        /// </summary>
+        public async Task<Result<string>> queryRateByCompany(string company)
+        {
+            return await _IBDCompanyCategoryDomainService.GetBaseCurry(company);
+        }
+
         /// <summary>
         /// 1.實際計算匯率 2.入 SAP 未除倍率匯率 3.放大倍率
         /// </summary>

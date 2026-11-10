@@ -65,11 +65,13 @@ namespace ERS.Repositories
         {
             return (await GetDbSetAsync()).Where(b => b.PostStatus == postStatus && b.isdeleted == false).ToList();
         }
-        public async Task<bool> IsPosted(string rno)
+        public async Task<bool> ArIsPosted(string rno)
         {
-            // 查询所有符合条件的记录
-            var dataList = (await GetDbSetAsync())
-                .Where(b => b.Rno == rno && !b.isdeleted).ToList();
+            // SAP 回傳在獨立 UoW 更新狀態，避免讀到外層已追蹤的舊值。
+            var dataList = await (await GetDbSetAsync())
+                .AsNoTracking()
+                .Where(b => b.Rno == rno && !b.isdeleted)
+                .ToListAsync();
 
             bool isAllSuccessful = dataList.All(b => b.PostStatus == ERSConsts.CashCarryDetailStatusEnum.Posted.ToString());
 
@@ -124,16 +126,16 @@ namespace ERS.Repositories
             }
         }
 
-        public async Task<bool> CallInsertToSAPProcedure_SA(string rno, string approver,string reference)
+        public async Task<bool> CallInsertToSAPProcedure_SA(string rno, string approver)
         {
             try
             {
                 var dbContext = await GetDbContextAsync();
                 await dbContext.Database.ExecuteSqlInterpolatedAsync(
-                            $"CALL tosapdata_ar_sa({rno}::varchar, {approver}::varchar,{reference}::varchar)"
+                            $"CALL tosapdata_ar_sa({rno}::varchar, {approver}::varchar)"
                 );
                 // 如果存储过程返回值大于 0，视为执行成功
-                Console.WriteLine($"SQL执行AR_SA: {rno}::varchar, {approver}::varchar,{reference}::varchar");
+                Console.WriteLine($"SQL执行AR_SA: {rno}::varchar, {approver}::varchar");
                 return true;
             }
             catch (SqlException sqlEx)

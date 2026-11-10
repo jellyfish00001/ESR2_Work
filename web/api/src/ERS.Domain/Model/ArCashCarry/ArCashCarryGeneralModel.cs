@@ -131,6 +131,11 @@ namespace ERS.Model.ArCashCarry
             /// 匯款帳號與分配金額
             /// </summary>
             public List<CarryAccount> Accounts { get; set; } = new();
+
+            /// <summary>
+            /// 溢繳（或舊 IncorrectAmount 且實繳＞應繳）時以富邦實繳入帳並依稅率重算稅金
+            /// </summary>
+            public bool BookActualAmount { get; set; }
         }
 
         /// <summary>

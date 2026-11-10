@@ -30,5 +30,15 @@ namespace ERS.IDomainServices
         Task<Result<decimal>> GetVatRateByCompanyCategoryAndArea(string category, string area);
 
         Task<Result<List<string>>> GetArCategoryListByUserId(string userId);
+
+        Task<Result<List<string>>> GetArApprovedCategoryListByUserId(string userId);
+
+        Task<Result<List<string>>> GetArSignCategoryListByUserId(string userId);
+
+        Task<Result<string>> GetBaseCurry(string comapny);
+
+        Task<Result<string>> GetCompanySap(string company);
+
+        Task<Result<List<BDCompanyCategoryParamDto>>> GetArCategoryListByUserIdForm(string userid);
     }
 }

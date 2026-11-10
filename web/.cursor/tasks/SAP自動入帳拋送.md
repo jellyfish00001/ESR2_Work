@@ -1,7 +1,9 @@
 # SAP自動入帳拋送
 
-> 來源：`ERS 2.0 線上繳款需求規格書.docx` · Word 章節：`SAP自動入帳拋送` · 同步：`2026-10-13`
+> 來源：`ERS 2.0 線上繳款需求規格書.docx` · Word 章節：`SAP自動入帳拋送` · 同步：`2026-11-05`
 > 欄位總表旁證：[`DB Table 規格文件.md`](./DB%20Table%20規格文件.md)
+
+### Job Name：SendArToSapJob(發送)、HandleArSapDataJob (拋送)
 
 ### 頻率
 
@@ -19,7 +21,7 @@
 - 轉換邏輯規格文件：轉換邏輯規格，sheet [DR規則討論] ，資料來源可以參 DR轉換邏輯
 - 如果申請公司別的為TW (WHQ+WIH)、WZS，將現在日期時間放入BLDAT，WCD、WCQ、WVN則是將ar_cash_carryhead.postdate放入BLDAT
 - 將ar_cash_carryhead. post_status為 Unposted的ar_cash_carryhead & ar_cash_carrydetail資料放入tibcoeai下的insap_ers_ar_post_header
-- 申請公司別的為TW (WHQ+WIH)、WZS時，需要將當下時間寫回ar_cash_carryhead的postdate、docdate
+- 不限申請公司別，需要將當下時間寫回ar_cash_carryhead的postdate
 - 申請公司別的為WZS、WCD、WCQ、WVN時，需要將當下時間寫回 ar_cash_carrydetail的baslindate
 
 #### Document type – SA
@@ -54,5 +56,5 @@
 | 項目 | 內容 |
 | --- | --- |
 | 狀態 | `部分初版` |
-| 判定依據（2026-10-13） | 拋送 Job、SAP 回傳處理、失敗通知已有初版（非本人）；postdate 回寫已有，docdate／baslindate 回寫 TODO；BLDAT 在預存程序內無法核對；docdate 規則與 #26 10/13 衝突 |
-| 後續建議 | 確認 docdate 以 #26（`h.cdate`）或本章（拋送當下）為準後補回寫；補 baslindate；取得預存程序與 Mapping Table 核對 BLDAT；有入賬明細後串測 Post Review |
+| 判定依據（2026-10-19） | 拋送 Job（`SendArToSapJob`）、SAP 回傳處理（`HandleArSapDataJob`）、失敗通知已有初版且皆已註冊（非本人）；10/19 Word 改「不限公司別回寫 postdate、不再回寫 docdate」，docdate 衝突解除；postdate 空才補當下時間、cd `baslindate` 非 TW 寫當下時間皆已對齊；BLDAT 在預存程序內無法核對 |
+| 後續建議 | 等 #26 CN postdate 改放空後串測確認拋送時一律寫當下時間；取得預存程序與 Mapping Table 核對 BLDAT；有入賬明細後串測 Post Review |

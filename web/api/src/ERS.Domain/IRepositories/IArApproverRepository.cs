@@ -21,7 +21,7 @@ namespace ERS.IRepositories
         /// <summary>
         /// 依查詢條件取得簽核人查詢（分頁由呼叫端決定，便於日後列印全量等需求）
         /// </summary>
-        Task<IQueryable<ArApprover>> GetQueryByConditionAsync(ArApproverParamDto condition);
+        Task<List<ArApprover>> GetQueryByConditionAsync(ArApproverParamDto condition);
 
         /// <summary>
         /// 判斷相同公司/工號/步驟的簽核資料是否已存在
@@ -37,5 +37,7 @@ namespace ERS.IRepositories
         /// 根據 ID 查詢 List
         /// </summary>
         Task<List<ArApprover>> GetByIdAsync(List<string> ids);
+        Task<IList<ArApprover>> GetFinanceApprover(string company, string plant, string category, string stepName);
+
     }
 }

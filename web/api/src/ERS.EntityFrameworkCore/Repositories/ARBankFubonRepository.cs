@@ -35,9 +35,9 @@ namespace ERS.Repositories
                 .ToListAsync();
         }
 
-        public async Task<ArBankFubon> GetByBankAccount(string bankAccount)
+        public async Task<List<ArBankFubon>> GetByBankAccount(string bankAccount)
         {
-            return (await GetDbSetAsync()).AsNoTracking().Where(x => bankAccount.Equals(x.bank_account)).FirstOrDefault();
+            return (await GetDbSetAsync()).AsNoTracking().Where(x => bankAccount.Equals(x.bank_account)).ToList();
         }
         
     }

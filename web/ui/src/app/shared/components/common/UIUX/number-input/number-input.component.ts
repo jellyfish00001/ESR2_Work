@@ -20,8 +20,11 @@ export class NumberInputComponent implements ControlValueAccessor, OnChanges {
   /** 業務區域碼：TW / CN / US ... */
   @Input() area: string | null = ERSConstants.Area.TW;
 
-  /** 幣別顯示 */
+  /** 幣別。有值時小數位數依 NTD／VND，並可在數字前顯示代碼 */
   @Input() curr?: string;
+
+  /** 有幣別時是否在數字前顯示幣別代碼 */
+  @Input() showCurrencyLabel = true;
 
   /**
    * 強制小數位數。未設定時：有幣別則 NTD/VND 為 0 位、其餘 2 位；無幣別則依 area。
@@ -47,7 +50,7 @@ export class NumberInputComponent implements ControlValueAccessor, OnChanges {
       this.displayValue = this.format(this.value);
     }
 
-    if (changes['curr']) {
+    if (changes['curr'] || changes['showCurrencyLabel']) {
       this.displayValue = this.format(this.value);
     }
 
@@ -75,6 +78,13 @@ export class NumberInputComponent implements ControlValueAccessor, OnChanges {
 
   registerOnTouched(fn: any): void {
     this.onTouched = fn;
+  }
+
+  /**
+   * 表單 disable 時同步內部輸入框，與 [disabled] 一併生效
+   */
+  setDisabledState(isDisabled: boolean): void {
+    this.disableds = isDisabled || this.disabled;
   }
 
   /* ---------- 使用者互動 ---------- */
@@ -122,10 +132,10 @@ export class NumberInputComponent implements ControlValueAccessor, OnChanges {
       maximumFractionDigits: digits
     });
 
-    // ⭐ curr 是「可選」
-    return this.curr
-      ? `${this.curr}: ${formattedNumber}`
-      : formattedNumber;
+    if (this.curr && this.showCurrencyLabel) {
+      return `${this.curr}: ${formattedNumber}`;
+    }
+    return formattedNumber;
   }
 
   private parse(value: string | null): number | null {
@@ -147,14 +157,7 @@ export class NumberInputComponent implements ControlValueAccessor, OnChanges {
 
   /** 無幣別時依 area 決定小數位數（TW/VN 整數，其他 2 位） */
   private getFractionDigits(): number {
-    switch (this.area) {
-      case ERSConstants.Area.TW:
-        return 0;
-      case ERSConstants.Area.VN:
-        return 0;
-      default:
-        return 2;
-    }
+    return this.formatService.fractionDigitsByArea(this.area);
   }
 
   /** 優先 forceFractionDigits；有幣別則 NTD/VND 整數、其餘 2 位；否則依 area */
